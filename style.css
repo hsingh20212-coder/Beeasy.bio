@@ -1,5 +1,10 @@
 * { box-sizing: border-box; }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
 html, body {
   overflow-x: hidden;
   background: #06080f;
@@ -41,7 +46,7 @@ html, body {
   100% { transform: translate(-80px, -70px) scale(1.12); }
 }
 
-/* Entrance & Hover Effects */
+/* Animations & Effects */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
@@ -60,7 +65,6 @@ html, body {
   animation: ringSpin 6s linear infinite;
 }
 
-/* Shimmer Sweep for Featured Link */
 @keyframes shimmer {
   0% { transform: translateX(-120%) skewX(-20deg); }
   100% { transform: translateX(240%) skewX(-20deg); }
@@ -80,29 +84,14 @@ html, body {
   pointer-events: none;
 }
 
-/* 5 Themes */
-.bio-theme-dark {
-  background: linear-gradient(180deg, #111520 0%, #090b10 100%);
-  color: #f8fafc;
-}
-.bio-theme-dark .bio-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #f8fafc;
-}
+/* 5 Bio Themes */
+.bio-theme-dark { background: linear-gradient(180deg, #111520 0%, #090b10 100%); color: #f8fafc; }
+.bio-theme-dark .bio-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.10); color: #f8fafc; }
 .bio-theme-dark .bio-btn:hover { background: rgba(255, 255, 255, 0.13); transform: translateY(-2px) scale(1.01); }
 
-.bio-theme-light {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-  color: #0f172a;
-}
+.bio-theme-light { background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); color: #0f172a; }
 .bio-theme-light .bio-sub { color: #475569; }
-.bio-theme-light .bio-btn {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  color: #0f172a;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
-}
+.bio-theme-light .bio-btn { background: #ffffff; border: 1px solid #e2e8f0; color: #0f172a; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06); }
 .bio-theme-light .bio-btn:hover { border-color: #6366f1; transform: translateY(-2px) scale(1.01); }
 
 @keyframes slowShift {
@@ -110,51 +99,34 @@ html, body {
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
-.bio-theme-aurora {
-  background: linear-gradient(135deg, #1e1b4b, #0f172a, #134e4a, #312e81);
-  background-size: 300% 300%;
-  animation: slowShift 10s ease infinite;
-  color: #f8fafc;
-}
-.bio-theme-aurora .bio-btn {
-  background: rgba(255, 255, 255, 0.10);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-}
+.bio-theme-aurora { background: linear-gradient(135deg, #1e1b4b, #0f172a, #134e4a, #312e81); background-size: 300% 300%; animation: slowShift 10s ease infinite; color: #f8fafc; }
+.bio-theme-aurora .bio-btn { background: rgba(255, 255, 255, 0.10); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.18); color: #ffffff; }
 .bio-theme-aurora .bio-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px) scale(1.01); }
 
-.bio-theme-cyber {
-  background: linear-gradient(135deg, #09071a, #2e1065, #083344, #4a044e);
-  background-size: 350% 350%;
-  animation: slowShift 8s ease infinite;
-  color: #f8fafc;
-}
-.bio-theme-cyber .bio-btn {
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #ffffff;
-}
-.bio-theme-cyber .bio-btn:hover {
-  border-color: #f472b6;
-  box-shadow: 0 0 20px rgba(244, 114, 182, 0.35);
-  transform: translateY(-2px) scale(1.01);
-}
+.bio-theme-cyber { background: linear-gradient(135deg, #09071a, #2e1065, #083344, #4a044e); background-size: 350% 350%; animation: slowShift 8s ease infinite; color: #f8fafc; }
+.bio-theme-cyber .bio-btn { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.35); color: #ffffff; }
+.bio-theme-cyber .bio-btn:hover { border-color: #f472b6; box-shadow: 0 0 20px rgba(244, 114, 182, 0.35); transform: translateY(-2px) scale(1.01); }
 
-.bio-theme-sand {
-  background: linear-gradient(180deg, #faf7f2 0%, #efe7db 100%);
-  color: #1c1917;
-}
+.bio-theme-sand { background: linear-gradient(180deg, #faf7f2 0%, #efe7db 100%); color: #1c1917; }
 .bio-theme-sand .bio-sub { color: #57534e; }
 .bio-theme-sand .bio-btn { background: #ffffff; border: 1px solid #e7e5e4; color: #1c1917; }
 .bio-theme-sand .bio-btn:hover { background: #1c1917; color: #ffffff; transform: translateY(-2px) scale(1.01); }
 
 .bio-btn { transition: all 0.22s ease; }
-.glass-panel {
-  background: rgba(17, 20, 29, 0.78);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-}
+.bio-btn:active, button:active { transform: scale(0.97) !important; }
+.glass-panel { background: rgba(17, 20, 29, 0.78); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.09); }
 .custom-scroll::-webkit-scrollbar { width: 5px; }
 .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+
+/* Mobile-Only Native App Upgrades (PC stays unchanged) */
+@media (max-width: 640px) {
+  body { padding-bottom: 84px !important; }
+  input, textarea, select { font-size: 16px !important; }
+  button, a.bio-btn { min-height: 44px; }
+  header nav a, header button { min-height: 36px; font-size: 12px !important; }
+  main { padding-left: 14px !important; padding-right: 14px !important; }
+  .glass-panel { padding: 16px !important; border-radius: 20px !important; }
+  .bio-btn { padding: 13px 14px !important; border-radius: 16px !important; }
+  #publicBioCard { padding: 20px !important; border-radius: 24px !important; min-height: calc(100vh - 48px) !important; }
+  #toast { left: 14px !important; right: 14px !important; bottom: 82px !important; justify-content: center; }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Be Easy Bio — Modern Link-in-Bio</title>
+  <meta name="description" content="Be Easy Bio — One smart link-in-bio page with animated themes, live click analytics, and a built-in USD + INR digital mini-shop." />
+  <meta name="robots" content="index, follow" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .be-header-inner { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:10px; height:60px; padding:0 14px; max-width:1024px; margin:0 auto; }
+    .be-brand { display:flex; align-items:center; gap:8px; text-decoration:none; white-space:nowrap; flex-shrink:0; }
+    .be-brand-text { font-weight:800; font-size:16px; line-height:1; color:#fff; white-space:nowrap; }
+    .be-nav-desktop { display:none; align-items:center; gap:8px; flex-shrink:0; }
+    .be-nav-mobile-btn { display:inline-flex; align-items:center; justify-content:center; padding:8px 14px; border-radius:12px; background:#6366f1; color:#fff; font-size:13px; font-weight:700; white-space:nowrap; flex-shrink:0; text-decoration:none; }
+    .be-bottom-bar { position:fixed; left:0; right:0; bottom:0; z-index:50; background:rgba(6,8,15,0.96); backdrop-filter:blur(18px); border-top:1px solid rgba(255,255,255,0.1); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .be-bottom-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:7px 4px; border-radius:12px; font-size:11px; font-weight:600; color:#cbd5e1; text-decoration:none; white-space:nowrap; }
+    .be-bottom-item.active { background:rgba(99,102,241,0.2); color:#c7d2fe; border:1px solid rgba(129,140,248,0.35); }
+    @media (min-width:768px) { .be-nav-desktop { display:flex; } .be-nav-mobile-btn { display:none; } .be-bottom-bar { display:none; } .be-header-inner { height:64px; padding:0 24px; } }
+    @media (max-width:767px) { body { padding-bottom:84px; } .be-hero-title { font-size:32px !important; line-height:1.15 !important; } .be-hero-main { padding:36px 16px 24px !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+  <div class="ambient-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#06080f]/90 backdrop-blur-xl">
+    <div class="be-header-inner">
+      <a href="index.html" class="be-brand">
+        <div class="w-8 h-8 rounded-xl bg-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0"><i data-lucide="link-2" class="w-4 h-4 text-white"></i></div>
+        <span class="be-brand-text">Be Easy Bio</span>
+      </a>
+      <nav class="be-nav-desktop">
+        <a href="login.html" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold whitespace-nowrap">Log In</a>
+        <a href="pricing.html" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold whitespace-nowrap">Pricing</a>
+        <a href="editor.html" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold whitespace-nowrap">Creator Studio</a>
+      </nav>
+      <a href="login.html" class="be-nav-mobile-btn">Log In →</a>
+    </div>
+  </header>
+
+  <main class="be-hero-main flex-1 relative z-10 max-w-4xl mx-auto px-6 py-20 text-center w-full anim-fade-up">
+    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 text-xs font-semibold whitespace-nowrap">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      Cleaner &amp; Faster Than Linktree
+    </span>
+    <h1 class="be-hero-title mt-5 text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1]">
+      One Smart Link for <span class="bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">Everything You Create</span>
+    </h1>
+    <p class="mt-4 text-sm sm:text-lg text-slate-400 max-w-xl mx-auto leading-relaxed">
+      Build a smooth, animated bio page in 30 seconds. Add your photo, highlight your top link, sell digital products in USD &amp; INR, and track every click.
+    </p>
+    <form id="claimForm" class="mt-7 flex flex-col sm:flex-row gap-2.5 max-w-lg mx-auto p-2 rounded-2xl glass-panel">
+      <div class="flex items-center flex-1 px-3 py-2 min-w-0">
+        <span class="text-sm font-mono text-slate-400 shrink-0">beeasy.bio/</span>
+        <input id="claimHandleInput" type="text" placeholder="yourname" style="font-size:16px;" class="w-full min-w-0 bg-transparent text-white focus:outline-none placeholder:text-slate-500" />
+      </div>
+      <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold shrink-0 whitespace-nowrap">Claim Free →</button>
+    </form>
+
+    <div class="mt-10 grid sm:grid-cols-3 gap-3.5 text-left">
+      <div class="p-4 sm:p-5 rounded-2xl glass-panel">
+        <i data-lucide="palette" class="w-5 h-5 text-indigo-400 mb-2.5"></i>
+        <h3 class="font-bold text-sm">5 Animated Themes</h3>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Minimal Dark, Pure Light, Soft Aurora, Warm Sand &amp; Cyber Auto-Color.</p>
+      </div>
+      <div class="p-4 sm:p-5 rounded-2xl glass-panel">
+        <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-400 mb-2.5"></i>
+        <h3 class="font-bold text-sm">Digital Mini-Shop</h3>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Sell PDFs, presets, or 1:1 calls with instant USD ($) &amp; INR (₹) switching.</p>
+      </div>
+      <div class="p-4 sm:p-5 rounded-2xl glass-panel">
+        <i data-lucide="sparkles" class="w-5 h-5 text-amber-400 mb-2.5"></i>
+        <h3 class="font-bold text-sm">Featured Glow &amp; Stats</h3>
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed">Highlight your main link with shimmer glow and track real-time views &amp; clicks.</p>
+      </div>
+    </div>
+  </main>
+
+  <nav class="be-bottom-bar">
+    <a href="index.html" class="be-bottom-item active"><i data-lucide="home" class="w-4 h-4"></i><span>Home</span></a>
+    <a href="editor.html" class="be-bottom-item"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Editor</span></a>
+    <a href="pricing.html" class="be-bottom-item"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i><span>Pro</span></a>
+    <a href="login.html" class="be-bottom-item"><i data-lucide="user" class="w-4 h-4"></i><span>Account</span></a>
+  </nav>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i><span id="toastMsg">Done!</span>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
