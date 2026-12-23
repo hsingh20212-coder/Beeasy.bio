@@ -63,7 +63,6 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
-// Wait properly for Supabase session (including Google OAuth redirect tokens/codes)
 function waitForAuthSession() {
   return new Promise(function (resolve) {
     const hasOAuthParams = window.location.hash.indexOf('access_token') !== -1 ||
@@ -287,34 +286,41 @@ document.addEventListener('DOMContentLoaded', async function () {
         setupBtn.disabled = true;
         setupBtn.textContent = 'Saving...';
 
-        const userMeta = currentUser.user_metadata || {};
-        const displayName = userMeta.full_name || userMeta.name || chosen;
-        const avatarUrl = userMeta.avatar_url || userMeta.picture || '';
+        try {
+          const userMeta = currentUser.user_metadata || {};
+          const displayName = userMeta.full_name || userMeta.name || chosen;
+          const avatarUrl = userMeta.avatar_url || userMeta.picture || '';
 
-        const insertRes = await sb.from('profiles').insert({
-          id: currentUser.id,
-          handle: chosen,
-          name: displayName,
-          bio: '',
-          avatar_url: avatarUrl,
-          theme: 'cyber',
-          verified: false,
-          socials: { email: currentUser.email || '' }
-        });
+          const upsertRes = await sb.from('profiles').upsert({
+            id: currentUser.id,
+            handle: chosen,
+            name: displayName,
+            bio: '',
+            avatar_url: avatarUrl,
+            theme: 'cyber',
+            verified: false,
+            socials: { email: currentUser.email || '' }
+          }, { onConflict: 'id' });
 
-        if (insertRes.error) {
-          setupErr.textContent = 'This username is already taken or unavailable. Try another one.';
+          if (upsertRes.error) {
+            setupErr.textContent = upsertRes.error.message + (upsertRes.error.code ? (' (code: ' + upsertRes.error.code + ')') : '');
+            setupErr.classList.remove('hidden');
+            setupBtn.disabled = false;
+            setupBtn.textContent = 'Open My Dashboard →';
+            return;
+          }
+
+          try { localStorage.removeItem('be_pending_handle'); } catch (err) {}
+          setupModal.classList.add('hidden');
+          setupModal.classList.remove('flex');
+          showToast('Welcome @' + chosen + '!');
+          await loadCreatorData();
+        } catch (err) {
+          setupErr.textContent = 'Network error: ' + (err && err.message ? err.message : 'Please try again.');
           setupErr.classList.remove('hidden');
           setupBtn.disabled = false;
           setupBtn.textContent = 'Open My Dashboard →';
-          return;
         }
-
-        try { localStorage.removeItem('be_pending_handle'); } catch (err) {}
-        setupModal.classList.add('hidden');
-        setupModal.classList.remove('flex');
-        showToast('Welcome @' + chosen + '!');
-        await loadCreatorData();
       });
     }
 
