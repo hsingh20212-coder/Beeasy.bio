@@ -51,12 +51,58 @@ function getPublicUrl(handle) {
   return window.location.origin + '/bio.html?u=' + encodeURIComponent(handle);
 }
 
+function cleanHandle(raw) {
+  return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+}
+
 function esc(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+// Wait properly for Supabase session (including Google OAuth redirect tokens/codes)
+function waitForAuthSession() {
+  return new Promise(function (resolve) {
+    const hasOAuthParams = window.location.hash.indexOf('access_token') !== -1 ||
+      window.location.search.indexOf('code=') !== -1;
+
+    sb.auth.getSession().then(function (sessRes) {
+      if (sessRes.data && sessRes.data.session) {
+        if (hasOAuthParams && window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        resolve(sessRes.data.session);
+        return;
+      }
+
+      if (!hasOAuthParams) {
+        resolve(null);
+        return;
+      }
+
+      let settled = false;
+      const timer = setTimeout(function () {
+        if (!settled) {
+          settled = true;
+          resolve(null);
+        }
+      }, 4000);
+
+      sb.auth.onAuthStateChange(function (event, session) {
+        if (!settled && session) {
+          settled = true;
+          clearTimeout(timer);
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          resolve(session);
+        }
+      });
+    });
+  });
 }
 
 function buildAudienceBioHTML(profile, links, products, compact) {
@@ -182,87 +228,99 @@ document.addEventListener('DOMContentLoaded', async function () {
   if (claimForm) {
     claimForm.addEventListener('submit', function (e) {
       e.preventDefault();
-      const val = document.getElementById('claimHandleInput').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+      const val = cleanHandle(document.getElementById('claimHandleInput').value);
+      if (val) {
+        try { localStorage.setItem('be_pending_handle', val); } catch (err) {}
+      }
       window.location.href = val ? ('login.html?handle=' + encodeURIComponent(val)) : 'login.html';
     });
   }
 
-  // 2. LOGIN / SIGNUP PAGE
-  const authForm = document.getElementById('authForm');
-  if (authForm) {
-    let mode = 'login';
-    const tabL = document.getElementById('tabLoginBtn');
-    const tabS = document.getElementById('tabSignupBtn');
-    const handleWrap = document.getElementById('handleFieldWrap');
-    const handleInp = document.getElementById('authHandle');
-    const submitBtn = document.getElementById('authSubmitBtn');
-    const msgEl = document.getElementById('authMsg');
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('handle')) {
-      mode = 'signup';
-      handleInp.value = params.get('handle');
-    }
-
-    function syncAuthMode() {
-      const isSignup = mode === 'signup';
-      tabL.className = isSignup ? 'py-2 rounded-lg text-xs font-bold text-slate-400' : 'py-2 rounded-lg text-xs font-bold bg-indigo-500 text-white';
-      tabS.className = isSignup ? 'py-2 rounded-lg text-xs font-bold bg-indigo-500 text-white' : 'py-2 rounded-lg text-xs font-bold text-slate-400';
-      handleWrap.classList.toggle('hidden', !isSignup);
-      submitBtn.textContent = isSignup ? 'Create My Free Bio →' : 'Log In →';
-      msgEl.textContent = '';
-    }
-    syncAuthMode();
-
-    tabL.onclick = function () { mode = 'login'; syncAuthMode(); };
-    tabS.onclick = function () { mode = 'signup'; syncAuthMode(); };
-
-    authForm.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      msgEl.textContent = 'Please wait...';
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-
-      if (mode === 'signup') {
-        const handle = (handleInp.value || email.split('@')[0]).toLowerCase().replace(/[^a-z0-9._-]/g, '');
-        const res = await sb.auth.signUp({ email: email, password: password });
-        if (res.error) { msgEl.textContent = res.error.message; return; }
-        if (res.data && res.data.user) {
-          const pRes = await sb.from('profiles').insert({
-            id: res.data.user.id,
-            handle: handle,
-            name: handle,
-            bio: '',
-            theme: 'cyber',
-            verified: false,
-            socials: {}
-          });
-          if (pRes.error) {
-            msgEl.textContent = 'Username taken or confirm your email first.';
-            return;
-          }
-        }
-        window.location.href = 'editor.html';
-      } else {
-        const loginRes = await sb.auth.signInWithPassword({ email: email, password: password });
-        if (loginRes.error) { msgEl.textContent = loginRes.error.message; return; }
-        window.location.href = 'editor.html';
-      }
-    });
-  }
-
-  // 3. EDITOR PAGE
+  // 2. EDITOR PAGE (Dashboard + Auto Username Onboarding)
   if (document.getElementById('editorLinksList')) {
-    const sessRes = await sb.auth.getSession();
-    if (!sessRes.data || !sessRes.data.session) {
+    const session = await waitForAuthSession();
+    if (!session) {
       window.location.href = 'login.html';
       return;
     }
-    currentUser = sessRes.data.session.user;
+    currentUser = session.user;
+
+    async function doLogout() {
+      await sb.auth.signOut();
+      window.location.href = 'index.html';
+    }
+    const logoutBtn = document.getElementById('logoutBtn');
+    const logoutBtnMobile = document.getElementById('logoutBtnMobile');
+    if (logoutBtn) logoutBtn.addEventListener('click', doLogout);
+    if (logoutBtnMobile) logoutBtnMobile.addEventListener('click', doLogout);
+
+    const setupModal = document.getElementById('setupUsernameModal');
+    const setupForm = document.getElementById('setupUsernameForm');
+    const setupInput = document.getElementById('setupHandleInput');
+    const setupErr = document.getElementById('setupUsernameError');
+    const setupBtn = document.getElementById('setupUsernameBtn');
+
+    function openSetupModal() {
+      if (!setupModal) return;
+      let suggested = '';
+      try { suggested = localStorage.getItem('be_pending_handle') || ''; } catch (err) {}
+      if (!suggested && currentUser.email) {
+        suggested = cleanHandle(currentUser.email.split('@')[0]);
+      }
+      if (setupInput) setupInput.value = suggested;
+      setupModal.classList.remove('hidden');
+      setupModal.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    if (setupForm) {
+      setupForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        setupErr.classList.add('hidden');
+        const chosen = cleanHandle(setupInput.value);
+        if (!chosen || chosen.length < 3) {
+          setupErr.textContent = 'Username must be at least 3 characters (letters, numbers, . _ -).';
+          setupErr.classList.remove('hidden');
+          return;
+        }
+
+        setupBtn.disabled = true;
+        setupBtn.textContent = 'Saving...';
+
+        const userMeta = currentUser.user_metadata || {};
+        const displayName = userMeta.full_name || userMeta.name || chosen;
+        const avatarUrl = userMeta.avatar_url || userMeta.picture || '';
+
+        const insertRes = await sb.from('profiles').insert({
+          id: currentUser.id,
+          handle: chosen,
+          name: displayName,
+          bio: '',
+          avatar_url: avatarUrl,
+          theme: 'cyber',
+          verified: false,
+          socials: { email: currentUser.email || '' }
+        });
+
+        if (insertRes.error) {
+          setupErr.textContent = 'This username is already taken or unavailable. Try another one.';
+          setupErr.classList.remove('hidden');
+          setupBtn.disabled = false;
+          setupBtn.textContent = 'Open My Dashboard →';
+          return;
+        }
+
+        try { localStorage.removeItem('be_pending_handle'); } catch (err) {}
+        setupModal.classList.add('hidden');
+        setupModal.classList.remove('flex');
+        showToast('Welcome @' + chosen + '!');
+        await loadCreatorData();
+      });
+    }
 
     async function loadCreatorData() {
       const results = await Promise.all([
-        sb.from('profiles').select('*').eq('id', currentUser.id).single(),
+        sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle(),
         sb.from('links').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }),
         sb.from('products').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false })
       ]);
@@ -271,7 +329,10 @@ document.addEventListener('DOMContentLoaded', async function () {
       currentLinks = results[1].data || [];
       currentProducts = results[2].data || [];
 
-      if (!currentProfile) { showToast('Profile not found'); return; }
+      if (!currentProfile || !currentProfile.handle) {
+        openSetupModal();
+        return;
+      }
 
       document.getElementById('inpName').value = currentProfile.name || '';
       document.getElementById('inpHandle').value = currentProfile.handle || '';
@@ -351,6 +412,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
 
     async function saveProfilePatch(patch) {
+      if (!currentProfile) return;
       patch.updated_at = new Date().toISOString();
       const res = await sb.from('profiles').update(patch).eq('id', currentUser.id);
       if (!res.error) {
@@ -367,7 +429,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       el.addEventListener('blur', function () {
         saveProfilePatch({
           name: document.getElementById('inpName').value.trim() || 'Creator',
-          handle: document.getElementById('inpHandle').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, ''),
+          handle: cleanHandle(document.getElementById('inpHandle').value),
           bio: document.getElementById('inpBio').value.trim(),
           socials: {
             instagram: document.getElementById('inpInsta').value.trim(),
@@ -461,6 +523,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     const modal = document.getElementById('audiencePreviewModal');
     document.getElementById('openPreviewModalBtn').addEventListener('click', function () {
+      if (!currentProfile) return;
       renderBioContainer('modalPhoneScreen', currentProfile, currentLinks, currentProducts, true);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -473,10 +536,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     await loadCreatorData();
   }
 
-  // 4. PUBLIC BIO PAGE
+  // 3. PUBLIC BIO PAGE
   if (document.getElementById('publicBioCard')) {
     const params = new URLSearchParams(window.location.search);
-    const handle = (params.get('u') || '').toLowerCase();
+    const handle = cleanHandle(params.get('u'));
     const box = document.getElementById('publicBioCard');
 
     if (!handle) {
@@ -484,7 +547,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       return;
     }
 
-    const pRes = await sb.from('profiles').select('*').eq('handle', handle).single();
+    const pRes = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle();
     if (pRes.error || !pRes.data) {
       box.innerHTML = '<div class="text-center py-20 space-y-4"><h2 class="text-xl font-bold">User "@' + esc(handle) + '" not found</h2><a href="login.html?handle=' + encodeURIComponent(handle) + '" class="inline-block px-6 py-3 rounded-xl bg-indigo-500 text-white font-bold text-sm">Claim this Username →</a></div>';
       return;

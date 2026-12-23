@@ -10,7 +10,7 @@
   <style>
     .be-header-inner { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:8px; height:60px; padding:0 14px; max-width:960px; margin:0 auto; }
     .be-bottom-bar { position:fixed; left:0; right:0; bottom:0; z-index:50; background:rgba(6,8,15,0.96); backdrop-filter:blur(18px); border-top:1px solid rgba(255,255,255,0.1); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-    .be-bottom-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:7px 4px; border-radius:12px; font-size:11px; font-weight:600; color:#cbd5e1; text-decoration:none; white-space:nowrap; }
+    .be-bottom-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:7px 4px; border-radius:12px; font-size:11px; font-weight:600; color:#cbd5e1; text-decoration:none; white-space:nowrap; background:none; border:none; }
     .be-bottom-item.active { background:rgba(99,102,241,0.2); color:#c7d2fe; border:1px solid rgba(129,140,248,0.35); }
     @media (min-width:768px) { .be-bottom-bar { display:none; } .be-header-inner { height:64px; padding:0 24px; } }
     @media (max-width:767px) { body { padding-bottom:84px; } }
@@ -32,7 +32,9 @@
         <button id="openPreviewModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span>
         </button>
-        <a href="login.html" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold whitespace-nowrap">Account</a>
+        <button id="logoutBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 hover:text-red-300 border border-white/10 text-xs font-semibold whitespace-nowrap">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Logout</span>
+        </button>
       </div>
     </div>
   </header>
@@ -115,6 +117,32 @@
     </div>
   </main>
 
+  <!-- Claim Username Onboarding Modal (Shows only for new Google/Email users with no profile) -->
+  <div id="setupUsernameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06080f]/95 backdrop-blur-xl p-4">
+    <div class="w-full max-w-md rounded-2xl glass-panel border border-white/15 p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center mx-auto mb-2">
+          <i data-lucide="sparkles" class="w-6 h-6 text-indigo-400"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold tracking-tight">Claim Your Username</h2>
+        <p class="text-xs sm:text-sm text-slate-400">Pick your link to unlock your Be Easy Bio dashboard.</p>
+      </div>
+      <form id="setupUsernameForm" class="space-y-4">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1.5">Your Bio Link</label>
+          <div class="flex items-center rounded-xl bg-black/40 border border-white/15 focus-within:border-indigo-500 px-3.5">
+            <span class="text-xs sm:text-sm text-slate-400 font-mono whitespace-nowrap">beeasy.bio/</span>
+            <input id="setupHandleInput" type="text" required placeholder="yourname" style="font-size:16px;" class="flex-1 bg-transparent py-3 pl-1 text-white focus:outline-none" />
+          </div>
+          <p id="setupUsernameError" class="text-xs text-red-400 mt-2 hidden"></p>
+        </div>
+        <button id="setupUsernameBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm transition-colors">
+          Open My Dashboard →
+        </button>
+      </form>
+    </div>
+  </div>
+
   <div id="audiencePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
     <div class="w-full max-w-[350px] space-y-3">
       <div class="flex items-center justify-between text-xs px-1">
@@ -131,7 +159,7 @@
     <a href="index.html" class="be-bottom-item"><i data-lucide="home" class="w-4 h-4"></i><span>Home</span></a>
     <a href="editor.html" class="be-bottom-item active"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Editor</span></a>
     <a href="pricing.html" class="be-bottom-item"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i><span>Pro</span></a>
-    <a href="login.html" class="be-bottom-item"><i data-lucide="user" class="w-4 h-4"></i><span>Account</span></a>
+    <button id="logoutBtnMobile" type="button" class="be-bottom-item"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
   </nav>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow-2xl">
