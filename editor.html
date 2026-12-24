@@ -3,168 +3,575 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Creator Studio — Be Easy Bio</title>
+  <title>Creator Dashboard — Be Easy Bio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    .be-header-inner { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:8px; height:60px; padding:0 14px; max-width:960px; margin:0 auto; }
-    .be-bottom-bar { position:fixed; left:0; right:0; bottom:0; z-index:50; background:rgba(6,8,15,0.96); backdrop-filter:blur(18px); border-top:1px solid rgba(255,255,255,0.1); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-    .be-bottom-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:7px 4px; border-radius:12px; font-size:11px; font-weight:600; color:#cbd5e1; text-decoration:none; white-space:nowrap; background:none; border:none; }
-    .be-bottom-item.active { background:rgba(99,102,241,0.2); color:#c7d2fe; border:1px solid rgba(129,140,248,0.35); }
-    @media (min-width:768px) { .be-bottom-bar { display:none; } .be-header-inner { height:64px; padding:0 24px; } }
-    @media (max-width:767px) { body { padding-bottom:84px; } }
-  </style>
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
-<body class="min-h-screen flex flex-col relative">
-  <div class="ambient-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative">
+  <div class="saas-ambient"></div>
 
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#06080f]/90 backdrop-blur-xl">
-    <div class="be-header-inner">
-      <a href="index.html" class="flex items-center gap-2 shrink-0 whitespace-nowrap">
-        <div class="w-8 h-8 rounded-xl bg-indigo-500 flex items-center justify-center shrink-0"><i data-lucide="link-2" class="w-4 h-4 text-white"></i></div>
-        <span class="font-extrabold text-sm sm:text-base whitespace-nowrap">Be Easy Bio</span>
-      </a>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="copyUrlTopBtn" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono whitespace-nowrap">
-          <i data-lucide="copy" class="w-3.5 h-3.5 text-indigo-400"></i><span id="topHandleChip">...</span>
-        </button>
-        <button id="openPreviewModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span>
-        </button>
-        <button id="logoutBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 hover:text-red-300 border border-white/10 text-xs font-semibold whitespace-nowrap">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Logout</span>
+  <!-- Full-screen Loading State -->
+  <div id="dashboardLoader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#080B14] gap-3">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#10B981] flex items-center justify-center shadow-lg"><i data-lucide="link-2" class="w-5 h-5 text-white"></i></div>
+    <p class="text-sm text-[#94A3B8] font-medium">Loading your workspace...</p>
+  </div>
+
+  <!-- App Shell -->
+  <div class="relative z-10 min-h-screen flex">
+    <!-- Collapsible Desktop Sidebar -->
+    <aside id="dashboardSidebar" class="dashboard-sidebar hidden lg:flex flex-col border-r border-white/10 bg-[#080B14]/90 backdrop-blur-xl sticky top-0 h-screen shrink-0">
+      <div class="h-16 px-4 flex items-center justify-between border-b border-white/10">
+        <a href="index.html" class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6366F1] flex items-center justify-center shrink-0"><i data-lucide="link-2" class="w-4 h-4 text-white"></i></div>
+          <span class="brand-text font-heading font-extrabold text-[15px] tracking-tight whitespace-nowrap">Be Easy Bio</span>
+        </a>
+        <button id="toggleSidebarBtn" type="button" title="Collapse sidebar" class="p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-white/5 transition">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
         </button>
       </div>
-    </div>
-  </header>
 
-  <main class="flex-1 relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full space-y-5 anim-fade-up">
-    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
-      <div class="p-3.5 sm:p-4 rounded-2xl glass-panel"><p class="text-[10px] sm:text-[11px] text-slate-400 font-mono uppercase">Views</p><p id="statViews" class="text-xl sm:text-2xl font-extrabold font-mono mt-1">0</p></div>
-      <div class="p-3.5 sm:p-4 rounded-2xl glass-panel"><p class="text-[10px] sm:text-[11px] text-slate-400 font-mono uppercase">Clicks</p><p id="statClicks" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-400 mt-1">0</p></div>
-      <div class="p-3.5 sm:p-4 rounded-2xl glass-panel"><p class="text-[10px] sm:text-[11px] text-slate-400 font-mono uppercase">Links</p><p id="statActiveLinks" class="text-xl sm:text-2xl font-extrabold font-mono text-indigo-400 mt-1">0</p></div>
-    </div>
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scroll">
+        <button type="button" data-section="overview" class="sidebar-link active">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Overview</span>
+        </button>
+        <button type="button" data-section="links" class="sidebar-link">
+          <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">My Links</span>
+        </button>
+        <button type="button" data-section="profile" class="sidebar-link">
+          <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">My Profile</span>
+        </button>
+        <button type="button" data-section="appearance" class="sidebar-link">
+          <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Appearance</span>
+        </button>
+        <button type="button" data-section="preview" class="sidebar-link">
+          <i data-lucide="smartphone" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Preview</span>
+        </button>
+        <button type="button" data-section="settings" class="sidebar-link">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
 
-    <div class="p-5 sm:p-6 rounded-2xl glass-panel space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3.5">
-          <div id="editorAvatarPreview" class="w-14 h-14 rounded-full bg-indigo-600 flex items-center justify-center overflow-hidden border-2 border-indigo-400/50"></div>
-          <div>
-            <h2 class="font-bold text-base">Profile Settings</h2>
-            <label class="inline-block mt-1 text-xs font-semibold text-indigo-400 cursor-pointer">Upload Photo<input id="avatarFileInput" type="file" accept="image/*" class="hidden" /></label>
+      <div class="p-3 border-t border-white/10">
+        <div class="rounded-xl bg-[#111827] border border-white/10 p-3 flex items-center justify-between gap-2">
+          <div class="sidebar-footer-text min-w-0">
+            <p id="sidebarPlanBadge" class="text-xs font-semibold text-white truncate">Free Plan</p>
+            <p id="sidebarHandleText" class="text-[11px] text-[#94A3B8] truncate">@creator</p>
+          </div>
+          <a href="pricing.html" class="p-1.5 rounded-lg bg-[#8B5CF6]/15 text-[#A78BFA] hover:bg-[#8B5CF6]/25 transition shrink-0" title="Plans">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Dashboard Header -->
+      <header class="sticky top-0 z-30 h-16 border-b border-white/10 bg-[#080B14]/85 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="index.html" class="lg:hidden flex items-center gap-2 shrink-0">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6366F1] flex items-center justify-center shrink-0"><i data-lucide="link-2" class="w-4 h-4 text-white"></i></div>
+            <span class="font-heading font-extrabold text-sm whitespace-nowrap">Be Easy Bio</span>
+          </a>
+          <div class="hidden lg:block min-w-0">
+            <p id="headerSectionTitle" class="font-heading font-bold text-base text-white truncate">Overview</p>
+            <p id="headerWelcomeSub" class="text-xs text-[#94A3B8] truncate">Welcome back, Creator</p>
           </div>
         </div>
-        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer bg-white/5 px-3 py-2 rounded-xl border border-white/10">
-          <input id="inpVerified" type="checkbox" class="accent-indigo-500 w-4 h-4" /> Verified Badge
-        </label>
-      </div>
-      <div class="grid sm:grid-cols-2 gap-3">
-        <div><label class="text-xs text-slate-400 block mb-1">Display Name</label><input id="inpName" type="text" style="font-size:16px;" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" /></div>
-        <div><label class="text-xs text-slate-400 block mb-1">Username</label><input id="inpHandle" type="text" style="font-size:16px;" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" /></div>
-      </div>
-      <div><label class="text-xs text-slate-400 block mb-1">Short Bio</label><textarea id="inpBio" rows="2" style="font-size:16px;" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500"></textarea></div>
-    </div>
 
-    <div class="p-5 sm:p-6 rounded-2xl glass-panel space-y-3">
-      <h2 class="font-bold text-base">Choose Theme &amp; Effects</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        <button data-theme="cyber" type="button" class="theme-opt p-3 rounded-xl border text-left"><div class="h-8 rounded-lg bg-gradient-to-r from-violet-700 via-cyan-600 to-fuchsia-600 mb-2"></div><span class="text-xs font-semibold block">Cyber Auto</span></button>
-        <button data-theme="dark" type="button" class="theme-opt p-3 rounded-xl border text-left"><div class="h-8 rounded-lg bg-gradient-to-br from-slate-800 to-black border border-white/10 mb-2"></div><span class="text-xs font-semibold block">Minimal Dark</span></button>
-        <button data-theme="aurora" type="button" class="theme-opt p-3 rounded-xl border text-left"><div class="h-8 rounded-lg bg-gradient-to-br from-indigo-700 via-teal-700 to-violet-800 mb-2"></div><span class="text-xs font-semibold block">Soft Aurora</span></button>
-        <button data-theme="light" type="button" class="theme-opt p-3 rounded-xl border text-left"><div class="h-8 rounded-lg bg-gradient-to-br from-white to-slate-200 border border-slate-300 mb-2"></div><span class="text-xs font-semibold block">Pure Light</span></button>
-        <button data-theme="sand" type="button" class="theme-opt p-3 rounded-xl border text-left"><div class="h-8 rounded-lg bg-gradient-to-br from-amber-50 to-stone-200 border border-stone-300 mb-2"></div><span class="text-xs font-semibold block">Warm Sand</span></button>
-      </div>
-    </div>
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a id="headerPublicProfileBtn" href="bio.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-semibold transition whitespace-nowrap">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">View Public Profile</span>
+            <span class="sm:hidden">Live Bio</span>
+          </a>
 
-    <div class="p-5 sm:p-6 rounded-2xl glass-panel space-y-4">
-      <h2 class="font-bold text-base">Manage Links (Star = Featured Glow)</h2>
-      <form id="addLinkForm" class="grid sm:grid-cols-12 gap-2.5">
-        <input id="newTitle" type="text" placeholder="Link title" style="font-size:16px;" class="sm:col-span-4 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" required />
-        <input id="newUrl" type="text" placeholder="URL (https://...)" style="font-size:16px;" class="sm:col-span-4 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" required />
-        <select id="newIcon" style="font-size:16px;" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none">
-          <option value="link">Link</option><option value="sparkles">Sparkles</option><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="shopping-bag">Shop</option><option value="briefcase">Brand</option>
-        </select>
-        <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold">+ Add</button>
-      </form>
-      <div id="editorLinksList" class="space-y-2.5"></div>
-    </div>
+          <button id="notifBtn" type="button" title="Notifications" class="p-2 rounded-xl bg-[#111827] border border-white/10 text-[#94A3B8] hover:text-white transition relative">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+          </button>
 
-    <div class="p-5 sm:p-6 rounded-2xl glass-panel space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="font-bold text-base">Digital Mini-Shop</h2>
-        <span class="text-[10px] font-mono px-2 py-1 rounded bg-emerald-500/15 text-emerald-400">USD + INR</span>
-      </div>
-      <form id="addProductForm" class="grid sm:grid-cols-12 gap-2.5">
-        <input id="prodTitle" type="text" placeholder="Product Name" style="font-size:16px;" class="sm:col-span-6 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" required />
-        <input id="prodDesc" type="text" placeholder="Short detail" style="font-size:16px;" class="sm:col-span-6 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" />
-        <input id="prodUsd" type="number" min="1" placeholder="USD $" style="font-size:16px;" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" required />
-        <input id="prodInr" type="number" min="1" placeholder="INR ₹" style="font-size:16px;" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" required />
-        <input id="prodLink" type="text" placeholder="Payment Link" style="font-size:16px;" class="sm:col-span-4 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" required />
-        <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black text-sm font-extrabold">+ Add</button>
-      </form>
-      <div id="editorProductsList" class="space-y-2.5"></div>
-    </div>
-
-    <div class="p-5 sm:p-6 rounded-2xl glass-panel space-y-3">
-      <h2 class="font-bold text-base">Social Icons</h2>
-      <div class="grid sm:grid-cols-2 gap-3">
-        <input id="inpInsta" type="text" placeholder="Instagram URL" style="font-size:16px;" class="px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" />
-        <input id="inpYt" type="text" placeholder="YouTube URL" style="font-size:16px;" class="px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" />
-        <input id="inpWa" type="text" placeholder="WhatsApp Link (https://wa.me/...)" style="font-size:16px;" class="px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" />
-        <input id="inpEmail" type="email" placeholder="Contact Email" style="font-size:16px;" class="px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 focus:outline-none focus:border-indigo-500" />
-      </div>
-    </div>
-  </main>
-
-  <div id="setupUsernameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06080f]/95 backdrop-blur-xl p-4">
-    <div class="w-full max-w-md rounded-2xl glass-panel border border-white/15 p-6 sm:p-8 space-y-5 shadow-2xl">
-      <div class="text-center space-y-1.5">
-        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center mx-auto mb-2">
-          <i data-lucide="sparkles" class="w-6 h-6 text-indigo-400"></i>
+          <!-- Account Menu -->
+          <div class="relative">
+            <button id="accountMenuBtn" type="button" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-[#111827] border border-white/10 hover:border-white/20 transition">
+              <div id="headerAvatar" class="w-7 h-7 rounded-lg bg-[#8B5CF6] flex items-center justify-center text-xs font-bold overflow-hidden shrink-0"></div>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#94A3B8] hidden sm:block"></i>
+            </button>
+            <div id="accountDropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-[#111827] border border-white/10 shadow-2xl p-2 z-50">
+              <div class="px-3 py-2 border-b border-white/10 mb-1">
+                <p id="dropdownName" class="text-sm font-semibold text-white truncate">Creator</p>
+                <p id="dropdownEmail" class="text-xs text-[#94A3B8] truncate"></p>
+              </div>
+              <button type="button" data-section="profile" class="dropdown-nav w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[#CBD5E1] hover:bg-white/5 hover:text-white">
+                <i data-lucide="user" class="w-3.5 h-3.5"></i> My Profile
+              </button>
+              <button type="button" data-section="settings" class="dropdown-nav w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-[#CBD5E1] hover:bg-white/5 hover:text-white">
+                <i data-lucide="settings" class="w-3.5 h-3.5"></i> Settings
+              </button>
+              <button id="logoutBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-red-400 hover:bg-red-500/10 mt-1">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
+              </button>
+            </div>
+          </div>
         </div>
-        <h2 class="text-2xl font-extrabold tracking-tight">Claim Your Username</h2>
-        <p class="text-xs sm:text-sm text-slate-400">Pick your link to unlock your Be Easy Bio dashboard.</p>
+      </header>
+
+      <!-- Workspace Sections -->
+      <main class="dashboard-main-pad flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- 1. OVERVIEW -->
+        <section id="sec-overview" class="dash-section space-y-6 anim-fade-up">
+          <div class="saas-card rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#10B981]/10 border border-[#10B981]/25 text-[#10B981] text-[11px] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                Live &amp; Synced
+              </div>
+              <h1 id="overviewWelcomeTitle" class="font-heading text-2xl sm:text-3xl font-extrabold text-white">Welcome back, Creator</h1>
+              <p class="text-sm text-[#94A3B8]">Share your Be Easy Bio link across Instagram, TikTok, and YouTube to turn profile visits into clicks.</p>
+              <div class="pt-2 flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs font-mono text-[#CBD5E1] max-w-full">
+                  <i data-lucide="globe" class="w-3.5 h-3.5 text-[#8B5CF6] shrink-0"></i>
+                  <span id="overviewPublicUrlText" class="truncate">beeasy.bio/creator</span>
+                </div>
+                <button id="copyUrlTopBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Profile Link
+                </button>
+                <a id="overviewOpenLiveBtn" href="bio.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Open Live Profile
+                </a>
+              </div>
+            </div>
+
+            <!-- QR Card -->
+            <div class="shrink-0 w-full md:w-44 rounded-2xl bg-[#080B14] border border-white/10 p-4 flex flex-col items-center text-center gap-2">
+              <div class="w-24 h-24 rounded-xl bg-white p-1.5 flex items-center justify-center overflow-hidden">
+                <img id="overviewQrImg" alt="Profile QR Code" class="w-full h-full object-contain" />
+              </div>
+              <span class="text-[11px] font-semibold text-white">Scan Bio QR</span>
+              <span class="text-[10px] text-[#94A3B8]">Instant mobile link</span>
+            </div>
+          </div>
+
+          <!-- Profile Completion -->
+          <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="font-heading text-base font-bold text-white">Profile Completion</h2>
+                <p id="completionHint" class="text-xs text-[#94A3B8] mt-0.5">Complete your profile to make a stronger first impression.</p>
+              </div>
+              <span id="completionPercent" class="font-heading text-lg font-extrabold text-[#10B981]">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+              <div id="completionBar" class="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#10B981] transition-all duration-300" style="width:0%"></div>
+            </div>
+            <div id="completionChecklist" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <!-- Real Stats Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="saas-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#94A3B8]">Profile Views</span>
+                <div class="w-8 h-8 rounded-lg bg-[#8B5CF6]/15 text-[#A78BFA] flex items-center justify-center">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="statViews" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
+              <p id="statViewsSub" class="text-xs text-[#94A3B8] mt-1">Share your link to start tracking views</p>
+            </div>
+
+            <div class="saas-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#94A3B8]">Total Link Clicks</span>
+                <div class="w-8 h-8 rounded-lg bg-[#10B981]/15 text-[#10B981] flex items-center justify-center">
+                  <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="statClicks" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
+              <p id="statClicksSub" class="text-xs text-[#94A3B8] mt-1">Clicks across all active links</p>
+            </div>
+
+            <div class="saas-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-[#94A3B8]">Active Links</span>
+                <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                  <i data-lucide="link-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="statActiveLinks" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
+              <p id="statLinksSub" class="text-xs text-[#94A3B8] mt-1">Visible on your public profile</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MY LINKS -->
+        <section id="sec-links" class="dash-section hidden space-y-6 anim-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-2xl font-extrabold text-white">My Links</h2>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Add, edit, feature, and drag to reorder links on your public bio.</p>
+            </div>
+            <button id="openAddLinkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add New Link
+            </button>
+          </div>
+
+          <!-- Add / Edit Link Form Card -->
+          <div id="linkFormCard" class="hidden saas-card rounded-2xl p-5 sm:p-6 border-[#8B5CF6]/40">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="linkFormTitle" class="font-heading text-base font-bold text-white">Add New Link</h3>
+              <button id="cancelLinkFormBtn" type="button" class="text-xs text-[#94A3B8] hover:text-white">Cancel</button>
+            </div>
+            <form id="addLinkForm" class="space-y-4">
+              <input id="editLinkId" type="hidden" value="" />
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="newTitle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Link Title</label>
+                  <input id="newTitle" type="text" required placeholder="e.g. Watch my latest YouTube video" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="newUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Destination URL</label>
+                  <input id="newUrl" type="text" required placeholder="https://youtube.com/..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4 items-end">
+                <div>
+                  <label for="newIcon" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Icon</label>
+                  <select id="newIcon" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    <option value="link">Link</option>
+                    <option value="sparkles">Featured / Sparkles</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="music">TikTok / Audio</option>
+                    <option value="shopping-bag">Shop / Store</option>
+                    <option value="book-open">Course / Guide</option>
+                    <option value="briefcase">Work With Me</option>
+                    <option value="mail">Newsletter / Email</option>
+                    <option value="globe">Website</option>
+                  </select>
+                </div>
+                <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#080B14] border border-white/10 cursor-pointer">
+                  <input id="newFeatured" type="checkbox" class="accent-[#8B5CF6] w-4 h-4" />
+                  <span class="text-xs font-medium text-white">Mark as Featured Link</span>
+                </label>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <button id="saveLinkSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold transition">Save Link</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Draggable Links List -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-[#94A3B8] px-1">
+              <span>Drag handle to reorder links</span>
+              <span id="linksCountLabel">0 links</span>
+            </div>
+            <div id="editorLinksList" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- 3. MY PROFILE -->
+        <section id="sec-profile" class="dash-section hidden space-y-6 anim-fade-up">
+          <div>
+            <h2 class="font-heading text-2xl font-extrabold text-white">My Profile</h2>
+            <p class="text-sm text-[#94A3B8] mt-0.5">Customize how visitors see you on your public Be Easy Bio page.</p>
+          </div>
+
+          <form id="profileForm" class="space-y-6">
+            <!-- Avatar & Identity -->
+            <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                <div class="flex items-center gap-4">
+                  <div id="editorAvatarPreview" class="w-16 h-16 rounded-2xl bg-[#8B5CF6] flex items-center justify-center overflow-hidden border border-white/15 shrink-0"></div>
+                  <div>
+                    <p class="text-sm font-semibold text-white">Profile Photo</p>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">JPG or PNG, square image recommended</p>
+                    <label class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer transition">
+                      <i data-lucide="upload" class="w-3.5 h-3.5 text-[#A78BFA]"></i> Upload Photo
+                      <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+                <div class="rounded-xl bg-[#080B14] border border-white/10 px-3.5 py-2.5 text-xs">
+                  <span class="text-[#94A3B8] block mb-0.5">Public Profile URL</span>
+                  <span id="profilePublicUrlDisplay" class="font-mono text-[#A78BFA] break-all">beeasy.bio/creator</span>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inpName" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Display Name</label>
+                  <input id="inpName" type="text" required placeholder="Your Name" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="inpHandle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Username</label>
+                  <div class="flex items-center saas-input rounded-xl px-3.5">
+                    <span class="text-xs font-mono text-[#94A3B8] whitespace-nowrap">beeasy.bio/</span>
+                    <input id="inpHandle" type="text" required class="flex-1 bg-transparent py-2.5 pl-1 text-sm text-white focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label for="inpBio" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Short Biography</label>
+                <textarea id="inpBio" rows="3" maxlength="180" placeholder="Creator, designer, or affiliate marketer — tell visitors what you do." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-none"></textarea>
+              </div>
+            </div>
+
+            <!-- Social Media Links -->
+            <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div>
+                <h3 class="font-heading text-base font-bold text-white">Social Media Links</h3>
+                <p class="text-xs text-[#94A3B8] mt-0.5">These appear as clean clickable icons on your public profile.</p>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inpInsta" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Instagram URL</label>
+                  <input id="inpInsta" type="text" placeholder="https://instagram.com/username" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="inpYt" class="block text-xs font-medium text-[#94A3B8] mb-1.5">YouTube URL</label>
+                  <input id="inpYt" type="text" placeholder="https://youtube.com/@channel" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="inpTiktok" class="block text-xs font-medium text-[#94A3B8] mb-1.5">TikTok URL</label>
+                  <input id="inpTiktok" type="text" placeholder="https://tiktok.com/@username" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="inpWa" class="block text-xs font-medium text-[#94A3B8] mb-1.5">WhatsApp Link</label>
+                  <input id="inpWa" type="text" placeholder="https://wa.me/91..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="inpEmail" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Public Contact Email</label>
+                  <input id="inpEmail" type="email" placeholder="hello@yourdomain.com" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3">
+              <button id="saveProfileBtn" type="submit" class="px-6 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold transition inline-flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4"></i> Save Profile Changes
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 4. APPEARANCE -->
+        <section id="sec-appearance" class="dash-section hidden space-y-6 anim-fade-up">
+          <div>
+            <h2 class="font-heading text-2xl font-extrabold text-white">Appearance</h2>
+            <p class="text-sm text-[#94A3B8] mt-0.5">Choose your theme, accent color, button shape, and typography.</p>
+          </div>
+
+          <!-- 5 Themes -->
+          <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h3 class="font-heading text-base font-bold text-white">Themes</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              <button data-theme="cyber" type="button" class="theme-opt p-3 rounded-2xl border text-left transition">
+                <div class="h-16 rounded-xl bg-gradient-to-br from-[#8B5CF6] via-[#080B14] to-[#10B981] mb-2.5 border border-white/10"></div>
+                <span class="text-xs font-semibold block text-white">Cyber Auto</span>
+                <span class="text-[10px] text-[#94A3B8]">Dark ambient</span>
+              </button>
+              <button data-theme="dark" type="button" class="theme-opt p-3 rounded-2xl border text-left transition">
+                <div class="h-16 rounded-xl bg-gradient-to-b from-[#111827] to-[#05070C] mb-2.5 border border-white/10"></div>
+                <span class="text-xs font-semibold block text-white">Minimal Dark</span>
+                <span class="text-[10px] text-[#94A3B8]">Sleek obsidian</span>
+              </button>
+              <button data-theme="aurora" type="button" class="theme-opt p-3 rounded-2xl border text-left transition">
+                <div class="h-16 rounded-xl bg-gradient-to-br from-indigo-600 via-slate-900 to-teal-500 mb-2.5 border border-white/10"></div>
+                <span class="text-xs font-semibold block text-white">Soft Aurora</span>
+                <span class="text-[10px] text-[#94A3B8]">Frosted glass</span>
+              </button>
+              <button data-theme="light" type="button" class="theme-opt p-3 rounded-2xl border text-left transition">
+                <div class="h-16 rounded-xl bg-gradient-to-b from-white to-slate-100 mb-2.5 border border-slate-300"></div>
+                <span class="text-xs font-semibold block text-white">Pure Light</span>
+                <span class="text-[10px] text-[#94A3B8]">Clean studio</span>
+              </button>
+              <button data-theme="sand" type="button" class="theme-opt p-3 rounded-2xl border text-left transition">
+                <div class="h-16 rounded-xl bg-gradient-to-b from-[#FAF6F0] to-[#EAE0D0] mb-2.5 border border-stone-300"></div>
+                <span class="text-xs font-semibold block text-white">Warm Sand</span>
+                <span class="text-[10px] text-[#94A3B8]">Editorial tone</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Accent, Button Style, Font Style -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <h3 class="font-heading text-sm font-bold text-white">Accent Color</h3>
+              <div class="flex flex-wrap gap-2.5">
+                <button type="button" data-accent="#8B5CF6" class="accent-opt w-8 h-8 rounded-full bg-[#8B5CF6] border-2 border-transparent transition" title="Violet"></button>
+                <button type="button" data-accent="#10B981" class="accent-opt w-8 h-8 rounded-full bg-[#10B981] border-2 border-transparent transition" title="Emerald"></button>
+                <button type="button" data-accent="#3B82F6" class="accent-opt w-8 h-8 rounded-full bg-[#3B82F6] border-2 border-transparent transition" title="Blue"></button>
+                <button type="button" data-accent="#EC4899" class="accent-opt w-8 h-8 rounded-full bg-[#EC4899] border-2 border-transparent transition" title="Pink"></button>
+                <button type="button" data-accent="#F59E0B" class="accent-opt w-8 h-8 rounded-full bg-[#F59E0B] border-2 border-transparent transition" title="Amber"></button>
+              </div>
+            </div>
+
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <h3 class="font-heading text-sm font-bold text-white">Button Style</h3>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-btn-style="rounded" class="btn-style-opt py-2 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Rounded</button>
+                <button type="button" data-btn-style="pill" class="btn-style-opt py-2 rounded-full border border-white/10 text-xs font-semibold text-[#94A3B8]">Pill</button>
+                <button type="button" data-btn-style="sharp" class="btn-style-opt py-2 rounded-md border border-white/10 text-xs font-semibold text-[#94A3B8]">Sharp</button>
+              </div>
+            </div>
+
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <h3 class="font-heading text-sm font-bold text-white">Font Style</h3>
+              <select id="appearanceFontSelect" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-medium">
+                <option value="manrope">Manrope (Modern SaaS)</option>
+                <option value="inter">Inter (Clean Minimal)</option>
+                <option value="jakarta">Plus Jakarta Sans</option>
+                <option value="grotesk">Space Grotesk</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" data-section="preview" class="jump-section-btn px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white inline-flex items-center gap-2 transition">
+              <i data-lucide="smartphone" class="w-4 h-4 text-[#A78BFA]"></i> Open Live Mobile Preview →
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. PREVIEW -->
+        <section id="sec-preview" class="dash-section hidden space-y-6 anim-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-2xl font-extrabold text-white">Live Mobile Preview</h2>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Exact preview of how followers see your bio inside Instagram &amp; TikTok.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="previewCopyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white inline-flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+              </button>
+              <a id="previewOpenLiveBtn" href="bio.html" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Real Public Profile
+              </a>
+            </div>
+          </div>
+
+          <div class="flex justify-center py-2">
+            <div class="w-full max-w-[370px] rounded-[2.75rem] p-3 bg-[#111827] border border-white/15 shadow-2xl">
+              <div class="w-24 h-1.5 rounded-full bg-white/15 mx-auto mb-2.5"></div>
+              <div id="livePhonePreview" class="bio-surface rounded-[2.1rem] p-5 min-h-[580px] max-h-[74vh] overflow-y-auto custom-scroll flex flex-col justify-between"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. SETTINGS -->
+        <section id="sec-settings" class="dash-section hidden space-y-6 anim-fade-up">
+          <div>
+            <h2 class="font-heading text-2xl font-extrabold text-white">Settings</h2>
+            <p class="text-sm text-[#94A3B8] mt-0.5">Manage your account details, plan status, and preferences.</p>
+          </div>
+
+          <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h3 class="font-heading text-base font-bold text-white">Account Information</h3>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+              <div class="p-4 rounded-xl bg-[#080B14] border border-white/10">
+                <span class="text-xs text-[#94A3B8] block">Username</span>
+                <span id="settingsHandle" class="font-mono font-semibold text-white mt-1 block">@creator</span>
+              </div>
+              <div class="p-4 rounded-xl bg-[#080B14] border border-white/10">
+                <span class="text-xs text-[#94A3B8] block">Account Email</span>
+                <span id="settingsEmail" class="font-medium text-white mt-1 block truncate">—</span>
+              </div>
+              <div class="p-4 rounded-xl bg-[#080B14] border border-white/10">
+                <span class="text-xs text-[#94A3B8] block">Current Plan</span>
+                <div class="flex items-center justify-between mt-1">
+                  <span id="settingsPlan" class="font-semibold text-[#10B981]">Free Plan</span>
+                  <a href="pricing.html" class="text-xs text-[#A78BFA] hover:underline">View Plans</a>
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-[#080B14] border border-white/10 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs text-[#94A3B8] block">Verified Badge</span>
+                  <span id="settingsVerifiedStatus" class="text-xs font-medium text-white mt-0.5 block">Standard Account</span>
+                </div>
+                <input id="inpVerified" type="checkbox" class="accent-[#8B5CF6] w-4 h-4 cursor-pointer" title="Toggle verified badge" />
+              </div>
+            </div>
+          </div>
+
+          <div class="saas-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-heading text-base font-bold text-white">Session</h3>
+              <p class="text-xs text-[#94A3B8] mt-0.5">Sign out of your Be Easy Bio dashboard on this device.</p>
+            </div>
+            <button id="settingsLogoutBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-semibold inline-flex items-center justify-center gap-2 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button type="button" data-section="overview" class="mobile-nav-btn active">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Home</span>
+    </button>
+    <button type="button" data-section="links" class="mobile-nav-btn">
+      <i data-lucide="link" class="w-4 h-4"></i><span>Links</span>
+    </button>
+    <button type="button" data-section="profile" class="mobile-nav-btn">
+      <i data-lucide="user-circle" class="w-4 h-4"></i><span>Profile</span>
+    </button>
+    <button type="button" data-section="appearance" class="mobile-nav-btn">
+      <i data-lucide="palette" class="w-4 h-4"></i><span>Theme</span>
+    </button>
+    <button type="button" data-section="preview" class="mobile-nav-btn">
+      <i data-lucide="smartphone" class="w-4 h-4"></i><span>Preview</span>
+    </button>
+    <button type="button" data-section="settings" class="mobile-nav-btn">
+      <i data-lucide="settings" class="w-4 h-4"></i><span>More</span>
+    </button>
+  </nav>
+
+  <!-- Claim Username Onboarding Modal -->
+  <div id="setupUsernameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#080B14]/95 backdrop-blur-xl p-4">
+    <div class="w-full max-w-md rounded-2xl saas-card p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 flex items-center justify-center mx-auto mb-2">
+          <i data-lucide="sparkles" class="w-6 h-6 text-[#A78BFA]"></i>
+        </div>
+        <h2 class="font-heading text-2xl font-extrabold text-white">Claim Your Username</h2>
+        <p class="text-xs sm:text-sm text-[#94A3B8]">Pick your link to unlock your Be Easy Bio dashboard.</p>
       </div>
       <form id="setupUsernameForm" class="space-y-4">
         <div>
-          <label class="text-xs text-slate-400 block mb-1.5">Your Bio Link</label>
-          <div class="flex items-center rounded-xl bg-black/40 border border-white/15 focus-within:border-indigo-500 px-3.5">
-            <span class="text-xs sm:text-sm text-slate-400 font-mono whitespace-nowrap">beeasy.bio/</span>
-            <input id="setupHandleInput" type="text" required placeholder="yourname" style="font-size:16px;" class="flex-1 bg-transparent py-3 pl-1 text-white focus:outline-none" />
+          <label class="text-xs text-[#94A3B8] block mb-1.5">Your Bio Link</label>
+          <div class="flex items-center saas-input rounded-xl px-3.5">
+            <span class="text-xs sm:text-sm text-[#94A3B8] font-mono whitespace-nowrap">beeasy.bio/</span>
+            <input id="setupHandleInput" type="text" required placeholder="yourname" class="flex-1 bg-transparent py-3 pl-1 text-white focus:outline-none" />
           </div>
           <p id="setupUsernameError" class="text-xs text-red-400 mt-2 hidden"></p>
         </div>
-        <button id="setupUsernameBtn" type="submit" class="w-full py-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm transition-colors">
+        <button id="setupUsernameBtn" type="submit" class="w-full py-3 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-semibold text-sm transition">
           Open My Dashboard →
         </button>
       </form>
     </div>
   </div>
 
-  <div id="audiencePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
-    <div class="w-full max-w-[350px] space-y-3">
-      <div class="flex items-center justify-between text-xs px-1">
-        <span class="font-mono text-slate-300">AUDIENCE VIEW</span>
-        <button id="closePreviewModalBtn" type="button" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold">Close ✕</button>
-      </div>
-      <div class="rounded-[2.5rem] p-2.5 bg-white/10 border border-white/20 shadow-2xl">
-        <div id="modalPhoneScreen" class="rounded-[2rem] p-5 min-h-[520px] max-h-[75vh] overflow-y-auto custom-scroll flex flex-col justify-between"></div>
-      </div>
-    </div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F8FAFC] text-[#080B14] text-xs font-bold shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#10B981]"></i>
+    <span id="toastMsg">Saved!</span>
   </div>
 
-  <nav class="be-bottom-bar">
-    <a href="index.html" class="be-bottom-item"><i data-lucide="home" class="w-4 h-4"></i><span>Home</span></a>
-    <a href="editor.html" class="be-bottom-item active"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Editor</span></a>
-    <a href="pricing.html" class="be-bottom-item"><i data-lucide="crown" class="w-4 h-4 text-amber-400"></i><span>Pro</span></a>
-    <button id="logoutBtnMobile" type="button" class="be-bottom-item"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
-  </nav>
-
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow-2xl">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i><span id="toastMsg">Done!</span>
-  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
