@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Be Easy Bio — Sign In</title>
-  <meta name="description" content="Sign in with Google or Email to claim your Be Easy Bio link and open your creator dashboard." />
+  <title>Login to Beeasy.bio</title>
+  <meta name="description" content="Sign in with Google or Email to claim your Beeasy.bio link and open your creator dashboard." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="style.css?v=6" />
 </head>
@@ -14,7 +14,6 @@
     <div class="absolute -bottom-28 -right-24 w-72 h-72 rounded-full bg-[#38BDF8]/20 blur-3xl"></div>
   </div>
 
-  <!-- Auto-login spinner overlay -->
   <div id="authCheckOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#050712]/90">
     <div class="flex flex-col items-center gap-3">
       <div class="w-9 h-9 rounded-full border-2 border-[#8B5CF6] border-t-transparent animate-spin"></div>
@@ -24,7 +23,6 @@
 
   <main class="relative z-10 w-full max-w-md my-6">
     <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/15 space-y-5">
-      <!-- Brand Header -->
       <div class="flex flex-col items-center text-center space-y-2.5">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#38BDF8] flex items-center justify-center shadow-lg shadow-violet-500/25">
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
@@ -33,20 +31,18 @@
           </svg>
         </div>
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-violet-200 border border-white/15">
-          Be Easy Bio
+          Beeasy.bio
         </span>
         <h1 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-          Your Link-in-Bio, Upgraded
+          Login to Beeasy.bio
         </h1>
         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
           Sign in once. Claim your username and launch your creator page in seconds.
         </p>
       </div>
 
-      <!-- Status / Error Message -->
       <div id="authStatusMsg" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium border"></div>
 
-      <!-- Google Sign-In Button -->
       <button id="googleLoginBtn" type="button"
         style="background:#FFFFFF !important; color:#080B14 !important;"
         class="w-full py-3.5 px-5 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-3 shadow-xl active:scale-[0.98] transition cursor-pointer">
@@ -59,20 +55,17 @@
         <span style="color:#080B14 !important; font-weight:700;">Continue with Google</span>
       </button>
 
-      <!-- Divider -->
       <div class="flex items-center gap-3">
         <div class="flex-1 h-px bg-white/15"></div>
         <span class="text-[11px] uppercase tracking-wider text-slate-400">or with email</span>
         <div class="flex-1 h-px bg-white/15"></div>
       </div>
 
-      <!-- Sign In / Sign Up Tabs -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/5 border border-white/10">
         <button type="button" id="tabSignIn" class="py-2 rounded-lg text-xs font-bold bg-[#8B5CF6] text-white transition">Sign In</button>
         <button type="button" id="tabSignUp" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Create Account</button>
       </div>
 
-      <!-- Email + Password Form -->
       <form id="emailAuthForm" class="space-y-3.5">
         <div>
           <label for="authEmail" class="block text-xs text-slate-300 mb-1">Email</label>
@@ -121,7 +114,6 @@
         );
       }
 
-      // 1. Auto-open dashboard if already logged in (unless ?home=1)
       const stayHome = new URLSearchParams(window.location.search).get('home') === '1';
       if (!stayHome) {
         sb.auth.getSession().then(function (res) {
@@ -134,7 +126,6 @@
         });
       }
 
-      // 2. Fast Glass Shatter Effect
       function quickGlassShatter() {
         return new Promise(function (resolve) {
           const ov = document.createElement('div');
@@ -167,7 +158,6 @@
         });
       }
 
-      // 3. Google Login Button
       const googleBtn = document.getElementById('googleLoginBtn');
       googleBtn.addEventListener('click', async function () {
         googleBtn.disabled = true;
@@ -190,7 +180,6 @@
         }
       });
 
-      // 4. Sign In / Sign Up Mode Toggle
       let mode = 'signin';
       const tabSignIn = document.getElementById('tabSignIn');
       const tabSignUp = document.getElementById('tabSignUp');
@@ -212,7 +201,6 @@
       tabSignIn.addEventListener('click', function () { setMode('signin'); });
       tabSignUp.addEventListener('click', function () { setMode('signup'); });
 
-      // 5. Email + Password Submit
       document.getElementById('emailAuthForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         const email = document.getElementById('authEmail').value.trim();
