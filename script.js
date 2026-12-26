@@ -120,6 +120,7 @@ function playGlassShatterAnimation(options) {
 let currentUser = null;
 let currentProfile = null;
 let currentLinks = [];
+let currentProducts = [];
 let draggedLinkId = null;
 
 function showToast(msg) {
@@ -159,6 +160,10 @@ function normalizeUrl(raw) {
   let u = String(raw || '').trim();
   if (!u) return '';
   if (u.startsWith('mailto:') || u.startsWith('tel:')) return u;
+  const urlMatch = u.match(/https?:\/\/[^\s<>"']+|[a-z0-9-]+\.[a-z]{2,}(?:\/[^\s<>"']*)?/i);
+  if (urlMatch && urlMatch[0]) {
+    u = urlMatch[0].replace(/[),.;]+$/, '');
+  }
   return /^https?:\/\//i.test(u) ? u : 'https://' + u;
 }
 
@@ -203,6 +208,11 @@ function getStyleConfig(profile) {
 
 function getLinkImagesMap(profile) {
   const m = getSocialsObj(profile)._linkImages;
+  return m && typeof m === 'object' ? m : {};
+}
+
+function getProductImagesMap(profile) {
+  const m = getSocialsObj(profile)._productImages;
   return m && typeof m === 'object' ? m : {};
 }
 
@@ -289,7 +299,7 @@ function getSiteBrand(rawUrl) {
     'instagram.com': 'Instagram', 'tiktok.com': 'TikTok', 'spotify.com': 'Spotify',
     'open.spotify.com': 'Spotify', 'twitter.com': 'X', 'x.com': 'X',
     'linkedin.com': 'LinkedIn', 'wa.me': 'WhatsApp', 'whatsapp.com': 'WhatsApp',
-    'amazon.in': 'Amazon', 'amazon.com': 'Amazon', 'amzn.to': 'Amazon',
+    'amazon.in': 'Amazon', 'amazon.com': 'Amazon', 'amzn.to': 'Amazon', 'amzn.in': 'Amazon', 'amzn.eu': 'Amazon',
     'flipkart.com': 'Flipkart', 'gumroad.com': 'Gumroad', 'github.com': 'GitHub',
     'notion.so': 'Notion', 'substack.com': 'Substack', 'medium.com': 'Medium',
     't.me': 'Telegram', 'pinterest.com': 'Pinterest', 'pin.it': 'Pinterest', 'behance.net': 'Behance'
@@ -326,7 +336,7 @@ function detectPlatformMeta(rawUrl) {
   } else if (host.includes('tiktok.com') || host.includes('spotify.com') || host.includes('soundcloud.com')) {
     icon = 'music';
     suggestedTitle = host.includes('tiktok') ? 'Follow on TikTok' : 'Listen on ' + brand.name;
-  } else if (/amazon\.|flipkart\.|shopify\.|etsy\.|gumroad\./.test(host)) {
+  } else if (/amazon\.|amzn\.|flipkart\.|shopify\.|etsy\.|gumroad\./.test(host)) {
     icon = 'shopping-bag';
     suggestedTitle = 'Shop on ' + brand.name;
   } else if (/substack\.|beehiiv\.|notion\.|medium\./.test(host)) {
@@ -371,6 +381,561 @@ async function runSmartLinkAutoDetect(rawUrl) {
     if (ogImg && imgEl && !imgEl.value.trim()) imgEl.value = ogImg;
     showToast('Smart-detected ' + meta.platform + '!');
   } catch (e) {}
+}
+
+let smartProdSeq = 0;
+let lastProdAutoUrl = '';
+
+function setProdDetectStatus(msg, tone) {
+  const el = document.getElementById('prodDetectStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'text-[11px] mt-1.5 font-medium ' + (
+    tone === 'ok' ? 'text-emerald-400' :
+    tone === 'warn' ? 'text-amber-300' :
+    'text-sky-300'
+  );
+}
+
+function updateProdImagePreview(url) {
+  const wrap = document.getElementById('prodImgPreviewWrap');
+  const img = document.getElementById('prodImgPreviewEl');
+  if (!wrap || !img) return;
+  const clean = normalizeProductImageUrl(url);
+  if (clean) {
+    img.referrerPolicy = 'no-referrer';
+    img.src = clean;
+    wrap.classList.remove('hidden');
+  } else {
+    img.src = '';
+    wrap.classList.add('hidden');
+  }
+}
+
+function injectProductSmartUI() {
+  const urlEl = document.getElementById('prodUrl');
+  if (!urlEl || document.getElementById('prodAutoDetectBtn')) return;
+  const row = document.createElement('div');
+  row.className = 'flex items-center justify-between gap-2 mt-1.5';
+  row.innerHTML =
+    '<span id="prodDetectStatus" class="text-[11px] text-sky-300/80">Paste any product link to auto-fill (or Ctrl+V any copied photo!)</span>' +
+    '<button id="prodAutoDetectBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/30 text-sky-200 text-[11px] font-semibold whitespace-nowrap transition shrink-0">✨ Auto-Fill</button>';
+  urlEl.parentNode.appendChild(row);
+
+  const imgUrlEl = document.getElementById('prodImageUrl');
+  if (imgUrlEl && !document.getElementById('prodImgPreviewWrap')) {
+    const prev = document.createElement('div');
+    prev.id = 'prodImgPreviewWrap';
+    prev.className = 'hidden mt-2 flex items-center gap-2.5 p-2 rounded-xl bg-white/5 border border-white/10';
+    prev.innerHTML = '<img id="prodImgPreviewEl" src="" alt="Preview" referrerpolicy="no-referrer" class="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0" /><span class="text-[11px] text-emerald-300 font-medium">Product photo ready!</span>';
+    imgUrlEl.parentNode.appendChild(prev);
+  }
+
+  const btn = document.getElementById('prodAutoDetectBtn');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      const val = urlEl.value.trim();
+      if (!val) return showToast('Paste a product link first');
+      runSmartProductAutoDetect(val, true);
+    });
+  }
+}
+
+function extractTitleFromProductUrl(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    const segs = u.pathname.split('/').filter(Boolean);
+    const skip = new Set(['dp', 'gp', 'aw', 'product', 'products', 'p', 'item', 'items', 'buy', 'shop', 'l', 's', 'b', 'ref', 'itm', 'd']);
+    let best = '';
+    for (let i = 0; i < segs.length; i++) {
+      const s = decodeURIComponent(segs[i]).replace(/\.html?$/i, '');
+      const low = s.toLowerCase();
+      if (skip.has(low) || (/^[a-z0-9]{8,14}$/i.test(s) && !s.includes('-'))) continue;
+      if (s.includes('-') && s.length > best.length) best = s;
+    }
+    if (!best) return '';
+    return best
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, function (c) { return c.toUpperCase(); })
+      .trim()
+      .slice(0, 76);
+  } catch (e) {
+    return '';
+  }
+}
+
+function parsePriceFromText(text) {
+  const s = String(text || '');
+  const out = { inr: '', usd: '' };
+  const inrMatch = s.match(/(?:₹|Rs\.?|INR)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  if (inrMatch) {
+    const num = Math.round(parseFloat(inrMatch[1].replace(/,/g, '')));
+    if (!isNaN(num) && num > 0 && num < 10000000) out.inr = String(num);
+  }
+  const usdMatch = s.match(/(?:US\$|\$|USD)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  if (usdMatch) {
+    const num = parseFloat(usdMatch[1].replace(/,/g, ''));
+    if (!isNaN(num) && num > 0 && num < 100000) out.usd = String(num);
+  }
+  return out;
+}
+
+const BAD_PROD_TITLE_RE = /(server busy|robot check|are you a robot|sorry!?\s*something went wrong|something went wrong|access denied|just a moment|attention required|service unavailable|page not found|continue shopping|security check|verify you are human|captcha|too many requests|403 forbidden|404 not found|500 internal|502 bad gateway|503 service|please wait|checking your browser|enable javascript|blocked)/i;
+const BARE_PROD_SITE_RE = /^(amazon\.in|amazon\.com|amazon\.co\.uk|amazon\.eu|amazon\.de|amazon|amzn|flipkart\.com|flipkart|myntra|meesho|ajio|nykaa|gumroad|etsy|shopify|error|loading|home)$/i;
+
+function normalizeProductImageUrl(url) {
+  let u = String(url || '').trim();
+  if (!u) return '';
+  if (u.startsWith('//')) u = 'https:' + u;
+  u = u
+    .replace(/\{@width\}|%7B@width%7D/gi, '600')
+    .replace(/\{@height\}|%7B@height%7D/gi, '600')
+    .replace(/\{@quality\}|%7B@quality%7D/gi, '80')
+    .replace(/\/image\/(?:128|180|200|312)\/(?:128|180|200|312)\//i, '/image/600/600/');
+  return u;
+}
+
+function isValidProductImageUrl(url) {
+  const u = normalizeProductImageUrl(url);
+  if (!/^https?:\/\//i.test(u)) return false;
+  if (/\.svg(\?|$)/i.test(u)) return false;
+  if (/(sprite|icon|logo|favicon|badge|prime|rating|star|arrow|banner|pixel|1x1|blank|transparent|avatar|flag|captcha|sorry|dog|nav-logo|play-button|\/G\/01\/|\/G\/31\/|\/G\/02\/|grey-pixel|flipkart-logo|fk-p-linchpin|\/www\/linchpin|\/promos\/|flixcart\.com\/www\/)/i.test(u)) {
+    return false;
+  }
+  return true;
+}
+
+function cleanProductTitle(rawTitle) {
+  const cleaned = String(rawTitle || '')
+    .replace(/\s*[-|:•—]\s*(Amazon\.in|Amazon\.com|Amazon\.co\.uk|Amazon|Flipkart\.com|Flipkart|Myntra|Meesho|Ajio|Nykaa|Gumroad|Etsy|Shopify|Topmate|Cosmofeed|Buy Online.*|Online Shopping.*)$/gi, '')
+    .replace(/^Buy\s+/i, '')
+    .replace(/\s+Online at Best Price.*$/i, '')
+    .replace(/\s+at Amazon\.(in|com|co\.uk).*$/i, '')
+    .trim();
+  if (!cleaned || cleaned.length < 3 || BAD_PROD_TITLE_RE.test(cleaned) || BARE_PROD_SITE_RE.test(cleaned)) {
+    return '';
+  }
+  return cleaned.slice(0, 86);
+}
+
+function extractProductFromHtml(html) {
+  const res = { title: '', description: '', image: '', inr: '', usd: '' };
+  if (!html || typeof html !== 'string') return res;
+  try {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const getMeta = function (sel) {
+      const m = doc.querySelector(sel);
+      return m ? (m.getAttribute('content') || '').trim() : '';
+    };
+
+    const ldScripts = doc.querySelectorAll('script[type="application/ld+json"]');
+    ldScripts.forEach(function (sc) {
+      try {
+        const parsed = JSON.parse(sc.textContent || '');
+        const list = Array.isArray(parsed) ? parsed : (parsed['@graph'] ? parsed['@graph'] : [parsed]);
+        list.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          const t = String(item['@type'] || '').toLowerCase();
+          if (t.includes('product') || item.offers) {
+            if (!res.title && item.name) res.title = String(item.name);
+            if (!res.description && item.description) res.description = String(item.description);
+            if (!res.image && item.image) {
+              if (typeof item.image === 'string') res.image = item.image;
+              else if (Array.isArray(item.image) && item.image[0]) res.image = typeof item.image[0] === 'string' ? item.image[0] : (item.image[0].url || '');
+              else if (item.image.url) res.image = item.image.url;
+            }
+            const off = Array.isArray(item.offers) ? item.offers[0] : item.offers;
+            if (off && typeof off === 'object') {
+              const pVal = off.price || off.lowPrice;
+              const cur = String(off.priceCurrency || '').toUpperCase();
+              if (pVal != null && String(pVal).trim() !== '') {
+                const n = parseFloat(String(pVal).replace(/,/g, ''));
+                if (!isNaN(n) && n > 0) {
+                  if (cur === 'INR' && !res.inr) res.inr = String(Math.round(n));
+                  else if (cur === 'USD' && !res.usd) res.usd = String(n);
+                  else if (!cur && !res.inr) res.inr = String(Math.round(n));
+                }
+              }
+            }
+          }
+        });
+      } catch (e) {}
+    });
+
+    if (!res.title) res.title = getMeta('meta[property="og:title"]') || getMeta('meta[name="twitter:title"]') || (doc.title || '');
+    if (!res.description) res.description = getMeta('meta[property="og:description"]') || getMeta('meta[name="description"]');
+    if (!res.image) res.image = getMeta('meta[property="og:image"]') || getMeta('meta[name="twitter:image"]');
+
+    const metaPrice = getMeta('meta[property="product:price:amount"]') || getMeta('meta[property="og:price:amount"]');
+    const metaCur = (getMeta('meta[property="product:price:currency"]') || getMeta('meta[property="og:price:currency"]')).toUpperCase();
+    if (metaPrice) {
+      const n = parseFloat(metaPrice.replace(/,/g, ''));
+      if (!isNaN(n) && n > 0) {
+        if (metaCur === 'INR' && !res.inr) res.inr = String(Math.round(n));
+        else if (metaCur === 'USD' && !res.usd) res.usd = String(n);
+      }
+    }
+
+    if (!res.image) {
+      const amzImg = doc.querySelector('#landingImage, #imgBlkFront');
+      if (amzImg) res.image = amzImg.getAttribute('data-old-hires') || amzImg.getAttribute('src') || '';
+    }
+    if (!res.inr && !res.usd) {
+      const pEl = doc.querySelector('.a-price-whole, ._30jeq3, .Nx9bqj');
+      if (pEl) {
+        const n = parseInt((pEl.textContent || '').replace(/[^0-9]/g, ''), 10);
+        if (!isNaN(n) && n > 0) res.inr = String(n);
+      }
+    }
+  } catch (e) {}
+  return res;
+}
+
+function pickBestProductImageFromText(text) {
+  const s = String(text || '');
+  const urls = [];
+  const mdRe = /!\[[^\]]*\]\((https?:\/\/[^)\s"']+)\)/gi;
+  let m;
+  while ((m = mdRe.exec(s)) !== null) urls.push(m[1]);
+  const rawRe = /(https?:\/\/(?:m\.media-amazon\.com\/images\/I\/|images-[a-z]+\.ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com\/s\/files\/|public-files\.gumroad\.com\/|i\.etsystatic\.com\/)[^\s"'()<>]+\.(?:jpg|jpeg|png|webp)[^\s"'()<>]*)/gi;
+  while ((m = rawRe.exec(s)) !== null) urls.push(m[1]);
+
+  const priorityRe = /m\.media-amazon\.com\/images\/I\/|ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com|gumroad\.com|etsystatic\.com/i;
+  const cleanList = urls.filter(isValidProductImageUrl);
+  const prio = cleanList.find(function (u) { return priorityRe.test(u); });
+  return normalizeProductImageUrl(prio || cleanList[0] || '');
+}
+
+function parseJinaReaderText(text) {
+  const out = { title: '', description: '', image: '', inr: '', usd: '', finalUrl: '' };
+  if (!text || typeof text !== 'string') return out;
+  const tMatch = text.match(/^Title:\s*(.+)$/m);
+  if (tMatch && tMatch[1]) out.title = cleanProductTitle(tMatch[1].trim());
+  const uMatch = text.match(/^URL Source:\s*(https?:\/\/\S+)$/m);
+  if (uMatch && uMatch[1]) out.finalUrl = uMatch[1].trim();
+
+  const bodyIdx = text.indexOf('Markdown Content:');
+  const body = bodyIdx >= 0 ? text.slice(bodyIdx + 17) : text;
+  out.image = pickBestProductImageFromText(body);
+
+  const headSlice = body.slice(0, 4500);
+  const pr = parsePriceFromText((tMatch ? tMatch[1] : '') + ' ' + headSlice);
+  out.inr = pr.inr;
+  out.usd = pr.usd;
+
+  if (!out.title && out.finalUrl) {
+    out.title = extractTitleFromProductUrl(out.finalUrl);
+  }
+
+  const lines = body.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+    return l.length >= 24 && l.length <= 180 &&
+      !/^(?:!\[|\[|#|\*|http|Skip to|Sign in|Hello|Deliver|Returns|Cart|Search|Menu|Cookie|Privacy)/i.test(l);
+  });
+  if (lines[0] && !BAD_PROD_TITLE_RE.test(lines[0])) {
+    out.description = lines[0].replace(/\*\*|__|`/g, '').trim().slice(0, 118);
+  }
+  return out;
+}
+
+async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
+  const urlStr = normalizeUrl(rawUrl);
+  if (!urlStr || !/^https?:\/\//i.test(urlStr)) return;
+  const prodUrlInput = document.getElementById('prodUrl');
+  if (prodUrlInput && prodUrlInput.value.trim() !== urlStr) {
+    prodUrlInput.value = urlStr;
+  }
+  if (!forceOverwrite && urlStr === lastProdAutoUrl) return;
+  lastProdAutoUrl = urlStr;
+
+  const titleEl = document.getElementById('prodTitle');
+  const descEl = document.getElementById('prodDesc');
+  const inrEl = document.getElementById('prodPriceInr');
+  const usdEl = document.getElementById('prodPriceUsd');
+  const imgEl = document.getElementById('prodImageUrl');
+  if (!titleEl) return;
+
+  const mySeq = ++smartProdSeq;
+  const brand = getSiteBrand(urlStr);
+  const slugTitle = extractTitleFromProductUrl(urlStr);
+
+  if (titleEl.value && BAD_PROD_TITLE_RE.test(titleEl.value)) {
+    titleEl.value = '';
+  }
+  if (slugTitle && (forceOverwrite || !titleEl.value.trim())) {
+    titleEl.value = slugTitle;
+  }
+  setProdDetectStatus('Scanning ' + brand.name + ' link for title, photo & price...', 'info');
+  showToast('Scanning ' + brand.name + ' product...');
+
+  const merged = { title: '', description: '', image: '', inr: '', usd: '', finalUrl: urlStr };
+
+  const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+    ? LIVE_PUBLIC_ORIGIN
+    : window.location.origin;
+
+  function fetchAllClientSources(targetUrl) {
+    const pWorker = fetch(apiBase + '/api/scrape?url=' + encodeURIComponent(targetUrl))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.data) return null;
+        const d = j.data;
+        return {
+          title: cleanProductTitle(d.title || ''),
+          description: (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '',
+          image: isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '',
+          inr: d.inr || '',
+          usd: d.usd || '',
+          finalUrl: d.finalUrl || ''
+        };
+      })
+      .catch(function () { return null; });
+
+    const pDub = fetch('https://api.dub.co/metatags?url=' + encodeURIComponent(targetUrl))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return null;
+        const t = cleanProductTitle(d.title || '');
+        const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+        const img = isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '';
+        const pr = parsePriceFromText((d.title || '') + ' ' + desc);
+        return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
+      })
+      .catch(function () { return null; });
+
+    const pJina = fetch('https://r.jina.ai/' + targetUrl)
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        if (!txt || txt.length < 40) return null;
+        const p = parseJinaReaderText(txt);
+        p.title = cleanProductTitle(p.title);
+        p.image = isValidProductImageUrl(p.image) ? normalizeProductImageUrl(p.image) : '';
+        return p;
+      })
+      .catch(function () { return null; });
+
+    const pMicro = fetch('https://api.microlink.io/?url=' + encodeURIComponent(targetUrl))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.data) return null;
+        const d = j.data;
+        const t = cleanProductTitle(d.title || '');
+        const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+        const rawImg = (d.image && d.image.url) || '';
+        const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
+        const pr = parsePriceFromText((d.title || '') + ' ' + desc);
+        return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
+      })
+      .catch(function () { return null; });
+
+    const pHtml = fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(targetUrl))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.contents) return null;
+        const ex = extractProductFromHtml(j.contents);
+        ex.title = cleanProductTitle(ex.title);
+        ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
+        if (!ex.inr && !ex.usd) {
+          const pr = parsePriceFromText(ex.title + ' ' + ex.description);
+          ex.inr = pr.inr;
+          ex.usd = pr.usd;
+        }
+        return ex;
+      })
+      .catch(function () { return null; });
+
+    return Promise.all([pWorker, pDub, pJina, pMicro, pHtml]);
+  }
+
+  function applyMerged(list) {
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (!r) continue;
+      if (!merged.title && r.title) merged.title = r.title;
+      if (!merged.description && r.description) merged.description = r.description;
+      if (!merged.image && r.image && isValidProductImageUrl(r.image)) merged.image = normalizeProductImageUrl(r.image);
+      if (!merged.inr && r.inr) merged.inr = r.inr;
+      if (!merged.usd && r.usd) merged.usd = r.usd;
+      if (r.finalUrl && r.finalUrl.length > merged.finalUrl.length) merged.finalUrl = r.finalUrl;
+    }
+  }
+
+  const results = await fetchAllClientSources(urlStr);
+  if (mySeq !== smartProdSeq) return;
+  applyMerged(results);
+
+  if (merged.finalUrl && merged.finalUrl !== urlStr && (!merged.title || !merged.image)) {
+    const expandedSlug = extractTitleFromProductUrl(merged.finalUrl);
+    if (!merged.title && expandedSlug) merged.title = expandedSlug;
+    const pass2 = await fetchAllClientSources(merged.finalUrl);
+    if (mySeq !== smartProdSeq) return;
+    applyMerged(pass2);
+  }
+
+  if (!merged.title) merged.title = slugTitle || extractTitleFromProductUrl(merged.finalUrl) || '';
+  merged.description = String(merged.description || '').replace(/\s+/g, ' ').trim().slice(0, 118);
+
+  const curTitleIsJunk = !titleEl.value.trim() || titleEl.value.trim() === slugTitle || BAD_PROD_TITLE_RE.test(titleEl.value);
+  if (merged.title && (forceOverwrite || curTitleIsJunk)) {
+    titleEl.value = merged.title;
+  }
+  if (descEl && merged.description && (forceOverwrite || !descEl.value.trim())) {
+    descEl.value = merged.description;
+  }
+  if (imgEl && merged.image && (forceOverwrite || !imgEl.value.trim())) {
+    imgEl.value = merged.image;
+    updateProdImagePreview(merged.image);
+  }
+  if (inrEl && merged.inr && (forceOverwrite || !inrEl.value.trim())) {
+    inrEl.value = merged.inr;
+  }
+  if (usdEl && merged.usd && (forceOverwrite || !usdEl.value.trim())) {
+    usdEl.value = merged.usd;
+  }
+
+  const found = [];
+  if (merged.title) found.push('Title');
+  if (merged.image) found.push('Photo');
+  if (merged.inr || merged.usd) found.push('Price');
+
+  if (found.length > 0) {
+    const msg = 'Auto-filled ' + found.join(', ') + ' from ' + brand.name + '!';
+    setProdDetectStatus('✓ ' + msg, 'ok');
+    showToast(msg);
+  } else {
+    setProdDetectStatus(brand.name + ' blocked auto-scan — use ⚡ Add to Beeasy bookmark or Ctrl+V photo.', 'warn');
+    showToast('Could not auto-fetch from ' + brand.name + ' (blocked)');
+  }
+}
+
+// ============================================================
+// 4B. 1-CLICK CHROME "ADD TO BEEASY" BOOKMARKLET GRABBER
+// ============================================================
+function buildBeeasyBookmarkletHref() {
+  const editorUrl = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+    ? (window.location.origin + window.location.pathname)
+    : (LIVE_PUBLIC_ORIGIN + '/editor.html');
+
+  const code = `(function(){try{
+    var d=document,u=location.href,t='',img='',inr='',usd='',desc='';
+    var q=function(s){var e=d.querySelector(s);return e?(e.textContent||'').replace(/\\s+/g,' ').trim():'';};
+    var gm=function(s){var e=d.querySelector(s);return e?(e.getAttribute('content')||'').trim():'';};
+    t=q('#productTitle')||q('.VU-ZEz')||q('.B_NuCI')||q('.pdp-title')+(q('.pdp-name')?' '+q('.pdp-name'):'')||q('h1')||gm('meta[property="og:title"]')||d.title||'';
+    t=t.replace(/\\s*[-|:•—]\\s*(Amazon\\.in|Amazon\\.com|Amazon|Flipkart\\.com|Flipkart|Meesho|Myntra|Ajio|Nykaa|Online Shopping.*|Buy Online.*)$/i,'').trim().slice(0,86);
+    desc=(gm('meta[property="og:description"]')||gm('meta[name="description"]')||'').replace(/\\s+/g,' ').trim().slice(0,118);
+    var amz=d.querySelector('#landingImage,#imgBlkFront');
+    if(amz)img=amz.getAttribute('data-old-hires')||amz.getAttribute('src')||'';
+    if(!img){
+      var imgs=Array.prototype.slice.call(d.querySelectorAll('img')).filter(function(i){
+        var s=i.currentSrc||i.src||'';
+        if(!/^https?:\\/\\//i.test(s)||/sprite|icon|logo|favicon|badge|prime|star|banner|avatar|svg|promos|linchpin/i.test(s))return false;
+        var r=i.getBoundingClientRect();
+        return (i.naturalWidth>=160||r.width>=160)&&(i.naturalHeight>=160||r.height>=160)&&r.top<1400;
+      });
+      imgs.sort(function(a,b){
+        var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+        var sa=(ra.width*ra.height)+(a.src.indexOf('images/products')>-1||a.src.indexOf('media-amazon')>-1||a.src.indexOf('flixcart.com/image')>-1?999999:0);
+        var sb=(rb.width*rb.height)+(b.src.indexOf('images/products')>-1||b.src.indexOf('media-amazon')>-1||b.src.indexOf('flixcart.com/image')>-1?999999:0);
+        return sb-sa;
+      });
+      if(imgs[0])img=imgs[0].currentSrc||imgs[0].src||'';
+    }
+    if(!img)img=gm('meta[property="og:image"]')||gm('meta[name="twitter:image"]')||'';
+    img=img.replace(/\\{@width\\}|%7B@width%7D/gi,'600').replace(/\\{@height\\}|%7B@height%7D/gi,'600').replace(/\\{@quality\\}|%7B@quality%7D/gi,'80');
+    var pTxt=q('.a-price-whole')||q('.Nx9bqj')||q('._30jeq3')||q('.pdp-price strong')||q('[class*="price" i],[class*="Price"]')||'';
+    var pm=pTxt.match(/[0-9][0-9,]*/);
+    if(pm){var n=parseInt(pm[0].replace(/,/g,''),10);if(n>0&&n<10000000){if(/\\$|USD/i.test(pTxt))usd=String(n);else inr=String(n);}}
+    if(!inr&&!usd){
+      var bt=(d.body.innerText||'').slice(0,5000);
+      var im=bt.match(/(?:₹|Rs\\.?)\\s*([0-9][0-9,]{1,7})/);
+      if(im)inr=im[1].replace(/,/g,'');
+      else{var um=bt.match(/(?:US\\$|\\$)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/);if(um)usd=um[1].replace(/,/g,'');}
+    }
+    var dest=${JSON.stringify(editorUrl)}+'?addprod=1&u='+encodeURIComponent(u)+'&t='+encodeURIComponent(t)+'&img='+encodeURIComponent(img)+'&inr='+encodeURIComponent(inr)+'&usd='+encodeURIComponent(usd)+'&d='+encodeURIComponent(desc);
+    window.open(dest,'_blank');
+  }catch(e){alert('Beeasy Grabber error: '+e.message);}})();`;
+
+  return 'javascript:' + encodeURIComponent(code.replace(/\s*\n\s*/g, ''));
+}
+
+function injectChromeGrabberBanner() {
+  const shopSec = document.getElementById('sec-shop');
+  if (!shopSec || document.getElementById('beeasyGrabberBanner')) return;
+  const formCard = document.getElementById('productFormCard');
+  const href = buildBeeasyBookmarkletHref();
+
+  const banner = document.createElement('div');
+  banner.id = 'beeasyGrabberBanner';
+  banner.className = 'glass-panel rounded-2xl p-4 mb-4 border border-sky-300/25 bg-gradient-to-r from-sky-500/10 via-violet-500/10 to-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+  banner.innerHTML =
+    '<div class="min-w-0">' +
+    '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-200 border border-sky-300/30 uppercase tracking-wider">100% Unblockable</span><p class="text-xs sm:text-sm font-bold text-white">1-Click Grabber for Amazon, Flipkart, Meesho & Myntra</p></div>' +
+    '<p class="text-[11.5px] text-slate-300 mt-1">Drag the <strong class="text-sky-200">⚡ Add to Beeasy</strong> button to your Chrome Bookmarks bar (<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Ctrl+Shift+B</kbd>). Open any product & click it — auto-fills Title, HD Photo & Price!</p>' +
+    '</div>' +
+    '<div class="flex items-center gap-2 shrink-0">' +
+    '<a id="beeasyBookmarkletBtn" href="' + href + '" draggable="true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg hover:brightness-110 cursor-grab active:cursor-grabbing whitespace-nowrap select-none">⚡ Add to Beeasy</a>' +
+    '<button id="copyBookmarkletBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white whitespace-nowrap transition" title="Copy code to paste as bookmark URL">Copy</button>' +
+    '</div>';
+
+  if (formCard && formCard.parentNode === shopSec) {
+    shopSec.insertBefore(banner, formCard);
+  } else {
+    shopSec.prepend(banner);
+  }
+
+  const bmBtn = document.getElementById('beeasyBookmarkletBtn');
+  if (bmBtn) {
+    bmBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      showToast('Drag "⚡ Add to Beeasy" up to your Chrome Bookmarks Bar (Ctrl+Shift+B)!');
+    });
+  }
+  const cpBtn = document.getElementById('copyBookmarkletBtn');
+  if (cpBtn) {
+    cpBtn.addEventListener('click', function () {
+      copyText(href);
+      showToast('Bookmarklet code copied! Add a bookmark & paste as URL.');
+    });
+  }
+}
+
+function handleIncomingGrabbedProduct() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('addprod') !== '1') return;
+
+  const u = normalizeUrl(params.get('u') || '');
+  const t = (params.get('t') || '').trim();
+  const img = normalizeProductImageUrl(params.get('img') || '');
+  const inr = (params.get('inr') || '').trim();
+  const usd = (params.get('usd') || '').trim();
+  const d = (params.get('d') || '').trim();
+
+  switchSection('shop');
+  resetProductForm();
+  const card = document.getElementById('productFormCard');
+  if (card) card.classList.remove('hidden');
+
+  if (u) {
+    const uEl = document.getElementById('prodUrl');
+    if (uEl) uEl.value = u;
+    lastProdAutoUrl = u;
+  }
+  if (t && document.getElementById('prodTitle')) document.getElementById('prodTitle').value = t;
+  if (d && document.getElementById('prodDesc')) document.getElementById('prodDesc').value = d;
+  if (inr && document.getElementById('prodPriceInr')) document.getElementById('prodPriceInr').value = inr;
+  if (usd && document.getElementById('prodPriceUsd')) document.getElementById('prodPriceUsd').value = usd;
+  if (img && document.getElementById('prodImageUrl')) {
+    document.getElementById('prodImageUrl').value = img;
+    updateProdImagePreview(img);
+  }
+
+  const found = [];
+  if (t) found.push('Title');
+  if (img) found.push('HD Photo');
+  if (inr || usd) found.push('Price');
+  setProdDetectStatus('✓ Grabbed ' + (found.length ? found.join(', ') : 'Product') + ' from Chrome! Click "Save Product" below.', 'ok');
+  showToast('Product grabbed! Click Save Product to add.');
+
+  try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
 }
 
 // ============================================================
@@ -471,7 +1036,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       const href = normalizeUrl(link.url), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
       const clickAttr = isPreview ? '' : ' data-track-link="' + escapeHtml(link.id) + '"';
       return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + ' class="bio-tile-card">' +
-        '<div class="bio-tile-thumb">' + (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" />' : '<div class="w-full h-full flex items-center justify-center opacity-60"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-6 h-6"></i></div>') + '</div>' +
+        '<div class="bio-tile-thumb">' + (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' : '<div class="w-full h-full flex items-center justify-center opacity-60"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-6 h-6"></i></div>') + '</div>' +
         '<div class="px-2.5 py-2.5 flex items-center justify-between gap-1.5"><div class="min-w-0 text-left">' +
         '<p class="text-[12.5px] font-bold truncate leading-tight">' + escapeHtml(link.title) + '</p>' +
         '<span class="bio-site-badge">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(brand.name) + '</span></span>' +
@@ -482,7 +1047,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       const href = normalizeUrl(link.url), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
       const clickAttr = isPreview ? '' : ' data-track-link="' + escapeHtml(link.id) + '"';
       const thumb = imgUrl
-        ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" class="w-11 h-11 rounded-xl object-cover shrink-0" />'
+        ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-11 h-11 rounded-xl object-cover shrink-0" />'
         : (brand.favicon
           ? '<span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 overflow-hidden"><img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" class="w-5 h-5 object-contain" onerror="this.style.display=\'none\'" /></span>'
           : '<span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-4 h-4"></i></span>');
@@ -501,7 +1066,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       const ctaLabel = isVideo ? 'Watch on YouTube' : 'Open on ' + brand.name;
       const clickAttr = isPreview ? '' : ' data-track-link="' + escapeHtml(link.id) + '"';
       return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + ' class="bio-featured-banner">' +
-        (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" class="bio-feat-bg" />' : '') +
+        (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="bio-feat-bg" />' : '') +
         '<div class="bio-feat-content"><span class="bio-feat-pill">Featured</span>' +
         '<h3 class="bio-serif-heading text-[21px] font-bold leading-tight text-white mt-2 line-clamp-2">' + escapeHtml(link.title) + '</h3>' +
         '<span class="bio-feat-cta">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span>' + escapeHtml(ctaLabel) + '</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></div>' +
@@ -509,19 +1074,39 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     }).join('') + '</div>';
   }
 
+  const productImages = getProductImagesMap(profile);
   let shopHtml = '';
   if (shopItems.length > 0) {
-    shopHtml = '<div class="mt-6"><div class="flex items-center justify-between mb-3"><h2 class="bio-serif-heading text-lg font-bold tracking-tight">Shop My Favorites</h2>' +
-      '<span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-semibold">' + shopItems.length + ' Products</span></div><div class="bio-shop-grid">' +
+    let snowFlakes = '';
+    const flakeCount = (typeof window !== 'undefined' && window.innerWidth < 640) ? 9 : 14;
+    for (let s = 0; s < flakeCount; s++) {
+      const sLeft = (4 + ((s * (92 / flakeCount)) % 92)).toFixed(1);
+      const sDur = (4.6 + (s % 5) * 0.9).toFixed(1);
+      const sDel = (-(s * 0.65)).toFixed(2);
+      snowFlakes += '<span style="left:' + sLeft + '%;animation-duration:' + sDur + 's;animation-delay:' + sDel + 's"></span>';
+    }
+    shopHtml = '<div class="mt-6 winter-shop-wrap">' +
+      '<div class="winter-snow-layer" aria-hidden="true">' + snowFlakes + '</div>' +
+      '<div class="winter-shop-content">' +
+      '<div class="flex items-center justify-between gap-2 mb-3.5">' +
+      '<div><span class="winter-badge mb-1"><i data-lucide="snowflake" class="w-3 h-3 text-sky-300"></i> Winter Shop</span>' +
+      '<h2 class="bio-serif-heading text-lg font-bold tracking-tight text-white">Shop My Favorites</h2></div>' +
+      '<span class="px-3 py-1 rounded-full bg-sky-300/15 border border-sky-200/30 text-sky-100 text-[10px] font-bold shrink-0">' + shopItems.length + (shopItems.length === 1 ? ' Item' : ' Items') + '</span></div>' +
+      '<div class="bio-shop-grid">' +
       shopItems.map(function (item) {
         const payUrl = normalizeUrl(item.payment_url || '#');
-        const priceLabel = item.price_inr ? ('₹' + item.price_inr) : (item.price_usd ? ('$' + item.price_usd) : 'Buy');
-        return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" class="bio-shop-card p-2.5">' +
-          '<div class="h-24 rounded-xl bg-white/10 mb-2 flex items-center justify-center"><i data-lucide="shopping-bag" class="w-6 h-6 opacity-60"></i></div>' +
-          '<div class="flex items-end justify-between gap-2"><div class="min-w-0 text-left"><p class="text-xs font-bold truncate">' + escapeHtml(item.title) + '</p>' +
-          '<p class="text-[11px] opacity-80 font-semibold mt-0.5">' + escapeHtml(priceLabel) + '</p></div>' +
-          '<span class="bio-shop-bag"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i></span></div></a>';
-      }).join('') + '</div></div>';
+        const pImg = normalizeProductImageUrl(productImages[item.id] || '');
+        const priceLabel = item.price_inr ? ('₹' + item.price_inr) : (item.price_usd ? ('$' + item.price_usd) : 'Get Now');
+        const thumbHtml = pImg
+          ? '<div class="h-28 rounded-xl overflow-hidden bg-sky-950/40 mb-2 border border-sky-200/20"><img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover" /></div>'
+          : '<div class="h-24 rounded-xl bg-sky-300/10 border border-sky-200/20 mb-2 flex items-center justify-center"><i data-lucide="snowflake" class="w-6 h-6 text-sky-200/75"></i></div>';
+        return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" class="bio-shop-card winter-card relative z-10 cursor-pointer p-2.5">' +
+          thumbHtml +
+          '<div class="flex items-end justify-between gap-2"><div class="min-w-0 text-left"><p class="text-xs font-bold text-white truncate">' + escapeHtml(item.title) + '</p>' +
+          (item.description ? '<p class="text-[10.5px] text-sky-100/75 truncate mt-0.5">' + escapeHtml(item.description) + '</p>' : '') +
+          '<p class="text-[11.5px] font-bold text-sky-300 mt-1">' + escapeHtml(priceLabel) + '</p></div>' +
+          '<span class="bio-shop-bag winter-buy-bag"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i></span></div></a>';
+      }).join('') + '</div></div></div>';
   }
 
   let galleryHtml = '';
@@ -536,7 +1121,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const shareBtnHtml = isPreview ? '' : '<button type="button" id="publicShareBtn" aria-label="Share profile" class="relative z-10 w-10 h-10 rounded-full bg-black/25 hover:bg-black/45 text-white backdrop-blur-md flex items-center justify-center transition"><i data-lucide="share-2" class="w-4 h-4"></i></button>';
   const footerHtml = '<div class="pt-8 pb-6 flex flex-col items-center gap-3.5">' +
     '<div class="w-full flex items-center gap-3 opacity-65"><div class="flex-1 h-px bg-current"></div><span class="text-[11px] font-medium tracking-wide">' + escapeHtml(displayName) + ' ♥</span><div class="flex-1 h-px bg-current"></div></div>' +
-    (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#8B5CF6]"></i><span>Create my Beeasy.bio</span></a>') + '</div>';
+    (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#8B5CF6]"></i><span>Create your free Beeasy.bio</span></a>') + '</div>';
 
   const natureSceneHtml = buildNatureSceneHTML(style.theme);
   const surfaceHeight = isPreview ? 'min-h-[620px] rounded-2xl' : 'min-h-[100dvh]';
@@ -615,6 +1200,7 @@ async function initPublicBioPage() {
 const SECTION_META = {
   overview: { title: 'Overview', sub: 'Your live creator hub & real-time stats' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
+  shop: { title: 'My Mini-Shop', sub: 'Sell digital products, coaching & affiliate favorites — 0% fee' },
   profile: { title: 'My Profile', sub: 'Photo, bio, social icons & photo showcase' },
   appearance: { title: 'Appearance', sub: '12 Living Nature themes, dashboard scenes & fonts' },
   preview: { title: 'Live Preview', sub: 'Full-screen responsive view for every device' },
@@ -707,7 +1293,7 @@ function renderLinksList() {
     const imgUrl = linkImages[link.id] || '', isActive = link.active !== false;
     return '<div class="link-row glass-panel rounded-2xl p-4 flex items-center gap-3.5 transition" draggable="true" data-link-id="' + escapeHtml(link.id) + '">' +
       '<div class="cursor-grab text-slate-500 hover:text-slate-300 shrink-0" title="Drag to reorder"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>' +
-      (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/15" />' : '<div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-violet-300"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-5 h-5"></i></div>') +
+      (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/15" />' : '<div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-violet-300"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-5 h-5"></i></div>') +
       '<div class="flex-1 min-w-0"><div class="flex items-center gap-2"><p class="text-sm font-semibold text-white truncate">' + escapeHtml(link.title) + '</p>' +
       (link.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">FEATURED</span>' : '') +
       '</div><p class="text-xs text-slate-400 truncate mt-0.5">' + escapeHtml(link.url) + '</p><p class="text-[11px] text-slate-500 mt-1">' + Number(link.clicks || 0) + ' clicks</p></div>' +
@@ -807,6 +1393,98 @@ async function deleteLink(linkId) {
   showToast('Link deleted');
 }
 
+// ============================================================
+// 6B. CREATOR MINI-SHOP CRUD (V14)
+// ============================================================
+function renderProductsList() {
+  const listEl = document.getElementById('editorProductsList');
+  const countEl = document.getElementById('productsCountLabel');
+  if (!listEl) return;
+  if (countEl) countEl.textContent = currentProducts.length + (currentProducts.length === 1 ? ' product' : ' products');
+
+  if (currentProducts.length === 0) {
+    listEl.innerHTML = '<div class="sm:col-span-2 glass-panel rounded-2xl p-8 text-center"><p class="text-sm font-semibold text-white mb-1">Your Mini-Shop is empty</p><p class="text-xs text-slate-400">Add your first digital product, coaching link, or affiliate pick to start monetizing your bio.</p></div>';
+    return;
+  }
+
+  const pImgs = getProductImagesMap(currentProfile);
+  listEl.innerHTML = currentProducts.map(function (prod) {
+    const imgUrl = normalizeProductImageUrl(pImgs[prod.id] || '');
+    const buyUrl = normalizeUrl(prod.payment_url || '#');
+    const priceTxt = prod.price_inr ? ('₹' + prod.price_inr) : (prod.price_usd ? ('$' + prod.price_usd) : 'Free / Link');
+    return '<div class="glass-panel winter-card rounded-2xl p-4 flex items-center gap-3.5">' +
+      '<a href="' + escapeHtml(buyUrl) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 flex-1 min-w-0 group">' +
+      (imgUrl
+        ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-white/15" />'
+        : '<div class="w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="shopping-bag" class="w-6 h-6"></i></div>') +
+      '<div class="flex-1 min-w-0">' +
+      '<p class="text-sm font-semibold text-white group-hover:text-sky-300 transition truncate">' + escapeHtml(prod.title) + '</p>' +
+      (prod.description ? '<p class="text-xs text-slate-400 truncate mt-0.5">' + escapeHtml(prod.description) + '</p>' : '') +
+      '<p class="text-xs font-bold text-emerald-400 mt-1">' + escapeHtml(priceTxt) + '</p>' +
+      '</div></a><div class="flex items-center gap-1.5 shrink-0">' +
+      '<a href="' + escapeHtml(buyUrl) + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-sky-400/15 hover:bg-sky-400/30 text-sky-200 transition" title="Open Buy Page"><i data-lucide="external-link" class="w-4 h-4"></i></a>' +
+      '<button type="button" data-edit-prod="' + escapeHtml(prod.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>' +
+      '<button type="button" data-delete-prod="' + escapeHtml(prod.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>';
+  }).join('');
+
+  listEl.querySelectorAll('[data-edit-prod]').forEach(function (b) { b.addEventListener('click', function () { openEditProductForm(b.getAttribute('data-edit-prod')); }); });
+  listEl.querySelectorAll('[data-delete-prod]').forEach(function (b) { b.addEventListener('click', function () { deleteProduct(b.getAttribute('data-delete-prod')); }); });
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function openEditProductForm(prodId) {
+  const found = currentProducts.find(function (p) { return String(p.id) === String(prodId); });
+  if (!found) return;
+  const card = document.getElementById('productFormCard');
+  if (card) card.classList.remove('hidden');
+  document.getElementById('productFormTitle').textContent = 'Edit Product';
+  document.getElementById('saveProductSubmitBtn').textContent = 'Update Product';
+  document.getElementById('editProductId').value = found.id;
+  document.getElementById('prodTitle').value = found.title || '';
+  document.getElementById('prodDesc').value = found.description || '';
+  document.getElementById('prodUrl').value = found.payment_url || '';
+  document.getElementById('prodPriceInr').value = found.price_inr != null ? found.price_inr : '';
+  document.getElementById('prodPriceUsd').value = found.price_usd != null ? found.price_usd : '';
+  const pImg = normalizeProductImageUrl(getProductImagesMap(currentProfile)[found.id] || '');
+  document.getElementById('prodImageUrl').value = pImg;
+  updateProdImagePreview(pImg);
+}
+
+function resetProductForm() {
+  lastProdAutoUrl = '';
+  updateProdImagePreview('');
+  setProdDetectStatus('Paste any product link to auto-fill (or Ctrl+V any copied photo!)', 'info');
+  const form = document.getElementById('addProductForm');
+  if (form) form.reset();
+  const idEl = document.getElementById('editProductId');
+  if (idEl) idEl.value = '';
+  const ft = document.getElementById('productFormTitle');
+  if (ft) ft.textContent = 'Add New Product';
+  const sbBtn = document.getElementById('saveProductSubmitBtn');
+  if (sbBtn) sbBtn.textContent = 'Save Product';
+  const card = document.getElementById('productFormCard');
+  if (card) card.classList.add('hidden');
+}
+
+async function saveProductImageMeta(prodId, imgDataUrl) {
+  const socials = Object.assign({}, getSocialsObj(currentProfile));
+  const map = Object.assign({}, getProductImagesMap(currentProfile));
+  if (imgDataUrl && imgDataUrl.trim()) map[prodId] = normalizeProductImageUrl(imgDataUrl.trim());
+  else delete map[prodId];
+  socials._productImages = map;
+  currentProfile.socials = socials;
+  await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+}
+
+async function deleteProduct(prodId) {
+  const { error } = await sb.from('products').delete().eq('id', prodId);
+  if (error) return showToast('Error deleting product');
+  currentProducts = currentProducts.filter(function (p) { return String(p.id) !== String(prodId); });
+  await saveProductImageMeta(prodId, '');
+  renderProductsList(); renderLivePreview();
+  showToast('Product deleted');
+}
+
 function populateProfileForm() {
   if (!currentProfile) return;
   const socials = getSocialsObj(currentProfile);
@@ -878,7 +1556,7 @@ async function updateAppearance(patch) {
 function renderLivePreview() {
   const phone = document.getElementById('livePhonePreview');
   if (!phone || !currentProfile) return;
-  phone.innerHTML = buildPublicBioHTML(currentProfile, currentLinks, true);
+  phone.innerHTML = buildPublicBioHTML(currentProfile, currentLinks, true, currentProducts);
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -954,13 +1632,17 @@ async function initDashboard() {
 
   currentUser = session.user;
   currentProfile = await ensureUserProfile(currentUser);
-  const { data: linksData } = await sb.from('links').select('*').eq('user_id', currentUser.id).order('position', { ascending: true });
-  currentLinks = linksData || [];
+  const [linksRes, prodsRes] = await Promise.all([
+    sb.from('links').select('*').eq('user_id', currentUser.id).order('position', { ascending: true }),
+    sb.from('products').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false })
+  ]);
+  currentLinks = (linksRes && linksRes.data) || [];
+  currentProducts = (prodsRes && prodsRes.data) || [];
 
   const loader = document.getElementById('dashboardLoader');
   if (loader) loader.classList.add('hidden');
 
-  renderOverview(); renderLinksList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents();
+  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); handleIncomingGrabbedProduct();
 
   const socials = getSocialsObj(currentProfile);
   if (!currentProfile.handle || socials._usernameClaimed === false) {
@@ -1003,6 +1685,135 @@ function bindDashboardEvents() {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', function () { copyText(getPublicProfileUrl(currentProfile.handle)); });
   });
+
+  const shareWaBtn = document.getElementById('shareWaBtn');
+  if (shareWaBtn) {
+    shareWaBtn.addEventListener('click', function () {
+      const url = getMobileScanUrl(currentProfile.handle);
+      const text = 'Check out my Beeasy.bio links & shop: ' + url;
+      if (navigator.share) navigator.share({ title: currentProfile.name || 'Beeasy.bio', text: text, url: url }).catch(function () {});
+      else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    });
+  }
+
+  const downloadQrBtn = document.getElementById('downloadQrBtn');
+  if (downloadQrBtn) {
+    downloadQrBtn.addEventListener('click', async function () {
+      const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=' + encodeURIComponent(getMobileScanUrl(currentProfile.handle));
+      try {
+        const res = await fetch(qrUrl);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (currentProfile.handle || 'beeasy') + '-qr.png';
+        a.click();
+        showToast('QR Code downloaded!');
+      } catch (e) { window.open(qrUrl, '_blank'); }
+    });
+  }
+
+  const openAddProdBtn = document.getElementById('openAddProductBtn');
+  if (openAddProdBtn) {
+    openAddProdBtn.addEventListener('click', function () {
+      resetProductForm();
+      const card = document.getElementById('productFormCard');
+      if (card) card.classList.remove('hidden');
+      const uInp = document.getElementById('prodUrl');
+      if (uInp) uInp.focus();
+    });
+  }
+
+  injectProductSmartUI();
+  injectChromeGrabberBanner();
+  const prodUrlEl = document.getElementById('prodUrl');
+  if (prodUrlEl) {
+    let prodDebounceT = null;
+    const triggerDetect = function (force) {
+      const val = prodUrlEl.value.trim();
+      if (val && (val.includes('.') || val.startsWith('http'))) {
+        runSmartProductAutoDetect(val, force);
+      }
+    };
+    prodUrlEl.addEventListener('paste', function () {
+      setTimeout(function () { triggerDetect(true); }, 60);
+    });
+    prodUrlEl.addEventListener('input', function () {
+      clearTimeout(prodDebounceT);
+      prodDebounceT = setTimeout(function () { triggerDetect(false); }, 450);
+    });
+    prodUrlEl.addEventListener('blur', function () { triggerDetect(false); });
+  }
+  const cancelProdBtn = document.getElementById('cancelProductFormBtn');
+  if (cancelProdBtn) cancelProdBtn.addEventListener('click', resetProductForm);
+
+  document.addEventListener('paste', async function (ev) {
+    const formCard = document.getElementById('productFormCard');
+    if (!formCard || formCard.classList.contains('hidden')) return;
+    const items = ev.clipboardData && ev.clipboardData.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf('image') === 0) {
+        const f = items[i].getAsFile();
+        if (f) {
+          const dataUrl = await compressImageFile(f, 720, 0.8);
+          const el = document.getElementById('prodImageUrl');
+          if (el) el.value = dataUrl;
+          updateProdImagePreview(dataUrl);
+          showToast('Product photo pasted!');
+          break;
+        }
+      }
+    }
+  });
+
+  const prodImgFile = document.getElementById('prodImageFile');
+  if (prodImgFile) {
+    prodImgFile.addEventListener('change', async function () {
+      const f = prodImgFile.files && prodImgFile.files[0];
+      if (!f) return;
+      const dataUrl = await compressImageFile(f, 720, 0.8);
+      const el = document.getElementById('prodImageUrl');
+      if (el) el.value = dataUrl;
+      updateProdImagePreview(dataUrl);
+      showToast('Product photo ready!');
+    });
+  }
+
+  const addProdForm = document.getElementById('addProductForm');
+  if (addProdForm) {
+    addProdForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const editId = document.getElementById('editProductId').value;
+      const title = document.getElementById('prodTitle').value.trim();
+      const description = document.getElementById('prodDesc').value.trim();
+      const payment_url = normalizeUrl(document.getElementById('prodUrl').value);
+      const rawInr = document.getElementById('prodPriceInr').value.trim();
+      const rawUsd = document.getElementById('prodPriceUsd').value.trim();
+      const price_inr = rawInr !== '' ? Number(rawInr) : null;
+      const price_usd = rawUsd !== '' ? Number(rawUsd) : null;
+      const imgUrl = (document.getElementById('prodImageUrl') && document.getElementById('prodImageUrl').value.trim()) || '';
+      if (!title || !payment_url) return showToast('Please enter product title and buy link');
+
+      if (editId) {
+        const { data, error } = await sb.from('products').update({ title: title, description: description, payment_url: payment_url, price_inr: price_inr, price_usd: price_usd }).eq('id', editId).select().single();
+        if (error) return showToast('Error updating product: ' + error.message);
+        const idx = currentProducts.findIndex(function (p) { return String(p.id) === String(editId); });
+        if (idx >= 0) currentProducts[idx] = data;
+        await saveProductImageMeta(editId, imgUrl);
+        showToast('Product updated!');
+      } else {
+        const { data, error } = await sb.from('products').insert({
+          user_id: currentUser.id, title: title, description: description, payment_url: payment_url, price_inr: price_inr, price_usd: price_usd
+        }).select().single();
+        if (error) return showToast('Error adding product: ' + error.message);
+        currentProducts.unshift(data);
+        if (imgUrl) await saveProductImageMeta(data.id, imgUrl);
+        showToast('Product added to Mini-Shop!');
+      }
+      resetProductForm(); renderProductsList(); renderLivePreview();
+    });
+  }
+
   ['logoutBtn', 'settingsLogoutBtn'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', handleLogout);
