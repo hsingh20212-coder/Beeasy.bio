@@ -1567,3 +1567,207 @@ select.saas-input option { background-color: #0B1020; color: #F8FAFC; }
 @media (prefers-reduced-motion: reduce) {
   .world-poster-bg { animation: none !important; }
 }
+
+/* === V23 STUDIO POLISH: DASHBOARD AMBIENCE, LINKS & UNIFIED CARDS === */
+
+/* 4 New Aesthetic Dashboard Ambience Backdrops (Embedded HD WebP) */
+body.dash-nature-anime-tokyo .saas-ambient {
+  background-image:
+    linear-gradient(180deg, rgba(10, 8, 28, 0.64) 0%, rgba(7, 9, 22, 0.84) 100%),
+    var(--art-anime-tokyo) !important;
+}
+body.dash-nature-kawaii-sky .saas-ambient {
+  background-image:
+    linear-gradient(180deg, rgba(36, 16, 44, 0.56) 0%, rgba(18, 10, 30, 0.82) 100%),
+    var(--art-kawaii-sky) !important;
+}
+body.dash-nature-supercar-night .saas-ambient {
+  background-image:
+    linear-gradient(180deg, rgba(8, 12, 22, 0.60) 0%, rgba(5, 8, 16, 0.84) 100%),
+    var(--art-supercar-night) !important;
+}
+body.dash-nature-cyber-tech .saas-ambient {
+  background-image:
+    linear-gradient(180deg, rgba(6, 14, 28, 0.64) 0%, rgba(5, 8, 20, 0.84) 100%),
+    var(--art-cyber-tech) !important;
+}
+
+/* Unified Frosted Card Polish */
+.saas-card {
+  box-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+/* Nature Profile Theme Poster Variant (Matches 8 Living Worlds) */
+.theme-opt.theme-poster-nature {
+  height: 148px;
+}
+
+/* Clean Poster Cards for Dashboard Ambience (12 Scenes) */
+.dash-amb-opt.amb-poster-card {
+  position: relative;
+  height: 86px;
+  padding: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0B1020 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+.dash-amb-opt.amb-poster-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.65);
+}
+.dash-amb-opt.amb-poster-card.active {
+  border-color: #A78BFA !important;
+  box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.42), 0 12px 24px -10px rgba(139, 92, 246, 0.55) !important;
+}
+.amb-poster-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 360ms ease;
+}
+.dash-amb-opt.amb-poster-card:hover .amb-poster-bg {
+  transform: scale(1.07);
+}
+.amb-poster-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.06) 20%, rgba(6, 10, 22, 0.86) 100%);
+  pointer-events: none;
+}
+.amb-poster-label {
+  position: relative;
+  z-index: 2;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+.amb-poster-tag {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 2;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(139, 92, 246, 0.42);
+  color: #F5F3FF;
+  border: 1px solid rgba(196, 181, 253, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+/* Gorgeous, Neat & Aligned Dashboard Link Cards */
+.link-row-pro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+.link-row-pro::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #A78BFA, #38BDF8);
+  opacity: 0.85;
+  transition: opacity 180ms ease;
+}
+.link-row-pro.is-paused {
+  opacity: 0.62;
+}
+.link-row-pro.is-paused::before {
+  background: rgba(148, 163, 184, 0.45);
+  opacity: 0.5;
+}
+.link-row-pro:hover {
+  background: rgba(255, 255, 255, 0.105);
+  border-color: rgba(167, 139, 250, 0.40);
+  transform: translateY(-1.5px);
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.link-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.link-clicks-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  color: #CBD5E1;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.link-action-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #CBD5E1;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.link-action-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: scale(1.04);
+}
+.link-action-btn.is-danger:hover {
+  background: rgba(244, 63, 94, 0.22);
+  color: #FDA4AF;
+  border-color: rgba(244, 63, 94, 0.42);
+}
+@media (max-width: 520px) {
+  .link-row-pro {
+    padding: 12px 12px;
+    gap: 10px;
+  }
+  .link-icon-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+}

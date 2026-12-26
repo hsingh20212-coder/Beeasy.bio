@@ -218,7 +218,7 @@ const THEME_LABELS = {
 const ANIMATION_MODES = ['default', 'aurora-flow', 'floating-particles', 'sakura-fall', 'rain-glass', 'interactive-glow', 'gentle-gradient'];
 const BTN_SURFACES = ['glass', 'solid', 'outline'];
 const BG_EFFECTS = ['balanced', 'soft-blur', 'vivid', 'minimal'];
-const DASH_AMBIENCES = ['dusk', 'pine', 'alpine', 'ocean', 'sakura', 'lavender', 'autumn', 'mist'];
+const DASH_AMBIENCES = ['dusk', 'pine', 'alpine', 'ocean', 'sakura', 'lavender', 'autumn', 'mist', 'anime-tokyo', 'kawaii-sky', 'supercar-night', 'cyber-tech'];
 let appearanceDraft = null;
 
 function resolveNatureTheme(rawTheme) {
@@ -1907,6 +1907,29 @@ function renderOverview() {
   if (window.lucide) window.lucide.createIcons();
 }
 
+function getLinkBrandAccent(icon, url) {
+  const s = (String(icon || '') + ' ' + String(url || '')).toLowerCase();
+  if (s.includes('youtube') || s.includes('youtu.be')) return 'bg-rose-500/20 text-rose-300 border-rose-400/35';
+  if (s.includes('instagram')) return 'bg-pink-500/20 text-pink-300 border-pink-400/35';
+  if (s.includes('twitter') || s.includes('x.com')) return 'bg-sky-500/20 text-sky-300 border-sky-400/35';
+  if (s.includes('spotify') || s.includes('whatsapp')) return 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35';
+  if (s.includes('tiktok') || s.includes('telegram')) return 'bg-cyan-500/20 text-cyan-300 border-cyan-400/35';
+  if (s.includes('linkedin') || s.includes('facebook')) return 'bg-blue-500/20 text-blue-300 border-blue-400/35';
+  if (s.includes('github') || s.includes('discord')) return 'bg-indigo-500/20 text-indigo-300 border-indigo-400/35';
+  if (s.includes('shop') || s.includes('amazon') || s.includes('flipkart')) return 'bg-amber-500/20 text-amber-300 border-amber-400/35';
+  return 'bg-violet-500/20 text-violet-300 border-violet-400/35';
+}
+
+function formatCleanUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    const path = u.pathname === '/' ? '' : u.pathname;
+    return (u.hostname.replace(/^www\./, '') + path).slice(0, 48);
+  } catch (e) {
+    return String(rawUrl || '').replace(/^https?:\/\//i, '').slice(0, 48);
+  }
+}
+
 function renderLinksList() {
   const listEl = document.getElementById('editorLinksList');
   const countEl = document.getElementById('linksCountLabel');
@@ -1914,23 +1937,39 @@ function renderLinksList() {
   if (countEl) countEl.textContent = currentLinks.length + (currentLinks.length === 1 ? ' link' : ' links');
 
   if (currentLinks.length === 0) {
-    listEl.innerHTML = '<div class="glass-panel rounded-2xl p-8 text-center"><p class="text-sm font-semibold text-white mb-1">No links added yet</p><p class="text-xs text-slate-400">Click "Add New Link" and paste any URL — we auto-detect the icon, title & thumbnail.</p></div>';
+    listEl.innerHTML = '<div class="glass-panel rounded-2xl p-9 text-center flex flex-col items-center"><div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 mb-3"><i data-lucide="link-2" class="w-5 h-5"></i></div><p class="text-sm font-bold text-white mb-1">No links added yet</p><p class="text-xs text-slate-400 max-w-xs">Click "Add New Link" and paste any URL — we auto-detect the platform icon, title &amp; thumbnail.</p></div>';
+    if (window.lucide) lucide.createIcons();
     return;
   }
 
   const linkImages = getLinkImagesMap(currentProfile);
   listEl.innerHTML = currentLinks.map(function (link) {
     const imgUrl = linkImages[link.id] || '', isActive = link.active !== false;
-    return '<div class="link-row glass-panel rounded-2xl p-4 flex items-center gap-3.5 transition" draggable="true" data-link-id="' + escapeHtml(link.id) + '">' +
-      '<div class="cursor-grab text-slate-500 hover:text-slate-300 shrink-0" title="Drag to reorder"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>' +
-      (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/15" />' : '<div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-violet-300"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-5 h-5"></i></div>') +
-      '<div class="flex-1 min-w-0"><div class="flex items-center gap-2"><p class="text-sm font-semibold text-white truncate">' + escapeHtml(link.title) + '</p>' +
-      (link.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">FEATURED</span>' : '') +
-      '</div><p class="text-xs text-slate-400 truncate mt-0.5">' + escapeHtml(link.url) + '</p><p class="text-[11px] text-slate-500 mt-1">' + Number(link.clicks || 0) + ' clicks</p></div>' +
+    const brandCls = getLinkBrandAccent(link.icon, link.url);
+    const cleanUrl = formatCleanUrl(link.url);
+    const clicks = Number(link.clicks || 0);
+    return '<div class="link-row link-row-pro ' + (isActive ? '' : 'is-paused') + '" draggable="true" data-link-id="' + escapeHtml(link.id) + '">' +
+      '<div class="cursor-grab text-slate-500 hover:text-slate-200 shrink-0 pl-1" title="Drag to reorder"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>' +
+      (imgUrl
+        ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/20 shadow-md" />'
+        : '<div class="link-icon-badge ' + brandCls + '"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-5 h-5"></i></div>') +
+      '<div class="flex-1 min-w-0">' +
+        '<div class="flex items-center gap-2 min-w-0">' +
+          '<p class="text-sm font-bold text-white truncate leading-tight">' + escapeHtml(link.title) + '</p>' +
+          (link.featured ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/35 shrink-0">FEATURED</span>' : '') +
+          (!isActive ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-slate-500/20 text-slate-300 border border-slate-400/25 shrink-0">PAUSED</span>' : '') +
+        '</div>' +
+        '<div class="flex items-center gap-2 mt-1.5 min-w-0">' +
+          '<span class="text-xs text-slate-300/80 truncate">' + escapeHtml(cleanUrl) + '</span>' +
+          '<span class="link-clicks-pill"><i data-lucide="mouse-pointer-click" class="w-3 h-3 text-violet-300"></i>' + clicks + '</span>' +
+        '</div>' +
+      '</div>' +
       '<div class="flex items-center gap-2 shrink-0">' +
-      '<button type="button" data-toggle-link="' + escapeHtml(link.id) + '" class="toggle-pill ' + (isActive ? 'active' : '') + '" aria-label="Toggle link"></button>' +
-      '<button type="button" data-edit-link="' + escapeHtml(link.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>' +
-      '<button type="button" data-delete-link="' + escapeHtml(link.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>';
+        '<button type="button" data-toggle-link="' + escapeHtml(link.id) + '" class="toggle-pill ' + (isActive ? 'active' : '') + '" aria-label="Toggle link"></button>' +
+        '<button type="button" data-edit-link="' + escapeHtml(link.id) + '" class="link-action-btn" title="Edit link"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>' +
+        '<button type="button" data-delete-link="' + escapeHtml(link.id) + '" class="link-action-btn is-danger" title="Delete link"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
+      '</div>' +
+    '</div>';
   }).join('');
 
   listEl.querySelectorAll('[data-toggle-link]').forEach(function (b) { b.addEventListener('click', function () { toggleLinkActive(b.getAttribute('data-toggle-link')); }); });
