@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-dusk">
   <div class="saas-ambient"></div>
@@ -41,6 +41,10 @@
         <button type="button" data-section="links" class="sidebar-link">
           <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">My Links</span>
+        </button>
+        <button type="button" data-section="shop" class="sidebar-link">
+          <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">My Shop</span>
         </button>
         <button type="button" data-section="profile" class="sidebar-link">
           <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i>
@@ -148,6 +152,9 @@
                 <a id="overviewOpenLiveBtn" href="bio.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
                   <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Open Live Profile
                 </a>
+                <button id="shareWaBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share
+                </button>
               </div>
             </div>
 
@@ -157,7 +164,9 @@
                 <img id="overviewQrImg" alt="Profile QR Code" class="w-full h-full object-contain" />
               </div>
               <span class="text-[11px] font-semibold text-white">Scan Bio QR</span>
-              <span class="text-[10px] text-[#94A3B8]">Instant mobile link</span>
+              <button id="downloadQrBtn" type="button" class="mt-0.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-white inline-flex items-center gap-1 transition">
+                <i data-lucide="download" class="w-3 h-3"></i> Save QR PNG
+              </button>
             </div>
           </div>
 
@@ -287,6 +296,89 @@
               <span id="linksCountLabel">0 links</span>
             </div>
             <div id="editorLinksList" class="space-y-3"></div>
+          </div>
+        </section>
+
+
+        <!-- ===================== 2B. MY SHOP (CREATOR MINI-SHOP V14) ===================== -->
+        <section id="sec-shop" class="dash-section hidden space-y-6 anim-fade-up">
+          <div class="dash-winter-hero">
+            <div class="winter-snow-layer" aria-hidden="true">
+              <span style="left:6%;animation-duration:5.5s;animation-delay:-0.5s"></span>
+              <span style="left:18%;animation-duration:6.8s;animation-delay:-2.1s"></span>
+              <span style="left:31%;animation-duration:5.2s;animation-delay:-1.2s"></span>
+              <span style="left:46%;animation-duration:7.1s;animation-delay:-3.4s"></span>
+              <span style="left:60%;animation-duration:5.8s;animation-delay:-0.8s"></span>
+              <span style="left:74%;animation-duration:6.4s;animation-delay:-2.7s"></span>
+              <span style="left:86%;animation-duration:5.4s;animation-delay:-1.9s"></span>
+              <span style="left:94%;animation-duration:6.9s;animation-delay:-4.0s"></span>
+            </div>
+            <div class="winter-shop-content flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="winter-badge mb-2"><i data-lucide="snowflake" class="w-3 h-3 text-sky-300"></i> Winter Frost Storefront</span>
+                <h2 class="font-heading text-2xl font-extrabold text-white">My Mini-Shop</h2>
+                <p class="text-sm text-sky-100/80 mt-0.5">Sell digital products, presets, coaching, or affiliate picks in a snowy frosted-glass shop — 0% fee.</p>
+              </div>
+              <button id="openAddProductBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg transition shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add Product
+              </button>
+            </div>
+          </div>
+
+          <!-- Add / Edit Product Form Card -->
+          <div id="productFormCard" class="hidden saas-card rounded-2xl p-5 sm:p-6 border-[#10B981]/40">
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="productFormTitle" class="font-heading text-base font-bold text-white">Add New Product</h3>
+              <button id="cancelProductFormBtn" type="button" class="text-xs text-[#94A3B8] hover:text-white">Cancel</button>
+            </div>
+            <form id="addProductForm" class="space-y-4">
+              <input id="editProductId" type="hidden" value="" />
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prodTitle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Title</label>
+                  <input id="prodTitle" type="text" required placeholder="e.g. Cinematic LUTs Pack / 1:1 Call" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="prodUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Buy / Payment Link</label>
+                  <input id="prodUrl" type="text" required placeholder="https://rzp.io/... or Amazon / Gumroad link" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+              <div>
+                <label for="prodDesc" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Short Description (Optional)</label>
+                <input id="prodDesc" type="text" maxlength="120" placeholder="Instant PDF download • 15 pro presets" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prodPriceInr" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Price in INR (₹) — Optional</label>
+                  <input id="prodPriceInr" type="number" min="0" step="1" placeholder="e.g. 299" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="prodPriceUsd" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Price in USD ($) — Optional</label>
+                  <input id="prodPriceUsd" type="number" min="0" step="0.01" placeholder="e.g. 9" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4 items-end">
+                <div>
+                  <label for="prodImageUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Photo URL (Optional)</label>
+                  <input id="prodImageUrl" type="text" placeholder="Paste image URL or upload →" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer transition">
+                  <i data-lucide="image-plus" class="w-4 h-4 text-[#10B981]"></i> Upload Product Photo
+                  <input id="prodImageFile" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <button id="saveProductSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-semibold transition">Save Product</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-[#94A3B8] px-1">
+              <span>Displayed in "Shop My Favorites" on your public profile</span>
+              <span id="productsCountLabel">0 products</span>
+            </div>
+            <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
           </div>
         </section>
 
@@ -687,8 +779,8 @@
     <button type="button" data-section="appearance" class="mobile-nav-btn">
       <i data-lucide="palette" class="w-4 h-4"></i><span>Theme</span>
     </button>
-    <button type="button" data-section="preview" class="mobile-nav-btn">
-      <i data-lucide="eye" class="w-4 h-4"></i><span>Preview</span>
+    <button type="button" data-section="shop" class="mobile-nav-btn">
+      <i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Shop</span>
     </button>
     <button type="button" data-section="settings" class="mobile-nav-btn">
       <i data-lucide="settings" class="w-4 h-4"></i><span>More</span>
@@ -732,6 +824,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>
