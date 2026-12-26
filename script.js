@@ -1,4 +1,4 @@
-// Beeasy.bio script.js v16 — Strict PC vs Phone Auto-Detect
+// Beeasy.bio script.js v17 — Global Smart Grabber + Live Scan Animation
 const SUPABASE_URL = 'https://mewtjfwjrwahtxmvzyxg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6';
 const LIVE_PUBLIC_ORIGIN = 'https://be-easy-bio.deepnavsingh63.workers.dev';
@@ -413,15 +413,84 @@ function updateProdImagePreview(url) {
   }
 }
 
+function injectProductScanStyles() {
+  if (document.getElementById('be-prod-scan-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'be-prod-scan-styles';
+  st.textContent = `
+    @keyframes beScanBeam{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+    @keyframes beScanSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+    @keyframes beFieldPulse{0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,.28),0 0 16px rgba(139,92,246,.14)}50%{box-shadow:0 0 0 1.5px rgba(56,189,248,.75),0 0 22px rgba(139,92,246,.32)}}
+    .be-scan-bar{position:relative;overflow:hidden;border-radius:12px;padding:9px 12px;margin-top:8px;background:linear-gradient(135deg,rgba(56,189,248,.13),rgba(139,92,246,.14));border:1px solid rgba(125,211,252,.32);display:flex;align-items:center;gap:10px}
+    .be-scan-track{position:absolute;left:0;right:0;bottom:0;height:2.5px;background:rgba(255,255,255,.08);overflow:hidden}
+    .be-scan-beam{width:42%;height:100%;border-radius:999px;background:linear-gradient(90deg,transparent,#38BDF8,#A78BFA,#34D399,transparent);animation:beScanBeam 1.25s cubic-bezier(.4,0,.2,1) infinite}
+    .be-scan-spinner{width:15px;height:15px;border-radius:999px;border:2px solid rgba(125,211,252,.25);border-top-color:#38BDF8;border-right-color:#A78BFA;animation:beScanSpin .75s linear infinite;flex-shrink:0}
+    .be-field-scanning{animation:beFieldPulse 1.2s ease-in-out infinite!important}
+  `;
+  document.head.appendChild(st);
+}
+
+let prodScanStepTimer = null;
+function setProdScanningState(active, storeName) {
+  injectProductScanStyles();
+  const bar = document.getElementById('prodScanAnimBar');
+  const txt = document.getElementById('prodScanAnimText');
+  const btn = document.getElementById('prodAutoDetectBtn');
+  const fields = ['prodTitle', 'prodPriceInr', 'prodPriceUsd', 'prodImageUrl'];
+  clearInterval(prodScanStepTimer);
+
+  fields.forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('be-field-scanning', !!active);
+  });
+
+  if (btn) {
+    btn.disabled = !!active;
+    btn.innerHTML = active
+      ? '<span class="inline-flex items-center gap-1.5"><span class="be-scan-spinner" style="width:11px;height:11px;border-width:1.8px"></span>Scanning...</span>'
+      : '✨ Auto-Fill';
+  }
+
+  if (!bar || !txt) return;
+  if (!active) {
+    bar.classList.add('hidden');
+    return;
+  }
+
+  const label = storeName && storeName !== 'Website' ? storeName : 'store';
+  const steps = [
+    'Scanning ' + label + ' product page...',
+    'Detecting title, price & HD photo...',
+    'Finalizing product details...'
+  ];
+  let idx = 0;
+  txt.textContent = steps[0];
+  bar.classList.remove('hidden');
+  prodScanStepTimer = setInterval(function () {
+    idx = (idx + 1) % steps.length;
+    if (txt) txt.textContent = steps[idx];
+  }, 1350);
+}
+
 function injectProductSmartUI() {
+  injectProductScanStyles();
   const urlEl = document.getElementById('prodUrl');
   if (!urlEl || document.getElementById('prodAutoDetectBtn')) return;
   const row = document.createElement('div');
   row.className = 'flex items-center justify-between gap-2 mt-1.5';
   row.innerHTML =
-    '<span id="prodDetectStatus" class="text-[11px] text-sky-300/80">Paste any product link to auto-fill (or Ctrl+V any copied photo!)</span>' +
+    '<span id="prodDetectStatus" class="text-[11px] text-sky-300/80">Paste any product link to auto-fill title, photo & price</span>' +
     '<button id="prodAutoDetectBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/30 text-sky-200 text-[11px] font-semibold whitespace-nowrap transition shrink-0">✨ Auto-Fill</button>';
   urlEl.parentNode.appendChild(row);
+
+  const scanBar = document.createElement('div');
+  scanBar.id = 'prodScanAnimBar';
+  scanBar.className = 'be-scan-bar hidden';
+  scanBar.innerHTML =
+    '<span class="be-scan-spinner"></span>' +
+    '<span id="prodScanAnimText" class="text-[11.5px] font-semibold text-sky-100 truncate">Scanning product page...</span>' +
+    '<div class="be-scan-track"><div class="be-scan-beam"></div></div>';
+  urlEl.parentNode.appendChild(scanBar);
 
   const imgUrlEl = document.getElementById('prodImageUrl');
   if (imgUrlEl && !document.getElementById('prodImgPreviewWrap')) {
@@ -665,8 +734,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   if (slugTitle && (forceOverwrite || !titleEl.value.trim())) {
     titleEl.value = slugTitle;
   }
-  setProdDetectStatus('Scanning ' + brand.name + ' link for title, photo & price...', 'info');
-  showToast('Scanning ' + brand.name + ' product...');
+  setProdScanningState(true, brand.name);
+  setProdDetectStatus('Scanning product link for title, photo & price...', 'info');
 
   const merged = { title: '', description: '', image: '', inr: '', usd: '', finalUrl: urlStr };
 
@@ -744,7 +813,20 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
       })
       .catch(function () { return null; });
 
-    return Promise.all([pWorker, pDub, pJina, pMicro, pHtml]);
+    const pJsonLink = fetch('https://jsonlink.io/api/extract?url=' + encodeURIComponent(targetUrl))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return null;
+        const t = cleanProductTitle(d.title || '');
+        const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+        const rawImg = (Array.isArray(d.images) && d.images[0]) ? d.images[0] : '';
+        const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
+        const pr = parsePriceFromText((d.title || '') + ' ' + desc);
+        return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
+      })
+      .catch(function () { return null; });
+
+    return Promise.all([pWorker, pDub, pJina, pMicro, pHtml, pJsonLink]);
   }
 
   function applyMerged(list) {
@@ -798,13 +880,21 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   if (merged.image) found.push('Photo');
   if (merged.inr || merged.usd) found.push('Price');
 
+  setProdScanningState(false);
+
   if (found.length > 0) {
-    const msg = 'Auto-filled ' + found.join(', ') + ' from ' + brand.name + '!';
-    setProdDetectStatus('✓ ' + msg, 'ok');
+    const msg = 'Auto-filled ' + found.join(', ') + '!';
+    setProdDetectStatus('✓ ' + msg + (!merged.image ? ' (Add photo via gallery or paste)' : ''), 'ok');
     showToast(msg);
   } else {
-    setProdDetectStatus(brand.name + ' blocked auto-scan — use ⚡ Add to Beeasy bookmark or Ctrl+V photo.', 'warn');
-    showToast('Could not auto-fetch from ' + brand.name + ' (blocked)');
+    const isPhoneNow = isMobilePhoneDevice();
+    setProdDetectStatus(
+      isPhoneNow
+        ? 'Store blocked auto-scan — tap 📸 Pick Photo or use ⚡ Auto-Grab above.'
+        : 'Store blocked auto-scan — use ⚡ Add to Beeasy bookmark or Ctrl+V photo.',
+      'warn'
+    );
+    showToast('Store blocked auto-scan — add details or use Auto-Grab');
   }
 }
 
@@ -920,7 +1010,7 @@ function parseAppShareText(raw) {
 function applyMobileShareText(rawText) {
   const parsed = parseAppShareText(rawText);
   if (!parsed.url && !parsed.title) {
-    showToast('Copy a product share link from Amazon, Flipkart, Meesho or Myntra first!');
+    showToast('Copy any product link or share text first!');
     return false;
   }
 
@@ -933,20 +1023,21 @@ function applyMobileShareText(rawText) {
   const inrEl = document.getElementById('prodPriceInr');
   const usdEl = document.getElementById('prodPriceUsd');
 
+  const fallbackTitle = parsed.title || (parsed.url ? extractTitleFromProductUrl(parsed.url) : '');
   if (parsed.url && urlEl) urlEl.value = parsed.url;
-  if (parsed.title && titleEl) titleEl.value = parsed.title;
+  if (fallbackTitle && titleEl) titleEl.value = fallbackTitle;
   if (parsed.inr && inrEl) inrEl.value = parsed.inr;
   if (parsed.usd && usdEl) usdEl.value = parsed.usd;
 
   const filled = [];
-  if (parsed.title) filled.push('Title');
+  if (fallbackTitle) filled.push('Title');
   if (parsed.inr || parsed.usd) filled.push('Price');
   if (parsed.url) filled.push('Buy Link');
 
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   if (parsed.url) {
-    setProdDetectStatus('✓ Pasted ' + filled.join(', ') + '! Scanning for product photo...', 'ok');
+    setProdDetectStatus('✓ Pasted ' + filled.join(', ') + ' — scanning store...', 'info');
     lastProdAutoUrl = '';
     runSmartProductAutoDetect(parsed.url, false);
   } else {
@@ -971,15 +1062,15 @@ function injectChromeGrabberBanner() {
     wrap.innerHTML =
       '<div class="flex flex-col gap-3 glass-panel rounded-2xl p-4 border border-sky-300/25 bg-gradient-to-br from-sky-500/12 via-violet-500/10 to-emerald-500/10">' +
       '<div>' +
-      '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 uppercase tracking-wider">📱 Phone Quick-Add</span><p class="text-xs font-bold text-white">Amazon • Flipkart • Meesho • Myntra</p></div>' +
-      '<p class="text-[11.5px] text-slate-300 mt-1 leading-relaxed">In any shopping app tap <strong class="text-white">Share → Copy</strong>, then tap <strong class="text-sky-200">Paste from App</strong> below — auto-fills Link, Title & Price!</p>' +
+      '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 uppercase tracking-wider">📱 Quick-Add</span><p class="text-xs font-bold text-white">Works With Any Online Store</p></div>' +
+      '<p class="text-[11.5px] text-slate-300 mt-1 leading-relaxed">Copy any product link or share text, then tap <strong class="text-sky-200">Paste Link</strong> below — auto-fills Title, Photo & Price!</p>' +
       '</div>' +
       '<div class="grid grid-cols-2 gap-2">' +
-      '<button id="mobilePasteShareBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg active:scale-95 transition">📋 Paste from App</button>' +
+      '<button id="mobilePasteShareBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg active:scale-95 transition">📋 Paste Link</button>' +
       '<button id="mobilePickPhotoBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs active:scale-95 transition">📸 Pick Photo</button>' +
       '</div>' +
       '<div id="mobilePasteFallbackBox" class="hidden space-y-2 pt-1">' +
-      '<textarea id="mobilePasteInput" rows="2" placeholder="Long-press & Paste your copied Amazon / Meesho / Flipkart share text here..." class="saas-input w-full px-3 py-2 rounded-xl text-xs resize-none"></textarea>' +
+      '<textarea id="mobilePasteInput" rows="2" placeholder="Long-press & Paste any product link or share text here..." class="saas-input w-full px-3 py-2 rounded-xl text-xs resize-none"></textarea>' +
       '<button id="mobilePasteApplyBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">✨ Auto-Fill Product</button>' +
       '</div>' +
       '<details class="group rounded-xl bg-black/20 border border-white/10 px-3 py-2">' +
@@ -996,8 +1087,8 @@ function injectChromeGrabberBanner() {
     wrap.innerHTML =
       '<div class="flex glass-panel rounded-2xl p-4 border border-sky-300/25 bg-gradient-to-r from-sky-500/10 via-violet-500/10 to-emerald-500/10 flex-col sm:flex-row sm:items-center justify-between gap-3">' +
       '<div class="min-w-0">' +
-      '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-200 border border-sky-300/30 uppercase tracking-wider">100% Unblockable</span><p class="text-xs sm:text-sm font-bold text-white">1-Click Grabber for Amazon, Flipkart, Meesho & Myntra</p></div>' +
-      '<p class="text-[11.5px] text-slate-300 mt-1">Drag the <strong class="text-sky-200">⚡ Add to Beeasy</strong> button to your Chrome Bookmarks bar (<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Ctrl+Shift+B</kbd>). Open any product & click it — auto-fills Title, HD Photo & Price!</p>' +
+      '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-200 border border-sky-300/30 uppercase tracking-wider">100% Unblockable</span><p class="text-xs sm:text-sm font-bold text-white">1-Click Product Grabber for Any Online Store</p></div>' +
+      '<p class="text-[11.5px] text-slate-300 mt-1">Drag the <strong class="text-sky-200">⚡ Add to Beeasy</strong> button to your Chrome Bookmarks bar (<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Ctrl+Shift+B</kbd>). Open any product on any store worldwide & click it — auto-fills Title, HD Photo & Price!</p>' +
       '</div>' +
       '<div class="flex items-center gap-2 shrink-0">' +
       '<a id="beeasyBookmarkletBtn" href="' + href + '" draggable="true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg hover:brightness-110 cursor-grab active:cursor-grabbing whitespace-nowrap select-none">⚡ Add to Beeasy</a>' +
@@ -1057,11 +1148,15 @@ function injectChromeGrabberBanner() {
   }
 
   if (mApplyBtn && mPasteInput) {
-    mApplyBtn.addEventListener('click', function () {
+    const runMobilePaste = function () {
       if (applyMobileShareText(mPasteInput.value)) {
         mPasteInput.value = '';
         if (mFallbackBox) mFallbackBox.classList.add('hidden');
       }
+    };
+    mApplyBtn.addEventListener('click', runMobilePaste);
+    mPasteInput.addEventListener('paste', function () {
+      setTimeout(runMobilePaste, 60);
     });
   }
 
@@ -1641,8 +1736,9 @@ function openEditProductForm(prodId) {
 
 function resetProductForm() {
   lastProdAutoUrl = '';
+  setProdScanningState(false);
   updateProdImagePreview('');
-  setProdDetectStatus('Paste any product link to auto-fill (or Ctrl+V any copied photo!)', 'info');
+  setProdDetectStatus('Paste any product link to auto-fill title, photo & price', 'info');
   const form = document.getElementById('addProductForm');
   if (form) form.reset();
   const idEl = document.getElementById('editProductId');
