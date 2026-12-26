@@ -1,4 +1,4 @@
-// Beeasy.bio script.js v17 — Global Smart Grabber + Live Scan Animation
+// Beeasy.bio v18 — Zero-Permission Phone Quick-Add + 8-Source Streaming Auto-Detect + Instant Stop Scan Animation
 const SUPABASE_URL = 'https://mewtjfwjrwahtxmvzyxg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6';
 const LIVE_PUBLIC_ORIGIN = 'https://be-easy-bio.deepnavsingh63.workers.dev';
@@ -191,10 +191,38 @@ function getSocialsObj(profile) {
 }
 
 const NATURE_THEMES = ['forest', 'sakura', 'alpine', 'ocean', 'sunset', 'sage', 'lavender', 'autumn', 'desert', 'mist', 'beach', 'woodland'];
+const PREMIUM_THEMES = ['obsidian-luxury', 'neon-pulse', 'dreamy-pastel', 'editorial-cream', 'abyss-ocean', 'liquid-chrome', 'desert-sunset', 'botanical-luxe'];
+const ALL_THEMES = NATURE_THEMES.concat(PREMIUM_THEMES);
+const THEME_LABELS = {
+  forest: 'Emerald Pine',
+  sakura: 'Cherry Blossom',
+  alpine: 'Starlit Alpine',
+  ocean: 'Coastal Tide',
+  sunset: 'Golden Dusk',
+  sage: 'Sunlit Woods',
+  lavender: 'Lavender Dusk',
+  autumn: 'Autumn Maple',
+  desert: 'Golden Valley',
+  mist: 'Misty Peaks',
+  beach: 'Tropical Shore',
+  woodland: 'Deep Rainforest',
+  'obsidian-luxury': 'Obsidian Luxury',
+  'neon-pulse': 'Neon Pulse',
+  'dreamy-pastel': 'Dreamy Pastel',
+  'editorial-cream': 'Editorial Cream',
+  'abyss-ocean': 'Abyss Ocean',
+  'liquid-chrome': 'Liquid Chrome',
+  'desert-sunset': 'Desert Sunset',
+  'botanical-luxe': 'Botanical Luxe'
+};
+const ANIMATION_MODES = ['default', 'aurora-flow', 'floating-particles', 'sakura-fall', 'rain-glass', 'interactive-glow', 'gentle-gradient'];
+const BTN_SURFACES = ['glass', 'solid', 'outline'];
+const BG_EFFECTS = ['balanced', 'soft-blur', 'vivid', 'minimal'];
 const DASH_AMBIENCES = ['dusk', 'pine', 'alpine', 'ocean', 'sakura', 'lavender', 'autumn', 'mist'];
+let appearanceDraft = null;
 
 function resolveNatureTheme(rawTheme) {
-  return NATURE_THEMES.includes(rawTheme) ? rawTheme : 'forest';
+  return ALL_THEMES.includes(rawTheme) ? rawTheme : 'forest';
 }
 
 function getStyleConfig(profile) {
@@ -203,7 +231,11 @@ function getStyleConfig(profile) {
     theme: resolveNatureTheme(profile && profile.theme),
     accent: st.accent || '#8B5CF6',
     btnStyle: st.btnStyle || 'pill',
-    font: st.font || 'serif'
+    btnSurface: BTN_SURFACES.includes(st.btnSurface) ? st.btnSurface : 'glass',
+    font: st.font || 'serif',
+    animation: ANIMATION_MODES.includes(st.animation) ? st.animation : 'default',
+    animationsEnabled: st.animationsEnabled !== false,
+    bgEffect: BG_EFFECTS.includes(st.bgEffect) ? st.bgEffect : 'balanced'
   };
 }
 
@@ -422,6 +454,7 @@ function injectProductScanStyles() {
     @keyframes beScanSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
     @keyframes beFieldPulse{0%,100%{box-shadow:0 0 0 1px rgba(56,189,248,.28),0 0 16px rgba(139,92,246,.14)}50%{box-shadow:0 0 0 1.5px rgba(56,189,248,.75),0 0 22px rgba(139,92,246,.32)}}
     .be-scan-bar{position:relative;overflow:hidden;border-radius:12px;padding:9px 12px;margin-top:8px;background:linear-gradient(135deg,rgba(56,189,248,.13),rgba(139,92,246,.14));border:1px solid rgba(125,211,252,.32);display:flex;align-items:center;gap:10px}
+    .be-scan-bar.hidden{display:none!important}
     .be-scan-track{position:absolute;left:0;right:0;bottom:0;height:2.5px;background:rgba(255,255,255,.08);overflow:hidden}
     .be-scan-beam{width:42%;height:100%;border-radius:999px;background:linear-gradient(90deg,transparent,#38BDF8,#A78BFA,#34D399,transparent);animation:beScanBeam 1.25s cubic-bezier(.4,0,.2,1) infinite}
     .be-scan-spinner{width:15px;height:15px;border-radius:999px;border:2px solid rgba(125,211,252,.25);border-top-color:#38BDF8;border-right-color:#A78BFA;animation:beScanSpin .75s linear infinite;flex-shrink:0}
@@ -454,6 +487,7 @@ function setProdScanningState(active, storeName) {
   if (!bar || !txt) return;
   if (!active) {
     bar.classList.add('hidden');
+    bar.style.display = 'none';
     return;
   }
 
@@ -466,6 +500,7 @@ function setProdScanningState(active, storeName) {
   let idx = 0;
   txt.textContent = steps[0];
   bar.classList.remove('hidden');
+  bar.style.display = 'flex';
   prodScanStepTimer = setInterval(function () {
     idx = (idx + 1) % steps.length;
     if (txt) txt.textContent = steps[idx];
@@ -534,6 +569,17 @@ function extractTitleFromProductUrl(urlStr) {
   }
 }
 
+function fetchWithTimeout(url, opts, timeoutMs) {
+  const ms = timeoutMs || 6500;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms) : null;
+  const cfg = Object.assign({}, opts || {});
+  if (ctrl) cfg.signal = ctrl.signal;
+  return fetch(url, cfg).finally(function () {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 function parsePriceFromText(text) {
   const s = String(text || '');
   const out = { inr: '', usd: '' };
@@ -542,7 +588,7 @@ function parsePriceFromText(text) {
     const num = Math.round(parseFloat(inrMatch[1].replace(/,/g, '')));
     if (!isNaN(num) && num > 0 && num < 10000000) out.inr = String(num);
   }
-  const usdMatch = s.match(/(?:US\$|\$|USD)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+  const usdMatch = s.match(/(?:US\$|\$|USD|€|EUR|£|GBP)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if (usdMatch) {
     const num = parseFloat(usdMatch[1].replace(/,/g, ''));
     if (!isNaN(num) && num > 0 && num < 100000) out.usd = String(num);
@@ -550,8 +596,8 @@ function parsePriceFromText(text) {
   return out;
 }
 
-const BAD_PROD_TITLE_RE = /(server busy|robot check|are you a robot|sorry!?\s*something went wrong|something went wrong|access denied|just a moment|attention required|service unavailable|page not found|continue shopping|security check|verify you are human|captcha|too many requests|403 forbidden|404 not found|500 internal|502 bad gateway|503 service|please wait|checking your browser|enable javascript|blocked)/i;
-const BARE_PROD_SITE_RE = /^(amazon\.in|amazon\.com|amazon\.co\.uk|amazon\.eu|amazon\.de|amazon|amzn|flipkart\.com|flipkart|myntra|meesho|ajio|nykaa|gumroad|etsy|shopify|error|loading|home)$/i;
+const BAD_PROD_TITLE_RE = /(server busy|robot check|are you a robot|sorry!?\s*something went wrong|something went wrong|access denied|just a moment|attention required|service unavailable|page not found|continue shopping|security check|verify you are human|captcha|too many requests|403 forbidden|404 not found|500 internal|502 bad gateway|503 service|please wait|checking your browser|enable javascript|blocked|pardon our interruption|request blocked)/i;
+const BARE_PROD_SITE_RE = /^(amazon\.in|amazon\.com|amazon\.co\.uk|amazon\.eu|amazon\.de|amazon|amzn|flipkart\.com|flipkart|myntra|meesho|ajio|nykaa|gumroad|etsy|shopify|ebay|walmart|target|aliexpress|error|loading|home)$/i;
 
 function normalizeProductImageUrl(url) {
   let u = String(url || '').trim();
@@ -577,7 +623,12 @@ function isValidProductImageUrl(url) {
 
 function cleanProductTitle(rawTitle) {
   const cleaned = String(rawTitle || '')
-    .replace(/\s*[-|:•—]\s*(Amazon\.in|Amazon\.com|Amazon\.co\.uk|Amazon|Flipkart\.com|Flipkart|Myntra|Meesho|Ajio|Nykaa|Gumroad|Etsy|Shopify|Topmate|Cosmofeed|Buy Online.*|Online Shopping.*)$/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\.?[a-z0-9_-]+\s*\{[^}]*\}/gi, ' ')
+    .replace(/^\s*\.[a-z0-9_-]+\s*\{[^};]*;?\s*/i, ' ')
+    .replace(/\s*[-|:•—]\s*(Amazon\.in|Amazon\.com|Amazon\.co\.uk|Amazon|Flipkart\.com|Flipkart|Myntra|Meesho|Ajio|Nykaa|Gumroad|Etsy|Shopify|eBay|Walmart|Target|AliExpress|Topmate|Cosmofeed|Buy Online.*|Online Shopping.*)$/gi, '')
     .replace(/^Buy\s+/i, '')
     .replace(/\s+Online at Best Price.*$/i, '')
     .replace(/\s+at Amazon\.(in|com|co\.uk).*$/i, '')
@@ -588,7 +639,7 @@ function cleanProductTitle(rawTitle) {
   return cleaned.slice(0, 86);
 }
 
-function extractProductFromHtml(html) {
+function extractProductFromHtml(html, sourceUrl) {
   const res = { title: '', description: '', image: '', inr: '', usd: '' };
   if (!html || typeof html !== 'string') return res;
   try {
@@ -597,6 +648,7 @@ function extractProductFromHtml(html) {
       const m = doc.querySelector(sel);
       return m ? (m.getAttribute('content') || '').trim() : '';
     };
+    const isIndiaSite = /\.in\b|flipkart|myntra|meesho|nykaa|ajio/i.test(String(sourceUrl || ''));
 
     const ldScripts = doc.querySelectorAll('script[type="application/ld+json"]');
     ldScripts.forEach(function (sc) {
@@ -622,8 +674,11 @@ function extractProductFromHtml(html) {
                 const n = parseFloat(String(pVal).replace(/,/g, ''));
                 if (!isNaN(n) && n > 0) {
                   if (cur === 'INR' && !res.inr) res.inr = String(Math.round(n));
-                  else if (cur === 'USD' && !res.usd) res.usd = String(n);
-                  else if (!cur && !res.inr) res.inr = String(Math.round(n));
+                  else if ((cur === 'USD' || cur === 'EUR' || cur === 'GBP') && !res.usd) res.usd = String(n);
+                  else if (!cur) {
+                    if (isIndiaSite && !res.inr) res.inr = String(Math.round(n));
+                    else if (!isIndiaSite && !res.usd) res.usd = String(n);
+                  }
                 }
               }
             }
@@ -634,27 +689,40 @@ function extractProductFromHtml(html) {
 
     if (!res.title) res.title = getMeta('meta[property="og:title"]') || getMeta('meta[name="twitter:title"]') || (doc.title || '');
     if (!res.description) res.description = getMeta('meta[property="og:description"]') || getMeta('meta[name="description"]');
-    if (!res.image) res.image = getMeta('meta[property="og:image"]') || getMeta('meta[name="twitter:image"]');
+    if (!res.image) res.image = getMeta('meta[property="og:image:secure_url"]') || getMeta('meta[property="og:image"]') || getMeta('meta[name="twitter:image"]') || getMeta('meta[itemprop="image"]');
 
-    const metaPrice = getMeta('meta[property="product:price:amount"]') || getMeta('meta[property="og:price:amount"]');
-    const metaCur = (getMeta('meta[property="product:price:currency"]') || getMeta('meta[property="og:price:currency"]')).toUpperCase();
+    const metaPrice = getMeta('meta[property="product:price:amount"]') || getMeta('meta[property="og:price:amount"]') || getMeta('meta[itemprop="price"]');
+    const metaCur = (getMeta('meta[property="product:price:currency"]') || getMeta('meta[property="og:price:currency"]') || getMeta('meta[itemprop="priceCurrency"]')).toUpperCase();
     if (metaPrice) {
       const n = parseFloat(metaPrice.replace(/,/g, ''));
       if (!isNaN(n) && n > 0) {
         if (metaCur === 'INR' && !res.inr) res.inr = String(Math.round(n));
-        else if (metaCur === 'USD' && !res.usd) res.usd = String(n);
+        else if (!res.usd && (metaCur === 'USD' || metaCur === 'EUR' || metaCur === 'GBP' || !isIndiaSite)) res.usd = String(n);
+        else if (!res.inr) res.inr = String(Math.round(n));
       }
     }
 
     if (!res.image) {
-      const amzImg = doc.querySelector('#landingImage, #imgBlkFront');
-      if (amzImg) res.image = amzImg.getAttribute('data-old-hires') || amzImg.getAttribute('src') || '';
+      const mainImg = doc.querySelector('#landingImage, #imgBlkFront, img[itemprop="image"], .product-featured-img, .woocommerce-product-gallery__image img');
+      if (mainImg) res.image = mainImg.getAttribute('data-old-hires') || mainImg.getAttribute('data-large_image') || mainImg.getAttribute('src') || '';
+    }
+    if (!res.image) {
+      res.image = pickBestProductImageFromText(html);
     }
     if (!res.inr && !res.usd) {
-      const pEl = doc.querySelector('.a-price-whole, ._30jeq3, .Nx9bqj');
+      const pEl = doc.querySelector('.a-price-whole, ._30jeq3, .Nx9bqj, [itemprop="price"], .woocommerce-Price-amount, .price-item--sale, .price-item--regular, .product-price, [data-product-price]');
       if (pEl) {
-        const n = parseInt((pEl.textContent || '').replace(/[^0-9]/g, ''), 10);
-        if (!isNaN(n) && n > 0) res.inr = String(n);
+        const rawP = (pEl.getAttribute('content') || pEl.textContent || '').trim();
+        const pr = parsePriceFromText(rawP);
+        if (pr.inr) res.inr = pr.inr;
+        else if (pr.usd) res.usd = pr.usd;
+        else {
+          const n = parseFloat(rawP.replace(/[^0-9.]/g, ''));
+          if (!isNaN(n) && n > 0 && n < 10000000) {
+            if (isIndiaSite) res.inr = String(Math.round(n));
+            else res.usd = String(n);
+          }
+        }
       }
     }
   } catch (e) {}
@@ -667,10 +735,10 @@ function pickBestProductImageFromText(text) {
   const mdRe = /!\[[^\]]*\]\((https?:\/\/[^)\s"']+)\)/gi;
   let m;
   while ((m = mdRe.exec(s)) !== null) urls.push(m[1]);
-  const rawRe = /(https?:\/\/(?:m\.media-amazon\.com\/images\/I\/|images-[a-z]+\.ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com\/s\/files\/|public-files\.gumroad\.com\/|i\.etsystatic\.com\/)[^\s"'()<>]+\.(?:jpg|jpeg|png|webp)[^\s"'()<>]*)/gi;
-  while ((m = rawRe.exec(s)) !== null) urls.push(m[1]);
+  const rawRe = /(https?:\/\/(?:m\.media-amazon\.com\/images\/I\/|images-[a-z]+\.ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com\/s\/files\/|public-files\.gumroad\.com\/|i\.etsystatic\.com\/|i\.ebayimg\.com\/|i5\.walmartimages\.com\/|ae01\.alicdn\.com\/|static\.nike\.com\/)[^\s"'()<>\\]+\.(?:jpg|jpeg|png|webp)[^\s"'()<>\\]*)/gi;
+  while ((m = rawRe.exec(s)) !== null) urls.push(m[1].replace(/\\u002F/g, '/'));
 
-  const priorityRe = /m\.media-amazon\.com\/images\/I\/|ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com|gumroad\.com|etsystatic\.com/i;
+  const priorityRe = /m\.media-amazon\.com\/images\/I\/|ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com|gumroad\.com|etsystatic\.com|ebayimg\.com|walmartimages\.com|alicdn\.com|static\.nike\.com/i;
   const cleanList = urls.filter(isValidProductImageUrl);
   const prio = cleanList.find(function (u) { return priorityRe.test(u); });
   return normalizeProductImageUrl(prio || cleanList[0] || '');
@@ -708,8 +776,11 @@ function parseJinaReaderText(text) {
 }
 
 async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
-  const urlStr = normalizeUrl(rawUrl);
+  const rawStr = String(rawUrl || '').trim();
+  const sharePre = parseAppShareText(rawStr);
+  const urlStr = sharePre.url || normalizeUrl(rawStr);
   if (!urlStr || !/^https?:\/\//i.test(urlStr)) return;
+
   const prodUrlInput = document.getElementById('prodUrl');
   if (prodUrlInput && prodUrlInput.value.trim() !== urlStr) {
     prodUrlInput.value = urlStr;
@@ -731,175 +802,381 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   if (titleEl.value && BAD_PROD_TITLE_RE.test(titleEl.value)) {
     titleEl.value = '';
   }
-  if (slugTitle && (forceOverwrite || !titleEl.value.trim())) {
+
+  const existingTitle = (!forceOverwrite && titleEl.value.trim() && !BAD_PROD_TITLE_RE.test(titleEl.value)) ? titleEl.value.trim() : '';
+  const existingInr = (!forceOverwrite && inrEl && inrEl.value.trim()) ? inrEl.value.trim() : '';
+  const existingUsd = (!forceOverwrite && usdEl && usdEl.value.trim()) ? usdEl.value.trim() : '';
+  const existingImg = (!forceOverwrite && imgEl && imgEl.value.trim() && isValidProductImageUrl(imgEl.value)) ? imgEl.value.trim() : '';
+
+  const merged = {
+    title: sharePre.title || existingTitle || '',
+    description: '',
+    image: existingImg || '',
+    inr: sharePre.inr || existingInr || '',
+    usd: sharePre.usd || existingUsd || '',
+    finalUrl: urlStr
+  };
+
+  if (sharePre.title && (forceOverwrite || !titleEl.value.trim())) {
+    titleEl.value = sharePre.title;
+  } else if (slugTitle && (forceOverwrite || !titleEl.value.trim())) {
     titleEl.value = slugTitle;
   }
-  setProdScanningState(true, brand.name);
-  setProdDetectStatus('Scanning product link for title, photo & price...', 'info');
+  if (sharePre.inr && inrEl && (forceOverwrite || !inrEl.value.trim())) {
+    inrEl.value = sharePre.inr;
+  }
+  if (sharePre.usd && usdEl && (forceOverwrite || !usdEl.value.trim())) {
+    usdEl.value = sharePre.usd;
+  }
 
-  const merged = { title: '', description: '', image: '', inr: '', usd: '', finalUrl: urlStr };
+  setProdScanningState(true, brand.name);
+  setProdDetectStatus('Scanning store for title, photo & price...', 'info');
 
   const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
     ? LIVE_PUBLIC_ORIGIN
     : window.location.origin;
 
-  function fetchAllClientSources(targetUrl) {
-    const pWorker = fetch(apiBase + '/api/scrape?url=' + encodeURIComponent(targetUrl))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.data) return null;
-        const d = j.data;
-        return {
-          title: cleanProductTitle(d.title || ''),
-          description: (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '',
-          image: isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '',
-          inr: d.inr || '',
-          usd: d.usd || '',
-          finalUrl: d.finalUrl || ''
-        };
-      })
-      .catch(function () { return null; });
+  let finished = false;
+  let safetyTimer = null;
 
-    const pDub = fetch('https://api.dub.co/metatags?url=' + encodeURIComponent(targetUrl))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d) return null;
-        const t = cleanProductTitle(d.title || '');
-        const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
-        const img = isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '';
-        const pr = parsePriceFromText((d.title || '') + ' ' + desc);
-        return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
-      })
-      .catch(function () { return null; });
-
-    const pJina = fetch('https://r.jina.ai/' + targetUrl)
-      .then(function (r) { return r.ok ? r.text() : ''; })
-      .then(function (txt) {
-        if (!txt || txt.length < 40) return null;
-        const p = parseJinaReaderText(txt);
-        p.title = cleanProductTitle(p.title);
-        p.image = isValidProductImageUrl(p.image) ? normalizeProductImageUrl(p.image) : '';
-        return p;
-      })
-      .catch(function () { return null; });
-
-    const pMicro = fetch('https://api.microlink.io/?url=' + encodeURIComponent(targetUrl))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.data) return null;
-        const d = j.data;
-        const t = cleanProductTitle(d.title || '');
-        const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
-        const rawImg = (d.image && d.image.url) || '';
-        const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
-        const pr = parsePriceFromText((d.title || '') + ' ' + desc);
-        return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
-      })
-      .catch(function () { return null; });
-
-    const pHtml = fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(targetUrl))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.contents) return null;
-        const ex = extractProductFromHtml(j.contents);
-        ex.title = cleanProductTitle(ex.title);
-        ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
-        if (!ex.inr && !ex.usd) {
-          const pr = parsePriceFromText(ex.title + ' ' + ex.description);
-          ex.inr = pr.inr;
-          ex.usd = pr.usd;
-        }
-        return ex;
-      })
-      .catch(function () { return null; });
-
-    const pJsonLink = fetch('https://jsonlink.io/api/extract?url=' + encodeURIComponent(targetUrl))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d) return null;
-        const t = cleanProductTitle(d.title || '');
-        const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
-        const rawImg = (Array.isArray(d.images) && d.images[0]) ? d.images[0] : '';
-        const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
-        const pr = parsePriceFromText((d.title || '') + ' ' + desc);
-        return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
-      })
-      .catch(function () { return null; });
-
-    return Promise.all([pWorker, pDub, pJina, pMicro, pHtml, pJsonLink]);
-  }
-
-  function applyMerged(list) {
-    for (let i = 0; i < list.length; i++) {
-      const r = list[i];
-      if (!r) continue;
-      if (!merged.title && r.title) merged.title = r.title;
-      if (!merged.description && r.description) merged.description = r.description;
-      if (!merged.image && r.image && isValidProductImageUrl(r.image)) merged.image = normalizeProductImageUrl(r.image);
-      if (!merged.inr && r.inr) merged.inr = r.inr;
-      if (!merged.usd && r.usd) merged.usd = r.usd;
-      if (r.finalUrl && r.finalUrl.length > merged.finalUrl.length) merged.finalUrl = r.finalUrl;
+  function applyLiveFields() {
+    if (mySeq !== smartProdSeq) return;
+    const curTitleIsJunk = !titleEl.value.trim() || titleEl.value.trim() === slugTitle || BAD_PROD_TITLE_RE.test(titleEl.value);
+    if (merged.title && (forceOverwrite || curTitleIsJunk)) {
+      titleEl.value = merged.title;
+      titleEl.classList.remove('be-field-scanning');
+    }
+    if (descEl && merged.description && (forceOverwrite || !descEl.value.trim())) {
+      descEl.value = String(merged.description).replace(/\s+/g, ' ').trim().slice(0, 118);
+    }
+    if (imgEl && merged.image && (forceOverwrite || !imgEl.value.trim())) {
+      imgEl.value = merged.image;
+      imgEl.classList.remove('be-field-scanning');
+      updateProdImagePreview(merged.image);
+    }
+    if (inrEl && merged.inr && (forceOverwrite || !inrEl.value.trim())) {
+      inrEl.value = merged.inr;
+      inrEl.classList.remove('be-field-scanning');
+    }
+    if (usdEl && merged.usd && (forceOverwrite || !usdEl.value.trim())) {
+      usdEl.value = merged.usd;
+      usdEl.classList.remove('be-field-scanning');
     }
   }
 
-  const results = await fetchAllClientSources(urlStr);
-  if (mySeq !== smartProdSeq) return;
-  applyMerged(results);
+  function finishScan() {
+    if (finished || mySeq !== smartProdSeq) return;
+    finished = true;
+    if (safetyTimer) clearTimeout(safetyTimer);
 
-  if (merged.finalUrl && merged.finalUrl !== urlStr && (!merged.title || !merged.image)) {
-    const expandedSlug = extractTitleFromProductUrl(merged.finalUrl);
-    if (!merged.title && expandedSlug) merged.title = expandedSlug;
-    const pass2 = await fetchAllClientSources(merged.finalUrl);
-    if (mySeq !== smartProdSeq) return;
-    applyMerged(pass2);
+    if (!merged.title) merged.title = slugTitle || extractTitleFromProductUrl(merged.finalUrl) || '';
+    applyLiveFields();
+
+    // Immediately stop scanning animation as soon as fields are filled
+    setProdScanningState(false);
+
+    const found = [];
+    if (merged.title) found.push('Title');
+    if (merged.image) found.push('Photo');
+    if (merged.inr || merged.usd) found.push('Price');
+
+    if (found.length > 0) {
+      const msg = 'Auto-filled ' + found.join(', ') + '!';
+      setProdDetectStatus('✓ ' + msg + (!merged.image ? ' (Tap 📸 Pick Photo if needed)' : ''), 'ok');
+      showToast(msg);
+    } else {
+      setProdDetectStatus('Store protected — add details manually or tap 📸 Pick Photo.', 'warn');
+      showToast('Store protected — add details or pick photo');
+    }
   }
 
-  if (!merged.title) merged.title = slugTitle || extractTitleFromProductUrl(merged.finalUrl) || '';
-  merged.description = String(merged.description || '').replace(/\s+/g, ' ').trim().slice(0, 118);
+  function ingestSource(r) {
+    if (!r || finished || mySeq !== smartProdSeq) return;
+    let changed = false;
+    if (!merged.title && r.title) { merged.title = r.title; changed = true; }
+    if (!merged.description && r.description) { merged.description = r.description; changed = true; }
+    if (!merged.image && r.image && isValidProductImageUrl(r.image)) {
+      merged.image = normalizeProductImageUrl(r.image);
+      changed = true;
+    }
+    if (!merged.inr && r.inr) { merged.inr = r.inr; changed = true; }
+    if (!merged.usd && r.usd) { merged.usd = r.usd; changed = true; }
+    if (r.finalUrl && r.finalUrl.length > merged.finalUrl.length) {
+      merged.finalUrl = r.finalUrl;
+      const expSlug = extractTitleFromProductUrl(r.finalUrl);
+      if (!merged.title && expSlug) { merged.title = expSlug; changed = true; }
+    }
+    if (changed) {
+      applyLiveFields();
+      const soFar = [];
+      if (merged.title) soFar.push('Title');
+      if (merged.image) soFar.push('Photo');
+      if (merged.inr || merged.usd) soFar.push('Price');
+      // As soon as Title + Photo + Price are all filled, stop animation IMMEDIATELY!
+      if (merged.title && merged.image && (merged.inr || merged.usd)) {
+        finishScan();
+      } else if (soFar.length > 0) {
+        setProdDetectStatus('✓ Found ' + soFar.join(', ') + ' — checking remaining...', 'info');
+      }
+    }
+  }
 
-  const curTitleIsJunk = !titleEl.value.trim() || titleEl.value.trim() === slugTitle || BAD_PROD_TITLE_RE.test(titleEl.value);
-  if (merged.title && (forceOverwrite || curTitleIsJunk)) {
-    titleEl.value = merged.title;
-  }
-  if (descEl && merged.description && (forceOverwrite || !descEl.value.trim())) {
-    descEl.value = merged.description;
-  }
-  if (imgEl && merged.image && (forceOverwrite || !imgEl.value.trim())) {
-    imgEl.value = merged.image;
-    updateProdImagePreview(merged.image);
-  }
-  if (inrEl && merged.inr && (forceOverwrite || !inrEl.value.trim())) {
-    inrEl.value = merged.inr;
-  }
-  if (usdEl && merged.usd && (forceOverwrite || !usdEl.value.trim())) {
-    usdEl.value = merged.usd;
-  }
+  function buildSourcePromises(targetUrl) {
+    const jobs = [];
 
-  const found = [];
-  if (merged.title) found.push('Title');
-  if (merged.image) found.push('Photo');
-  if (merged.inr || merged.usd) found.push('Price');
-
-  setProdScanningState(false);
-
-  if (found.length > 0) {
-    const msg = 'Auto-filled ' + found.join(', ') + '!';
-    setProdDetectStatus('✓ ' + msg + (!merged.image ? ' (Add photo via gallery or paste)' : ''), 'ok');
-    showToast(msg);
-  } else {
-    const isPhoneNow = isMobilePhoneDevice();
-    setProdDetectStatus(
-      isPhoneNow
-        ? 'Store blocked auto-scan — tap 📸 Pick Photo or use ⚡ Auto-Grab above.'
-        : 'Store blocked auto-scan — use ⚡ Add to Beeasy bookmark or Ctrl+V photo.',
-      'warn'
+    // 1. Beeasy Worker /api/scrape
+    jobs.push(
+      fetchWithTimeout(apiBase + '/api/scrape?url=' + encodeURIComponent(targetUrl), {}, 6500)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.data) return null;
+          const d = j.data;
+          return {
+            title: cleanProductTitle(d.title || ''),
+            description: (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '',
+            image: isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '',
+            inr: d.inr || '',
+            usd: d.usd || '',
+            finalUrl: d.finalUrl || ''
+          };
+        })
+        .catch(function () { return null; })
     );
-    showToast('Store blocked auto-scan — add details or use Auto-Grab');
+
+    // 2. Dub.co Metatags (fast OG title + image)
+    jobs.push(
+      fetchWithTimeout('https://api.dub.co/metatags?url=' + encodeURIComponent(targetUrl), {}, 5500)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return null;
+          const t = cleanProductTitle(d.title || '');
+          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+          const img = isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '';
+          const pr = parsePriceFromText((d.title || '') + ' ' + desc);
+          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
+        })
+        .catch(function () { return null; })
+    );
+
+    // 3. Microlink API
+    jobs.push(
+      fetchWithTimeout('https://api.microlink.io/?url=' + encodeURIComponent(targetUrl), {}, 6000)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.data) return null;
+          const d = j.data;
+          const t = cleanProductTitle(d.title || '');
+          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+          const rawImg = (d.image && d.image.url) || '';
+          const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
+          const pr = parsePriceFromText((d.title || '') + ' ' + desc);
+          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
+        })
+        .catch(function () { return null; })
+    );
+
+    // 4. JsonLink Extractor
+    jobs.push(
+      fetchWithTimeout('https://jsonlink.io/api/extract?url=' + encodeURIComponent(targetUrl), {}, 6000)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return null;
+          const t = cleanProductTitle(d.title || '');
+          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+          const rawImg = (Array.isArray(d.images) && d.images[0]) ? d.images[0] : '';
+          const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
+          const pr = parsePriceFromText((d.title || '') + ' ' + desc);
+          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
+        })
+        .catch(function () { return null; })
+    );
+
+    // 5. Jina Reader (headless rendered markdown — catches JS prices & images)
+    jobs.push(
+      fetchWithTimeout('https://r.jina.ai/' + targetUrl, {}, 6500)
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (txt) {
+          if (!txt || txt.length < 40) return null;
+          const p = parseJinaReaderText(txt);
+          p.title = cleanProductTitle(p.title);
+          p.image = isValidProductImageUrl(p.image) ? normalizeProductImageUrl(p.image) : '';
+          return p;
+        })
+        .catch(function () { return null; })
+    );
+
+    // 6. AllOrigins CORS HTML proxy
+    jobs.push(
+      fetchWithTimeout('https://api.allorigins.win/get?url=' + encodeURIComponent(targetUrl), {}, 6500)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.contents) return null;
+          const ex = extractProductFromHtml(j.contents, targetUrl);
+          ex.title = cleanProductTitle(ex.title);
+          ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
+          if (!ex.inr && !ex.usd) {
+            const pr = parsePriceFromText(ex.title + ' ' + ex.description);
+            ex.inr = pr.inr;
+            ex.usd = pr.usd;
+          }
+          return ex;
+        })
+        .catch(function () { return null; })
+    );
+
+    // 7. CorsProxy.io HTML proxy (separate IP pool)
+    jobs.push(
+      fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(targetUrl), {}, 6000)
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (html) {
+          if (!html || html.length < 100) return null;
+          const ex = extractProductFromHtml(html, targetUrl);
+          ex.title = cleanProductTitle(ex.title);
+          ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
+          if (!ex.inr && !ex.usd) {
+            const pr = parsePriceFromText(ex.title + ' ' + ex.description);
+            ex.inr = pr.inr;
+            ex.usd = pr.usd;
+          }
+          return ex;
+        })
+        .catch(function () { return null; })
+    );
+
+    // 8. CodeTabs CORS HTML proxy (3rd IP pool)
+    jobs.push(
+      fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl), {}, 6000)
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (html) {
+          if (!html || html.length < 100) return null;
+          const ex = extractProductFromHtml(html, targetUrl);
+          ex.title = cleanProductTitle(ex.title);
+          ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
+          if (!ex.inr && !ex.usd) {
+            const pr = parsePriceFromText(ex.title + ' ' + ex.description);
+            ex.inr = pr.inr;
+            ex.usd = pr.usd;
+          }
+          return ex;
+        })
+        .catch(function () { return null; })
+    );
+
+    // 9. Shopify Public Product JSON API (works on tens of thousands of global stores!)
+    try {
+      const uObj = new URL(targetUrl);
+      const shopifyM = uObj.pathname.match(/\/products\/([^/?#]+)/i);
+      if (shopifyM && shopifyM[1]) {
+        const jsonEndpoint = uObj.origin + '/products/' + shopifyM[1] + '.json';
+        jobs.push(
+          fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(jsonEndpoint), {}, 5500)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              const p = j && j.product;
+              if (!p) return null;
+              const img = (p.image && p.image.src) || (Array.isArray(p.images) && p.images[0] && p.images[0].src) || '';
+              const price = (Array.isArray(p.variants) && p.variants[0] && p.variants[0].price) || '';
+              const isIn = /\.in$/i.test(uObj.hostname);
+              return {
+                title: cleanProductTitle(p.title || ''),
+                description: String(p.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 118),
+                image: isValidProductImageUrl(img) ? normalizeProductImageUrl(img) : '',
+                inr: isIn && price ? String(Math.round(parseFloat(price))) : '',
+                usd: !isIn && price ? String(parseFloat(price)) : '',
+                finalUrl: targetUrl
+              };
+            })
+            .catch(function () { return null; })
+        );
+      }
+    } catch (e) {}
+
+    // 10. Amazon Mobile /gp/aw/d/ASIN lightweight endpoint (bypasses many desktop walls)
+    try {
+      const uObj = new URL(targetUrl);
+      if (/amazon\./i.test(uObj.hostname)) {
+        const am = uObj.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
+        if (am && am[1]) {
+          const mobUrl = uObj.origin + '/gp/aw/d/' + am[1].toUpperCase();
+          jobs.push(
+            fetchWithTimeout('https://api.dub.co/metatags?url=' + encodeURIComponent(mobUrl), {}, 5500)
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (d) {
+                if (!d) return null;
+                const t = cleanProductTitle(d.title || '');
+                const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+                const img = isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '';
+                const pr = parsePriceFromText((d.title || '') + ' ' + desc);
+                return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
+              })
+              .catch(function () { return null; })
+          );
+          jobs.push(
+            fetchWithTimeout('https://r.jina.ai/' + mobUrl, {}, 6500)
+              .then(function (r) { return r.ok ? r.text() : ''; })
+              .then(function (txt) {
+                if (!txt || txt.length < 40) return null;
+                const p = parseJinaReaderText(txt);
+                p.title = cleanProductTitle(p.title);
+                p.image = isValidProductImageUrl(p.image) ? normalizeProductImageUrl(p.image) : '';
+                return p;
+              })
+              .catch(function () { return null; })
+          );
+        }
+      }
+    } catch (e) {}
+
+    // 11. NoEmbed universal oEmbed fallback (creator stores, media & digital products)
+    jobs.push(
+      fetchWithTimeout('https://noembed.com/embed?url=' + encodeURIComponent(targetUrl), {}, 4500)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || d.error) return null;
+          const t = cleanProductTitle(d.title || '');
+          const img = isValidProductImageUrl(d.thumbnail_url) ? normalizeProductImageUrl(d.thumbnail_url) : '';
+          const pr = parsePriceFromText(d.title || '');
+          return { title: t, description: '', image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
+        })
+        .catch(function () { return null; })
+    );
+
+    return jobs;
   }
+
+  // Hard 7.5s cap so animation NEVER gets stuck spinning
+  safetyTimer = setTimeout(function () {
+    finishScan();
+  }, 7500);
+
+  const jobs = buildSourcePromises(urlStr);
+  let remaining = jobs.length;
+  jobs.forEach(function (p) {
+    p.then(function (res) {
+      ingestSource(res);
+    }).finally(function () {
+      remaining--;
+      if (remaining <= 0) {
+        // If a short link expanded and we still miss photo/price, run one quick pass on expanded URL
+        if (!finished && merged.finalUrl && merged.finalUrl !== urlStr && (!merged.image || (!merged.inr && !merged.usd))) {
+          const jobs2 = buildSourcePromises(merged.finalUrl);
+          let rem2 = jobs2.length;
+          jobs2.forEach(function (p2) {
+            p2.then(function (r2) { ingestSource(r2); }).finally(function () {
+              rem2--;
+              if (rem2 <= 0) finishScan();
+            });
+          });
+        } else {
+          finishScan();
+        }
+      }
+    });
+  });
 }
 
 // ============================================================
-// 4B. 1-CLICK CHROME GRABBER (PC) + QUICK-ADD (PHONE)
+// 4B. 1-CLICK CHROME "ADD TO BEEASY" BOOKMARKLET GRABBER
 // ============================================================
 function buildBeeasyBookmarkletHref() {
   const editorUrl = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
@@ -957,9 +1234,11 @@ function isMobilePhoneDevice() {
     if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
       return true;
     }
+    // iPadOS / Tablet requesting Desktop Site
     if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
       return true;
     }
+    // Touch-only small/medium screen even if "Desktop Site" is toggled on
     const coarseNoHover = window.matchMedia && window.matchMedia('(pointer: coarse) and (hover: none)').matches;
     const minScreen = Math.min(window.screen.width || 9999, window.screen.height || 9999);
     if (coarseNoHover && minScreen <= 900) return true;
@@ -1058,20 +1337,17 @@ function injectChromeGrabberBanner() {
   wrap.className = 'mb-4';
 
   if (isPhone) {
-    // STRICTLY PHONE-ONLY UI (PC drag banner is never rendered on phones)
+    // STRICTLY PHONE-ONLY UI — 100% ZERO PERMISSION (no clipboard prompt ever!)
     wrap.innerHTML =
-      '<div class="flex flex-col gap-3 glass-panel rounded-2xl p-4 border border-sky-300/25 bg-gradient-to-br from-sky-500/12 via-violet-500/10 to-emerald-500/10">' +
+      '<div class="flex flex-col gap-2.5 glass-panel rounded-2xl p-4 border border-sky-300/25 bg-gradient-to-br from-sky-500/12 via-violet-500/10 to-emerald-500/10">' +
       '<div>' +
       '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 uppercase tracking-wider">📱 Quick-Add</span><p class="text-xs font-bold text-white">Works With Any Online Store</p></div>' +
-      '<p class="text-[11.5px] text-slate-300 mt-1 leading-relaxed">Copy any product link or share text, then tap <strong class="text-sky-200">Paste Link</strong> below — auto-fills Title, Photo & Price!</p>' +
+      '<p class="text-[11.5px] text-slate-300 mt-1 leading-relaxed">Paste any product link below — <strong class="text-sky-200">zero permissions needed</strong>. Auto-fills Title, Photo &amp; Price instantly!</p>' +
       '</div>' +
+      '<input id="mobilePasteInput" type="text" autocomplete="off" placeholder="Tap here & paste any product link..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-xs" />' +
       '<div class="grid grid-cols-2 gap-2">' +
-      '<button id="mobilePasteShareBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg active:scale-95 transition">📋 Paste Link</button>' +
+      '<button id="mobilePasteApplyBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg active:scale-95 transition">✨ Auto-Fill</button>' +
       '<button id="mobilePickPhotoBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs active:scale-95 transition">📸 Pick Photo</button>' +
-      '</div>' +
-      '<div id="mobilePasteFallbackBox" class="hidden space-y-2 pt-1">' +
-      '<textarea id="mobilePasteInput" rows="2" placeholder="Long-press & Paste any product link or share text here..." class="saas-input w-full px-3 py-2 rounded-xl text-xs resize-none"></textarea>' +
-      '<button id="mobilePasteApplyBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">✨ Auto-Fill Product</button>' +
       '</div>' +
       '<details class="group rounded-xl bg-black/20 border border-white/10 px-3 py-2">' +
       '<summary class="text-[11px] font-semibold text-sky-200 cursor-pointer list-none flex items-center justify-between"><span>⚡ Auto-grab HD Photo on Mobile Chrome (1-time setup)</span><span class="text-slate-400 group-open:rotate-180 transition">▾</span></summary>' +
@@ -1121,42 +1397,32 @@ function injectChromeGrabberBanner() {
     return;
   }
 
-  const mPasteBtn = document.getElementById('mobilePasteShareBtn');
-  const mFallbackBox = document.getElementById('mobilePasteFallbackBox');
   const mPasteInput = document.getElementById('mobilePasteInput');
   const mApplyBtn = document.getElementById('mobilePasteApplyBtn');
 
-  if (mPasteBtn) {
-    mPasteBtn.addEventListener('click', async function () {
-      try {
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          const clip = await navigator.clipboard.readText();
-          if (clip && clip.trim()) {
-            if (applyMobileShareText(clip)) {
-              if (mFallbackBox) mFallbackBox.classList.add('hidden');
-              return;
-            }
-          }
-        }
-      } catch (e) {}
-      if (mFallbackBox) {
-        mFallbackBox.classList.remove('hidden');
-        if (mPasteInput) mPasteInput.focus();
-      }
-      showToast('Long-press the box below & tap Paste!');
-    });
-  }
-
-  if (mApplyBtn && mPasteInput) {
+  if (mPasteInput) {
+    let mPasteDebounce = null;
     const runMobilePaste = function () {
-      if (applyMobileShareText(mPasteInput.value)) {
+      const val = (mPasteInput.value || '').trim();
+      if (!val) {
+        mPasteInput.focus();
+        showToast('Tap the box above & paste any product link!');
+        return;
+      }
+      if (applyMobileShareText(val)) {
         mPasteInput.value = '';
-        if (mFallbackBox) mFallbackBox.classList.add('hidden');
       }
     };
-    mApplyBtn.addEventListener('click', runMobilePaste);
+    if (mApplyBtn) mApplyBtn.addEventListener('click', runMobilePaste);
     mPasteInput.addEventListener('paste', function () {
-      setTimeout(runMobilePaste, 60);
+      setTimeout(runMobilePaste, 40);
+    });
+    mPasteInput.addEventListener('input', function () {
+      clearTimeout(mPasteDebounce);
+      const val = (mPasteInput.value || '').trim();
+      if (/https?:\/\/[^\s]+/i.test(val)) {
+        mPasteDebounce = setTimeout(runMobilePaste, 180);
+      }
     });
   }
 
@@ -1225,21 +1491,71 @@ function handleIncomingGrabbedProduct() {
 // ============================================================
 // 5. FULL-SCREEN LIVING NATURE BIO RENDERER (FAST & FLUID V13)
 // ============================================================
-function buildNatureSceneHTML(themeKey) {
+function buildNatureSceneHTML(themeKey, styleCfg) {
   const clean = resolveNatureTheme(themeKey);
-  const isFalling = ['sakura', 'alpine', 'autumn', 'woodland'].includes(clean);
-  const isRain = clean === 'woodland';
+  const st = styleCfg || {};
+  const animEnabled = st.animationsEnabled !== false;
+  const animMode = ANIMATION_MODES.includes(st.animation) ? st.animation : 'default';
   const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 640;
-  const count = isRain ? (isSmallScreen ? 14 : 20) : (clean === 'mist' ? 8 : (isSmallScreen ? 10 : 14));
-  let dots = '';
-  for (let i = 0; i < count; i++) {
-    const left = (3 + ((i * (94 / count)) % 94)).toFixed(1);
-    const top = isFalling ? (-8 - (i % 5) * 6) : (16 + ((i * 19) % 76));
-    const dur = isRain ? (1.2 + (i % 5) * 0.22).toFixed(2) : (6.8 + (i % 5) * 1.4).toFixed(1);
-    const delay = isRain ? (-(i * 0.19)).toFixed(2) : (-(i * 0.85)).toFixed(2);
-    dots += '<span style="left:' + left + '%;top:' + top + '%;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></span>';
+
+  let particlesHtml = '';
+  let fxHtml = '';
+
+  if (animEnabled) {
+    if (animMode === 'default' && NATURE_THEMES.includes(clean)) {
+      const isFalling = ['sakura', 'alpine', 'autumn', 'woodland'].includes(clean);
+      const isRain = clean === 'woodland';
+      const count = isRain ? (isSmallScreen ? 14 : 20) : (clean === 'mist' ? 8 : (isSmallScreen ? 10 : 14));
+      let dots = '';
+      for (let i = 0; i < count; i++) {
+        const left = (3 + ((i * (94 / count)) % 94)).toFixed(1);
+        const top = isFalling ? (-8 - (i % 5) * 6) : (16 + ((i * 19) % 76));
+        const dur = isRain ? (1.2 + (i % 5) * 0.22).toFixed(2) : (6.8 + (i % 5) * 1.4).toFixed(1);
+        const delay = isRain ? (-(i * 0.19)).toFixed(2) : (-(i * 0.85)).toFixed(2);
+        dots += '<span style="left:' + left + '%;top:' + top + '%;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></span>';
+      }
+      particlesHtml = '<div class="bio-nature-particles" aria-hidden="true">' + dots + '</div>';
+    } else if (animMode === 'aurora-flow') {
+      fxHtml = '<div class="bio-fx-layer bio-fx-aurora" aria-hidden="true"><div class="bio-aurora-band band-1"></div><div class="bio-aurora-band band-2"></div></div>';
+    } else if (animMode === 'floating-particles') {
+      const count = isSmallScreen ? 10 : 15;
+      let spans = '';
+      for (let i = 0; i < count; i++) {
+        const left = (4 + ((i * (92 / count)) % 92)).toFixed(1);
+        const top = (14 + ((i * 21) % 76)).toFixed(1);
+        const dur = (7.2 + (i % 5) * 1.3).toFixed(1);
+        const delay = (-(i * 0.8)).toFixed(2);
+        spans += '<span style="left:' + left + '%;top:' + top + '%;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></span>';
+      }
+      fxHtml = '<div class="bio-fx-layer bio-fx-floating-particles" aria-hidden="true">' + spans + '</div>';
+    } else if (animMode === 'sakura-fall') {
+      const count = isSmallScreen ? 10 : 14;
+      let spans = '';
+      for (let i = 0; i < count; i++) {
+        const left = (3 + ((i * (94 / count)) % 94)).toFixed(1);
+        const top = (-8 - (i % 5) * 6);
+        const dur = (7.5 + (i % 5) * 1.2).toFixed(1);
+        const delay = (-(i * 0.9)).toFixed(2);
+        spans += '<span style="left:' + left + '%;top:' + top + '%;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></span>';
+      }
+      fxHtml = '<div class="bio-fx-layer bio-fx-sakura-fall" aria-hidden="true">' + spans + '</div>';
+    } else if (animMode === 'rain-glass') {
+      const count = isSmallScreen ? 14 : 22;
+      let spans = '';
+      for (let i = 0; i < count; i++) {
+        const left = (2 + ((i * (96 / count)) % 96)).toFixed(1);
+        const top = (-10 - (i % 5) * 6);
+        const dur = (1.15 + (i % 5) * 0.22).toFixed(2);
+        const delay = (-(i * 0.18)).toFixed(2);
+        spans += '<span style="left:' + left + '%;top:' + top + '%;animation-duration:' + dur + 's;animation-delay:' + delay + 's"></span>';
+      }
+      fxHtml = '<div class="bio-fx-layer bio-fx-rain-glass" aria-hidden="true">' + spans + '</div>';
+    } else if (animMode === 'interactive-glow') {
+      fxHtml = '<div class="bio-fx-layer bio-fx-interactive-glow" aria-hidden="true"></div>';
+    }
   }
-  return '<div class="bio-nature-bg"></div><div class="bio-nature-veil"></div><div class="bio-nature-particles">' + dots + '</div>';
+
+  return '<div class="bio-nature-bg"></div><div class="bio-nature-veil"></div>' + particlesHtml + fxHtml;
 }
 
 function getThemeClass(themeKey) {
@@ -1254,6 +1570,32 @@ function getFontClass(fontKey) {
 function getBtnClass(btnStyle) {
   const valid = ['pill', 'rounded', 'sharp'];
   return 'bio-btn-' + (valid.includes(btnStyle) ? btnStyle : 'pill');
+}
+
+function getBtnSurfaceClass(btnSurface) {
+  return 'bio-btnstyle-' + (BTN_SURFACES.includes(btnSurface) ? btnSurface : 'glass');
+}
+
+function getBgEffectClass(bgEffect) {
+  return 'bio-bgfx-' + (BG_EFFECTS.includes(bgEffect) ? bgEffect : 'balanced');
+}
+
+function bindInteractiveGlow(rootEl) {
+  if (!rootEl) return;
+  const surfaces = rootEl.querySelectorAll('.bio-surface[data-interactive-glow="1"]');
+  surfaces.forEach(function (surface) {
+    if (surface.dataset.glowBound === '1') return;
+    surface.dataset.glowBound = '1';
+    surface.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      const rect = surface.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1) + '%';
+      const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1) + '%';
+      surface.style.setProperty('--glow-x', x);
+      surface.style.setProperty('--glow-y', y);
+    }, { passive: true });
+  });
 }
 
 function applyDashboardAmbience(mode) {
@@ -1314,7 +1656,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
 
   let regularHtml = '';
   if (activeLinks.length === 0) {
-    regularHtml = '<div class="text-center py-8 px-4 rounded-2xl border border-dashed border-white/25 opacity-75 text-xs">No active links yet.</div>';
+    regularHtml = '<div class="bio-empty-box text-center py-8 px-4 rounded-2xl border border-dashed border-white/25 opacity-75 text-xs">No active links yet.</div>';
   } else if (useVisualGrid) {
     regularHtml = '<div class="bio-link-grid">' + regularLinks.map(function (link) {
       const href = normalizeUrl(link.url), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
@@ -1407,9 +1749,12 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     '<div class="w-full flex items-center gap-3 opacity-65"><div class="flex-1 h-px bg-current"></div><span class="text-[11px] font-medium tracking-wide">' + escapeHtml(displayName) + ' ♥</span><div class="flex-1 h-px bg-current"></div></div>' +
     (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#8B5CF6]"></i><span>Create your free Beeasy.bio</span></a>') + '</div>';
 
-  const natureSceneHtml = buildNatureSceneHTML(style.theme);
+  const natureSceneHtml = buildNatureSceneHTML(style.theme, style);
   const surfaceHeight = isPreview ? 'min-h-[620px] rounded-2xl' : 'min-h-[100dvh]';
-  return '<div class="bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' ' + surfaceHeight + ' w-full flex flex-col justify-between relative overflow-hidden" style="--bio-accent:' + escapeHtml(style.accent) + '">' +
+  const animOffCls = style.animationsEnabled === false ? 'bio-anim-off' : '';
+  const gentleGradCls = (style.animationsEnabled !== false && style.animation === 'gentle-gradient') ? 'bio-anim-gentle-gradient' : '';
+  const glowAttr = (style.animationsEnabled !== false && style.animation === 'interactive-glow') ? ' data-interactive-glow="1"' : '';
+  return '<div class="bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' ' + getBtnSurfaceClass(style.btnSurface) + ' ' + getBgEffectClass(style.bgEffect) + ' ' + animOffCls + ' ' + gentleGradCls + ' ' + surfaceHeight + ' w-full flex flex-col justify-between relative overflow-hidden"' + glowAttr + ' style="--bio-accent:' + escapeHtml(style.accent) + '">' +
     natureSceneHtml +
     '<div class="relative z-10 w-full max-w-[540px] mx-auto px-4 sm:px-6 pt-5 pb-4 flex-1 flex flex-col justify-between">' +
     '<div class="w-full">' +
@@ -1451,8 +1796,9 @@ async function initPublicBioPage() {
   const products = (productsRes && productsRes.data) || [];
 
   const style = getStyleConfig(profile);
-  page.className = 'bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' flex-1 min-h-[100dvh] w-full flex flex-col p-0 m-0';
+  page.className = 'bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' ' + getBtnSurfaceClass(style.btnSurface) + ' ' + getBgEffectClass(style.bgEffect) + (style.animationsEnabled === false ? ' bio-anim-off' : '') + ' flex-1 min-h-[100dvh] w-full flex flex-col p-0 m-0';
   card.innerHTML = buildPublicBioHTML(profile, links, false, products);
+  bindInteractiveGlow(card);
   if (window.lucide) window.lucide.createIcons();
 
   const viewKey = 'be_viewed_' + profile.id;
@@ -1815,33 +2161,154 @@ function renderGalleryEditor() {
   if (window.lucide) window.lucide.createIcons();
 }
 
+function getEffectiveAppearanceStyle() {
+  return appearanceDraft ? Object.assign({}, getStyleConfig(currentProfile), appearanceDraft) : getStyleConfig(currentProfile);
+}
+
+function hasUnsavedAppearanceChanges() {
+  if (!appearanceDraft || !currentProfile) return false;
+  const saved = getStyleConfig(currentProfile);
+  const draft = getEffectiveAppearanceStyle();
+  return saved.theme !== draft.theme ||
+    saved.accent !== draft.accent ||
+    saved.btnStyle !== draft.btnStyle ||
+    saved.btnSurface !== draft.btnSurface ||
+    saved.font !== draft.font ||
+    saved.animation !== draft.animation ||
+    saved.animationsEnabled !== draft.animationsEnabled ||
+    saved.bgEffect !== draft.bgEffect;
+}
+
 function renderAppearanceControls() {
-  const st = getStyleConfig(currentProfile);
-  document.querySelectorAll('.theme-opt').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-theme') === st.theme); });
-  document.querySelectorAll('.accent-opt').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-accent') === st.accent); });
+  if (!currentProfile) return;
+  const saved = getStyleConfig(currentProfile);
+  const st = getEffectiveAppearanceStyle();
+  const dirty = hasUnsavedAppearanceChanges();
+
+  document.querySelectorAll('.theme-opt').forEach(function (b) {
+    const key = b.getAttribute('data-theme');
+    b.classList.toggle('active', key === saved.theme);
+    b.classList.toggle('previewing', dirty && key === st.theme && key !== saved.theme);
+  });
+  document.querySelectorAll('.accent-opt').forEach(function (b) {
+    b.classList.toggle('active', (b.getAttribute('data-accent') || '').toLowerCase() === (st.accent || '').toLowerCase());
+  });
+  const customAcc = document.getElementById('customAccentInput');
+  if (customAcc && /^#[0-9a-f]{6}$/i.test(st.accent || '')) customAcc.value = st.accent;
+
   document.querySelectorAll('.btn-style-opt').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-btn-style') === st.btnStyle); });
+  document.querySelectorAll('.btn-surface-opt').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-btn-surface') === st.btnSurface); });
+  document.querySelectorAll('.anim-opt').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-animation') === st.animation); });
+  document.querySelectorAll('.bgfx-opt').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-bgfx') === st.bgEffect); });
+
+  const animToggle = document.getElementById('toggleAnimationsBtn');
+  const animLbl = document.getElementById('animationsToggleLabel');
+  if (animToggle) {
+    animToggle.classList.toggle('is-on', st.animationsEnabled !== false);
+    animToggle.setAttribute('aria-checked', st.animationsEnabled !== false ? 'true' : 'false');
+  }
+  if (animLbl) {
+    animLbl.textContent = st.animationsEnabled !== false ? 'Animations On' : 'Animations Off';
+    animLbl.className = 'text-[11px] font-semibold ' + (st.animationsEnabled !== false ? 'text-emerald-300' : 'text-[#94A3B8]');
+  }
+
   const fontSel = document.getElementById('appearanceFontSelect');
   if (fontSel) fontSel.value = st.font;
+
+  const prevName = document.getElementById('appearancePreviewThemeName');
+  if (prevName) prevName.textContent = (THEME_LABELS[st.theme] || st.theme) + (dirty ? ' • Previewing' : ' • Active');
+
+  const draftBadge = document.getElementById('appearanceDraftBadge');
+  const resetBtn = document.getElementById('resetAppearanceBtn');
+  if (draftBadge) draftBadge.classList.toggle('hidden', !dirty);
+  if (resetBtn) resetBtn.classList.toggle('hidden', !dirty);
+
   try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience') || 'dusk'); } catch (e) {}
+}
+
+function previewAppearance(patch) {
+  if (!currentProfile) return;
+  const base = getEffectiveAppearanceStyle();
+  appearanceDraft = Object.assign({}, base, patch);
+  if (patch.theme) appearanceDraft.theme = resolveNatureTheme(patch.theme);
+  renderAppearanceControls();
+  renderLivePreview();
+}
+
+function resetAppearanceDraft() {
+  appearanceDraft = null;
+  renderAppearanceControls();
+  renderLivePreview();
+  showToast('Restored saved design');
+}
+
+async function applyAppearanceChanges() {
+  if (!currentProfile || !currentUser) return;
+  const st = getEffectiveAppearanceStyle();
+  await updateAppearance(st);
+  appearanceDraft = null;
+  renderAppearanceControls();
+  renderLivePreview();
 }
 
 async function updateAppearance(patch) {
   const socials = Object.assign({}, getSocialsObj(currentProfile));
   const st = Object.assign({}, getStyleConfig(currentProfile), patch);
   const nextTheme = resolveNatureTheme(patch.theme || currentProfile.theme);
-  socials._style = { accent: st.accent, btnStyle: st.btnStyle, font: st.font };
+  socials._style = {
+    accent: st.accent,
+    btnStyle: st.btnStyle,
+    btnSurface: st.btnSurface || 'glass',
+    font: st.font,
+    animation: st.animation || 'default',
+    animationsEnabled: st.animationsEnabled !== false,
+    bgEffect: st.bgEffect || 'balanced'
+  };
   currentProfile.theme = nextTheme;
   currentProfile.socials = socials;
+  appearanceDraft = null;
   renderAppearanceControls();
   renderLivePreview();
   const { error } = await sb.from('profiles').update({ theme: nextTheme, socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
-  if (!error) showToast('Nature theme updated!');
+  if (error) {
+    showToast('Could not save theme. Please try again.');
+  } else {
+    showToast((THEME_LABELS[nextTheme] || 'Theme') + ' applied & saved!');
+  }
+}
+
+function setPreviewViewportMode(mode) {
+  const isMobile = mode === 'mobile';
+  ['appearancePreviewWrap', 'fullPreviewViewportWrap'].forEach(function (id) {
+    const wrap = document.getElementById(id);
+    if (!wrap) return;
+    wrap.classList.toggle('is-mobile-view', isMobile);
+    wrap.classList.toggle('is-desktop-view', !isMobile);
+  });
+  document.querySelectorAll('.preview-device-btn').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-preview-device') === (isMobile ? 'mobile' : 'desktop'));
+  });
 }
 
 function renderLivePreview() {
+  if (!currentProfile) return;
+  const st = getEffectiveAppearanceStyle();
+  const previewProfile = Object.assign({}, currentProfile, {
+    theme: st.theme,
+    socials: Object.assign({}, getSocialsObj(currentProfile), { _style: st })
+  });
+  const html = buildPublicBioHTML(previewProfile, currentLinks, true, currentProducts);
+
   const phone = document.getElementById('livePhonePreview');
-  if (!phone || !currentProfile) return;
-  phone.innerHTML = buildPublicBioHTML(currentProfile, currentLinks, true, currentProducts);
+  if (phone) {
+    phone.innerHTML = html;
+    bindInteractiveGlow(phone);
+  }
+  const inlinePrev = document.getElementById('appearanceInlinePreview');
+  if (inlinePrev) {
+    inlinePrev.innerHTML = html;
+    bindInteractiveGlow(inlinePrev);
+  }
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -2223,13 +2690,38 @@ function bindDashboardEvents() {
     });
   }
 
-  document.querySelectorAll('.theme-opt').forEach(function (b) { b.addEventListener('click', function () { updateAppearance({ theme: b.getAttribute('data-theme') }); }); });
-  document.querySelectorAll('.accent-opt').forEach(function (b) { b.addEventListener('click', function () { updateAppearance({ accent: b.getAttribute('data-accent') }); }); });
-  document.querySelectorAll('.btn-style-opt').forEach(function (b) { b.addEventListener('click', function () { updateAppearance({ btnStyle: b.getAttribute('data-btn-style') }); }); });
+  document.querySelectorAll('.theme-opt').forEach(function (b) { b.addEventListener('click', function () { previewAppearance({ theme: b.getAttribute('data-theme') }); }); });
+  document.querySelectorAll('.accent-opt').forEach(function (b) { b.addEventListener('click', function () { previewAppearance({ accent: b.getAttribute('data-accent') }); }); });
+  document.querySelectorAll('.btn-style-opt').forEach(function (b) { b.addEventListener('click', function () { previewAppearance({ btnStyle: b.getAttribute('data-btn-style') }); }); });
+  document.querySelectorAll('.btn-surface-opt').forEach(function (b) { b.addEventListener('click', function () { previewAppearance({ btnSurface: b.getAttribute('data-btn-surface') }); }); });
+  document.querySelectorAll('.anim-opt').forEach(function (b) { b.addEventListener('click', function () { previewAppearance({ animation: b.getAttribute('data-animation'), animationsEnabled: true }); }); });
+  document.querySelectorAll('.bgfx-opt').forEach(function (b) { b.addEventListener('click', function () { previewAppearance({ bgEffect: b.getAttribute('data-bgfx') }); }); });
   document.querySelectorAll('.dash-amb-opt').forEach(function (b) { b.addEventListener('click', function () { applyDashboardAmbience(b.getAttribute('data-ambience')); showToast('Dashboard scene updated!'); }); });
 
+  const customAcc = document.getElementById('customAccentInput');
+  if (customAcc) customAcc.addEventListener('input', function () { previewAppearance({ accent: customAcc.value }); });
+
+  const toggleAnimBtn = document.getElementById('toggleAnimationsBtn');
+  if (toggleAnimBtn) toggleAnimBtn.addEventListener('click', function () {
+    const cur = getEffectiveAppearanceStyle();
+    previewAppearance({ animationsEnabled: cur.animationsEnabled === false });
+  });
+
   const fontSel = document.getElementById('appearanceFontSelect');
-  if (fontSel) fontSel.addEventListener('change', function () { updateAppearance({ font: fontSel.value }); });
+  if (fontSel) fontSel.addEventListener('change', function () { previewAppearance({ font: fontSel.value }); });
+
+  ['applyAppearanceBtn', 'applyAppearanceBtnBottom'].forEach(function (id) {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', function () { applyAppearanceChanges(); });
+  });
+  const resetAppBtn = document.getElementById('resetAppearanceBtn');
+  if (resetAppBtn) resetAppBtn.addEventListener('click', function () { resetAppearanceDraft(); });
+
+  document.querySelectorAll('.preview-device-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setPreviewViewportMode(btn.getAttribute('data-preview-device') || 'mobile');
+    });
+  });
 
   const inpVerified = document.getElementById('inpVerified');
   if (inpVerified) {

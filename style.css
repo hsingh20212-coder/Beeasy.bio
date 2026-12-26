@@ -875,6 +875,7 @@ select.saas-input option { background-color: #0B1020; color: #F8FAFC; }
   }
 }
 
+
 /* ============================================================
    WINTER FROST & SNOWFALL MINI-SHOP THEME (V14)
    ============================================================ */
@@ -1012,4 +1013,657 @@ select.saas-input option { background-color: #0B1020; color: #F8FAFC; }
     url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=75') center/cover no-repeat;
   border: 1px solid rgba(186, 230, 253, 0.32);
   box-shadow: 0 18px 40px rgba(2, 12, 27, 0.45);
-}.be-scan-bar.hidden { display: none !important; }
+}
+
+.be-scan-bar.hidden { display: none !important; }
+
+/* ============================================================
+   PREMIUM THEME EXPANSION (8 NEW THEMES + 6 ANIMATIONS — V20)
+   Preserves all 12 Living Nature Scenes untouched above.
+   ============================================================ */
+
+/* --- Enhanced Theme Gallery Cards & Badges --- */
+.theme-opt {
+  position: relative;
+}
+.theme-opt.previewing:not(.active) {
+  border-color: #38BDF8 !important;
+  background: rgba(56, 189, 248, 0.14) !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.30), 0 10px 24px -10px rgba(14, 165, 233, 0.45);
+}
+.theme-thumb-lg {
+  height: 110px !important;
+  border-radius: 14px !important;
+}
+.theme-selected-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.theme-opt.active .theme-selected-badge.badge-active {
+  display: inline-flex;
+  background: rgba(16, 185, 129, 0.92);
+  color: #031A12;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+.theme-opt.previewing:not(.active) .theme-selected-badge.badge-preview {
+  display: inline-flex;
+  background: rgba(56, 189, 248, 0.92);
+  color: #041524;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);
+}
+.theme-thumb-mini-ui {
+  position: relative;
+  z-index: 2;
+  width: 72%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.theme-thumb-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.24);
+}
+.theme-thumb-bar {
+  width: 100%;
+  height: 11px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(4px);
+}
+.theme-thumb-bar.short { width: 68%; height: 8px; opacity: 0.85; }
+.theme-thumb-light .theme-thumb-avatar {
+  border-color: rgba(28, 25, 23, 0.45);
+  background: rgba(255, 255, 255, 0.85);
+}
+.theme-thumb-light .theme-thumb-bar {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(28, 25, 23, 0.16);
+}
+.theme-thumb-light::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(28, 25, 23, 0.06) 100%) !important;
+}
+
+/* Preview Device Frame Switcher */
+.preview-viewport-wrap {
+  transition: max-width 280ms cubic-bezier(0.16, 1, 0.3, 1), margin 280ms ease;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+.preview-viewport-wrap.is-mobile-view {
+  max-width: 390px;
+}
+.preview-viewport-wrap.is-desktop-view {
+  max-width: 100%;
+}
+.preview-device-btn.active {
+  background: rgba(139, 92, 246, 0.26) !important;
+  border-color: rgba(167, 139, 250, 0.65) !important;
+  color: #FFFFFF !important;
+}
+
+/* Animation & Effect Picker Chips */
+.anim-opt.active,
+.bgfx-opt.active,
+.btn-surface-opt.active {
+  border-color: #A78BFA !important;
+  background: rgba(139, 92, 246, 0.22) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35);
+}
+
+/* Accent Color Integration on Bio Surface */
+.bio-surface .bio-card-link:hover {
+  border-color: var(--bio-accent, rgba(255, 255, 255, 0.48)) !important;
+}
+.bio-surface .bio-social-btn:hover {
+  border-color: var(--bio-accent, rgba(255, 255, 255, 0.55)) !important;
+}
+
+/* Button Surface Styles (Glass / Solid / Outline) */
+.bio-btnstyle-solid .bio-card-link {
+  background: var(--bio-accent, #8B5CF6) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.42) !important;
+}
+.bio-btnstyle-solid .bio-card-link:hover {
+  filter: brightness(1.08);
+}
+.bio-btnstyle-outline .bio-card-link {
+  background: rgba(8, 12, 24, 0.16) !important;
+  border: 1.5px solid var(--bio-accent, rgba(255, 255, 255, 0.65)) !important;
+  box-shadow: none !important;
+}
+.bio-btnstyle-outline .bio-card-link:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Background Effect Modifiers */
+.bio-bgfx-soft-blur .bio-nature-bg {
+  filter: blur(5px) saturate(1.12);
+}
+.bio-bgfx-vivid .bio-nature-bg {
+  filter: saturate(1.25) contrast(1.06);
+}
+.bio-bgfx-vivid .bio-nature-veil {
+  opacity: 0.72;
+}
+.bio-bgfx-minimal .bio-nature-bg {
+  opacity: 0.65;
+  filter: saturate(0.82);
+}
+.bio-bgfx-minimal .bio-nature-veil {
+  opacity: 0.92;
+}
+
+/* ============================================================
+   8 NEW PREMIUM VISUAL THEMES
+   ============================================================ */
+
+/* 1. Obsidian Luxury — Deep black, charcoal & champagne gold */
+.bio-theme-obsidian-luxury {
+  background: #070709 !important;
+  color: #FAF6EE !important;
+}
+.bio-theme-obsidian-luxury .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 82%, rgba(161, 126, 42, 0.16) 0%, transparent 48%),
+    linear-gradient(155deg, #060608 0%, #111115 48%, #09080A 100%) !important;
+  background-size: 160% 160%;
+  animation: gentleGradientShift 20s ease infinite;
+}
+.bio-theme-obsidian-luxury .bio-nature-veil {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.05) 0%, rgba(7, 7, 9, 0.28) 55%, rgba(5, 5, 7, 0.62) 100%);
+}
+.bio-theme-obsidian-luxury .bio-avatar-wrap {
+  border-color: rgba(212, 175, 55, 0.85) !important;
+  box-shadow: 0 0 28px rgba(212, 175, 55, 0.26), 0 14px 34px rgba(0, 0, 0, 0.65) !important;
+}
+.bio-theme-obsidian-luxury .bio-display-name {
+  color: #FDF8EC !important;
+  letter-spacing: 0.01em;
+}
+.bio-theme-obsidian-luxury .bio-card-link,
+.bio-theme-obsidian-luxury .bio-tile-card {
+  background: linear-gradient(145deg, rgba(22, 21, 24, 0.86), rgba(12, 11, 14, 0.92)) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  color: #FAF6EE !important;
+  box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.16), 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+}
+.bio-theme-obsidian-luxury .bio-card-link:hover,
+.bio-theme-obsidian-luxury .bio-tile-card:hover {
+  border-color: rgba(245, 208, 102, 0.78) !important;
+  box-shadow: 0 0 22px rgba(212, 175, 55, 0.20), 0 14px 32px rgba(0, 0, 0, 0.65) !important;
+}
+.bio-theme-obsidian-luxury .bio-social-btn {
+  background: rgba(212, 175, 55, 0.12) !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
+  color: #FDE68A !important;
+}
+.bio-theme-obsidian-luxury .bio-cta-pill {
+  background: linear-gradient(135deg, #E5C158, #C59B27) !important;
+  color: #0B0A08 !important;
+  border-color: rgba(253, 230, 138, 0.6) !important;
+}
+
+/* 2. Neon Pulse — Dark futuristic, electric purple & blue glow */
+.bio-theme-neon-pulse {
+  background: #050512 !important;
+  color: #F8FAFC !important;
+}
+.bio-theme-neon-pulse .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(139, 92, 246, 0.38) 0%, transparent 45%),
+    radial-gradient(circle at 82% 24%, rgba(37, 99, 235, 0.34) 0%, transparent 44%),
+    radial-gradient(circle at 50% 88%, rgba(6, 182, 212, 0.22) 0%, transparent 50%),
+    linear-gradient(160deg, #050512 0%, #0B0A24 52%, #050817 100%) !important;
+  background-size: 180% 180%;
+  animation: gentleGradientShift 16s ease infinite;
+}
+.bio-theme-neon-pulse .bio-nature-veil {
+  background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.12), rgba(4, 5, 16, 0.46) 75%);
+}
+.bio-theme-neon-pulse .bio-avatar-wrap {
+  border-color: rgba(167, 139, 250, 0.92) !important;
+  box-shadow: 0 0 26px rgba(139, 92, 246, 0.52), 0 0 46px rgba(37, 99, 235, 0.28) !important;
+}
+.bio-theme-neon-pulse .bio-card-link,
+.bio-theme-neon-pulse .bio-tile-card {
+  background: rgba(12, 13, 34, 0.74) !important;
+  border: 1px solid rgba(139, 92, 246, 0.44) !important;
+  box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.22), 0 0 18px rgba(139, 92, 246, 0.16) !important;
+}
+.bio-theme-neon-pulse .bio-card-link:hover,
+.bio-theme-neon-pulse .bio-tile-card:hover {
+  background: rgba(18, 20, 52, 0.88) !important;
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.30), 0 0 14px rgba(139, 92, 246, 0.35) !important;
+}
+.bio-theme-neon-pulse .bio-social-btn {
+  background: rgba(139, 92, 246, 0.18) !important;
+  border-color: rgba(167, 139, 250, 0.5) !important;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.25);
+}
+
+/* 3. Dreamy Pastel — Soft pink, lavender & pastel gradients (HIGH-CONTRAST LIGHT) */
+.bio-theme-dreamy-pastel {
+  background: #FCE7F3 !important;
+  color: #2B193D !important;
+  text-shadow: none !important;
+}
+.bio-theme-dreamy-pastel .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 16% 18%, rgba(251, 207, 232, 0.95) 0%, transparent 52%),
+    radial-gradient(circle at 86% 22%, rgba(221, 214, 254, 0.92) 0%, transparent 50%),
+    radial-gradient(circle at 52% 86%, rgba(224, 242, 254, 0.92) 0%, transparent 54%),
+    linear-gradient(145deg, #FDF2F8 0%, #F5F3FF 50%, #EFF6FF 100%) !important;
+  background-size: 180% 180%;
+  animation: gentleGradientShift 18s ease infinite;
+}
+.bio-theme-dreamy-pastel .bio-nature-veil {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(253, 242, 248, 0.18) 100%);
+}
+.bio-theme-dreamy-pastel .bio-avatar-wrap {
+  border-color: #FFFFFF !important;
+  box-shadow: 0 12px 30px rgba(147, 51, 234, 0.16) !important;
+}
+.bio-theme-dreamy-pastel .bio-card-link,
+.bio-theme-dreamy-pastel .bio-tile-card {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border: 1px solid rgba(168, 85, 247, 0.22) !important;
+  color: #2B193D !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 24px rgba(147, 51, 234, 0.09) !important;
+}
+.bio-theme-dreamy-pastel .bio-card-link:hover,
+.bio-theme-dreamy-pastel .bio-tile-card:hover {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(236, 72, 153, 0.45) !important;
+}
+.bio-theme-dreamy-pastel .bio-social-btn {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(168, 85, 247, 0.24) !important;
+  color: #4C1D95 !important;
+}
+.bio-theme-dreamy-pastel .bio-social-btn:hover {
+  background: #FFFFFF !important;
+}
+.bio-theme-dreamy-pastel #publicShareBtn {
+  background: rgba(255, 255, 255, 0.76) !important;
+  color: #2B193D !important;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+}
+.bio-theme-dreamy-pastel .bio-cta-pill {
+  background: #2B193D !important;
+  color: #FFFFFF !important;
+  border-color: rgba(43, 25, 61, 0.2) !important;
+}
+.bio-theme-dreamy-pastel .bio-empty-box {
+  border-color: rgba(43, 25, 61, 0.22) !important;
+  color: #4C1D95 !important;
+}
+
+/* 4. Editorial Cream — Ivory, beige & warm neutral magazine look (HIGH-CONTRAST LIGHT) */
+.bio-theme-editorial-cream {
+  background: #F6F1E7 !important;
+  color: #1C1917 !important;
+  text-shadow: none !important;
+}
+.bio-theme-editorial-cream .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(255, 252, 245, 0.92) 0%, transparent 55%),
+    radial-gradient(circle at 80% 90%, rgba(226, 213, 193, 0.75) 0%, transparent 55%),
+    linear-gradient(165deg, #FAF7F0 0%, #F2EAE0 55%, #EBE0D0 100%) !important;
+  background-size: 160% 160%;
+  animation: gentleGradientShift 24s ease infinite;
+}
+.bio-theme-editorial-cream .bio-nature-veil {
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.12) 0%, rgba(214, 199, 178, 0.12) 100%);
+}
+.bio-theme-editorial-cream .bio-avatar-wrap {
+  border-color: #1C1917 !important;
+  border-width: 2px !important;
+  box-shadow: 0 12px 26px rgba(28, 25, 23, 0.14) !important;
+}
+.bio-theme-editorial-cream .bio-display-name {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: #1C1917 !important;
+  letter-spacing: -0.02em;
+}
+.bio-theme-editorial-cream .bio-card-link,
+.bio-theme-editorial-cream .bio-tile-card {
+  background: rgba(255, 253, 249, 0.90) !important;
+  border: 1px solid rgba(28, 25, 23, 0.16) !important;
+  color: #1C1917 !important;
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.06) !important;
+}
+.bio-theme-editorial-cream .bio-card-link:hover,
+.bio-theme-editorial-cream .bio-tile-card:hover {
+  background: #FFFFFF !important;
+  border-color: #1C1917 !important;
+  box-shadow: 0 10px 24px rgba(28, 25, 23, 0.11) !important;
+}
+.bio-theme-editorial-cream .bio-social-btn {
+  background: rgba(255, 253, 249, 0.88) !important;
+  border-color: rgba(28, 25, 23, 0.2) !important;
+  color: #1C1917 !important;
+}
+.bio-theme-editorial-cream .bio-social-btn:hover {
+  background: #1C1917 !important;
+  color: #FAF7F0 !important;
+}
+.bio-theme-editorial-cream #publicShareBtn {
+  background: rgba(255, 253, 249, 0.86) !important;
+  color: #1C1917 !important;
+  border: 1px solid rgba(28, 25, 23, 0.18);
+}
+.bio-theme-editorial-cream .bio-cta-pill {
+  background: #1C1917 !important;
+  color: #FAF7F0 !important;
+  border-color: #1C1917 !important;
+}
+.bio-theme-editorial-cream .bio-empty-box {
+  border-color: rgba(28, 25, 23, 0.25) !important;
+  color: #44403C !important;
+}
+
+/* 5. Abyss Ocean — Deep ocean blue, teal & aqua flowing gradient */
+.bio-theme-abyss-ocean {
+  background: #031320 !important;
+  color: #ECFEFF !important;
+}
+.bio-theme-abyss-ocean .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 22% 14%, rgba(6, 182, 212, 0.34) 0%, transparent 46%),
+    radial-gradient(circle at 82% 68%, rgba(13, 148, 136, 0.30) 0%, transparent 48%),
+    linear-gradient(165deg, #020D18 0%, #06283D 48%, #041929 100%) !important;
+  background-size: 190% 190%;
+  animation: gentleGradientShift 18s ease infinite;
+}
+.bio-theme-abyss-ocean .bio-nature-veil {
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.06) 0%, rgba(2, 18, 30, 0.42) 100%);
+}
+.bio-theme-abyss-ocean .bio-avatar-wrap {
+  border-color: rgba(103, 232, 249, 0.82) !important;
+  box-shadow: 0 0 26px rgba(6, 182, 212, 0.32) !important;
+}
+.bio-theme-abyss-ocean .bio-card-link,
+.bio-theme-abyss-ocean .bio-tile-card {
+  background: rgba(5, 31, 48, 0.62) !important;
+  border: 1px solid rgba(103, 232, 249, 0.30) !important;
+  box-shadow: inset 0 1px 0 rgba(165, 243, 252, 0.24), 0 12px 28px rgba(2, 12, 24, 0.48) !important;
+}
+.bio-theme-abyss-ocean .bio-card-link:hover,
+.bio-theme-abyss-ocean .bio-tile-card:hover {
+  background: rgba(8, 45, 68, 0.78) !important;
+  border-color: rgba(34, 211, 238, 0.72) !important;
+}
+
+/* 6. Liquid Chrome — Silver, holographic & metallic accents (restrained futuristic) */
+.bio-theme-liquid-chrome {
+  background: #0F1219 !important;
+  color: #F1F5F9 !important;
+}
+.bio-theme-liquid-chrome .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 24% 16%, rgba(226, 232, 240, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 78% 28%, rgba(165, 180, 252, 0.20) 0%, transparent 44%),
+    radial-gradient(circle at 52% 86%, rgba(148, 163, 184, 0.22) 0%, transparent 48%),
+    linear-gradient(135deg, #0D1017 0%, #1C2230 36%, #141924 68%, #0C0F16 100%) !important;
+  background-size: 180% 180%;
+  animation: gentleGradientShift 20s ease infinite;
+}
+.bio-theme-liquid-chrome .bio-nature-veil {
+  background: linear-gradient(130deg, rgba(255, 255, 255, 0.06) 0%, transparent 42%, rgba(196, 181, 253, 0.05) 70%, rgba(15, 18, 25, 0.45) 100%);
+}
+.bio-theme-liquid-chrome .bio-avatar-wrap {
+  border-color: rgba(226, 232, 240, 0.85) !important;
+  box-shadow: 0 0 24px rgba(203, 213, 225, 0.24) !important;
+}
+.bio-theme-liquid-chrome .bio-card-link,
+.bio-theme-liquid-chrome .bio-tile-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(148, 163, 184, 0.07) 52%, rgba(255, 255, 255, 0.10) 100%) !important;
+  border: 1px solid rgba(226, 232, 240, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 12px 28px rgba(0, 0, 0, 0.42) !important;
+}
+.bio-theme-liquid-chrome .bio-card-link:hover,
+.bio-theme-liquid-chrome .bio-tile-card:hover {
+  border-color: rgba(248, 250, 252, 0.72) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(165, 180, 252, 0.12) 52%, rgba(255, 255, 255, 0.16) 100%) !important;
+}
+
+/* 7. Desert Sunset — Warm terracotta, amber, orange & calm sunset gradients */
+.bio-theme-desert-sunset {
+  background: #23100B !important;
+  color: #FFF7ED !important;
+}
+.bio-theme-desert-sunset .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 50% 10%, rgba(251, 146, 60, 0.46) 0%, transparent 50%),
+    radial-gradient(circle at 18% 62%, rgba(194, 65, 12, 0.36) 0%, transparent 48%),
+    linear-gradient(170deg, #43170D 0%, #6C2716 34%, #38150E 70%, #1C0B08 100%) !important;
+  background-size: 180% 180%;
+  animation: gentleGradientShift 20s ease infinite;
+}
+.bio-theme-desert-sunset .bio-nature-veil {
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.06) 0%, rgba(28, 11, 8, 0.42) 100%);
+}
+.bio-theme-desert-sunset .bio-avatar-wrap {
+  border-color: rgba(253, 186, 116, 0.88) !important;
+  box-shadow: 0 0 26px rgba(249, 115, 22, 0.30) !important;
+}
+.bio-theme-desert-sunset .bio-card-link,
+.bio-theme-desert-sunset .bio-tile-card {
+  background: rgba(48, 19, 12, 0.62) !important;
+  border: 1px solid rgba(253, 186, 116, 0.30) !important;
+  box-shadow: inset 0 1px 0 rgba(254, 215, 170, 0.22), 0 12px 26px rgba(20, 7, 4, 0.45) !important;
+}
+.bio-theme-desert-sunset .bio-card-link:hover,
+.bio-theme-desert-sunset .bio-tile-card:hover {
+  background: rgba(68, 27, 16, 0.78) !important;
+  border-color: rgba(251, 146, 60, 0.72) !important;
+}
+
+/* 8. Botanical Luxe — Emerald green, forest green & natural botanical texture */
+.bio-theme-botanical-luxe {
+  background: #061A13 !important;
+  color: #ECFDF5 !important;
+}
+.bio-theme-botanical-luxe .bio-nature-bg {
+  background-image:
+    radial-gradient(circle at 22% 16%, rgba(16, 185, 129, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(5, 150, 105, 0.24) 0%, transparent 48%),
+    radial-gradient(rgba(167, 243, 208, 0.07) 1px, transparent 1px),
+    linear-gradient(160deg, #051912 0%, #0C3224 48%, #072017 100%) !important;
+  background-size: 160% 160%, 160% 160%, 24px 24px, 100% 100%;
+  animation: gentleGradientShift 22s ease infinite;
+}
+.bio-theme-botanical-luxe .bio-nature-veil {
+  background: linear-gradient(180deg, rgba(167, 243, 208, 0.05) 0%, rgba(4, 20, 14, 0.46) 100%);
+}
+.bio-theme-botanical-luxe .bio-avatar-wrap {
+  border-color: rgba(167, 243, 208, 0.82) !important;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.28) !important;
+}
+.bio-theme-botanical-luxe .bio-card-link,
+.bio-theme-botanical-luxe .bio-tile-card {
+  background: rgba(7, 34, 24, 0.66) !important;
+  border: 1px solid rgba(167, 243, 208, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(209, 250, 229, 0.20), 0 12px 26px rgba(2, 16, 10, 0.46) !important;
+}
+.bio-theme-botanical-luxe .bio-card-link:hover,
+.bio-theme-botanical-luxe .bio-tile-card:hover {
+  background: rgba(10, 48, 34, 0.82) !important;
+  border-color: rgba(52, 211, 153, 0.68) !important;
+}
+
+/* Light-theme safety when button surface is solid or outline */
+.bio-theme-dreamy-pastel.bio-btnstyle-outline .bio-card-link,
+.bio-theme-editorial-cream.bio-btnstyle-outline .bio-card-link {
+  background: rgba(255, 255, 255, 0.45) !important;
+  color: #1C1917 !important;
+}
+
+/* ============================================================
+   OPTIONAL LIGHTWEIGHT ANIMATION LIBRARY (6 MODES)
+   ============================================================ */
+@keyframes gentleGradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes auroraDriftA {
+  0%   { transform: translate3d(-12%, -8%, 0) rotate(-6deg) scale(1); opacity: 0.48; }
+  50%  { transform: translate3d(10%, 6%, 0) rotate(5deg) scale(1.12); opacity: 0.72; }
+  100% { transform: translate3d(-12%, -8%, 0) rotate(-6deg) scale(1); opacity: 0.48; }
+}
+@keyframes auroraDriftB {
+  0%   { transform: translate3d(10%, 10%, 0) rotate(6deg) scale(1.06); opacity: 0.36; }
+  50%  { transform: translate3d(-12%, -6%, 0) rotate(-4deg) scale(0.96); opacity: 0.64; }
+  100% { transform: translate3d(10%, 10%, 0) rotate(6deg) scale(1.06); opacity: 0.36; }
+}
+
+@keyframes glowPulseAmbient {
+  0%, 100% { opacity: 0.55; transform: scale(0.96); }
+  50%      { opacity: 0.88; transform: scale(1.06); }
+}
+
+.bio-fx-layer {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1 !important;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 1. Aurora Flow */
+.bio-fx-aurora .bio-aurora-band {
+  position: absolute;
+  width: 140%;
+  height: 46%;
+  left: -20%;
+  border-radius: 9999px;
+  filter: blur(48px);
+  will-change: transform, opacity;
+}
+.bio-fx-aurora .bio-aurora-band.band-1 {
+  top: -12%;
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.45), rgba(6, 182, 212, 0.42), rgba(16, 185, 129, 0.36));
+  animation: auroraDriftA 14s ease-in-out infinite;
+}
+.bio-fx-aurora .bio-aurora-band.band-2 {
+  top: 24%;
+  background: linear-gradient(90deg, rgba(236, 72, 153, 0.28), rgba(99, 102, 241, 0.38), rgba(56, 189, 248, 0.32));
+  animation: auroraDriftB 18s ease-in-out infinite;
+}
+
+/* 2. Floating Particles */
+.bio-fx-floating-particles span {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, var(--bio-accent, #A78BFA) 55%, transparent 100%);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+  will-change: transform, opacity;
+  animation: moteDrift 9s ease-in-out infinite;
+}
+.bio-theme-dreamy-pastel .bio-fx-floating-particles span,
+.bio-theme-editorial-cream .bio-fx-floating-particles span {
+  background: radial-gradient(circle, var(--bio-accent, #EC4899) 0%, rgba(139, 92, 246, 0.35) 65%, transparent 100%);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.30);
+}
+
+/* 3. Sakura Fall */
+.bio-fx-sakura-fall span {
+  position: absolute;
+  width: 11px;
+  height: 8px;
+  border-radius: 75% 15% 75% 15%;
+  background: linear-gradient(135deg, #FBCFE8, #F472B6);
+  box-shadow: 0 2px 8px rgba(244, 114, 182, 0.45);
+  will-change: transform, opacity;
+  animation: petalFall 9.5s linear infinite;
+}
+
+/* 4. Rain on Glass */
+.bio-fx-rain-glass span {
+  position: absolute;
+  width: 2px;
+  height: 26px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, transparent, rgba(224, 242, 254, 0.78));
+  will-change: transform, opacity;
+  animation: rainFall 1.6s linear infinite;
+}
+.bio-theme-dreamy-pastel .bio-fx-rain-glass span,
+.bio-theme-editorial-cream .bio-fx-rain-glass span {
+  background: linear-gradient(180deg, transparent, rgba(59, 130, 246, 0.45));
+}
+
+/* 5. Interactive Glow */
+.bio-fx-interactive-glow {
+  background: radial-gradient(
+    360px circle at var(--glow-x, 50%) var(--glow-y, 32%),
+    color-mix(in srgb, var(--bio-accent, #8B5CF6) 30%, transparent) 0%,
+    transparent 70%
+  );
+  transition: opacity 260ms ease;
+  animation: glowPulseAmbient 6s ease-in-out infinite;
+}
+
+/* 6. Gentle Gradient Motion */
+.bio-anim-gentle-gradient .bio-nature-bg {
+  background-size: 220% 220% !important;
+  animation: gentleGradientShift 14s ease infinite !important;
+}
+
+/* Master Animations Off Toggle */
+.bio-anim-off .bio-nature-bg,
+.bio-anim-off .bio-nature-particles span,
+.bio-anim-off .bio-fx-layer,
+.bio-anim-off .bio-fx-layer span,
+.bio-anim-off .bio-aurora-band,
+.bio-anim-off .winter-snow-layer span,
+.bio-anim-off .winter-shop-wrap::before {
+  animation: none !important;
+}
+.bio-anim-off .bio-nature-particles,
+.bio-anim-off .bio-fx-layer,
+.bio-anim-off .winter-snow-layer {
+  display: none !important;
+}
+
+/* Strict Reduced Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  .bio-fx-layer,
+  .bio-fx-layer span,
+  .bio-aurora-band,
+  .bio-nature-bg,
+  .bio-nature-particles span,
+  .winter-snow-layer span,
+  .winter-shop-wrap::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

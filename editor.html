@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-dusk">
   <div class="saas-ambient"></div>
@@ -483,227 +483,508 @@
           </form>
         </section>
 
-        <!-- ===================== 4. APPEARANCE (ALL LIVING NATURE V12) ===================== -->
+        <!-- ===================== 4. APPEARANCE (12 LIVING SCENES + 8 PREMIUM THEMES — V20) ===================== -->
         <section id="sec-appearance" class="dash-section hidden space-y-6 anim-fade-up">
-          <div>
-            <h2 class="font-heading text-2xl font-extrabold text-white">Appearance</h2>
-            <p class="text-sm text-[#94A3B8] mt-0.5">Choose a living HD nature photo theme with smooth animations for your public profile &amp; dashboard.</p>
-          </div>
-
-          <!-- 12 Living Nature Photo Themes (Public Profile) -->
-          <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 class="font-heading text-base font-bold text-white">Living Nature Profile Themes</h3>
-                <p class="text-xs text-[#94A3B8] mt-0.5">Real HD nature backdrops with animated fireflies, sakura petals, snowfall, rain &amp; sunlit motes.</p>
-              </div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-300 font-semibold self-start sm:self-auto">
-                <i data-lucide="sparkles" class="w-3 h-3"></i> 12 Living Scenes
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-              <!-- 1. Emerald Pine -->
-              <button data-theme="forest" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Emerald Pine</span>
-                <span class="text-[10px] text-[#94A3B8]">Misty valley • Fireflies</span>
-              </button>
-
-              <!-- 2. Cherry Blossom -->
-              <button data-theme="sakura" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1514337224818-9787cf717f2a?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Cherry Blossom</span>
-                <span class="text-[10px] text-[#94A3B8]">Mt. Fuji • Falling petals</span>
-              </button>
-
-              <!-- 3. Starlit Alpine -->
-              <button data-theme="alpine" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Starlit Alpine</span>
-                <span class="text-[10px] text-[#94A3B8]">Milky Way • Gentle snow</span>
-              </button>
-
-              <!-- 4. Coastal Tide -->
-              <button data-theme="ocean" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Coastal Tide</span>
-                <span class="text-[10px] text-[#94A3B8]">Turquoise sea • Sparkles</span>
-              </button>
-
-              <!-- 5. Golden Dusk -->
-              <button data-theme="sunset" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Golden Dusk</span>
-                <span class="text-[10px] text-[#94A3B8]">Mountain sunset • Embers</span>
-              </button>
-
-              <!-- 6. Sunlit Woods -->
-              <button data-theme="sage" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Sunlit Woods</span>
-                <span class="text-[10px] text-[#94A3B8]">Pine sunbeams • Motes</span>
-              </button>
-
-              <!-- 7. Lavender Dusk -->
-              <button data-theme="lavender" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Lavender Dusk</span>
-                <span class="text-[10px] text-[#94A3B8]">Purple fields • Lilac glow</span>
-              </button>
-
-              <!-- 8. Autumn Maple -->
-              <button data-theme="autumn" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Autumn Maple</span>
-                <span class="text-[10px] text-[#94A3B8]">Golden woods • Leaves</span>
-              </button>
-
-              <!-- 9. Golden Valley -->
-              <button data-theme="desert" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Golden Valley</span>
-                <span class="text-[10px] text-[#94A3B8]">Sunlit ridge • Gold dust</span>
-              </button>
-
-              <!-- 10. Misty Peaks -->
-              <button data-theme="mist" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Misty Peaks</span>
-                <span class="text-[10px] text-[#94A3B8]">Cloudy summit • Soft mist</span>
-              </button>
-
-              <!-- 11. Tropical Shore -->
-              <button data-theme="beach" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Tropical Shore</span>
-                <span class="text-[10px] text-[#94A3B8]">Golden surf • Sun glint</span>
-              </button>
-
-              <!-- 12. Deep Rainforest -->
-              <button data-theme="woodland" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
-                <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=360&q=70')">
-                  <span class="theme-thumb-pill"></span>
-                </div>
-                <span class="text-xs font-semibold block text-white mt-2">Deep Rainforest</span>
-                <span class="text-[10px] text-[#94A3B8]">Emerald canopy • Rain</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 8 Scenic Dashboard Nature Ambience Modes -->
-          <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-heading text-base font-bold text-white">Dashboard Nature Ambience</h3>
-              <p class="text-xs text-[#94A3B8] mt-0.5">Change the scenic live backdrop of your private Creator Dashboard.</p>
+              <h2 class="font-heading text-2xl font-extrabold text-white">Appearance &amp; Theme Studio</h2>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Preview 20 handcrafted themes, customize animations, colors, fonts &amp; buttons, then apply when ready.</p>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <button type="button" data-ambience="dusk" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Mountain Dusk</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="appearanceDraftBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-semibold text-sky-300">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Previewing Unsaved Changes
+              </span>
+              <button id="resetAppearanceBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-[#CBD5E1] inline-flex items-center gap-1.5 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restore Saved
               </button>
-              <button type="button" data-ambience="pine" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Misty Pine</span>
-              </button>
-              <button type="button" data-ambience="alpine" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Starlit Alpine</span>
-              </button>
-              <button type="button" data-ambience="ocean" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Deep Ocean</span>
-              </button>
-              <button type="button" data-ambience="sakura" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1514337224818-9787cf717f2a?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Kyoto Sakura</span>
-              </button>
-              <button type="button" data-ambience="lavender" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Lavender Dusk</span>
-              </button>
-              <button type="button" data-ambience="autumn" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Autumn Maple</span>
-              </button>
-              <button type="button" data-ambience="mist" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
-                <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=360&q=70')"></div>
-                <span class="text-xs font-semibold block text-white mt-1.5">Misty Peaks</span>
+              <button id="applyAppearanceBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-violet-500/25 inline-flex items-center gap-1.5 transition">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Apply Theme
               </button>
             </div>
           </div>
 
-          <!-- Accent, Button Style, Font Style -->
-          <div class="grid md:grid-cols-3 gap-4">
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <h3 class="font-heading text-sm font-bold text-white">Accent Color</h3>
-              <div class="flex flex-wrap gap-2.5">
-                <button type="button" data-accent="#8B5CF6" class="accent-opt w-8 h-8 rounded-full bg-[#8B5CF6] border-2 border-transparent transition" title="Violet"></button>
-                <button type="button" data-accent="#10B981" class="accent-opt w-8 h-8 rounded-full bg-[#10B981] border-2 border-transparent transition" title="Emerald"></button>
-                <button type="button" data-accent="#3B82F6" class="accent-opt w-8 h-8 rounded-full bg-[#3B82F6] border-2 border-transparent transition" title="Blue"></button>
-                <button type="button" data-accent="#EC4899" class="accent-opt w-8 h-8 rounded-full bg-[#EC4899] border-2 border-transparent transition" title="Pink"></button>
-                <button type="button" data-accent="#F59E0B" class="accent-opt w-8 h-8 rounded-full bg-[#F59E0B] border-2 border-transparent transition" title="Amber"></button>
+          <div class="grid xl:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Theme Galleries & Customization -->
+            <div class="xl:col-span-8 space-y-6">
+
+              <!-- NEW: 8 Premium Studio Visual Themes -->
+              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-heading text-base font-bold text-white">Premium Studio Themes</h3>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">8 luxury, editorial, pastel &amp; futuristic visual themes. Click any theme to live-preview before applying.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-[11px] text-violet-300 font-semibold self-start sm:self-auto">
+                    <i data-lucide="palette" class="w-3 h-3"></i> 8 New Studio Themes
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  <!-- 1. Obsidian Luxury -->
+                  <button data-theme="obsidian-luxury" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background:radial-gradient(circle at 20% 15%, rgba(212,175,55,0.34), transparent 55%), linear-gradient(155deg, #060608 0%, #171519 60%, #09080A 100%); border-color:rgba(212,175,55,0.45);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar" style="border-color:#D4AF37;"></span>
+                        <span class="theme-thumb-bar" style="border-color:rgba(212,175,55,0.55); background:rgba(15,14,17,0.8);"></span>
+                        <span class="theme-thumb-bar short" style="border-color:rgba(212,175,55,0.45);"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Obsidian Luxury</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Deep black, charcoal &amp; refined gold borders</span>
+                  </button>
+
+                  <!-- 2. Neon Pulse -->
+                  <button data-theme="neon-pulse" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background:radial-gradient(circle at 20% 20%, rgba(139,92,246,0.65), transparent 55%), radial-gradient(circle at 85% 75%, rgba(37,99,235,0.58), transparent 55%), #050514; border-color:rgba(139,92,246,0.5);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar" style="border-color:#A78BFA; box-shadow:0 0 10px rgba(139,92,246,0.7);"></span>
+                        <span class="theme-thumb-bar" style="border-color:rgba(167,139,250,0.65); background:rgba(12,13,36,0.75);"></span>
+                        <span class="theme-thumb-bar short" style="border-color:rgba(56,189,248,0.55);"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Neon Pulse</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Futuristic dark with electric violet &amp; blue glow</span>
+                  </button>
+
+                  <!-- 3. Dreamy Pastel -->
+                  <button data-theme="dreamy-pastel" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg theme-thumb-light" style="background:linear-gradient(140deg, #FBCFE8 0%, #E9D5FF 52%, #DBEAFE 100%); border-color:rgba(244,114,182,0.45);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar"></span>
+                        <span class="theme-thumb-bar"></span>
+                        <span class="theme-thumb-bar short"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Dreamy Pastel</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Soft pink, lavender &amp; gentle pastel gradients</span>
+                  </button>
+
+                  <!-- 4. Editorial Cream -->
+                  <button data-theme="editorial-cream" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg theme-thumb-light" style="background:linear-gradient(160deg, #FAF7F0 0%, #EFE6D8 100%); border-color:rgba(168,148,122,0.45);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar" style="border-color:#1C1917;"></span>
+                        <span class="theme-thumb-bar" style="border-color:rgba(28,25,23,0.28);"></span>
+                        <span class="theme-thumb-bar short" style="border-color:rgba(28,25,23,0.22);"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Editorial Cream</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Warm ivory, beige &amp; magazine serif elegance</span>
+                  </button>
+
+                  <!-- 5. Abyss Ocean -->
+                  <button data-theme="abyss-ocean" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background:radial-gradient(circle at 22% 18%, rgba(6,182,212,0.52), transparent 52%), linear-gradient(165deg, #020D18 0%, #07334C 55%, #041929 100%); border-color:rgba(34,211,238,0.42);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar" style="border-color:#67E8F9;"></span>
+                        <span class="theme-thumb-bar" style="border-color:rgba(103,232,249,0.45);"></span>
+                        <span class="theme-thumb-bar short" style="border-color:rgba(103,232,249,0.35);"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Abyss Ocean</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Deep ocean blue, teal &amp; flowing aqua depth</span>
+                  </button>
+
+                  <!-- 6. Liquid Chrome -->
+                  <button data-theme="liquid-chrome" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background:radial-gradient(circle at 26% 18%, rgba(226,232,240,0.42), transparent 48%), radial-gradient(circle at 78% 72%, rgba(165,180,252,0.34), transparent 48%), linear-gradient(135deg, #0E1118 0%, #242B3D 50%, #10141F 100%); border-color:rgba(226,232,240,0.45);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar" style="border-color:#E2E8F0;"></span>
+                        <span class="theme-thumb-bar" style="border-color:rgba(226,232,240,0.5); background:rgba(255,255,255,0.14);"></span>
+                        <span class="theme-thumb-bar short" style="border-color:rgba(226,232,240,0.38);"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Liquid Chrome</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Silver metallic sheen &amp; subtle holographic finish</span>
+                  </button>
+
+                  <!-- 7. Desert Sunset -->
+                  <button data-theme="desert-sunset" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background:radial-gradient(circle at 50% 12%, rgba(251,146,60,0.68), transparent 55%), linear-gradient(170deg, #541D10 0%, #853219 44%, #240D08 100%); border-color:rgba(253,186,116,0.45);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar" style="border-color:#FDBA74;"></span>
+                        <span class="theme-thumb-bar" style="border-color:rgba(253,186,116,0.48);"></span>
+                        <span class="theme-thumb-bar short" style="border-color:rgba(253,186,116,0.36);"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Desert Sunset</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Warm terracotta, amber &amp; calm dusk gradients</span>
+                  </button>
+
+                  <!-- 8. Botanical Luxe -->
+                  <button data-theme="botanical-luxe" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background:radial-gradient(circle at 24% 18%, rgba(16,185,129,0.42), transparent 52%), linear-gradient(160deg, #051A13 0%, #0E3B2B 52%, #072219 100%); border-color:rgba(110,231,183,0.42);">
+                      <div class="theme-thumb-mini-ui">
+                        <span class="theme-thumb-avatar" style="border-color:#A7F3D0;"></span>
+                        <span class="theme-thumb-bar" style="border-color:rgba(167,243,208,0.44);"></span>
+                        <span class="theme-thumb-bar short" style="border-color:rgba(167,243,208,0.34);"></span>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold block text-white mt-2.5">Botanical Luxe</span>
+                    <span class="text-[10.5px] text-[#94A3B8] block leading-snug mt-0.5">Rich emerald, forest green &amp; organic texture</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- PRESERVED: 12 Living Nature Photo Themes (Public Profile) -->
+              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-heading text-base font-bold text-white">Living Nature Profile Themes</h3>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">Real HD nature backdrops with animated fireflies, sakura petals, snowfall, rain &amp; sunlit motes.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-300 font-semibold self-start sm:self-auto">
+                    <i data-lucide="sparkles" class="w-3 h-3"></i> 12 Living Scenes
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                  <!-- 1. Emerald Pine -->
+                  <button data-theme="forest" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Emerald Pine</span>
+                    <span class="text-[10px] text-[#94A3B8]">Misty valley • Fireflies</span>
+                  </button>
+
+                  <!-- 2. Cherry Blossom -->
+                  <button data-theme="sakura" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1514337224818-9787cf717f2a?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Cherry Blossom</span>
+                    <span class="text-[10px] text-[#94A3B8]">Mt. Fuji • Falling petals</span>
+                  </button>
+
+                  <!-- 3. Starlit Alpine -->
+                  <button data-theme="alpine" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Starlit Alpine</span>
+                    <span class="text-[10px] text-[#94A3B8]">Milky Way • Gentle snow</span>
+                  </button>
+
+                  <!-- 4. Coastal Tide -->
+                  <button data-theme="ocean" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Coastal Tide</span>
+                    <span class="text-[10px] text-[#94A3B8]">Turquoise sea • Sparkles</span>
+                  </button>
+
+                  <!-- 5. Golden Dusk -->
+                  <button data-theme="sunset" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Golden Dusk</span>
+                    <span class="text-[10px] text-[#94A3B8]">Mountain sunset • Embers</span>
+                  </button>
+
+                  <!-- 6. Sunlit Woods -->
+                  <button data-theme="sage" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Sunlit Woods</span>
+                    <span class="text-[10px] text-[#94A3B8]">Pine sunbeams • Motes</span>
+                  </button>
+
+                  <!-- 7. Lavender Dusk -->
+                  <button data-theme="lavender" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Lavender Dusk</span>
+                    <span class="text-[10px] text-[#94A3B8]">Purple fields • Lilac glow</span>
+                  </button>
+
+                  <!-- 8. Autumn Maple -->
+                  <button data-theme="autumn" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Autumn Maple</span>
+                    <span class="text-[10px] text-[#94A3B8]">Golden woods • Leaves</span>
+                  </button>
+
+                  <!-- 9. Golden Valley -->
+                  <button data-theme="desert" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Golden Valley</span>
+                    <span class="text-[10px] text-[#94A3B8]">Sunlit ridge • Gold dust</span>
+                  </button>
+
+                  <!-- 10. Misty Peaks -->
+                  <button data-theme="mist" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Misty Peaks</span>
+                    <span class="text-[10px] text-[#94A3B8]">Cloudy summit • Soft mist</span>
+                  </button>
+
+                  <!-- 11. Tropical Shore -->
+                  <button data-theme="beach" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Tropical Shore</span>
+                    <span class="text-[10px] text-[#94A3B8]">Golden surf • Sun glint</span>
+                  </button>
+
+                  <!-- 12. Deep Rainforest -->
+                  <button data-theme="woodland" type="button" class="theme-opt p-2.5 rounded-2xl border border-white/10 text-left transition">
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="theme-thumb theme-thumb-lg" style="background-image:url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=360&q=70')">
+                      <span class="theme-thumb-pill"></span>
+                    </div>
+                    <span class="text-xs font-semibold block text-white mt-2">Deep Rainforest</span>
+                    <span class="text-[10px] text-[#94A3B8]">Emerald canopy • Rain</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Optional Lightweight Animation Library -->
+              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 class="font-heading text-base font-bold text-white">Animation Library</h3>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">Lightweight GPU-friendly motion effects that respect reduced-motion accessibility settings.</p>
+                  </div>
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <span id="animationsToggleLabel" class="text-[11px] font-semibold text-emerald-300">Animations On</span>
+                    <button id="toggleAnimationsBtn" type="button" role="switch" aria-checked="true" aria-label="Enable or disable profile animations" class="toggle-pill is-on"></button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                  <button type="button" data-animation="default" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
+                    <span class="text-xs font-semibold block text-white">Theme Default</span>
+                    <span class="text-[10px] text-[#94A3B8]">Signature scene motion</span>
+                  </button>
+                  <button type="button" data-animation="aurora-flow" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
+                    <span class="text-xs font-semibold block text-white">Aurora Flow</span>
+                    <span class="text-[10px] text-[#94A3B8]">Drifting northern bands</span>
+                  </button>
+                  <button type="button" data-animation="floating-particles" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
+                    <span class="text-xs font-semibold block text-white">Floating Particles</span>
+                    <span class="text-[10px] text-[#94A3B8]">Soft ambient light orbs</span>
+                  </button>
+                  <button type="button" data-animation="sakura-fall" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
+                    <span class="text-xs font-semibold block text-white">Sakura Fall</span>
+                    <span class="text-[10px] text-[#94A3B8]">Drifting blossom petals</span>
+                  </button>
+                  <button type="button" data-animation="rain-glass" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
+                    <span class="text-xs font-semibold block text-white">Rain on Glass</span>
+                    <span class="text-[10px] text-[#94A3B8]">Gentle raindrop streaks</span>
+                  </button>
+                  <button type="button" data-animation="interactive-glow" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
+                    <span class="text-xs font-semibold block text-white">Interactive Glow</span>
+                    <span class="text-[10px] text-[#94A3B8]">Cursor-following aura</span>
+                  </button>
+                  <button type="button" data-animation="gentle-gradient" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
+                    <span class="text-xs font-semibold block text-white">Gentle Gradient</span>
+                    <span class="text-[10px] text-[#94A3B8]">Slow atmospheric drift</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Customization Controls: Accent, Button Shape/Style, Font, Background Effects -->
+              <div class="grid md:grid-cols-2 gap-4">
+                <div class="saas-card rounded-2xl p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-heading text-sm font-bold text-white">Accent Color</h3>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#94A3B8] cursor-pointer">
+                      <span>Custom</span>
+                      <input id="customAccentInput" type="color" value="#8B5CF6" class="w-6 h-6 rounded-md bg-transparent border-0 cursor-pointer p-0" title="Choose custom accent color" />
+                    </label>
+                  </div>
+                  <div class="flex flex-wrap gap-2.5">
+                    <button type="button" data-accent="#8B5CF6" class="accent-opt w-8 h-8 rounded-full bg-[#8B5CF6] border-2 border-transparent transition" title="Violet"></button>
+                    <button type="button" data-accent="#10B981" class="accent-opt w-8 h-8 rounded-full bg-[#10B981] border-2 border-transparent transition" title="Emerald"></button>
+                    <button type="button" data-accent="#3B82F6" class="accent-opt w-8 h-8 rounded-full bg-[#3B82F6] border-2 border-transparent transition" title="Blue"></button>
+                    <button type="button" data-accent="#EC4899" class="accent-opt w-8 h-8 rounded-full bg-[#EC4899] border-2 border-transparent transition" title="Pink"></button>
+                    <button type="button" data-accent="#F59E0B" class="accent-opt w-8 h-8 rounded-full bg-[#F59E0B] border-2 border-transparent transition" title="Amber"></button>
+                    <button type="button" data-accent="#D4AF37" class="accent-opt w-8 h-8 rounded-full bg-[#D4AF37] border-2 border-transparent transition" title="Luxury Gold"></button>
+                    <button type="button" data-accent="#06B6D4" class="accent-opt w-8 h-8 rounded-full bg-[#06B6D4] border-2 border-transparent transition" title="Aqua Cyan"></button>
+                    <button type="button" data-accent="#F97316" class="accent-opt w-8 h-8 rounded-full bg-[#F97316] border-2 border-transparent transition" title="Terracotta"></button>
+                  </div>
+                </div>
+
+                <div class="saas-card rounded-2xl p-5 space-y-3">
+                  <h3 class="font-heading text-sm font-bold text-white">Font Combination</h3>
+                  <select id="appearanceFontSelect" class="saas-input w-full px-3 py-2.5 rounded-xl text-xs font-medium">
+                    <option value="serif">Playfair Serif (Luxury Editorial)</option>
+                    <option value="manrope">Outfit (Modern SaaS)</option>
+                    <option value="jakarta">Plus Jakarta Sans (Clean Creator)</option>
+                    <option value="grotesk">Space Grotesk (Futuristic Tech)</option>
+                    <option value="inter">Inter (Minimal Classic)</option>
+                  </select>
+                </div>
+
+                <div class="saas-card rounded-2xl p-5 space-y-3">
+                  <h3 class="font-heading text-sm font-bold text-white">Button Shape &amp; Surface</h3>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-btn-style="pill" class="btn-style-opt py-2 rounded-full border border-white/10 text-xs font-semibold text-[#94A3B8]">Pill</button>
+                    <button type="button" data-btn-style="rounded" class="btn-style-opt py-2 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Rounded</button>
+                    <button type="button" data-btn-style="sharp" class="btn-style-opt py-2 rounded-md border border-white/10 text-xs font-semibold text-[#94A3B8]">Sharp</button>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button type="button" data-btn-surface="glass" class="btn-surface-opt py-1.5 rounded-lg border border-white/10 text-[11px] font-semibold text-[#94A3B8]">Frosted</button>
+                    <button type="button" data-btn-surface="solid" class="btn-surface-opt py-1.5 rounded-lg border border-white/10 text-[11px] font-semibold text-[#94A3B8]">Accent Fill</button>
+                    <button type="button" data-btn-surface="outline" class="btn-surface-opt py-1.5 rounded-lg border border-white/10 text-[11px] font-semibold text-[#94A3B8]">Outline</button>
+                  </div>
+                </div>
+
+                <div class="saas-card rounded-2xl p-5 space-y-3">
+                  <h3 class="font-heading text-sm font-bold text-white">Background Effect</h3>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-bgfx="balanced" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Balanced</button>
+                    <button type="button" data-bgfx="soft-blur" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Soft Blur</button>
+                    <button type="button" data-bgfx="vivid" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Vivid Glow</button>
+                    <button type="button" data-bgfx="minimal" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Minimal Veil</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PRESERVED: 8 Scenic Dashboard Nature Ambience Modes -->
+              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div>
+                  <h3 class="font-heading text-base font-bold text-white">Dashboard Nature Ambience</h3>
+                  <p class="text-xs text-[#94A3B8] mt-0.5">Change the scenic live backdrop of your private Creator Dashboard.</p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <button type="button" data-ambience="dusk" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Mountain Dusk</span>
+                  </button>
+                  <button type="button" data-ambience="pine" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Misty Pine</span>
+                  </button>
+                  <button type="button" data-ambience="alpine" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Starlit Alpine</span>
+                  </button>
+                  <button type="button" data-ambience="ocean" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Deep Ocean</span>
+                  </button>
+                  <button type="button" data-ambience="sakura" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1514337224818-9787cf717f2a?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Kyoto Sakura</span>
+                  </button>
+                  <button type="button" data-ambience="lavender" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Lavender Dusk</span>
+                  </button>
+                  <button type="button" data-ambience="autumn" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Autumn Maple</span>
+                  </button>
+                  <button type="button" data-ambience="mist" class="dash-amb-opt p-2 rounded-2xl border border-white/10 text-left transition">
+                    <div class="amb-thumb" style="background-image:url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=360&q=70')"></div>
+                    <span class="text-xs font-semibold block text-white mt-1.5">Misty Peaks</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <h3 class="font-heading text-sm font-bold text-white">Button Style</h3>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-btn-style="pill" class="btn-style-opt py-2 rounded-full border border-white/10 text-xs font-semibold text-[#94A3B8]">Pill</button>
-                <button type="button" data-btn-style="rounded" class="btn-style-opt py-2 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Rounded</button>
-                <button type="button" data-btn-style="sharp" class="btn-style-opt py-2 rounded-md border border-white/10 text-xs font-semibold text-[#94A3B8]">Sharp</button>
+            <!-- Right Column: Sticky Live Preview Panel -->
+            <div class="xl:col-span-4 xl:sticky xl:top-20 space-y-3">
+              <div class="saas-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-heading text-sm font-bold text-white">Live Theme Preview</h3>
+                    <p id="appearancePreviewThemeName" class="text-[11px] text-[#94A3B8]">Emerald Pine</p>
+                  </div>
+                  <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-black/30 border border-white/10">
+                    <button type="button" data-preview-device="mobile" class="preview-device-btn active px-2.5 py-1 rounded-lg border border-transparent text-[11px] font-semibold text-[#94A3B8] inline-flex items-center gap-1 transition">
+                      <i data-lucide="smartphone" class="w-3 h-3"></i> Mobile
+                    </button>
+                    <button type="button" data-preview-device="desktop" class="preview-device-btn px-2.5 py-1 rounded-lg border border-transparent text-[11px] font-semibold text-[#94A3B8] inline-flex items-center gap-1 transition">
+                      <i data-lucide="monitor" class="w-3 h-3"></i> Desktop
+                    </button>
+                  </div>
+                </div>
+
+                <div id="appearancePreviewWrap" class="preview-viewport-wrap is-mobile-view">
+                  <div id="appearanceInlinePreview" class="w-full rounded-2xl overflow-hidden border border-white/15 shadow-2xl max-h-[600px] overflow-y-auto custom-scroll"></div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                  <button id="applyAppearanceBtnBottom" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] hover:opacity-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-lg shadow-violet-500/20 transition">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Apply Theme
+                  </button>
+                  <button type="button" data-section="preview" class="jump-section-btn py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition" title="Open Full-Screen Preview">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-[#A78BFA]"></i>
+                  </button>
+                </div>
               </div>
             </div>
-
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <h3 class="font-heading text-sm font-bold text-white">Font Style</h3>
-              <select id="appearanceFontSelect" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-medium">
-                <option value="serif">Playfair Serif (Luxury Editorial)</option>
-                <option value="manrope">Outfit (Modern SaaS)</option>
-                <option value="jakarta">Plus Jakarta Sans</option>
-                <option value="grotesk">Space Grotesk</option>
-                <option value="inter">Inter (Clean Minimal)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="flex justify-end">
-            <button type="button" data-section="preview" class="jump-section-btn px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white inline-flex items-center gap-2 transition">
-              <i data-lucide="eye" class="w-4 h-4 text-[#A78BFA]"></i> Open Live Profile Preview →
-            </button>
           </div>
         </section>
 
-        <!-- ===================== 5. LIVE PREVIEW (FULL-WIDTH, NO PHONE BEZEL) ===================== -->
+        <!-- ===================== 5. LIVE PREVIEW (MOBILE & DESKTOP RESPONSIVE) ===================== -->
         <section id="sec-preview" class="dash-section hidden space-y-5 anim-fade-up">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-2xl font-extrabold text-white">Live Profile Preview</h2>
-              <p class="text-sm text-[#94A3B8] mt-0.5">Full-screen responsive preview — fits every phone, tablet &amp; desktop smoothly.</p>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Switch between Mobile and Desktop views to verify layout &amp; contrast before sharing.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-black/30 border border-white/10">
+                <button type="button" data-preview-device="mobile" class="preview-device-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#94A3B8] inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Mobile
+                </button>
+                <button type="button" data-preview-device="desktop" class="preview-device-btn active px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#94A3B8] inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Desktop
+                </button>
+              </div>
               <button id="previewCopyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white inline-flex items-center gap-1.5">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
               </button>
@@ -713,7 +994,9 @@
             </div>
           </div>
 
-          <div id="livePhonePreview" class="w-full rounded-2xl overflow-hidden border border-white/15 shadow-2xl min-h-[620px]"></div>
+          <div id="fullPreviewViewportWrap" class="preview-viewport-wrap is-desktop-view">
+            <div id="livePhonePreview" class="w-full rounded-2xl overflow-hidden border border-white/15 shadow-2xl min-h-[620px]"></div>
+          </div>
         </section>
 
         <!-- ===================== 6. SETTINGS ===================== -->
@@ -824,6 +1107,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>
