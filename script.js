@@ -1,3 +1,4 @@
+// Beeasy.bio script.js v16 — Strict PC vs Phone Auto-Detect
 const SUPABASE_URL = 'https://mewtjfwjrwahtxmvzyxg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6';
 const LIVE_PUBLIC_ORIGIN = 'https://be-easy-bio.deepnavsingh63.workers.dev';
@@ -808,7 +809,7 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
 }
 
 // ============================================================
-// 4B. 1-CLICK CHROME "ADD TO BEEASY" BOOKMARKLET GRABBER
+// 4B. 1-CLICK CHROME GRABBER (PC) + QUICK-ADD (PHONE)
 // ============================================================
 function buildBeeasyBookmarkletHref() {
   const editorUrl = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
@@ -851,10 +852,107 @@ function buildBeeasyBookmarkletHref() {
       else{var um=bt.match(/(?:US\\$|\\$)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)/);if(um)usd=um[1].replace(/,/g,'');}
     }
     var dest=${JSON.stringify(editorUrl)}+'?addprod=1&u='+encodeURIComponent(u)+'&t='+encodeURIComponent(t)+'&img='+encodeURIComponent(img)+'&inr='+encodeURIComponent(inr)+'&usd='+encodeURIComponent(usd)+'&d='+encodeURIComponent(desc);
-    window.open(dest,'_blank');
+    var w=window.open(dest,'_blank');if(!w)location.href=dest;
   }catch(e){alert('Beeasy Grabber error: '+e.message);}})();`;
 
   return 'javascript:' + encodeURIComponent(code.replace(/\s*\n\s*/g, ''));
+}
+
+function isMobilePhoneDevice() {
+  try {
+    if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+      if (navigator.userAgentData.mobile) return true;
+    }
+    const ua = navigator.userAgent || '';
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua)) {
+      return true;
+    }
+    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
+      return true;
+    }
+    const coarseNoHover = window.matchMedia && window.matchMedia('(pointer: coarse) and (hover: none)').matches;
+    const minScreen = Math.min(window.screen.width || 9999, window.screen.height || 9999);
+    if (coarseNoHover && minScreen <= 900) return true;
+  } catch (e) {}
+  return false;
+}
+
+function parseAppShareText(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) return { url: '', title: '', inr: '', usd: '' };
+
+  const url = normalizeUrl(txt);
+  let cleaned = txt;
+  const urlMatches = txt.match(/https?:\/\/[^\s"'<>]+/gi);
+  if (urlMatches) {
+    urlMatches.forEach(function (m) { cleaned = cleaned.replace(m, ' '); });
+  }
+
+  let inr = '';
+  let usd = '';
+  const inrM = cleaned.match(/(?:₹|Rs\.?|INR)\s*([0-9][0-9,]{0,7})/i);
+  if (inrM) {
+    inr = inrM[1].replace(/,/g, '');
+    cleaned = cleaned.replace(inrM[0], ' ');
+  } else {
+    const usdM = cleaned.match(/(?:US\$|\$|USD)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
+    if (usdM) {
+      usd = usdM[1].replace(/,/g, '');
+      cleaned = cleaned.replace(usdM[0], ' ');
+    }
+  }
+
+  cleaned = cleaned
+    .replace(/^(?:Shop now on Meesho!?|Check out this product on Meesho!?|Check this out!?|Take a look at this|Hey,? check out|Limited-time deal:?|Deal of the day:?|Look at this product I found on \w+!?)/i, '')
+    .replace(/(?:on Flipkart|on Amazon\.in|on Amazon|on Meesho|on Myntra|on Ajio|on Nykaa|Download Meesho App.*|Use my referral code.*|Shop now!?)[.!]*/gi, '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[-:|•—,\s]+|[-:|•—,\s]+$/g, '')
+    .trim();
+
+  let title = '';
+  if (cleaned.length >= 3 && !BAD_PROD_TITLE_RE.test(cleaned)) {
+    title = cleaned.slice(0, 86);
+  }
+  return { url: url, title: title, inr: inr, usd: usd };
+}
+
+function applyMobileShareText(rawText) {
+  const parsed = parseAppShareText(rawText);
+  if (!parsed.url && !parsed.title) {
+    showToast('Copy a product share link from Amazon, Flipkart, Meesho or Myntra first!');
+    return false;
+  }
+
+  resetProductForm();
+  const card = document.getElementById('productFormCard');
+  if (card) card.classList.remove('hidden');
+
+  const urlEl = document.getElementById('prodUrl');
+  const titleEl = document.getElementById('prodTitle');
+  const inrEl = document.getElementById('prodPriceInr');
+  const usdEl = document.getElementById('prodPriceUsd');
+
+  if (parsed.url && urlEl) urlEl.value = parsed.url;
+  if (parsed.title && titleEl) titleEl.value = parsed.title;
+  if (parsed.inr && inrEl) inrEl.value = parsed.inr;
+  if (parsed.usd && usdEl) usdEl.value = parsed.usd;
+
+  const filled = [];
+  if (parsed.title) filled.push('Title');
+  if (parsed.inr || parsed.usd) filled.push('Price');
+  if (parsed.url) filled.push('Buy Link');
+
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  if (parsed.url) {
+    setProdDetectStatus('✓ Pasted ' + filled.join(', ') + '! Scanning for product photo...', 'ok');
+    lastProdAutoUrl = '';
+    runSmartProductAutoDetect(parsed.url, false);
+  } else {
+    setProdDetectStatus('✓ Pasted ' + filled.join(', ') + '! Now paste Buy Link & pick photo.', 'ok');
+  }
+  return true;
 }
 
 function injectChromeGrabberBanner() {
@@ -862,38 +960,129 @@ function injectChromeGrabberBanner() {
   if (!shopSec || document.getElementById('beeasyGrabberBanner')) return;
   const formCard = document.getElementById('productFormCard');
   const href = buildBeeasyBookmarkletHref();
+  const isPhone = isMobilePhoneDevice();
 
-  const banner = document.createElement('div');
-  banner.id = 'beeasyGrabberBanner';
-  banner.className = 'glass-panel rounded-2xl p-4 mb-4 border border-sky-300/25 bg-gradient-to-r from-sky-500/10 via-violet-500/10 to-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-  banner.innerHTML =
-    '<div class="min-w-0">' +
-    '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-200 border border-sky-300/30 uppercase tracking-wider">100% Unblockable</span><p class="text-xs sm:text-sm font-bold text-white">1-Click Grabber for Amazon, Flipkart, Meesho & Myntra</p></div>' +
-    '<p class="text-[11.5px] text-slate-300 mt-1">Drag the <strong class="text-sky-200">⚡ Add to Beeasy</strong> button to your Chrome Bookmarks bar (<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Ctrl+Shift+B</kbd>). Open any product & click it — auto-fills Title, HD Photo & Price!</p>' +
-    '</div>' +
-    '<div class="flex items-center gap-2 shrink-0">' +
-    '<a id="beeasyBookmarkletBtn" href="' + href + '" draggable="true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg hover:brightness-110 cursor-grab active:cursor-grabbing whitespace-nowrap select-none">⚡ Add to Beeasy</a>' +
-    '<button id="copyBookmarkletBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white whitespace-nowrap transition" title="Copy code to paste as bookmark URL">Copy</button>' +
-    '</div>';
+  const wrap = document.createElement('div');
+  wrap.id = 'beeasyGrabberBanner';
+  wrap.className = 'mb-4';
+
+  if (isPhone) {
+    // STRICTLY PHONE-ONLY UI (PC drag banner is never rendered on phones)
+    wrap.innerHTML =
+      '<div class="flex flex-col gap-3 glass-panel rounded-2xl p-4 border border-sky-300/25 bg-gradient-to-br from-sky-500/12 via-violet-500/10 to-emerald-500/10">' +
+      '<div>' +
+      '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 uppercase tracking-wider">📱 Phone Quick-Add</span><p class="text-xs font-bold text-white">Amazon • Flipkart • Meesho • Myntra</p></div>' +
+      '<p class="text-[11.5px] text-slate-300 mt-1 leading-relaxed">In any shopping app tap <strong class="text-white">Share → Copy</strong>, then tap <strong class="text-sky-200">Paste from App</strong> below — auto-fills Link, Title & Price!</p>' +
+      '</div>' +
+      '<div class="grid grid-cols-2 gap-2">' +
+      '<button id="mobilePasteShareBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg active:scale-95 transition">📋 Paste from App</button>' +
+      '<button id="mobilePickPhotoBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs active:scale-95 transition">📸 Pick Photo</button>' +
+      '</div>' +
+      '<div id="mobilePasteFallbackBox" class="hidden space-y-2 pt-1">' +
+      '<textarea id="mobilePasteInput" rows="2" placeholder="Long-press & Paste your copied Amazon / Meesho / Flipkart share text here..." class="saas-input w-full px-3 py-2 rounded-xl text-xs resize-none"></textarea>' +
+      '<button id="mobilePasteApplyBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">✨ Auto-Fill Product</button>' +
+      '</div>' +
+      '<details class="group rounded-xl bg-black/20 border border-white/10 px-3 py-2">' +
+      '<summary class="text-[11px] font-semibold text-sky-200 cursor-pointer list-none flex items-center justify-between"><span>⚡ Auto-grab HD Photo on Mobile Chrome (1-time setup)</span><span class="text-slate-400 group-open:rotate-180 transition">▾</span></summary>' +
+      '<div class="mt-2 space-y-1.5 text-[11px] text-slate-300 leading-relaxed">' +
+      '<p>1. Tap <button id="mobileCopyBmBtn" type="button" class="px-2 py-0.5 rounded-md bg-sky-400/20 border border-sky-300/30 text-sky-200 font-bold text-[10.5px]">Copy Grabber Code</button></p>' +
+      '<p>2. Tap Chrome <strong>⋮ → ★ Bookmark</strong> → Edit → set Name to <code class="px-1 py-0.5 rounded bg-white/10 text-white">beeasy</code> &amp; paste code in <strong>URL</strong>.</p>' +
+      '<p>3. Open any product in Chrome, tap address bar, type <code class="px-1 py-0.5 rounded bg-white/10 text-white">beeasy</code> &amp; tap the ★ suggestion!</p>' +
+      '</div>' +
+      '</details>' +
+      '</div>';
+  } else {
+    // STRICTLY PC / LAPTOP-ONLY UI (Phone card is never rendered on PC/Laptop)
+    wrap.innerHTML =
+      '<div class="flex glass-panel rounded-2xl p-4 border border-sky-300/25 bg-gradient-to-r from-sky-500/10 via-violet-500/10 to-emerald-500/10 flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+      '<div class="min-w-0">' +
+      '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-200 border border-sky-300/30 uppercase tracking-wider">100% Unblockable</span><p class="text-xs sm:text-sm font-bold text-white">1-Click Grabber for Amazon, Flipkart, Meesho & Myntra</p></div>' +
+      '<p class="text-[11.5px] text-slate-300 mt-1">Drag the <strong class="text-sky-200">⚡ Add to Beeasy</strong> button to your Chrome Bookmarks bar (<kbd class="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Ctrl+Shift+B</kbd>). Open any product & click it — auto-fills Title, HD Photo & Price!</p>' +
+      '</div>' +
+      '<div class="flex items-center gap-2 shrink-0">' +
+      '<a id="beeasyBookmarkletBtn" href="' + href + '" draggable="true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 font-bold text-xs shadow-lg hover:brightness-110 cursor-grab active:cursor-grabbing whitespace-nowrap select-none">⚡ Add to Beeasy</a>' +
+      '<button id="copyBookmarkletBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white whitespace-nowrap transition" title="Copy code to paste as bookmark URL">Copy</button>' +
+      '</div>' +
+      '</div>';
+  }
 
   if (formCard && formCard.parentNode === shopSec) {
-    shopSec.insertBefore(banner, formCard);
+    shopSec.insertBefore(wrap, formCard);
   } else {
-    shopSec.prepend(banner);
+    shopSec.prepend(wrap);
   }
 
-  const bmBtn = document.getElementById('beeasyBookmarkletBtn');
-  if (bmBtn) {
-    bmBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      showToast('Drag "⚡ Add to Beeasy" up to your Chrome Bookmarks Bar (Ctrl+Shift+B)!');
+  if (!isPhone) {
+    const bmBtn = document.getElementById('beeasyBookmarkletBtn');
+    if (bmBtn) {
+      bmBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        showToast('Drag "⚡ Add to Beeasy" up to your Chrome Bookmarks Bar (Ctrl+Shift+B)!');
+      });
+    }
+    const cpBtn = document.getElementById('copyBookmarkletBtn');
+    if (cpBtn) {
+      cpBtn.addEventListener('click', function () {
+        copyText(href);
+        showToast('Bookmarklet code copied! Add a bookmark & paste as URL.');
+      });
+    }
+    return;
+  }
+
+  const mPasteBtn = document.getElementById('mobilePasteShareBtn');
+  const mFallbackBox = document.getElementById('mobilePasteFallbackBox');
+  const mPasteInput = document.getElementById('mobilePasteInput');
+  const mApplyBtn = document.getElementById('mobilePasteApplyBtn');
+
+  if (mPasteBtn) {
+    mPasteBtn.addEventListener('click', async function () {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clip = await navigator.clipboard.readText();
+          if (clip && clip.trim()) {
+            if (applyMobileShareText(clip)) {
+              if (mFallbackBox) mFallbackBox.classList.add('hidden');
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+      if (mFallbackBox) {
+        mFallbackBox.classList.remove('hidden');
+        if (mPasteInput) mPasteInput.focus();
+      }
+      showToast('Long-press the box below & tap Paste!');
     });
   }
-  const cpBtn = document.getElementById('copyBookmarkletBtn');
-  if (cpBtn) {
-    cpBtn.addEventListener('click', function () {
+
+  if (mApplyBtn && mPasteInput) {
+    mApplyBtn.addEventListener('click', function () {
+      if (applyMobileShareText(mPasteInput.value)) {
+        mPasteInput.value = '';
+        if (mFallbackBox) mFallbackBox.classList.add('hidden');
+      }
+    });
+  }
+
+  const mPhotoBtn = document.getElementById('mobilePickPhotoBtn');
+  if (mPhotoBtn) {
+    mPhotoBtn.addEventListener('click', function () {
+      const card = document.getElementById('productFormCard');
+      if (card && card.classList.contains('hidden')) {
+        resetProductForm();
+        card.classList.remove('hidden');
+      }
+      const fileInput = document.getElementById('prodImageFile');
+      if (fileInput) fileInput.click();
+    });
+  }
+
+  const mCopyBmBtn = document.getElementById('mobileCopyBmBtn');
+  if (mCopyBmBtn) {
+    mCopyBmBtn.addEventListener('click', function () {
       copyText(href);
-      showToast('Bookmarklet code copied! Add a bookmark & paste as URL.');
+      showToast('Mobile Grabber code copied! Paste it in a bookmark named "beeasy".');
     });
   }
 }
