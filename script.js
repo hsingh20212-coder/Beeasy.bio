@@ -191,7 +191,7 @@ function getSocialsObj(profile) {
 }
 
 const NATURE_THEMES = ['forest', 'sakura', 'alpine', 'ocean', 'sunset', 'sage', 'lavender', 'autumn', 'desert', 'mist', 'beach', 'woodland'];
-const PREMIUM_THEMES = ['obsidian-luxury', 'neon-pulse', 'dreamy-pastel', 'editorial-cream', 'abyss-ocean', 'liquid-chrome', 'desert-sunset', 'botanical-luxe'];
+const PREMIUM_THEMES = ['anime-tokyo', 'kawaii-sky', 'kawaii-cat', 'rose-glam', 'celestial-butterfly', 'supercar-night', 'drift-neon', 'cyber-tech'];
 const ALL_THEMES = NATURE_THEMES.concat(PREMIUM_THEMES);
 const THEME_LABELS = {
   forest: 'Emerald Pine',
@@ -206,14 +206,14 @@ const THEME_LABELS = {
   mist: 'Misty Peaks',
   beach: 'Tropical Shore',
   woodland: 'Deep Rainforest',
-  'obsidian-luxury': 'Obsidian Luxury',
-  'neon-pulse': 'Neon Pulse',
-  'dreamy-pastel': 'Dreamy Pastel',
-  'editorial-cream': 'Editorial Cream',
-  'abyss-ocean': 'Abyss Ocean',
-  'liquid-chrome': 'Liquid Chrome',
-  'desert-sunset': 'Desert Sunset',
-  'botanical-luxe': 'Botanical Luxe'
+  'anime-tokyo': 'Neon Anime Night',
+  'kawaii-sky': 'Dreamy Anime Sky',
+  'kawaii-cat': 'Kawaii Cozy Cat',
+  'rose-glam': 'Rose Gold Glam',
+  'celestial-butterfly': 'Cosmic Butterfly',
+  'supercar-night': 'Midnight Supercar',
+  'drift-neon': 'Tokyo Drift Neon',
+  'cyber-tech': 'Cyber Tech Lab'
 };
 const ANIMATION_MODES = ['default', 'aurora-flow', 'floating-particles', 'sakura-fall', 'rain-glass', 'interactive-glow', 'gentle-gradient'];
 const BTN_SURFACES = ['glass', 'solid', 'outline'];
@@ -1502,9 +1502,9 @@ function buildNatureSceneHTML(themeKey, styleCfg) {
   let fxHtml = '';
 
   if (animEnabled) {
-    if (animMode === 'default' && NATURE_THEMES.includes(clean)) {
-      const isFalling = ['sakura', 'alpine', 'autumn', 'woodland'].includes(clean);
-      const isRain = clean === 'woodland';
+    if (animMode === 'default' && ALL_THEMES.includes(clean)) {
+      const isFalling = ['sakura', 'alpine', 'autumn', 'woodland', 'anime-tokyo', 'kawaii-sky', 'supercar-night'].includes(clean);
+      const isRain = ['woodland', 'anime-tokyo', 'supercar-night'].includes(clean);
       const count = isRain ? (isSmallScreen ? 14 : 20) : (clean === 'mist' ? 8 : (isSmallScreen ? 10 : 14));
       let dots = '';
       for (let i = 0; i < count; i++) {
