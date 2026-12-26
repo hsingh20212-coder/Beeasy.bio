@@ -874,3 +874,142 @@ select.saas-input option { background-color: #0B1020; color: #F8FAFC; }
     animation: none !important;
   }
 }
+
+/* ============================================================
+   WINTER FROST & SNOWFALL MINI-SHOP THEME (V14)
+   ============================================================ */
+.winter-shop-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 18px 16px 18px;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(125, 211, 252, 0.24), transparent 52%),
+    radial-gradient(circle at 88% 12%, rgba(196, 181, 253, 0.20), transparent 48%),
+    linear-gradient(155deg, rgba(10, 24, 44, 0.72), rgba(15, 36, 62, 0.56));
+  border: 1px solid rgba(186, 230, 253, 0.34);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 44px rgba(2, 12, 27, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.winter-shop-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 120px;
+  background: linear-gradient(90deg, transparent, rgba(186, 230, 253, 0.26), rgba(224, 242, 254, 0.34), transparent);
+  filter: blur(18px);
+  pointer-events: none;
+  animation: winterAuroraSweep 9s ease-in-out infinite alternate;
+}
+
+@keyframes winterAuroraSweep {
+  0% { transform: translateX(-18%) rotate(-3deg); opacity: 0.55; }
+  100% { transform: translateX(18%) rotate(3deg); opacity: 0.95; }
+}
+
+.winter-snow-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.winter-snow-layer span {
+  position: absolute;
+  top: -12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffffff 0%, rgba(224, 242, 254, 0.85) 55%, rgba(186, 230, 253, 0) 100%);
+  box-shadow: 0 0 8px rgba(224, 242, 254, 0.85);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: winterSnowFall linear infinite;
+}
+
+.winter-snow-layer span:nth-child(3n) { width: 7px; height: 7px; }
+.winter-snow-layer span:nth-child(4n) { width: 3.5px; height: 3.5px; }
+
+@keyframes winterSnowFall {
+  0% { transform: translate3d(0, -10px, 0) scale(0.8); opacity: 0; }
+  15% { opacity: 0.92; }
+  50% { transform: translate3d(14px, 130px, 0) scale(1); opacity: 0.85; }
+  85% { opacity: 0.75; }
+  100% { transform: translate3d(-10px, 270px, 0) scale(0.75); opacity: 0; }
+}
+
+.winter-shop-content {
+  position: relative;
+  z-index: 2;
+}
+
+.winter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(186, 230, 253, 0.16);
+  border: 1px solid rgba(186, 230, 253, 0.36);
+  color: #E0F2FE;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.winter-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(186, 230, 253, 0.06)) !important;
+  border: 1px solid rgba(224, 242, 254, 0.28) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+}
+
+.winter-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+}
+
+.winter-card:hover {
+  transform: translateY(-4px) scale(1.015);
+  border-color: rgba(186, 230, 253, 0.68) !important;
+  box-shadow: 0 14px 30px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.winter-card:hover::after {
+  left: 145%;
+}
+
+.winter-buy-bag {
+  background: linear-gradient(135deg, #38BDF8, #818CF8) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(56, 189, 248, 0.38);
+}
+
+.dash-winter-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 20px 22px;
+  background:
+    linear-gradient(135deg, rgba(12, 30, 56, 0.84), rgba(22, 52, 86, 0.68)),
+    url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=75') center/cover no-repeat;
+  border: 1px solid rgba(186, 230, 253, 0.32);
+  box-shadow: 0 18px 40px rgba(2, 12, 27, 0.45);
+}.be-scan-bar.hidden { display: none !important; }

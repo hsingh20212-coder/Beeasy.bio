@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v9 — Clean URL + Deep Short-Link Unshortener + Safe Anti-Block Engine)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v10 — Clean URL + Deep Short-Link Unshortener + Safe Anti-Block Engine)
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -34,7 +34,12 @@ function dec(s) {
 }
 
 function cleanTitle(raw) {
-  const s = dec(String(raw || '').replace(/<[^>]+>/g, ' '))
+  const s = dec(String(raw || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\.?[a-z0-9_-]+\s*\{[^}]*\}/gi, ' ')
+    .replace(/^\s*\.[a-z0-9_-]+\s*\{[^};]*;?\s*/i, ' '))
     .replace(/\s*[-|:•—]\s*(Amazon\.in|Amazon\.com|Amazon\.co\.uk|Amazon|Flipkart\.com|Flipkart|Myntra|Meesho|Ajio|Nykaa|Gumroad|Etsy|Shopify|eBay|Walmart|Target|AliExpress|Buy Online.*|Online Shopping.*)$/gi, '')
     .replace(/^Buy\s+/i, '').replace(/\s+Online at Best Price.*$/i, '').replace(/\s+at Amazon\.(in|com|co\.uk).*$/i, '').trim();
   return (!s || s.length < 3 || BAD_TITLE_RE.test(s) || BARE_SITE_RE.test(s)) ? '' : s.slice(0, 86);
@@ -182,8 +187,9 @@ function parseHtml(html, finalUrl) {
     } catch (e) {}
   }
   if (!res.title) {
-    const amzT = html.match(/id=["'](?:productTitle|title)["'][^>]*>([\s\S]*?)<\/(?:span|h1)>/i);
-    if (amzT) res.title = cleanTitle(amzT[1].replace(/<[^>]+>/g, ''));
+    const amzT = html.match(/id=["']productTitle["'][^>]*>([\s\S]*?)<\/span>/i) ||
+                 html.match(/id=["']title["'][^>]*>([\s\S]*?)<\/(?:span|h1)>/i);
+    if (amzT) res.title = cleanTitle(amzT[1]);
   }
   if (!res.image) {
     for (const pat of [/data-old-hires=["'](https:\/\/[^"']+)["']/i, /"hiRes"\s*:\s*"(https:\/\/[^"]+)"/i, /"large"\s*:\s*"(https:\/\/[^"]+)"/i, /"mainUrl"\s*:\s*"(https:\/\/[^"]+)"/i]) {
@@ -354,7 +360,6 @@ function buildQueries(finalUrl, knownTitle) {
   let store = '';
   try { store = new URL(finalUrl).hostname.replace(/^(?:www|m|dl|shop|store)\./i, '').toLowerCase().split('.')[0] || ''; } catch (e) {}
   const pid = productId(finalUrl), label = knownTitle || slugTitle(finalUrl);
-  // NEVER query search engines with a raw unexpanded short URL — avoids unrelated junk results!
   if (!label && !pid) return { webQ: '', imgQ: '' };
   const webQ = (label && label.split(/\s+/).length >= 2 && store) ? `${label} ${store} price`
     : (pid && store) ? `${pid} ${store} price` : (label ? `${label} price` : '');
@@ -389,7 +394,7 @@ export default {
         for (const p of exp.prefetched) mergeInto(merged, p);
       }
       if (merged.title && merged.image && (merged.inr || merged.usd)) {
-        return new Response(JSON.stringify({ ok: true, data: merged, version: 'v9' }), { status: 200, headers: CORS });
+        return new Response(JSON.stringify({ ok: true, data: merged, version: 'v10' }), { status: 200, headers: CORS });
       }
       const can = merged.finalUrl, amz = amazonInfo(can), primary = amz ? `${amz.origin}/gp/aw/d/${amz.asin}` : can;
       const q = buildQueries(can, merged.title || hint);
@@ -410,7 +415,7 @@ export default {
       ]);
       for (const r of jobs) mergeInto(merged, r);
       if (!merged.title) merged.title = slugTitle(merged.finalUrl);
-      return new Response(JSON.stringify({ ok: true, data: merged, version: 'v9', debug: { q } }), { status: 200, headers: CORS });
+      return new Response(JSON.stringify({ ok: true, data: merged, version: 'v10', debug: { q } }), { status: 200, headers: CORS });
     }
     return env.ASSETS.fetch(request);
   }
