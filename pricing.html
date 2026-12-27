@@ -2,192 +2,219 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pricing — Be Easy Bio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pricing — Beeasy.bio</title>
+  <meta name="description" content="Simple creator pricing for Beeasy.bio. Start free forever with 3D Clay themes & its bee AI, or unlock Creator Pro with 0% shop fees." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=52" />
+  <style>
+    body.clay-pricing {
+      background:
+        radial-gradient(880px 500px at 12% -5%, rgba(229, 169, 60, 0.22), transparent 60%),
+        radial-gradient(800px 500px at 90% 8%, rgba(201, 111, 83, 0.18), transparent 58%),
+        #F5EBDD;
+      color: #2D2118;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .clay-card {
+      background: linear-gradient(180deg, #F8EFE2 0%, #EFE3D2 100%);
+      border: 2.5px solid #E2D0B7;
+      box-shadow:
+        0 18px 40px rgba(74, 53, 37, 0.11),
+        0 4px 10px rgba(74, 53, 37, 0.06),
+        inset 0 2px 3px rgba(255, 252, 246, 0.92),
+        inset 0 -3px 6px rgba(173, 145, 112, 0.16);
+    }
+    .clay-card-pro {
+      background: linear-gradient(180deg, #FBF4E8 0%, #F2E2CC 100%);
+      border: 3px solid #D98567;
+      box-shadow:
+        0 24px 50px rgba(194, 103, 74, 0.18),
+        0 6px 14px rgba(74, 53, 37, 0.08),
+        inset 0 2px 4px rgba(255, 253, 248, 0.95);
+    }
+    .clay-btn-terra {
+      background: linear-gradient(180deg, #D87F63 0%, #C2674A 100%);
+      color: #FFFDF8;
+      border: 1.5px solid #E9A089;
+      box-shadow: 0 8px 18px rgba(194, 103, 74, 0.30), inset 0 1.5px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease;
+    }
+    .clay-btn-terra:hover { transform: translateY(-2px); }
+    .clay-btn-cream {
+      background: linear-gradient(180deg, #FBF6EE 0%, #EADAC4 100%);
+      color: #2D2118;
+      border: 1.5px solid #D9C4A7;
+      box-shadow: 0 5px 12px rgba(74, 53, 37, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+      transition: transform 0.16s ease;
+    }
+    .clay-btn-cream:hover { transform: translateY(-1px); }
+    .clay-btn-sage {
+      background: linear-gradient(180deg, #6B8B73 0%, #56735D 100%);
+      color: #FFFDF8;
+      border: 1.5px solid #89A991;
+      box-shadow: 0 8px 18px rgba(86, 115, 93, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.30);
+      transition: transform 0.16s ease;
+    }
+    .clay-btn-sage:hover { transform: translateY(-2px); }
+    .clay-medallion {
+      background: linear-gradient(145deg, #F2BF54 0%, #DC9828 100%);
+      border: 3px solid #FBF1D9;
+      box-shadow: 0 6px 14px rgba(196, 132, 26, 0.30);
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col relative">
-  <div class="ambient-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<body class="clay-pricing min-h-screen overflow-x-hidden">
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#06080f]/85 backdrop-blur-xl">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- Sticky Warm Clay Header -->
+  <header class="sticky top-0 z-40 px-4 pt-3 pb-2">
+    <div class="max-w-5xl mx-auto clay-card rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-          <i data-lucide="link-2" class="w-4 h-4 text-white"></i>
-        </div>
-        <span class="font-extrabold text-base">Be Easy Bio</span>
+        <span class="clay-medallion w-9 h-9 rounded-full flex items-center justify-center text-lg">🐝</span>
+        <span class="font-extrabold text-base sm:text-lg tracking-tight" style="color:#2D2118;">Beeasy.bio</span>
       </a>
-      <nav class="flex items-center gap-2 text-xs sm:text-sm">
-        <a href="index.html" class="px-3 py-2 rounded-xl text-slate-400 hover:text-white font-medium">Home</a>
-        <a href="editor.html" class="px-3 py-2 rounded-xl text-slate-400 hover:text-white font-medium">Editor</a>
-        <a href="pricing.html" class="px-3.5 py-2 rounded-xl bg-indigo-500 text-white font-semibold">Pricing</a>
-      </nav>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="clay-btn-cream px-3.5 py-2 rounded-full text-xs font-extrabold hidden sm:inline-flex">Home</a>
+        <a href="editor.html" class="clay-btn-cream px-3.5 py-2 rounded-full text-xs font-extrabold">Dashboard</a>
+        <a href="login.html" class="clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold">Start Free →</a>
+      </div>
     </div>
   </header>
 
-  <main class="flex-1 relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full anim-fade-up">
-
-    <!-- Header & Savings Banner -->
-    <div class="text-center max-w-2xl mx-auto">
-      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-        Replaces $53+/mo of Creator Tools — Save 66%
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
+    <!-- Title + Currency Switch -->
+    <div class="text-center max-w-2xl mx-auto space-y-4">
+      <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold" style="background:#D9E8DD;border:1.5px solid #B0CEBA;color:#2E5238;">
+        <span>✨</span> Founding Creator Launch — 90 Days Pro Free
       </span>
-      <h1 class="mt-5 text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-        One \$18/mo Plan That <span class="bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">Pays for Itself</span> in 1 Sale
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight" style="color:#2D2118;">
+        Simple pricing built for creators
       </h1>
-      <p class="mt-3 text-sm sm:text-base text-slate-400">
-        Stop paying separately for Linktree ($9), Stan Store ($29), and ManyChat ($15+). Run your bio, digital shop, freebie vault, and brand media kit in one place.
+      <p class="text-sm sm:text-base font-medium leading-relaxed" style="color:#5E4F43;">
+        Start free forever with unlimited links, 3D Clay themes &amp; <b>its bee 🐝 AI</b>. Upgrade anytime for all 8 Clay Worlds, unlimited shop items, and 0% sales fees.
       </p>
 
-      <!-- Billing Toggle -->
-      <div class="mt-7 inline-flex items-center gap-1.5 p-1.5 rounded-xl glass-panel">
-        <button id="billMonthly" type="button" class="px-4 py-2 rounded-lg text-xs font-bold bg-indigo-500 text-white transition-all">Monthly</button>
-        <button id="billYearly" type="button" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-          Yearly <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">Save $48</span>
-        </button>
+      <!-- Sculpted Clay Currency Toggle -->
+      <div class="inline-flex items-center p-1.5 rounded-full mt-2" style="background:#EAE0D0;border:2px solid #DAC5A8;box-shadow:inset 0 2px 5px rgba(74,53,37,0.08);">
+        <button id="curInrBtn" type="button" class="clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer">🇮🇳 India (₹ INR)</button>
+        <button id="curUsdBtn" type="button" class="px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer" style="color:#6B5D52;">🌍 Global ($ USD)</button>
       </div>
     </div>
 
-    <!-- 2 Pricing Cards -->
-    <div class="mt-10 grid md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch">
-
-      <!-- FREE PLAN -->
-      <div class="p-7 rounded-3xl glass-panel flex flex-col justify-between">
-        <div>
-          <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Free Starter</span>
-          <div class="mt-3 flex items-baseline gap-1">
-            <span class="text-5xl font-extrabold font-mono">$0</span>
-            <span class="text-xs text-slate-400">/ forever</span>
+    <!-- 3 Plan Cards -->
+    <div class="grid md:grid-cols-3 gap-6 items-stretch">
+      <!-- Starter Free -->
+      <div class="clay-card rounded-[30px] p-6 sm:p-7 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div>
+            <p class="text-xs font-black uppercase tracking-wider" style="color:#6B5D52;">Starter</p>
+            <h2 class="text-2xl font-black mt-1" style="color:#2D2118;">Free Forever</h2>
           </div>
-          <p class="text-xs text-slate-400 mt-2">Launch your clean bio link in 30 seconds. No card needed.</p>
-
-          <ul class="mt-7 space-y-3.5 text-sm text-slate-200">
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Unlimited links &amp; profile photo</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> 2 Clean Themes (Minimal Dark &amp; Pure Light)</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Sell 1 digital product (8% platform fee)</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Basic profile view count</li>
-            <li class="flex items-center gap-2.5 text-slate-500"><i data-lucide="x" class="w-4 h-4 shrink-0"></i> Cyber Auto-Color, Verified Badge &amp; Glow Links</li>
-            <li class="flex items-center gap-2.5 text-slate-500"><i data-lucide="x" class="w-4 h-4 shrink-0"></i> 0% Sales Fee, AI Chatbot &amp; Brand Media Kit</li>
+          <div class="flex items-baseline gap-1">
+            <span class="price-free text-4xl font-black" style="color:#2D2118;">₹0</span>
+            <span class="text-xs font-bold" style="color:#6B5D52;">/ month</span>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm font-semibold" style="color:#4E4035;">
+            <li class="flex items-start gap-2"><span style="color:#5D7A64;">✓</span> Unlimited links &amp; Bento clay profile</li>
+            <li class="flex items-start gap-2"><span style="color:#5D7A64;">✓</span> Mini-Shop auto-scraper (up to 5 items)</li>
+            <li class="flex items-start gap-2"><span style="color:#5D7A64;">✓</span> Public <b>its bee 🐝 AI</b> (10+ languages)</li>
+            <li class="flex items-start gap-2"><span style="color:#5D7A64;">✓</span> Live views, clicks &amp; Smart QR PNG</li>
           </ul>
         </div>
-        <a href="editor.html" class="mt-8 block text-center w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/15 font-bold text-sm transition-colors">
-          Continue with Free
-        </a>
+        <a href="login.html" class="clay-btn-cream w-full py-3 rounded-full text-center text-sm font-extrabold">Get Started Free</a>
       </div>
 
-      <!-- PRO PLAN ($18/mo) -->
-      <div class="p-7 rounded-3xl glass-panel featured-link flex flex-col justify-between relative">
-        <span class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg">
-          7-Day Free Trial
-        </span>
-        <div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono uppercase tracking-wider text-indigo-400 font-bold">Creator Pro</span>
-            <span class="text-xs font-mono text-slate-400 line-through">$53/mo value</span>
+      <!-- Creator Pro (Highlighted) -->
+      <div class="clay-card-pro rounded-[30px] p-6 sm:p-7 flex flex-col justify-between space-y-6 relative">
+        <span class="absolute -top-3.5 right-6 clay-btn-terra px-3.5 py-1 rounded-full text-[10.5px] font-black uppercase tracking-wider">Most Popular</span>
+        <div class="space-y-4">
+          <div>
+            <p class="text-xs font-black uppercase tracking-wider" style="color:#C96F53;">Creator Pro</p>
+            <h2 class="text-2xl font-black mt-1" style="color:#2D2118;">Pro Plan</h2>
           </div>
-          <div class="mt-3 flex items-baseline gap-1">
-            <span id="proPrice" class="text-5xl font-extrabold font-mono">$18</span>
-            <span class="text-xs text-slate-400">/ month</span>
+          <div class="flex items-baseline gap-1">
+            <span id="proPriceText" class="text-4xl font-black" style="color:#2D2118;">₹199</span>
+            <span class="text-xs font-bold" style="color:#6B5D52;">/ month</span>
           </div>
-          <p id="proSub" class="text-xs text-emerald-400 mt-2 font-medium">Billed monthly • Cancel anytime in 1 click.</p>
-
-          <ul class="mt-7 space-y-3.5 text-sm text-white">
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-indigo-400 shrink-0"></i> <strong>0% Commission</strong> Digital Shop (keep 100% of sales)</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-indigo-400 shrink-0"></i> Auto <strong>USD ($) + INR (₹)</strong> global checkout</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-indigo-400 shrink-0"></i> <strong>Secret-Word Freebie Vault</strong> &amp; unlimited emails</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-indigo-400 shrink-0"></i> <strong>24/7 AI Bio Chatbot</strong> &amp; Reel-Thumbnail Link Strip</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-indigo-400 shrink-0"></i> <strong>"Work With Me"</strong> Brand Media Kit &amp; Sponsor Inbox</li>
-            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-indigo-400 shrink-0"></i> Cyber Auto-Color, Featured Glow, Verified Badge &amp; Custom Domain</li>
+          <ul class="space-y-2.5 text-xs sm:text-sm font-semibold" style="color:#4E4035;">
+            <li class="flex items-start gap-2"><span style="color:#C96F53;">✓</span> All <b>8 Handcrafted 3D Clay Worlds</b></li>
+            <li class="flex items-start gap-2"><span style="color:#C96F53;">✓</span> <b>Unlimited</b> Mini-Shop items (0% fee)</li>
+            <li class="flex items-start gap-2"><span style="color:#C96F53;">✓</span> Advanced <b>its bee 🐝</b> Copilot &amp; Page Audit</li>
+            <li class="flex items-start gap-2"><span style="color:#C96F53;">✓</span> Full 6-Month Analytics (Countries &amp; Devices)</li>
+            <li class="flex items-start gap-2"><span style="color:#C96F53;">✓</span> Verified gold badge + Remove branding</li>
           </ul>
         </div>
-        <button id="activateProBtn" type="button" class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 hover:opacity-95 text-white font-bold text-sm shadow-xl shadow-indigo-500/30 transition-all">
-          Start 7-Day Free Pro Trial →
-        </button>
+        <a href="login.html" class="clay-btn-terra w-full py-3 rounded-full text-center text-sm font-extrabold">Claim 90-Day Free Trial →</a>
+      </div>
+
+      <!-- Founding Creator -->
+      <div class="clay-card rounded-[30px] p-6 sm:p-7 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div>
+            <p class="text-xs font-black uppercase tracking-wider" style="color:#5D7A64;">Early Adopters</p>
+            <h2 class="text-2xl font-black mt-1" style="color:#2D2118;">Founding Creator</h2>
+          </div>
+          <div class="flex items-baseline gap-1">
+            <span class="text-4xl font-black" style="color:#5D7A64;">Free</span>
+            <span class="text-xs font-bold" style="color:#6B5D52;">for 90 days</span>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm font-semibold" style="color:#4E4035;">
+            <li class="flex items-start gap-2"><span style="color:#C88416;">★</span> Everything in Pro unlocked free for 3 months</li>
+            <li class="flex items-start gap-2"><span style="color:#C88416;">★</span> Permanent Founding Creator badge</li>
+            <li class="flex items-start gap-2"><span style="color:#C88416;">★</span> No credit card required to join</li>
+            <li class="flex items-start gap-2"><span style="color:#C88416;">★</span> Limited to first 200 creators</li>
+          </ul>
+        </div>
+        <a href="login.html" class="clay-btn-sage w-full py-3 rounded-full text-center text-sm font-extrabold">Join as Founding Creator</a>
       </div>
     </div>
 
-    <!-- Interactive ROI / Earnings Calculator -->
-    <div class="mt-12 max-w-4xl mx-auto p-6 sm:p-8 rounded-3xl glass-panel">
-      <div class="grid md:grid-cols-2 gap-6 items-center">
-        <div>
-          <span class="text-[11px] font-mono uppercase text-indigo-400 font-bold">Creator Profit Calculator</span>
-          <h2 class="text-xl font-extrabold mt-1">See Why $18/mo Is a No-Brainer</h2>
-          <p class="text-xs text-slate-400 mt-1.5">Slide how many $20 guides/presets you sell per month:</p>
-          <div class="mt-4">
-            <div class="flex justify-between text-xs font-mono mb-1.5">
-              <span>Monthly Sales: <strong id="salesCountVal" class="text-white">5 guides</strong></span>
-              <span class="text-slate-400">at $20 each</span>
-            </div>
-            <input id="salesSlider" type="range" min="1" max="50" value="5" class="w-full accent-indigo-500 cursor-pointer" />
-          </div>
+    <!-- Quick FAQ Strip -->
+    <section class="clay-card rounded-[30px] p-6 sm:p-8 space-y-5">
+      <h3 class="text-xl font-black" style="color:#2D2118;">Frequently Asked Questions</h3>
+      <div class="grid md:grid-cols-3 gap-5 text-sm">
+        <div class="space-y-1.5">
+          <p class="font-extrabold" style="color:#2D2118;">Does its bee 🐝 need any API key?</p>
+          <p class="text-xs font-semibold leading-relaxed" style="color:#5E4F43;">No! its bee AI is built right into Beeasy.bio and stays synced automatically whenever you edit your links, bio, or shop.</p>
         </div>
-        <div class="p-5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5 text-sm">
-          <div class="flex justify-between text-slate-400">
-            <span>Your Monthly Revenue</span>
-            <span id="calcRev" class="font-mono font-bold text-white">$100</span>
-          </div>
-          <div class="flex justify-between text-slate-400">
-            <span>Be Easy Bio Pro Cost</span>
-            <span class="font-mono text-rose-400">-$18</span>
-          </div>
-          <div class="pt-2.5 border-t border-white/10 flex justify-between items-baseline">
-            <span class="font-bold">Your Net Profit (0% Fee)</span>
-            <span id="calcNet" class="text-2xl font-extrabold font-mono text-emerald-400">$82/mo</span>
-          </div>
+        <div class="space-y-1.5">
+          <p class="font-extrabold" style="color:#2D2118;">Do you take any cut from my shop?</p>
+          <p class="text-xs font-semibold leading-relaxed" style="color:#5E4F43;">Zero commission. Every click goes directly to your Amazon, Flipkart, Meesho, Myntra, Shopify, or personal checkout link.</p>
+        </div>
+        <div class="space-y-1.5">
+          <p class="font-extrabold" style="color:#2D2118;">Can I switch plans anytime?</p>
+          <p class="text-xs font-semibold leading-relaxed" style="color:#5E4F43;">Yes — start on Free Forever with no credit card, and upgrade or cancel whenever you like.</p>
         </div>
       </div>
-    </div>
-
+    </section>
   </main>
 
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow-2xl">
-    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
-    <span id="toastMsg">Done!</span>
-  </div>
-
   <script>
-    const monthlyBtn = document.getElementById('billMonthly');
-    const yearlyBtn = document.getElementById('billYearly');
-    const proPrice = document.getElementById('proPrice');
-    const proSub = document.getElementById('proSub');
-
-    monthlyBtn.addEventListener('click', () => {
-      monthlyBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-indigo-500 text-white transition-all';
-      yearlyBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
-      proPrice.textContent = '$18';
-      proSub.textContent = 'Billed monthly • Cancel anytime in 1 click.';
-    });
-
-    yearlyBtn.addEventListener('click', () => {
-      yearlyBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold bg-indigo-500 text-white transition-all flex items-center gap-1.5';
-      monthlyBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
-      proPrice.textContent = '$14';
-      proSub.textContent = 'Billed $168/year • You save $48 every year.';
-    });
-
-    const slider = document.getElementById('salesSlider');
-    slider.addEventListener('input', () => {
-      const n = Number(slider.value);
-      const rev = n * 20;
-      const net = rev - 18;
-      document.getElementById('salesCountVal').textContent = n + (n === 1 ? ' guide' : ' guides');
-      document.getElementById('calcRev').textContent = '$' + rev;
-      document.getElementById('calcNet').textContent = '$' + net + '/mo';
-    });
-
-    document.getElementById('activateProBtn').addEventListener('click', () => {
-      try { localStorage.setItem('be_easy_bio_plan', 'pro'); } catch {}
-      const t = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = '7-Day Pro Trial Activated! Redirecting to Editor...';
-      t.classList.remove('hidden'); t.classList.add('flex');
-      setTimeout(() => { window.location.href = 'editor.html'; }, 1200);
-    });
-
     if (window.lucide) window.lucide.createIcons();
+    const inrBtn = document.getElementById('curInrBtn');
+    const usdBtn = document.getElementById('curUsdBtn');
+    const proTxt = document.getElementById('proPriceText');
+    const freeEl = document.querySelector('.price-free');
+
+    function setCurrency(mode) {
+      const isInr = mode === 'inr';
+      proTxt.textContent = isInr ? '₹199' : '$5';
+      freeEl.textContent = isInr ? '₹0' : '$0';
+      if (isInr) {
+        inrBtn.className = 'clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
+        inrBtn.style.color = '#FFFDF8';
+        usdBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
+        usdBtn.style.color = '#6B5D52';
+      } else {
+        usdBtn.className = 'clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
+        usdBtn.style.color = '#FFFDF8';
+        inrBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
+        inrBtn.style.color = '#6B5D52';
+      }
+    }
+    inrBtn.addEventListener('click', function () { setCurrency('inr'); });
+    usdBtn.addEventListener('click', function () { setCurrency('usd'); });
   </script>
 </body>
 </html>
