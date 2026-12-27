@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=24" />
+  <link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -31,6 +31,15 @@
         <button id="toggleSidebarBtn" type="button" title="Collapse sidebar" class="p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-white/5 transition">
           <i data-lucide="panel-left-close" class="w-4 h-4"></i>
         </button>
+      </div>
+
+      
+      <!-- 3D Clay Sidebar Creator Greeting Pod -->
+      <div class="clay-sidebar-profile">
+        <div class="clay-sidebar-avatar-ring">
+          <img id="sidebarClayAvatar" alt="Creator" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%232C465E'/%3E%3Ccircle cx='40' cy='31' r='14' fill='%23B8D3DE'/%3E%3Cpath d='M16 70c4-14 14-20 24-20s20 6 24 20' fill='%23B8D3DE'/%3E%3C/svg%3E" />
+        </div>
+        <p id="sidebarClayGreeting" class="clay-sidebar-hi truncate max-w-full">Hi, Creator!</p>
       </div>
 
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scroll">
@@ -1108,6 +1117,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=24"></script>
+  <script src="script.js?v=25"></script>
 </body>
 </html>

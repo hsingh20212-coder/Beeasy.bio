@@ -1900,6 +1900,10 @@ function renderOverview() {
 
   const headerAvatar = document.getElementById('headerAvatar');
   if (headerAvatar) headerAvatar.src = currentProfile.avatar_url || getDefaultAvatar(name);
+  const clayAv = document.getElementById('sidebarClayAvatar');
+  if (clayAv) clayAv.src = currentProfile.avatar_url || getDefaultAvatar(name);
+  const clayFirst = String(name || 'Creator').trim().split(/\s+/)[0] || 'Creator';
+  setTxt('sidebarClayGreeting', 'Hi, ' + clayFirst + '!');
   setTxt('dropdownName', name);
   setTxt('dropdownEmail', (currentUser && currentUser.email) || '');
   setTxt('sidebarHandleText', handle ? '@' + handle : '@username');
