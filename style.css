@@ -3020,3 +3020,407 @@ body.dash-nature-clay3d #sec-shop kbd {
   transition: transform 150ms ease;
 }
 .bio-growth-btn:hover { transform: translateY(-1px); }
+
+
+/* ============================================================
+   BENTO 3D CLAY PUBLIC PROFILE REDESIGN (v34)
+   ============================================================ */
+/* Force crisp dark text on warm cream pills (fixes invisible white-on-white!) */
+.bio-announce-pill,
+.bio-announce-pill *,
+.bio-cta-pill,
+.bio-cta-pill * {
+  color: #2D2621 !important;
+}
+.bio-cta-pill {
+  background: rgba(255, 251, 244, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 8px 20px rgba(45, 38, 33, 0.16), inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
+  font-weight: 800 !important;
+}
+
+/* Bento Hero Card */
+.bio-bento-hero {
+  background: rgba(255, 252, 247, 0.90);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 30px;
+  padding: 20px 18px 18px;
+  text-align: center;
+  color: #231D19 !important;
+  box-shadow: 0 16px 36px rgba(35, 29, 25, 0.16), inset 0 2px 6px rgba(255, 255, 255, 0.95);
+}
+.bio-bento-hero-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bio-bento-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.bio-bento-stat-num {
+  font-size: 16px;
+  font-weight: 800;
+  color: #231D19 !important;
+  line-height: 1.1;
+}
+.bio-bento-stat-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #7A6C60 !important;
+  text-transform: lowercase;
+  margin-top: 2px;
+}
+.bio-bento-avatar-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 9999px;
+  padding: 3.5px;
+  background: linear-gradient(135deg, #FFFDF8, #E6D9C6);
+  box-shadow: 0 10px 24px rgba(35, 29, 25, 0.18), 0 0 0 2px rgba(47, 94, 78, 0.18);
+  overflow: hidden;
+}
+.bio-bento-avatar-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+  display: block;
+}
+.bio-bento-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #231D19 !important;
+  line-height: 1.2;
+  margin: 0;
+}
+.bio-bento-handle {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6B5D52 !important;
+  margin: 3px 0 0;
+}
+.bio-bento-bio {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4A3F37 !important;
+  line-height: 1.5;
+  max-width: 320px;
+  margin: 8px auto 0;
+}
+.bio-bento-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 15px;
+}
+.bio-bento-act-primary,
+.bio-bento-act-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.bio-bento-act-primary {
+  background: #231D19;
+  color: #FFFDF8 !important;
+  box-shadow: 0 8px 18px rgba(35, 29, 25, 0.22);
+}
+.bio-bento-act-primary * { color: #FFFDF8 !important; }
+.bio-bento-act-secondary {
+  background: #EFE7DB;
+  color: #231D19 !important;
+  border: 1px solid rgba(139, 118, 98, 0.22);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85);
+}
+.bio-bento-act-secondary * { color: #231D19 !important; }
+.bio-bento-act-primary:hover,
+.bio-bento-act-secondary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+/* Bento Links */
+.bio-bento-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 22px;
+  background: rgba(255, 252, 247, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  color: #231D19 !important;
+  text-decoration: none;
+  box-shadow: 0 10px 22px rgba(35, 29, 25, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.bio-bento-link:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(35, 29, 25, 0.18); }
+.bio-bento-icon-pod {
+  width: 42px;
+  height: 42px;
+  border-radius: 15px;
+  background: #F1E8DC;
+  color: #231D19 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  shrink: 0;
+  flex-shrink: 0;
+}
+.bio-bento-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #231D19 !important;
+  line-height: 1.25;
+}
+.bio-bento-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6B5D52 !important;
+  margin-top: 2px;
+}
+.bio-bento-sub img { width: 13px; height: 13px; border-radius: 3px; object-fit: contain; }
+.bio-bento-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: #EFE7DB;
+  color: #231D19 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bio-bento-tile {
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgba(255, 252, 247, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  color: #231D19 !important;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(35, 29, 25, 0.13);
+  transition: transform 160ms ease;
+}
+.bio-bento-tile:hover { transform: translateY(-2px); }
+.bio-bento-tile-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #EFE7DB;
+  overflow: hidden;
+}
+.bio-bento-tile-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Bento Shop Section (replaces clashing dark-blue Winter box) */
+.bio-bento-shop-wrap {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 28px;
+  background: rgba(255, 252, 247, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 32px rgba(35, 29, 25, 0.14), inset 0 2px 5px rgba(255, 255, 255, 0.95);
+}
+.bio-bento-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bio-bento-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #231D19 !important;
+}
+.bio-bento-count-pill {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #EFE7DB;
+  color: #4A3F37 !important;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.bio-bento-shop-single {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 22px;
+  background: #FFFDF9;
+  border: 1px solid rgba(139, 118, 98, 0.18);
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(35, 29, 25, 0.08);
+  transition: transform 160ms ease;
+}
+.bio-bento-shop-single:hover { transform: translateY(-2px); }
+.bio-bento-shop-single-img {
+  width: 112px;
+  height: 112px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #F5EFE6;
+}
+.bio-bento-shop-single-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bio-bento-shop-single-body { min-width: 0; text-align: left; }
+.bio-bento-kicker {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #2F5E4E !important;
+  margin-bottom: 3px;
+}
+.bio-bento-shop-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #231D19 !important;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+}
+.bio-bento-shop-desc {
+  font-size: 11.5px;
+  color: #6B5D52 !important;
+  margin: 3px 0 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bio-bento-buy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: #231D19;
+  color: #FFFDF8 !important;
+  font-size: 12px;
+  font-weight: 800;
+}
+.bio-bento-buy-pill * { color: #FFFDF8 !important; }
+.bio-bento-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.bio-bento-shop-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #FFFDF9;
+  border: 1px solid rgba(139, 118, 98, 0.18);
+  text-decoration: none;
+  box-shadow: 0 6px 14px rgba(35, 29, 25, 0.08);
+  transition: transform 160ms ease;
+}
+.bio-bento-shop-card:hover { transform: translateY(-2px); }
+.bio-bento-shop-thumb {
+  width: 100%;
+  height: 110px;
+  background: #F5EFE6;
+  overflow: hidden;
+}
+.bio-bento-shop-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bio-bento-shop-name-sm {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #231D19 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+.bio-bento-shop-desc-sm {
+  font-size: 10.5px;
+  color: #6B5D52 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 2px 0 0;
+}
+.bio-bento-buy-pill-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: #231D19;
+  color: #FFFDF8 !important;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+/* Bottom Floating Social Dock */
+.bio-bento-dock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  background: rgba(35, 29, 25, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 28px rgba(20, 16, 13, 0.28);
+}
+.bio-bento-dock .bio-social-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease, background 150ms ease;
+}
+.bio-bento-dock .bio-social-btn * { color: #FFFDF8 !important; }
+.bio-bento-dock .bio-social-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+
+.bio-bento-empty {
+  text-align: center;
+  padding: 20px 16px;
+  border-radius: 22px;
+  background: rgba(255, 252, 247, 0.82);
+  color: #5C4F44 !important;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.5px dashed rgba(139, 118, 98, 0.35);
+}
