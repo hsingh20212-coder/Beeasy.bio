@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v17 (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v18 (its bee Auto-Geo Multilingual) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -578,8 +578,9 @@ function mergeByQuality(sources, initialUrl) {
 }
 
 
-// ==================== ITS BEE MULTILINGUAL AI HELPERS (v16 — ZERO-ERROR) ====================
-const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8';
+// ==================== ITS BEE GLOBAL AUTO-LANG AI HELPERS (v18) ====================
+const AI_MODEL_PRIMARY = '@cf/meta/llama-3.1-8b-instruct-fp8';
+const AI_MODEL_BACKUP = '@cf/meta/llama-3-8b-instruct';
 
 function jsonRes(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
@@ -596,10 +597,28 @@ function jsonRes(obj, status = 200) {
 
 const LANG_NAMES = {
   en: 'English', fr: 'French', es: 'Spanish', pt: 'Portuguese',
-  ru: 'Russian', th: 'Thai', zh: 'Chinese (Simplified)', ur: 'Urdu', hi: 'Hindi'
+  ru: 'Russian', th: 'Thai', zh: 'Chinese (Simplified)', ur: 'Urdu',
+  hi: 'Hindi', pa: 'Punjabi (Roman Punjabi)'
 };
 
-function detectLanguage(text, requestedLang) {
+function langFromGeo(countryCode, regionName) {
+  const c = String(countryCode || '').toUpperCase();
+  const reg = String(regionName || '').toLowerCase();
+  if (c === 'IN') {
+    if (reg.includes('punjab') || reg.includes('chandigarh')) return 'pa';
+    return 'hi';
+  }
+  if (['FR', 'BE', 'MC', 'SN', 'CI', 'MA'].includes(c)) return 'fr';
+  if (['ES', 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'UY', 'PY'].includes(c)) return 'es';
+  if (['BR', 'PT', 'AO', 'MZ'].includes(c)) return 'pt';
+  if (['RU', 'BY', 'KZ', 'KG'].includes(c)) return 'ru';
+  if (c === 'TH') return 'th';
+  if (['CN', 'TW', 'HK', 'MO'].includes(c)) return 'zh';
+  if (c === 'PK') return 'ur';
+  return 'en';
+}
+
+function detectLanguage(text, requestedLang, geoLang) {
   const req = String(requestedLang || '').toLowerCase().trim();
   if (req && req !== 'auto' && LANG_NAMES[req]) return req;
   const s = String(text || '');
@@ -607,12 +626,17 @@ function detectLanguage(text, requestedLang) {
   if (/[\u4E00-\u9FFF]/.test(s)) return 'zh';
   if (/[\u0400-\u04FF]/.test(s)) return 'ru';
   if (/[\u0600-\u06FF]/.test(s)) return 'ur';
+  if (/[\u0A00-\u0A7F]/.test(s)) return 'pa';
   if (/[\u0900-\u097F]/.test(s)) return 'hi';
   const low = s.toLowerCase();
   if (/\b(bonjour|salut|merci|produits|prix|liens|montre|tous|réduction|achat|catégorie)\b/.test(low)) return 'fr';
   if (/\b(olá|ola|obrigado|produtos|preço|preco|desconto|categoria|você|voce)\b/.test(low)) return 'pt';
   if (/\b(hola|gracias|productos|precio|enlaces|mostrar|todos|descuento|comprar|categoría)\b/.test(low)) return 'es';
-  if (/\b(dikha|saare|kehre|kede|kinne|paise|sasta|baare|tusi|kive|haan|vich)\b/.test(low)) return 'hi';
+  if (/\b(kive|tusi|kehre|kede|kinne|saare|dikha|baare|vich|haan|sasta|paise|yaar|das|dso|menu|mainu)\b/.test(low)) return 'pa';
+  if (/\b(kaise|kya|kitna|kitne|dikhao|sabhi|batao|bataiye|chahiye|kaun|kaha|sasta)\b/.test(low)) return 'hi';
+  // If user typed in English, respect English; only fall back to geoLang if query is a neutral chip or empty
+  if (/[a-z]{3,}/i.test(s) && !/^category:/i.test(s)) return 'en';
+  if (geoLang && LANG_NAMES[geoLang]) return geoLang;
   return 'en';
 }
 
@@ -622,76 +646,104 @@ function localizedText(lang, key, vars) {
   const n = v.count || 0;
   const t = {
     en: {
-      guard: `I'm its bee 🐝 — I only help with ${c}'s Beeasy.bio profile, links, and shop products. Ask me about any category, price, discount, or link!`,
-      empty: `${c} hasn't added shop products yet. Tap the Links tab to explore their links!`,
-      all: `Here are all ${n} products uploaded by ${c} — tap any card below to buy directly!`,
-      found: `Found ${n} matching product(s) in ${c}'s shop — tap any card below to open the buy link!`,
-      none: `No exact match found for that filter, but ${c} has ${n} products available. Tap "All Products" to browse everything!`,
-      about: `This is ${c}'s official Beeasy.bio hub with ${v.links || 0} live links and ${v.prods || 0} curated shop products. Pick a category below to browse!`
+      guard: `I'm its bee 🐝 — I only help with ${c}'s Beeasy.bio profile, links, socials, and shop products. Ask me about any link, product, price, or category!`,
+      empty: `${c} hasn't added shop products yet, but you can explore their live links below!`,
+      all: `${c} has ${n} product(s) in their shop — tap any card below to buy directly!`,
+      found: `Found ${n} matching product(s) from ${c}'s shop — tap any card below to open the buy link!`,
+      none: `No exact product matched that filter, but ${c} has ${n} item(s) available. Tap "All Products" to see the full catalog!`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Official Beeasy.bio creator hub.'}\n• ${v.links || 0} live links & ${v.prods || 0} shop products available below!`,
+      links: `Here are ${c}'s ${n} active link(s) — tap any link below to open directly:`,
+      noLinks: `${c} hasn't added links yet. Check their Shop products below!`
+    },
+    pa: {
+      guard: `Main its bee 🐝 haan — main sirf ${c} de Beeasy.bio profile, links, socials te shop products baare hi jawab dinda haan. Kise link, product, price ya category baare puchho!`,
+      empty: `${c} ne aje shop vich product nahi paaya, par tusi ohde live links thalle dekh sakde ho!`,
+      all: `${c} de shop vich total ${n} product(s) uploaded ne — thalle kisi vi card te tap karke seedha buy kar lao!`,
+      found: `${c} de shop vichon ${n} matching product(s) mil gaye ne — thalle Buy button te tap karo!`,
+      none: `Is filter naal exact product nahi milya, par ${c} kol total ${n} products available ne. "All Products" dab ke saare dekho!`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Official Beeasy.bio creator profile.'}\n• Total ${v.links || 0} live links te ${v.prods || 0} shop products available ne — thalle tap karke dekho!`,
+      links: `${c} de ${n} live link(s) eh ne — kisi te vi tap karke seedha khol lao:`,
+      noLinks: `${c} ne aje koi link add nahi kita. Thalle Shop products dekho!`
+    },
+    hi: {
+      guard: `मैं its bee 🐝 हूँ — मैं केवल ${c} के Beeasy.bio प्रोफ़ाइल, लिंक और शॉप प्रोडक्ट्स के बारे में मदद करता हूँ।`,
+      empty: `${c} ने अभी शॉप में प्रोडक्ट नहीं जोड़े हैं — आप नीचे उनके लिंक देख सकते हैं!`,
+      all: `${c} की शॉप में कुल ${n} प्रोडक्ट उपलब्ध हैं — खरीदने के लिए नीचे किसी भी कार्ड पर टैप करें!`,
+      found: `${c} की शॉप से ${n} मिलते-जुलते प्रोडक्ट मिले — सीधे खरीदने के लिए नीचे टैप करें!`,
+      none: `इस फ़िल्टर से कोई प्रोडक्ट नहीं मिला, पर ${c} के पास कुल ${n} प्रोडक्ट हैं।`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'ऑफ़िशियल Beeasy.bio क्रिएटर हब।'} • ${v.links || 0} लिंक और ${v.prods || 0} शॉप प्रोडक्ट उपलब्ध हैं!`,
+      links: `${c} के ${n} लाइव लिंक नीचे दिए गए हैं — खोलने के लिए किसी पर भी टैप करें:`,
+      noLinks: `${c} ने अभी कोई लिंक नहीं जोड़ा है।`
     },
     fr: {
       guard: `Je suis its bee 🐝 — j'aide uniquement pour le profil, les liens et la boutique de ${c} sur Beeasy.bio.`,
-      empty: `${c} n'a pas encore ajouté de produits. Consultez ses liens ci-dessus !`,
+      empty: `${c} n'a pas encore ajouté de produits. Consultez ses liens ci-dessous !`,
       all: `Voici les ${n} produits de ${c} — appuyez sur une carte pour acheter directement !`,
       found: `Voici ${n} produit(s) correspondant(s) dans la boutique de ${c} !`,
-      none: `Aucun produit exact trouvé, mais ${c} propose ${n} articles. Cliquez sur « All Products » pour tout voir !`,
-      about: `Voici le profil Beeasy.bio de ${c} avec ${v.links || 0} liens et ${v.prods || 0} produits.`
+      none: `Aucun produit exact trouvé, mais ${c} propose ${n} articles.`,
+      about: `${c} (@${v.handle || 'creator'}) : ${v.bio || 'Hub Beeasy.bio officiel.'} • ${v.links || 0} liens et ${v.prods || 0} produits.`,
+      links: `Voici les ${n} lien(s) actif(s) de ${c} — appuyez pour ouvrir :`,
+      noLinks: `${c} n'a pas encore ajouté de liens.`
     },
     es: {
-      guard: `Soy its bee 🐝 — solo ayudo con el perfil, enlaces y productos de la tienda de ${c} en Beeasy.bio.`,
-      empty: `${c} aún no ha subido productos. ¡Revisa sus enlaces arriba!`,
+      guard: `Soy its bee 🐝 — solo ayudo con el perfil, enlaces y tienda de ${c} en Beeasy.bio.`,
+      empty: `${c} aún no ha subido productos. ¡Revisa sus enlaces abajo!`,
       all: `Aquí tienes los ${n} productos de ${c} — toca cualquier tarjeta para comprar directamente.`,
       found: `Encontré ${n} producto(s) en la tienda de ${c} — toca cualquiera para comprar.`,
       none: `No encontré coincidencias exactas, pero ${c} tiene ${n} productos disponibles.`,
-      about: `Este es el perfil oficial de ${c} en Beeasy.bio con ${v.links || 0} enlaces y ${v.prods || 0} productos.`
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Perfil oficial en Beeasy.bio.'} • ${v.links || 0} enlaces y ${v.prods || 0} productos.`,
+      links: `Aquí tienes los ${n} enlace(s) de ${c} — toca cualquiera para abrir:`,
+      noLinks: `${c} aún no ha añadido enlaces.`
     },
     pt: {
       guard: `Sou o its bee 🐝 — ajudo apenas com o perfil, links e loja de ${c} no Beeasy.bio.`,
-      empty: `${c} ainda não adicionou produtos na loja. Confira os links acima!`,
+      empty: `${c} ainda não adicionou produtos na loja. Confira os links abaixo!`,
       all: `Aqui estão todos os ${n} produtos de ${c} — toque em qualquer cartão para comprar!`,
       found: `Encontrei ${n} produto(s) na loja de ${c} — toque abaixo para comprar!`,
       none: `Nenhum item exato encontrado, mas ${c} tem ${n} produtos disponíveis.`,
-      about: `Este é o perfil oficial de ${c} no Beeasy.bio com ${v.links || 0} links e ${v.prods || 0} produtos.`
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Hub oficial no Beeasy.bio.'} • ${v.links || 0} links e ${v.prods || 0} produtos.`,
+      links: `Aqui estão os ${n} link(s) de ${c} — toque para abrir:`,
+      noLinks: `${c} ainda não adicionou links.`
     },
     ru: {
-      guard: `Я its bee 🐝 — я помогаю только по профилю, ссылкам и товарам магазина ${c} на Beeasy.bio.`,
-      empty: `${c} пока не добавил(а) товары. Посмотрите ссылки выше!`,
+      guard: `Я its bee 🐝 — помогаю только по профилю, ссылкам и магазину ${c} на Beeasy.bio.`,
+      empty: `${c} пока не добавил(а) товары. Посмотрите ссылки ниже!`,
       all: `Вот все ${n} товаров от ${c} — нажмите на любую карточку для покупки!`,
-      found: `Найдено ${n} подходящих товаров в магазине ${c} — нажмите, чтобы перейти к покупке!`,
+      found: `Найдено ${n} подходящих товаров в магазине ${c} — нажмите для покупки!`,
       none: `Точных совпадений нет, но у ${c} доступно ${n} товаров.`,
-      about: `Это официальная страница ${c} на Beeasy.bio: ${v.links || 0} ссылок и ${v.prods || 0} товаров.`
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Официальная страница Beeasy.bio.'} • ${v.links || 0} ссылок и ${v.prods || 0} товаров.`,
+      links: `Вот ${n} активных ссылок ${c} — нажмите, чтобы открыть:`,
+      noLinks: `${c} пока не добавил(а) ссылки.`
     },
     th: {
-      guard: `ฉันคือ its bee 🐝 — ช่วยตอบเฉพาะข้อมูลโปรไฟล์ ลิงก์ และสินค้าในร้านของ ${c} บน Beeasy.bio เท่านั้น`,
-      empty: `${c} ยังไม่ได้เพิ่มสินค้าในร้าน ดูลิงก์ด้านบนได้เลย!`,
+      guard: `ฉันคือ its bee 🐝 — ช่วยตอบเฉพาะข้อมูลโปรไฟล์ ลิงก์ และสินค้าของ ${c} บน Beeasy.bio เท่านั้น`,
+      empty: `${c} ยังไม่ได้เพิ่มสินค้าในร้าน ดูลิงก์ด้านล่างได้เลย!`,
       all: `นี่คือสินค้าทั้งหมด ${n} รายการของ ${c} — แตะการ์ดด้านล่างเพื่อสั่งซื้อได้เลย!`,
       found: `พบสินค้าที่ตรงกัน ${n} รายการในร้านของ ${c} — แตะเพื่อซื้อได้เลย!`,
       none: `ไม่พบสินค้าที่ตรงเป๊ะ แต่ ${c} มีสินค้าทั้งหมด ${n} รายการ`,
-      about: `นี่คือหน้า Beeasy.bio ของ ${c} มี ${v.links || 0} ลิงก์ และสินค้า ${v.prods || 0} รายการ`
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'หน้า Beeasy.bio อย่างเป็นทางการ'} • มี ${v.links || 0} ลิงก์ และ ${v.prods || 0} สินค้า`,
+      links: `นี่คือ ${n} ลิงก์ของ ${c} — แตะเพื่อเปิดได้เลย:`,
+      noLinks: `${c} ยังไม่ได้เพิ่มลิงก์`
     },
     zh: {
-      guard: `我是 its bee 🐝 — 我仅回答关于 ${c} 在 Beeasy.bio 上的个人资料、链接和店铺商品的问题。`,
-      empty: `${c} 暂未上传店铺商品，请先查看上方链接！`,
-      all: `以下是 ${c} 店铺的全部 ${n} 件商品 — 点击下方卡片即可直接购买！`,
-      found: `在 ${c} 的店铺中为您找到 ${n} 件匹配商品 — 点击卡片即可购买！`,
-      none: `未找到完全匹配的商品，但 ${c} 店铺共有 ${n} 件商品可供浏览。`,
-      about: `这是 ${c} 的 Beeasy.bio 主页，包含 ${v.links || 0} 个链接和 ${v.prods || 0} 件精选商品。`
+      guard: `我是 its bee 🐝 — 我仅回答关于 ${c} 在 Beeasy.bio 上的资料、链接和商品问题。`,
+      empty: `${c} 暂未上传店铺商品，请查看下方链接！`,
+      all: `以下是 ${c} 店铺的全部 ${n} 件商品 — 点击卡片即可直接购买！`,
+      found: `为您找到 ${n} 件匹配商品 — 点击卡片即可购买！`,
+      none: `未找到完全匹配的商品，但 ${c} 共有 ${n} 件商品。`,
+      about: `${c} (@${v.handle || 'creator'})：${v.bio || 'Beeasy.bio 官方主页'} • 共有 ${v.links || 0} 个链接和 ${v.prods || 0} 件商品。`,
+      links: `以下是 ${c} 的 ${n} 个有效链接 — 点击即可打开：`,
+      noLinks: `${c} 暂未添加链接。`
     },
     ur: {
       guard: `میں its bee 🐝 ہوں — میں صرف ${c} کے Beeasy.bio پروفائل، لنکس اور شاپ پروڈکٹس کے بارے میں مدد کرتا ہوں۔`,
-      empty: `${c} نے ابھی کوئی پروڈکٹ اپ لوڈ نہیں کی۔ اوپر لنکس چیک کریں!`,
+      empty: `${c} نے ابھی کوئی پروڈکٹ اپ لوڈ نہیں کی۔ نیچے لنکس چیک کریں!`,
       all: `${c} کی شاپ میں کل ${n} پروڈکٹس موجود ہیں — خریدنے کے لیے کسی بھی کارڈ پر کلک کریں!`,
       found: `${c} کی شاپ سے ${n} ملتی جلتی پروڈکٹس مل گئی ہیں — نیچے بٹن پر کلک کریں!`,
       none: `اس فلٹر کے مطابق پروڈکٹ نہیں ملی، لیکن ${c} کے پاس کل ${n} پروڈکٹس موجود ہیں۔`,
-      about: `یہ ${c} کا Beeasy.bio پروفائل ہے جس میں ${v.links || 0} لنکس اور ${v.prods || 0} پروڈکٹس ہیں۔`
-    },
-    hi: {
-      guard: `Main its bee 🐝 haan — main sirf ${c} de Beeasy.bio profile, links te shop products baare hi madad karda haan!`,
-      empty: `${c} ne aje koi shop product upload nahi kita hai. Upar Links tab check karo!`,
-      all: `${c} de shop vich total ${n} products ne — thalle kisi vi card te tap karke seedha buy kar lao!`,
-      found: `${c} de shop vichon ${n} matching product(s) mil gaye ne — thalle Buy button te tap karo!`,
-      none: `Is filter layi exact product nahi milya, par ${c} kol total ${n} products available ne.`,
-      about: `Eh ${c} da official Beeasy.bio profile aa — ${v.links || 0} live links te ${v.prods || 0} shop products available ne!`
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'آفیشل Beeasy.bio پروفائل'} • ${v.links || 0} لنکس اور ${v.prods || 0} پروڈکٹس۔`,
+      links: `${c} کے ${n} لنکس یہ ہیں — کھولنے کے لیے کلک کریں:`,
+      noLinks: `${c} نے ابھی کوئی لنک شامل نہیں کیا۔`
     }
   };
   return (t[lang] || t.en)[key] || t.en[key];
@@ -700,7 +752,7 @@ function localizedText(lang, key, vars) {
 function isClearlyOffTopic(query) {
   const q = String(query || '').toLowerCase().trim();
   if (!q) return false;
-  if (/product|item|shop|store|buy|price|cost|inr|rs|₹|\$|usd|under|below|budget|cheap|best|deal|discount|offer|sale|off|featured|category|link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|collab|bio|profile|creator|who|about|all|list|full|dikha|saare|sara|sare|kehre|kede|kya|kitne|kinne|paise|sasta|produit|precio|producto|produto|товар|สินค้า|商品|پروڈکٹ/.test(q)) {
+  if (/product|item|shop|store|buy|price|cost|inr|rs|₹|\$|usd|under|below|budget|cheap|best|deal|discount|offer|sale|off|featured|category|link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|collab|bio|profile|creator|who|about|all|list|full|dikha|saare|sara|sare|kehre|kede|kya|kitne|kinne|paise|sasta|produit|precio|producto|produto|товар|สินค้า|商品|پروڈکٹ|social|handle|video|website/.test(q)) {
     return false;
   }
   return /(weather|mausam|joke|chutkula|recipe|cook|biryani|python|javascript|code|coding|html|css|homework|math|algebra|equation|solve|capital of|president|prime minister|election|politics|cricket score|ipl|movie review|song lyrics|essay|poem|story|news|bitcoin|crypto|stock market|medical|medicine|doctor|fever|symptom)/.test(q);
@@ -720,6 +772,7 @@ function matchProductsForQuery(products, query) {
   }
   const wantsAll = /\b(all|list|full|everything|catalog|catalogue|show all|saare|sare|sara|puri|pure|poore|tous|todos|все|ทั้งหมด|全部|تمام)\b/.test(q);
   const wantsDiscount = /\b(discount|offer|sale|deal|off|sasta|cheap|saving|réduction|descuento|desconto|скидк|ส่วนลด|折扣)\b/.test(q);
+  const wantsCheapest = /\b(cheapest|lowest|sasta|sab ton sasta|sabse sasta|budget)\b/.test(q);
   const wantsFeatured = /\b(featured|top|best|pick|favorite|favourite|recommend|suggest)\b/.test(q);
 
   let maxPrice = null;
@@ -741,11 +794,14 @@ function matchProductsForQuery(products, query) {
     const disc = filtered.filter((p) => p.discount && String(p.discount).trim().length > 0);
     if (disc.length > 0) filtered = disc;
   }
+  if (wantsCheapest) {
+    filtered.sort((a, b) => (Number(a.price_inr || a.price_usd || 999999) - Number(b.price_inr || b.price_usd || 999999)));
+    return filtered.slice(0, 6);
+  }
   if (wantsFeatured && !wantsAll) {
     const feat = filtered.filter((p) => p.featured);
     if (feat.length > 0) filtered = feat;
   }
-
   if (wantsAll && maxPrice === null && !wantsDiscount) {
     return filtered.slice(0, 12);
   }
@@ -753,40 +809,85 @@ function matchProductsForQuery(products, query) {
   const tokens = q.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((t) =>
     t.length >= 2 && !/^(the|and|for|with|are|you|your|can|show|me|my|find|give|have|any|hai|ka|ki|ke|ko|de|di|da|nu|te|ch|vich|menu|mainu|plz|please|want|need|buy|get|list|all|under|below|from|this|that|what|which|is|in|on|of|to)$/.test(t)
   );
-
   if (tokens.length > 0) {
     const scored = filtered.map((p) => {
       const hay = [p.title, p.category, p.description, p.discount].filter(Boolean).join(' ').toLowerCase();
       let sc = p.featured ? 0.5 : 0;
-      for (const tok of tokens) {
-        if (hay.includes(tok)) sc += 2;
-      }
+      for (const tok of tokens) { if (hay.includes(tok)) sc += 2; }
       return { p, sc };
     }).sort((a, b) => b.sc - a.sc);
     const hits = scored.filter((x) => x.sc >= 2).map((x) => x.p);
     if (hits.length > 0) return hits.slice(0, 6);
   }
-
   return filtered.slice(0, 6);
 }
 
-function buildFallbackShopReply(creatorName, handle, query, links, products, matchedProducts, lang) {
-  const cName = creatorName || ('@' + (handle || 'creator'));
+function matchLinksForQuery(links, socials, query) {
+  const list = Array.isArray(links) ? links.slice() : [];
+  const soc = (socials && typeof socials === 'object') ? socials : {};
+  const socialLinks = [];
+  if (soc.instagram) socialLinks.push({ id: 'soc-ig', title: 'Instagram', url: /^https?:\/\//i.test(soc.instagram) ? soc.instagram : 'https://instagram.com/' + String(soc.instagram).replace(/^@/, '') });
+  if (soc.youtube) socialLinks.push({ id: 'soc-yt', title: 'YouTube', url: /^https?:\/\//i.test(soc.youtube) ? soc.youtube : 'https://youtube.com/' + String(soc.youtube).replace(/^@/, '') });
+  if (soc.tiktok) socialLinks.push({ id: 'soc-tt', title: 'TikTok', url: /^https?:\/\//i.test(soc.tiktok) ? soc.tiktok : 'https://tiktok.com/@' + String(soc.tiktok).replace(/^@/, '') });
+  if (soc.whatsapp) socialLinks.push({ id: 'soc-wa', title: 'WhatsApp', url: /^https?:\/\//i.test(soc.whatsapp) ? soc.whatsapp : 'https://wa.me/' + String(soc.whatsapp).replace(/[^0-9]/g, '') });
+  if (soc.email) socialLinks.push({ id: 'soc-em', title: 'Email: ' + soc.email, url: 'mailto:' + String(soc.email).replace(/^mailto:/i, '') });
+
+  const allLinks = list.concat(socialLinks);
+  const q = String(query || '').toLowerCase();
+  const wantsLinks = /link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|social|website|video|lien|enlace|ссылк|ลิงก์|链接|لنک|collab|dm|message/.test(q);
+  if (!wantsLinks) {
+    // Still check if any specific link title matches query directly
+    const direct = allLinks.filter((l) => l.title && q.includes(String(l.title).toLowerCase()));
+    return direct.slice(0, 6);
+  }
+  const specific = allLinks.filter((l) => {
+    const t = String(l.title || '').toLowerCase();
+    const u = String(l.url || '').toLowerCase();
+    return (q.includes('insta') && (t.includes('insta') || u.includes('insta'))) ||
+           (q.includes('youtube') && (t.includes('youtube') || u.includes('youtu'))) ||
+           (q.includes('whatsapp') && (t.includes('whatsapp') || u.includes('wa.me'))) ||
+           (q.includes('email') && (t.includes('email') || u.includes('mailto'))) ||
+           (q.includes('tiktok') && (t.includes('tiktok') || u.includes('tiktok')));
+  });
+  return (specific.length > 0 ? specific : allLinks).slice(0, 8);
+}
+
+async function runCloudflareAi(env, messages, maxTokens, temp) {
+  if (!env || !env.AI || typeof env.AI.run !== 'function') return '';
+  for (const model of [AI_MODEL_PRIMARY, AI_MODEL_BACKUP]) {
+    try {
+      const out = await env.AI.run(model, { messages, max_tokens: maxTokens || 320, temperature: temp != null ? temp : 0.3 });
+      const txt = out && (out.response || (out.result && out.result.response) || '');
+      if (txt && String(txt).trim().length > 4) return String(txt).trim();
+    } catch (e) {}
+  }
+  return '';
+}
+
+function buildFallbackShopReply(creator, query, links, socials, products, matchedProducts, matchedLinks, lang) {
+  const cName = (creator && creator.name) || ('@' + ((creator && creator.handle) || 'creator'));
   const l = lang || 'en';
   if (isClearlyOffTopic(query)) return localizedText(l, 'guard', { creator: cName });
   const q = String(query || '').toLowerCase();
-  if (/\b(about|who is|bio|intro|baare|bare|profile)\b/.test(q)) {
-    return localizedText(l, 'about', { creator: cName, links: (links || []).length, prods: (products || []).length });
+  if (/\b(about|who is|bio|intro|baare|bare|profile|kon aa|kaun hai)\b/.test(q)) {
+    return localizedText(l, 'about', { creator: cName, handle: creator.handle, bio: creator.bio, links: (links || []).length, prods: (products || []).length });
+  }
+  if (matchedLinks.length > 0 && !/product|shop|store|buy|price|discount|category|item/.test(q)) {
+    return localizedText(l, 'links', { creator: cName, count: matchedLinks.length });
   }
   if (!Array.isArray(products) || products.length === 0) {
-    return localizedText(l, 'empty', { creator: cName });
+    return matchedLinks.length > 0 ? localizedText(l, 'links', { creator: cName, count: matchedLinks.length }) : localizedText(l, 'empty', { creator: cName });
   }
   if (matchedProducts.length === 0) {
     return localizedText(l, 'none', { creator: cName, count: products.length });
   }
   const isAll = /\b(all|list|full|saare|sare|sara|puri|poore|tous|todos|все|ทั้งหมด|全部|تمام)\b/.test(q);
-  if (isAll) return localizedText(l, 'all', { creator: cName, count: products.length });
-  return localizedText(l, 'found', { creator: cName, count: matchedProducts.length });
+  const head = isAll ? localizedText(l, 'all', { creator: cName, count: products.length }) : localizedText(l, 'found', { creator: cName, count: matchedProducts.length });
+  const summary = matchedProducts.slice(0, 4).map((p) => {
+    const pr = p.price_inr ? ('₹' + p.price_inr) : (p.price_usd ? ('$' + p.price_usd) : '');
+    return '• ' + p.title + (pr ? ' (' + pr + (p.discount ? ', ' + p.discount : '') + ')' : '');
+  }).join('\n');
+  return head + (summary ? '\n' + summary : '');
 }
 
 function buildFallbackBioReply(payload) {
@@ -861,15 +962,18 @@ export default {
       if (request.method === 'OPTIONS') return jsonRes({}, 204);
       const cf = request.cf || {};
       const code = String(cf.country || 'UNKNOWN').toUpperCase();
+      const region = String(cf.region || '');
       const NAMES = {
         IN: 'India', US: 'United States', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia',
         AE: 'UAE', DE: 'Germany', FR: 'France', SG: 'Singapore', NL: 'Netherlands',
         BR: 'Brazil', ID: 'Indonesia', PK: 'Pakistan', BD: 'Bangladesh', NP: 'Nepal',
         SA: 'Saudi Arabia', NZ: 'New Zealand', MY: 'Malaysia', PH: 'Philippines', JP: 'Japan',
-        IT: 'Italy', ES: 'Spain', SE: 'Sweden', CH: 'Switzerland', IE: 'Ireland', ZA: 'South Africa'
+        IT: 'Italy', ES: 'Spain', SE: 'Sweden', CH: 'Switzerland', IE: 'Ireland', ZA: 'South Africa',
+        RU: 'Russia', TH: 'Thailand', CN: 'China', PT: 'Portugal', MX: 'Mexico'
       };
       const countryName = NAMES[code] || (code !== 'UNKNOWN' && code.length === 2 ? code : 'Direct / Unknown');
-      return jsonRes({ ok: true, country: code, countryName, city: cf.city || '' });
+      const autoLang = langFromGeo(code, region);
+      return jsonRes({ ok: true, country: code, countryName, region, city: cf.city || '', autoLang });
     }
 
     if (url.pathname === '/api/shop-ai') {
@@ -879,9 +983,12 @@ export default {
         const body = await request.json().catch(() => ({}));
         const query = String(body.query || '').trim().slice(0, 300);
         const creator = body.creator || {};
+        const socials = body.socials || {};
         const links = Array.isArray(body.links) ? body.links.slice(0, 30) : [];
         const products = Array.isArray(body.products) ? body.products.slice(0, 80) : [];
-        const lang = detectLanguage(query, body.lang);
+        const cf = request.cf || {};
+        const geoLang = body.geoLang || langFromGeo(cf.country, cf.region);
+        const lang = detectLanguage(query, body.lang, geoLang);
         const langName = LANG_NAMES[lang] || 'English';
         if (!query) return jsonRes({ ok: false, error: 'Query required' }, 400);
 
@@ -893,16 +1000,15 @@ export default {
           });
         }
 
-        const matchedProducts = matchProductsForQuery(products, query);
-        const qLower = query.toLowerCase();
-        const wantsLinks = /link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|social|lien|enlace|ссылк|ลิงก์|链接|لنک/.test(qLower);
-        const matchedLinks = wantsLinks ? links.slice(0, 5) : [];
+        const matchedLinks = matchLinksForQuery(links, socials, query);
+        const wantsOnlyLinks = matchedLinks.length > 0 && !/product|shop|store|buy|price|discount|category|item|all products/.test(query.toLowerCase());
+        const matchedProducts = wantsOnlyLinks ? [] : matchProductsForQuery(products, query);
 
         const catalogText = products.length
           ? products.map((p, idx) => {
               const price = p.price_inr ? `₹${p.price_inr}` : (p.price_usd ? `$${p.price_usd}` : 'Check link');
               const extras = [p.category, p.discount, p.featured ? 'FEATURED' : ''].filter(Boolean).join(', ');
-              return `${idx + 1}. ${p.title} — ${price}${extras ? ` (${extras})` : ''}`;
+              return `${idx + 1}. ${p.title} — ${price}${extras ? ` (${extras})` : ''}${p.description ? ' | ' + p.description : ''}`;
             }).join('\n')
           : 'No products uploaded yet.';
 
@@ -910,38 +1016,29 @@ export default {
           ? links.map((l, idx) => `${idx + 1}. ${l.title} (${l.url})`).join('\n')
           : 'No active links.';
 
-        let reply = '';
-        let source = 'smart';
-        if (env && env.AI && typeof env.AI.run === 'function') {
-          try {
-            const sys = [
-              `You are "its bee", the friendly official AI assistant for creator "${creator.name || 'Creator'}" (@${creator.handle || 'creator'}) on Beeasy.bio.`,
-              `STRICT LANGUAGE RULE: Always reply naturally in ${langName} (matching English, French, Spanish, Portuguese, Russian, Thai, Chinese, Urdu, Hindi, or Punjabi).`,
-              `STRICT SCOPE RULE: Answer ONLY about this creator's profile, bio, links, and uploaded shop products below. Politely refuse unrelated topics.`,
-              `Keep replies warm, crisp, and under 3 short sentences. NEVER invent products, prices, or links not listed below.`,
-              `Creator Bio: ${creator.bio || 'Not set'}`,
-              `Active Links:\n${linksText}`,
-              `Uploaded Shop Products (Total: ${products.length}):\n${catalogText}`
-            ].join('\n');
+        const socialsText = Object.entries(socials)
+          .filter(([k, v]) => ['instagram', 'youtube', 'tiktok', 'whatsapp', 'email'].includes(k) && v)
+          .map(([k, v]) => `${k}: ${v}`).join(', ') || 'None listed';
 
-            const aiOut = await env.AI.run(AI_MODEL, {
-              messages: [
-                { role: 'system', content: sys },
-                { role: 'user', content: query }
-              ],
-              max_tokens: 220,
-              temperature: 0.25
-            });
-            const txt = aiOut && (aiOut.response || (aiOut.result && aiOut.result.response) || '');
-            if (txt && String(txt).trim().length > 4) {
-              reply = String(txt).trim();
-              source = 'cloudflare-ai';
-            }
-          } catch (e) { reply = ''; }
-        }
+        const sys = [
+          `You are "its bee" 🐝, the helpful, friendly official AI assistant for creator "${creator.name || 'Creator'}" (@${creator.handle || 'creator'}) on Beeasy.bio.`,
+          `LANGUAGE RULE: Reply naturally and warmly in ${langName}.`,
+          `SCOPE RULE: Answer ONLY about this creator's profile, bio, social handles, links, and uploaded shop products below. Politely refuse unrelated topics (weather, coding, math, news, recipes, medical).`,
+          `BE THOROUGH & HELPFUL: Give clear, helpful answers (2–4 sentences or crisp bullets) mentioning exact product names, prices, discounts, categories, or link names from the live data below. NEVER invent items not listed.`,
+          `Creator Bio: ${creator.bio || 'Not set'}`,
+          `Creator Socials: ${socialsText}`,
+          `Active Links (${links.length}):\n${linksText}`,
+          `Uploaded Shop Products (${products.length}):\n${catalogText}`
+        ].join('\n');
+
+        let reply = await runCloudflareAi(env, [
+          { role: 'system', content: sys },
+          { role: 'user', content: query }
+        ], 340, 0.3);
+        let source = reply ? 'cloudflare-ai' : 'smart';
 
         if (!reply) {
-          reply = buildFallbackShopReply(creator.name, creator.handle, query, links, products, matchedProducts, lang);
+          reply = buildFallbackShopReply(creator, query, links, socials, products, matchedProducts, matchedLinks, lang);
         }
 
         return jsonRes({
@@ -954,7 +1051,7 @@ export default {
           links: matchedLinks.map((l) => ({ id: l.id, title: l.title, url: l.url }))
         });
       } catch (err) {
-        return jsonRes({ ok: true, source: 'smart', reply: 'Tap any category chip above to view live products and direct buy links!', products: [], links: [] });
+        return jsonRes({ ok: true, source: 'smart', reply: 'Tap any category or link chip above to view live items!', products: [], links: [] });
       }
     }
 

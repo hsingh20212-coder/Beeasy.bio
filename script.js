@@ -1831,7 +1831,6 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '<div class="bio-bento-section-head">' +
       '<span class="bio-bento-section-label" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Creator Shop</span>' +
       '<div class="flex items-center gap-1.5">' +
-      (isPreview ? '' : '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn"><span>🐝</span> its bee</button>') +
       '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + shopItems.length + (shopItems.length === 1 ? ' Item' : ' Items') + '</span>' +
       '</div>' +
       '</div>' +
@@ -1853,8 +1852,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const verifiedHtml = isVerified ? '<span class="inline-flex items-center justify-center w-[19px] h-[19px] rounded-full bg-[#2F5E4E] text-white ml-1.5 align-middle shadow-sm" title="Verified"><i data-lucide="check" class="w-3 h-3"></i></span>' : '';
   const footerHtml = '<div class="pt-5 pb-6 flex flex-col items-center gap-3">' +
     (socialsHtml ? '<div class="bio-bento-dock">' + socialsHtml + '</div>' : '') +
-    (!isPreview && shopItems.length === 0 && activeLinks.length > 0 ? '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn"><span>🐝</span> its bee</button>' : '') +
-    (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span style="color:#231D19 !important;">Create your free Beeasy.bio</span></a>') +
+        (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span style="color:#231D19 !important;">Create your free Beeasy.bio</span></a>') +
     '</div>';
 
   const natureSceneHtml = buildNatureSceneHTML(style.theme, style);
@@ -1880,18 +1878,21 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const waHref = hasWaBtn ? ('https://wa.me/' + waDigits + '?text=' + encodeURIComponent(growth.whatsappMessage || 'Hi! I found you on Beeasy.bio')) : '';
 
   let heroActionsHtml = '';
+  const itsBeeHeroBtn = isPreview
+    ? '<span class="bio-ai-ask-btn" style="justify-content:center;padding:10px 14px;border-radius:16px;"><span>🐝</span> its bee</span>'
+    : '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn" style="justify-content:center;padding:10px 14px;border-radius:16px;"><span>🐝</span> its bee</button>';
+
   if (hasWaBtn) {
-    heroActionsHtml = '<div class="bio-bento-actions">' +
+    heroActionsHtml = '<div class="bio-bento-actions" style="grid-template-columns:1fr 1fr;">' +
       '<a href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp</span></a>' +
-      (isPreview
-        ? '<span class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></span>'
-        : '<button type="button" id="publicCopyLinkBtn" class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></button>') +
+      itsBeeHeroBtn +
       '</div>';
   } else {
-    heroActionsHtml = '<div class="bio-bento-actions">' +
+    heroActionsHtml = '<div class="bio-bento-actions" style="grid-template-columns:1fr 1fr 1fr;">' +
       (isPreview
-        ? '<span class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></span><span class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></span>'
-        : '<button type="button" id="publicCopyLinkBtn" class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></button><button type="button" id="publicShareBtn" class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></button>') +
+        ? '<span class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span></span><span class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></span>'
+        : '<button type="button" id="publicCopyLinkBtn" class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span></button><button type="button" id="publicShareBtn" class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></button>') +
+      itsBeeHeroBtn +
       '</div>';
   }
 
@@ -2013,6 +2014,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
   if (!openBtns.length) return;
 
   const creatorName = profile.name || ('@' + (profile.handle || 'creator'));
+  const socials = getSocialsObj(profile);
   const productImages = getProductImagesMap(profile);
   const productMeta = getProductMetaMap(profile);
 
@@ -2036,33 +2038,70 @@ function bindPublicShopAi(rootEl, profile, links, products) {
     return { id: l.id, title: l.title || 'Link', url: normalizeUrl(l.url || '#') };
   });
 
-  // Create drawer once
+  const publicSocials = {
+    instagram: socials.instagram || '',
+    youtube: socials.youtube || '',
+    tiktok: socials.tiktok || '',
+    whatsapp: socials.whatsapp || '',
+    email: socials.email || ''
+  };
+
+  let detectedGeoLang = 'en';
+  let detectedCountryLabel = '';
+  const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+    ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+
+  // Auto-detect visitor location & native language fast in background
+  (function prefetchVisitorGeo() {
+    fetch(apiBase + '/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      if (g && g.autoLang) detectedGeoLang = g.autoLang;
+      if (g && g.countryName && g.countryName !== 'Direct / Unknown') detectedCountryLabel = g.countryName;
+    }).catch(function () {});
+  })();
+
+  function getGreetingHtml(langCode) {
+    const c = escapeHtml(creatorName);
+    const greetings = {
+      en: 'Hi! I’m <b>its bee</b> 🐝 — ' + c + '’s smart assistant. Tap any <b>Category</b> or <b>Links</b> chip below, or ask me anything about ' + c + '!',
+      pa: 'Sat Sri Akal! Main <b>its bee</b> 🐝 haan — ' + c + ' da smart assistant. Thalle <b>Category</b> ya <b>Links</b> te tap karo, ya ' + c + ' baare kujh vi puchho!',
+      hi: 'नमस्ते! मैं <b>its bee</b> 🐝 हूँ — ' + c + ' का स्मार्ट असिस्टेंट। नीचे किसी <b>Category</b> या <b>Links</b> पर टैप करें, या कुछ भी पूछें!',
+      fr: 'Bonjour ! Je suis <b>its bee</b> 🐝 — l’assistant de ' + c + '. Choisissez une <b>catégorie</b> ou demandez-moi ses liens et produits !',
+      es: '¡Hola! Soy <b>its bee</b> 🐝 — el asistente de ' + c + '. Toca una <b>categoría</b> o pregúntame sobre sus enlaces y productos.',
+      pt: 'Olá! Sou o <b>its bee</b> 🐝 — assistente de ' + c + '. Escolha uma <b>categoria</b> abaixo ou pergunte sobre links e produtos!',
+      ru: 'Привет! Я <b>its bee</b> 🐝 — помощник ' + c + '. Выберите <b>категорию</b> ниже или спросите о ссылках и товарах!',
+      th: 'สวัสดี! ฉันคือ <b>its bee</b> 🐝 ผู้ช่วยของ ' + c + ' แตะเลือก<b>หมวดหมู่</b>ด้านล่าง หรือถามเรื่องลิงก์และสินค้าได้เลย!',
+      zh: '你好！我是 <b>its bee</b> 🐝 — ' + c + ' 的智能助手。点击下方<b>分类</b>查看商品，或随时询问链接和产品！',
+      ur: 'السلام علیکم! میں <b>its bee</b> 🐝 ہوں — ' + c + ' کا اسمارٹ اسسٹنٹ۔ نیچے کوئی <b>کیٹیگری</b> منتخب کریں یا لنکس اور پروڈکٹس کے بارے میں پوچھیں!'
+    };
+    return greetings[langCode] || greetings.en;
+  }
+
   let backdrop = document.getElementById('bioAiBackdrop');
   if (!backdrop) {
     backdrop = document.createElement('div');
     backdrop.id = 'bioAiBackdrop';
     backdrop.className = 'bio-ai-backdrop hidden';
     backdrop.innerHTML =
-      '<div class="bio-ai-drawer" role="dialog" aria-label="AI Shop Assistant">' +
+      '<div class="bio-ai-drawer" role="dialog" aria-label="its bee AI Assistant">' +
       '<div class="bio-ai-head">' +
       '<div class="flex items-center gap-2 min-w-0">' +
       '<span class="bio-ai-avatar">🐝</span>' +
       '<div class="min-w-0"><p class="text-sm font-extrabold truncate" style="color:#2D2118;text-shadow:none;">its bee · ' + escapeHtml(creatorName) + '</p>' +
-      '<p class="text-[10.5px] font-semibold truncate" style="color:#6B5D52;text-shadow:none;">Pick a category or ask in any language</p></div>' +
+      '<p id="bioAiSubLabel" class="text-[10.5px] font-semibold truncate" style="color:#6B5D52;text-shadow:none;">Auto-language · Links, Bio &amp; Shop</p></div>' +
       '</div>' +
       '<div class="flex items-center gap-1.5 shrink-0">' +
       '<select id="bioAiLangSelect" class="ai-lang-select" aria-label="Language">' +
-      '<option value="auto">🌐 Auto</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="pt">PT</option><option value="ru">RU</option><option value="th">TH</option><option value="zh">中文</option><option value="ur">اردو</option><option value="hi">HI/PA</option>' +
+      '<option value="auto">🌐 Auto</option><option value="en">EN</option><option value="pa">PA</option><option value="hi">HI</option><option value="fr">FR</option><option value="es">ES</option><option value="pt">PT</option><option value="ru">RU</option><option value="th">TH</option><option value="zh">中文</option><option value="ur">اردو</option>' +
       '</select>' +
       '<button type="button" id="bioAiCloseBtn" class="w-8 h-8 rounded-full bg-[#E5D5BF] text-[#2D2118] flex items-center justify-center font-bold border-0 cursor-pointer">✕</button>' +
       '</div>' +
       '</div>' +
       '<div id="bioAiMessages" class="bio-ai-messages">' +
-      '<div class="bio-ai-bubble is-bot">Hi! I’m <b>its bee</b> 🐝 — ' + escapeHtml(creatorName) + '’s smart hub assistant. Tap any <b>Category</b> below for instant product lists &amp; buy links, or ask in any language!</div>' +
+      '<div id="bioAiWelcomeMsg" class="bio-ai-bubble is-bot">' + getGreetingHtml('en') + '</div>' +
       '</div>' +
       '<div id="bioAiChips" class="bio-ai-chips"></div>' +
       '<form id="bioAiForm" class="bio-ai-foot">' +
-      '<input id="bioAiInput" type="text" maxlength="240" placeholder="Ask about products, prices or links..." class="bio-ai-inp" />' +
+      '<input id="bioAiInput" type="text" maxlength="240" placeholder="Ask about links, products, prices or bio..." class="bio-ai-inp" />' +
       '<button type="submit" class="bio-ai-send">Ask</button>' +
       '</form></div>';
     document.body.appendChild(backdrop);
@@ -2083,17 +2122,17 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       if (c !== 'General') catCounts[c] = (catCounts[c] || 0) + 1;
     });
     const chips = [];
+    if (liveLinks.length > 0) chips.push({ label: '🔗 All Links (' + liveLinks.length + ')', q: 'Show all creator links' });
     Object.keys(catCounts).forEach(function (c) {
       chips.push({ label: c + ' (' + catCounts[c] + ')', q: 'Category: ' + c });
     });
     if (liveProducts.length > 0) {
-      chips.push({ label: 'All Products (' + liveProducts.length + ')', q: 'Show all products' });
+      chips.push({ label: '🛍️ All Products (' + liveProducts.length + ')', q: 'Show all products' });
       if (liveProducts.some(function (p) { return p.discount; })) {
-        chips.push({ label: 'Discount Deals', q: 'Show discount deals' });
+        chips.push({ label: '🔥 Discount Deals', q: 'Show discount deals' });
       }
     }
-    if (liveLinks.length > 0) chips.push({ label: 'Creator Links (' + liveLinks.length + ')', q: 'Show all creator links' });
-    chips.push({ label: 'About ' + creatorName.split(' ')[0], q: 'Tell me about ' + creatorName });
+    chips.push({ label: '✨ About ' + creatorName.split(' ')[0], q: 'Tell me about ' + creatorName });
 
     chipsWrap.innerHTML = chips.map(function (ch) {
       return '<button type="button" class="bio-ai-chip" data-ai-chip="' + escapeHtml(ch.q) + '">' + escapeHtml(ch.label) + '</button>';
@@ -2105,12 +2144,20 @@ function bindPublicShopAi(rootEl, profile, links, products) {
 
   function openDrawer() {
     renderLiveCategoryChips();
+    const welEl = document.getElementById('bioAiWelcomeMsg');
+    const subEl = document.getElementById('bioAiSubLabel');
+    const selEl = document.getElementById('bioAiLangSelect');
+    const activeLang = (selEl && selEl.value && selEl.value !== 'auto') ? selEl.value : detectedGeoLang;
+    if (welEl && msgsEl && msgsEl.children.length === 1) {
+      welEl.innerHTML = getGreetingHtml(activeLang);
+    }
+    if (subEl && detectedCountryLabel) {
+      subEl.textContent = 'Auto-detected: ' + detectedCountryLabel + ' · Links & Shop';
+    }
     backdrop.classList.remove('hidden');
     if (inpEl) setTimeout(function () { inpEl.focus(); }, 60);
   }
-  function closeDrawer() {
-    backdrop.classList.add('hidden');
-  }
+  function closeDrawer() { backdrop.classList.add('hidden'); }
 
   openBtns.forEach(function (b) {
     if (b.dataset.aiBound === '1') return;
@@ -2121,6 +2168,16 @@ function bindPublicShopAi(rootEl, profile, links, products) {
   backdrop.onclick = function (e) { if (e.target === backdrop) closeDrawer(); };
 
   function appendBotCards(data) {
+    if (Array.isArray(data.links) && data.links.length > 0) {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col gap-1.5 w-full';
+      wrap.innerHTML = data.links.map(function (l) {
+        return '<a href="' + escapeHtml(l.url || '#') + '" target="_blank" rel="noopener noreferrer" data-track-link="' + escapeHtml(l.id) + '" class="bio-bento-link" style="padding:9px 12px;">' +
+          '<span class="flex-1 text-xs font-bold truncate" style="color:#2D2118;text-shadow:none;">' + escapeHtml(l.title) + '</span>' +
+          '<span class="bio-bento-arrow" style="width:24px;height:24px;"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span></a>';
+      }).join('');
+      msgsEl.appendChild(wrap);
+    }
     if (Array.isArray(data.products) && data.products.length > 0) {
       const grid = document.createElement('div');
       grid.className = 'bio-ai-prod-grid';
@@ -2133,21 +2190,11 @@ function bindPublicShopAi(rootEl, profile, links, products) {
         return '<a href="' + escapeHtml(p.payment_url || '#') + '" target="_blank" rel="noopener noreferrer" data-track-prod="' + escapeHtml(p.id) + '" data-track-title="' + escapeHtml(p.title) + '" class="bio-ai-prod-card">' +
           '<div class="bio-ai-prod-img">' + disc + img + '</div>' +
           '<div class="p-2 flex flex-col justify-between flex-1">' +
-          '<p class="text-[11.5px] font-extrabold line-clamp-2" style="color:#231D19;text-shadow:none;margin:0 0 6px;">' + escapeHtml(p.title) + '</p>' +
+          '<p class="text-[11.5px] font-extrabold line-clamp-2" style="color:#2D2118;text-shadow:none;margin:0 0 6px;">' + escapeHtml(p.title) + '</p>' +
           '<span class="bio-bento-buy-pill-sm" style="color:#FFFDF8 !important;text-shadow:none !important;">' + escapeHtml(priceLabel) + '</span>' +
           '</div></a>';
       }).join('');
       msgsEl.appendChild(grid);
-    }
-    if (Array.isArray(data.links) && data.links.length > 0) {
-      const wrap = document.createElement('div');
-      wrap.className = 'flex flex-col gap-1.5 w-full';
-      wrap.innerHTML = data.links.map(function (l) {
-        return '<a href="' + escapeHtml(l.url || '#') + '" target="_blank" rel="noopener noreferrer" data-track-link="' + escapeHtml(l.id) + '" class="bio-bento-link" style="padding:9px 12px;">' +
-          '<span class="flex-1 text-xs font-bold truncate" style="color:#231D19;text-shadow:none;">' + escapeHtml(l.title) + '</span>' +
-          '<span class="bio-bento-arrow" style="width:24px;height:24px;"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span></a>';
-      }).join('');
-      msgsEl.appendChild(wrap);
     }
     if (window.lucide) window.lucide.createIcons();
     msgsEl.scrollTop = msgsEl.scrollHeight;
@@ -2163,16 +2210,14 @@ function bindPublicShopAi(rootEl, profile, links, products) {
 
     const tDiv = document.createElement('div');
     tDiv.className = 'bio-ai-bubble is-bot';
-    tDiv.textContent = 'Checking ' + creatorName + '’s shop & links...';
+    tDiv.textContent = '🐝 ...';
     msgsEl.appendChild(tDiv);
     msgsEl.scrollTop = msgsEl.scrollHeight;
 
     try {
-      const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
-        ? LIVE_PUBLIC_ORIGIN : window.location.origin;
       const selLang = (document.getElementById('bioAiLangSelect') || {}).value || 'auto';
       const ctrl = new AbortController();
-      const timer = setTimeout(function () { ctrl.abort(); }, 4500);
+      const timer = setTimeout(function () { ctrl.abort(); }, 3800);
       const res = await fetch(apiBase + '/api/shop-ai', {
         method: 'POST',
         signal: ctrl.signal,
@@ -2180,7 +2225,9 @@ function bindPublicShopAi(rootEl, profile, links, products) {
         body: JSON.stringify({
           query: cleanQ,
           lang: selLang,
+          geoLang: detectedGeoLang,
           creator: { name: creatorName, handle: profile.handle || '', bio: profile.bio || '' },
+          socials: publicSocials,
           links: liveLinks,
           products: liveProducts
         })
@@ -2192,30 +2239,26 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       tDiv.textContent = data.reply;
       appendBotCards(data);
     } catch (e) {
-      // Zero-error built-in local smart fallback
       const ql = cleanQ.toLowerCase();
+      const wantsLinks = /link|channel|youtube|insta|tiktok|whatsapp|email|social|contact/.test(ql);
       const catHits = liveProducts.filter(function (p) {
         const c = (p.category || '').toLowerCase();
         return c && c !== 'general' && (ql === c || ql === ('category: ' + c) || ql.includes(c));
       });
-      const wantsLinks = /link|channel|youtube|insta|tiktok|whatsapp|email|social/.test(ql);
-      const matched = catHits.length ? catHits : liveProducts.slice(0, 8);
       if (wantsLinks && liveLinks.length) {
-        tDiv.textContent = 'Here are ' + creatorName + '’s live links — tap any below to open:';
-        appendBotCards({ products: [], links: liveLinks.slice(0, 6) });
-      } else if (matched.length) {
-        tDiv.textContent = 'Here are ' + matched.length + ' live item(s) from ' + creatorName + '’s shop — tap any card to buy directly!';
-        appendBotCards({ products: matched, links: [] });
+        tDiv.textContent = 'Here are ' + creatorName + '’s ' + liveLinks.length + ' live link(s) — tap any below to open:';
+        appendBotCards({ products: [], links: liveLinks.slice(0, 8) });
+      } else if (catHits.length || liveProducts.length) {
+        const list = catHits.length ? catHits : liveProducts.slice(0, 8);
+        tDiv.textContent = 'Here are ' + list.length + ' live item(s) from ' + creatorName + '’s shop — tap any card to buy directly!';
+        appendBotCards({ products: list, links: [] });
       } else {
-        tDiv.textContent = creatorName + ' hasn’t uploaded products in this category yet. Explore the Links tab above!';
+        tDiv.textContent = creatorName + ' (@' + (profile.handle || 'creator') + '): ' + (profile.bio || 'Explore the links above!');
       }
     }
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
 
-  backdrop.querySelectorAll('[data-ai-chip]').forEach(function (chip) {
-    chip.onclick = function () { askAi(chip.getAttribute('data-ai-chip')); };
-  });
   if (formEl) {
     formEl.onsubmit = function (e) {
       e.preventDefault();
