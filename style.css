@@ -2267,3 +2267,135 @@ body.dash-nature-clay3d nav.lg\:hidden button { color: #36483E !important; }
   border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 1px 2px 3px #FFFFFF !important;
 }
+
+/* === V27 HIGH-CONTRAST CLAY PRO POLISH === */
+
+/* 1) Crisp High-Contrast Typography & Hierarchy in Warm Clay Mode */
+body.dash-nature-clay3d main h1,
+body.dash-nature-clay3d main h2,
+body.dash-nature-clay3d main h3,
+body.dash-nature-clay3d main h4,
+body.dash-nature-clay3d main .text-white {
+  color: #241A14;
+}
+body.dash-nature-clay3d main .text-\[\#94A3B8\],
+body.dash-nature-clay3d main .text-slate-400,
+body.dash-nature-clay3d main .text-slate-300 {
+  color: #57483D;
+}
+body.dash-nature-clay3d header #headerWelcomeSub {
+  color: #57483D !important;
+}
+
+/* 2) FIX INVISIBLE PROFILE COMPLETION CHECKLIST PILLS & PROGRESS BAR */
+body.dash-nature-clay3d #completionPercent {
+  color: #047857 !important;
+  font-weight: 900 !important;
+}
+body.dash-nature-clay3d #completionBar {
+  background: linear-gradient(90deg, #E67E5A 0%, #10B981 100%) !important;
+}
+body.dash-nature-clay3d div:has(> #completionBar) {
+  background: rgba(54, 42, 34, 0.13) !important;
+  box-shadow: inset 2px 2px 5px rgba(54, 42, 34, 0.18);
+  height: 10px !important;
+}
+body.dash-nature-clay3d #completionChecklist > * {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3EBE0 100%) !important;
+  color: #2B211A !important;
+  border: 1.5px solid rgba(54, 42, 34, 0.16) !important;
+  font-weight: 700 !important;
+  box-shadow: 3px 4px 10px rgba(118, 98, 78, 0.16), inset 0 1px 1px #FFFFFF !important;
+}
+body.dash-nature-clay3d #completionChecklist > *[class*="emerald"] {
+  background: linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 100%) !important;
+  color: #065F46 !important;
+  border-color: #34D399 !important;
+}
+body.dash-nature-clay3d #completionChecklist > *[class*="emerald"] svg,
+body.dash-nature-clay3d #completionChecklist > *[class*="emerald"] i {
+  color: #047857 !important;
+}
+
+/* 3) FIX WASHED-OUT KPI STAT CARD ICONS -> RAISED 3D WHITE CLAY BADGES + VIVID ICONS */
+body.dash-nature-clay3d .clay-kpi-grid > div {
+  padding: 22px !important;
+}
+body.dash-nature-clay3d .clay-kpi-grid .w-8.h-8 {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(155deg, #FFFFFF 0%, #F2EAE0 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 4px 6px 12px rgba(90, 74, 58, 0.18), -2px -2px 6px rgba(255, 255, 255, 0.85) !important;
+}
+body.dash-nature-clay3d .clay-kpi-grid > div:nth-child(1) .w-8.h-8 { color: #0F766E !important; }
+body.dash-nature-clay3d .clay-kpi-grid > div:nth-child(2) .w-8.h-8 { color: #C2410C !important; }
+body.dash-nature-clay3d .clay-kpi-grid > div:nth-child(3) .w-8.h-8 { color: #B45309 !important; }
+body.dash-nature-clay3d .clay-kpi-grid .font-heading {
+  color: #1F1610 !important;
+  font-size: 34px !important;
+  line-height: 1.1 !important;
+}
+body.dash-nature-clay3d .clay-kpi-grid span.text-xs,
+body.dash-nature-clay3d .clay-kpi-grid p.text-xs {
+  color: #46372C !important;
+  font-weight: 600 !important;
+}
+
+/* 4) GLOBAL HIGH-CONTRAST FIX FOR ALL PASTEL/NEON BADGES & TEXT ON LIGHT CLAY CARDS */
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-emerald-300,
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-\[\#10B981\] {
+  color: #065F46 !important;
+}
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-violet-300,
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-\[\#A78BFA\] {
+  color: #5B21B6 !important;
+}
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-amber-300 {
+  color: #92400E !important;
+}
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-sky-400,
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-sky-300 {
+  color: #0369A1 !important;
+}
+body.dash-nature-clay3d main :not(.bio-surface):not(.bio-surface *):not(.theme-poster-card):not(.theme-poster-card *):not(.amb-poster-card):not(.amb-poster-card *).text-rose-300 {
+  color: #BE123C !important;
+}
+
+/* 5) Make Hero Banner "Live & Synced" Pill Crisp High-Contrast Emerald */
+body.dash-nature-clay3d #sec-overview > .saas-card:first-child .rounded-full[class*="10B981"] {
+  background: #DCFCE7 !important;
+  color: #065F46 !important;
+  border-color: #34D399 !important;
+  font-weight: 800 !important;
+}
+
+/* 6) Make Secondary Option Buttons (Button Shape / Surface / Animation / Font) Ultra-Crisp in Clay Mode */
+body.dash-nature-clay3d .btn-style-opt,
+body.dash-nature-clay3d .font-opt,
+body.dash-nature-clay3d .anim-opt,
+body.dash-nature-clay3d .surface-opt,
+body.dash-nature-clay3d .bgfx-opt {
+  background: linear-gradient(180deg, #FBF7F1 0%, #EFE5D8 100%) !important;
+  color: #2E231C !important;
+  border: 1.5px solid rgba(54, 42, 34, 0.14) !important;
+  box-shadow: 3px 4px 10px rgba(124, 104, 84, 0.15), inset 0 1px 1px #FFFFFF !important;
+}
+body.dash-nature-clay3d .btn-style-opt.active,
+body.dash-nature-clay3d .font-opt.active,
+body.dash-nature-clay3d .anim-opt.active,
+body.dash-nature-clay3d .surface-opt.active,
+body.dash-nature-clay3d .bgfx-opt.active {
+  background: linear-gradient(180deg, #EE9370 0%, #D9724E 100%) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 6px 14px rgba(176, 92, 62, 0.30), inset 0 1.5px 2px rgba(255, 255, 255, 0.45) !important;
+}
+body.dash-nature-clay3d .btn-style-opt.active *,
+body.dash-nature-clay3d .font-opt.active *,
+body.dash-nature-clay3d .anim-opt.active *,
+body.dash-nature-clay3d .surface-opt.active *,
+body.dash-nature-clay3d .bgfx-opt.active * {
+  color: #FFFFFF !important;
+}
