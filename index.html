@@ -2,518 +2,338 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Beeasy.bio — Cozy 3D Clay Link-in-Bio, Mini-Shop &amp; its bee AI</title>
-  <meta name="description" content="Build a handcrafted 3D Clay link-in-bio page in 60 seconds with auto-scraped Mini-Shop, live analytics, Smart QR Studio, and its bee multilingual AI assistant." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Beeasy.bio — Sign In &amp; Claim Your 3D Clay Hub</title>
+  <meta name="description" content="Sign in to Beeasy.bio, claim your username, and launch your cozy 3D Clay creator page with Mini-Shop & its bee AI." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=53" />
+  <link rel="stylesheet" href="style.css?v=54" />
   <style>
     :root {
-      --bg-main: #F4E9DA !important;
+      --bg-main: #F5EBDC !important;
       --text-primary: #2D2118 !important;
-      --clay-bg: #F4E9DA;
-      --clay-card: #EFE3D2;
-      --clay-card-hi: #FBF6EE;
-      --clay-rim: #E1CEB4;
-      --clay-ink: #2D2118;
-      --clay-muted: #67584C;
-      --clay-terra: #C96F53;
-      --clay-honey: #E5A93C;
-      --clay-sage: #4E7559;
     }
     html {
-      scroll-behavior: smooth;
-      background-color: #F4E9DA !important;
+      background-color: #F5EBDC !important;
     }
-    body.clay-home {
-      background-color: #F4E9DA !important;
+    body.clay-login {
+      background-color: #F5EBDC !important;
       background-image:
-        radial-gradient(880px 520px at 8% -4%, rgba(235, 181, 79, 0.28), transparent 60%),
-        radial-gradient(760px 500px at 94% 6%, rgba(214, 124, 96, 0.22), transparent 58%),
-        radial-gradient(820px 560px at 50% 98%, rgba(112, 152, 122, 0.18), transparent 64%) !important;
+        radial-gradient(760px 520px at 8% 6%, rgba(242, 193, 102, 0.34), transparent 62%),
+        radial-gradient(740px 520px at 94% 12%, rgba(224, 134, 104, 0.25), transparent 60%),
+        radial-gradient(720px 520px at 50% 98%, rgba(132, 174, 142, 0.22), transparent 65%) !important;
       color: #2D2118 !important;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     }
     .font-clay-display {
       font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
     }
-    .clay-nav {
-      background: linear-gradient(180deg, rgba(251, 245, 236, 0.94) 0%, rgba(242, 231, 214, 0.94) 100%);
-      backdrop-filter: blur(14px);
-      border: 2px solid #E2CEB4;
-      box-shadow: 0 12px 30px rgba(74, 53, 37, 0.10), inset 0 2px 2px rgba(255, 253, 248, 0.95);
-    }
-    .clay-slab {
-      background: linear-gradient(180deg, #FBF5EB 0%, #EFE2CE 100%);
-      border: 2.5px solid #E1CEB4;
+    .clay-auth-card {
+      background: linear-gradient(180deg, #FCF7EF 0%, #EFE2CE 100%);
+      border: 3px solid #E1CCB0;
+      border-radius: 36px;
       box-shadow:
-        0 16px 36px rgba(74, 53, 37, 0.10),
-        0 4px 10px rgba(74, 53, 37, 0.05),
-        inset 0 2px 3px rgba(255, 253, 248, 0.95),
-        inset 0 -3px 6px rgba(173, 145, 112, 0.15);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
-    .clay-card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow:
-        0 22px 44px rgba(74, 53, 37, 0.14),
-        0 6px 14px rgba(74, 53, 37, 0.06),
-        inset 0 2px 3px rgba(255, 253, 248, 0.95);
-    }
-    .clay-pill-terra {
-      background: linear-gradient(180deg, #DA8265 0%, #C2674A 100%);
-      color: #FFFDF8 !important;
-      border: 1.5px solid #ECA38B;
-      box-shadow: 0 8px 18px rgba(194, 103, 74, 0.30), inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .clay-pill-terra:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(194, 103, 74, 0.38);
-    }
-    .clay-pill-cream {
-      background: linear-gradient(180deg, #FFFBF4 0%, #EBDAC3 100%);
-      color: #2D2118 !important;
-      border: 1.5px solid #D9C3A5;
-      box-shadow: 0 5px 12px rgba(74, 53, 37, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
-      transition: transform 0.18s ease;
-    }
-    .clay-pill-cream:hover { transform: translateY(-1px); }
-    .clay-phone-shell {
-      background: linear-gradient(180deg, #FBF2E4 0%, #ECDBC4 100%);
-      border: 6px solid #DEC7A7;
-      border-radius: 38px;
-      box-shadow:
-        0 30px 64px rgba(74, 53, 37, 0.17),
-        0 10px 22px rgba(74, 53, 37, 0.09),
-        inset 0 3px 6px rgba(255, 253, 248, 0.96),
-        inset 0 -6px 14px rgba(164, 134, 101, 0.22);
-      transition: background 0.3s ease;
+        0 26px 58px rgba(74, 53, 37, 0.14),
+        0 8px 18px rgba(74, 53, 37, 0.07),
+        inset 0 3px 5px rgba(255, 253, 248, 0.96),
+        inset 0 -5px 10px rgba(173, 145, 112, 0.18);
     }
     .clay-medallion {
-      background: linear-gradient(145deg, #F4C45B 0%, #DC9726 100%);
-      border: 3px solid #FFF7E4;
-      box-shadow: 0 8px 18px rgba(196, 132, 26, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      background: linear-gradient(145deg, #F5C65E 0%, #DC9624 100%);
+      border: 3.5px solid #FFF8E6;
+      box-shadow: 0 10px 22px rgba(196, 132, 26, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.58);
     }
-    .clay-input-wrap {
-      background: #FFFBF5;
-      border: 2.5px solid #DEC9AA;
-      box-shadow: inset 0 3px 7px rgba(74, 53, 37, 0.07), 0 12px 28px rgba(74, 53, 37, 0.08);
+    .clay-google-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FBF5EC 100%) !important;
+      color: #2D2118 !important;
+      border: 2px solid #DFCCB2;
+      box-shadow: 0 8px 18px rgba(74, 53, 37, 0.10), inset 0 2px 2px rgba(255, 255, 255, 0.95);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .clay-chip-demo {
-      background: linear-gradient(180deg, #FFFBF5 0%, #EFE2CE 100%);
-      border: 1.5px solid #DAC4A5;
-      color: #2D2118;
-      box-shadow: 0 3px 7px rgba(74, 53, 37, 0.07);
-      transition: all 0.15s ease;
+    .clay-google-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(74, 53, 37, 0.14);
     }
-    .clay-chip-demo:hover, .clay-chip-demo.is-active {
-      background: linear-gradient(180deg, #DA8265 0%, #C2674A 100%);
-      color: #FFFDF8;
-      border-color: #ECA38B;
-      transform: translateY(-1px);
+    .clay-terra-btn {
+      background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%);
+      color: #FFFDF8 !important;
+      border: 1.5px solid #EEA68E;
+      box-shadow: 0 10px 22px rgba(194, 103, 74, 0.32), inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .clay-swatch {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-      cursor: pointer;
+    .clay-terra-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(194, 103, 74, 0.38);
     }
-    .clay-swatch:hover { transform: translateY(-2px); }
-    .clay-swatch.is-active {
-      transform: translateY(-3px) scale(1.03);
-      box-shadow: 0 12px 24px rgba(74, 53, 37, 0.18);
-      outline: 2.5px solid #C96F53;
-      outline-offset: 2px;
+    .clay-field {
+      background: #FFFBF5 !important;
+      border: 2px solid #DFCBB0 !important;
+      color: #2D2118 !important;
+      box-shadow: inset 0 2px 6px rgba(74, 53, 37, 0.07);
     }
-    .clay-step-num {
-      background: linear-gradient(145deg, #DA8265 0%, #C2674A 100%);
-      color: #FFFDF8;
-      box-shadow: 0 5px 12px rgba(194, 103, 74, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.35);
+    .clay-field::placeholder { color: #9A897A !important; }
+    .clay-field:focus {
+      border-color: #C96F53 !important;
+      box-shadow: 0 0 0 3px rgba(201, 111, 83, 0.16), inset 0 2px 5px rgba(74, 53, 37, 0.05);
+    }
+    .clay-tab-wrap {
+      background: #E8DAC6;
+      border: 1.5px solid #DAC5A7;
+      box-shadow: inset 0 2px 5px rgba(74, 53, 37, 0.09);
+    }
+    .clay-tab-active {
+      background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%);
+      color: #FFFDF8 !important;
+      box-shadow: 0 4px 10px rgba(194, 103, 74, 0.28);
+    }
+    .clay-tab-idle {
+      background: transparent;
+      color: #655548 !important;
+    }
+    .clay-badge-pill {
+      background: linear-gradient(180deg, #FFFBF4 0%, #EFE1CD 100%);
+      border: 1.5px solid #DFCBB0;
+      color: #3C2E23;
+      box-shadow: 0 6px 14px rgba(74, 53, 37, 0.08);
     }
   </style>
 </head>
-<body class="clay-home min-h-screen overflow-x-hidden">
+<body class="clay-login min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden">
 
-  <!-- Sticky Warm Clay Navbar -->
-  <header class="sticky top-0 z-40 px-4 pt-3 pb-2">
-    <div class="max-w-6xl mx-auto clay-nav rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-      <a href="index.html" class="flex items-center gap-2.5 shrink-0">
-        <span class="clay-medallion w-9 h-9 rounded-full flex items-center justify-center text-lg">🐝</span>
-        <span class="font-clay-display font-bold text-lg sm:text-xl tracking-tight" style="color:#2D2118;">Beeasy.bio</span>
-      </a>
+  <!-- Auto-login spinner overlay -->
+  <div id="authCheckOverlay" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(245,235,220,0.92);backdrop-filter:blur(8px);">
+    <div class="clay-auth-card px-7 py-6 flex flex-col items-center gap-3">
+      <div class="clay-medallion w-12 h-12 rounded-full flex items-center justify-center text-2xl animate-bounce">🐝</div>
+      <p class="font-clay-display text-base font-bold" style="color:#2D2118;">Opening your Beeasy.bio dashboard...</p>
+    </div>
+  </div>
 
-      <nav class="hidden md:flex items-center gap-7 text-[13px] font-extrabold" style="color:#5B4C3F;">
-        <a href="#how-it-works" class="hover:text-[#C96F53] transition">How it Works</a>
-        <a href="#clay-worlds" class="hover:text-[#C96F53] transition">3D Clay Worlds</a>
-        <a href="#features" class="hover:text-[#C96F53] transition">Features</a>
-        <a href="pricing.html" class="hover:text-[#C96F53] transition">Pricing</a>
-      </nav>
+  <main class="relative z-10 w-full max-w-5xl grid lg:grid-cols-12 gap-8 lg:gap-10 items-center my-4">
 
-      <div class="flex items-center gap-2 shrink-0">
-        <a id="navSignInBtn" href="login.html" class="clay-pill-cream px-4 py-2 rounded-full text-xs font-extrabold">Sign In</a>
-        <a id="navPrimaryBtn" href="login.html" class="clay-pill-terra px-4 sm:px-5 py-2 rounded-full text-xs font-extrabold">Start Free →</a>
+    <!-- Left Cozy Brand Intro (Desktop) -->
+    <div class="hidden lg:flex lg:col-span-6 flex-col space-y-6 pr-4">
+      <div class="inline-flex items-center gap-2.5 self-start px-4 py-2 rounded-full text-xs font-extrabold" style="background:#FBF0D9;border:1.5px solid #E8C784;color:#7C4E12;">
+        <span>✨</span> Pure 3D Polymer Clay · Free to Start
+      </div>
+
+      <div class="flex items-center gap-3.5">
+        <span class="clay-medallion w-14 h-14 rounded-full flex items-center justify-center text-3xl shrink-0">🐝</span>
+        <div>
+          <p class="font-clay-display text-3xl font-bold leading-none" style="color:#2D2118;">Beeasy.bio</p>
+          <p class="text-xs font-bold mt-1" style="color:#6B5B4E;">Your Cozy 3D Creator Hub</p>
+        </div>
+      </div>
+
+      <h1 class="font-clay-display text-4xl xl:text-[44px] font-bold leading-[1.12]" style="color:#2D2118;">
+        Sign in once, claim your <span style="color:#C96F53;">link</span> &amp; launch in <span style="color:#4E7559;">60 seconds</span>.
+      </h1>
+
+      <p class="text-[15px] font-semibold leading-relaxed max-w-md" style="color:#5B4C3F;">
+        Handcrafted 3D Clay themes, auto-scraped Mini-Shop, live analytics, and <b style="color:#2D2118;">its bee 🐝 AI</b> that chats with your audience in 10+ languages.
+      </p>
+
+      <!-- 3 Cozy Clay Feature Pills -->
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">🎨 8 Pure 3D Clay Worlds</span>
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">🐝 its bee Multilingual AI</span>
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">🛍️ Auto-Fill Mini-Shop</span>
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">📊 Live Creator Analytics</span>
+      </div>
+
+      <!-- 3-Step Visual Journey -->
+      <div class="flex items-center gap-2 text-xs font-extrabold pt-2" style="color:#6B5B4E;">
+        <span class="px-3 py-1.5 rounded-full" style="background:#F3D8CC;color:#8D3F27;">1. Login</span>
+        <span>→</span>
+        <span class="px-3 py-1.5 rounded-full" style="background:#F9E7BE;color:#7C4E12;">2. Claim Username</span>
+        <span>→</span>
+        <span class="px-3 py-1.5 rounded-full" style="background:#D8E9DD;color:#2E5238;">3. Go Live!</span>
       </div>
     </div>
-  </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-14 pb-20 space-y-16 sm:space-y-24">
-
-    <!-- HERO SECTION -->
-    <section class="grid lg:grid-cols-12 gap-10 lg:gap-10 items-center">
-      <!-- Left Copy + Username Claim -->
-      <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm" style="background:#FBF0D9;border:1.5px solid #E8C784;color:#7C4E12;">
-          <span>✨</span> Pure 3D Polymer Clay · Built-in its bee 🐝 AI · ₹0 to Start
+    <!-- Right Sculpted 3D Clay Login Card -->
+    <div class="lg:col-span-6 w-full max-w-md mx-auto">
+      <div class="clay-auth-card p-6 sm:p-8 space-y-5">
+        <!-- Brand Header -->
+        <div class="flex flex-col items-center text-center space-y-2.5">
+          <div class="clay-medallion w-14 h-14 rounded-full flex items-center justify-center text-3xl">🐝</div>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold" style="background:#F7E7C8;border:1.5px solid #E5C484;color:#7C4E12;">
+            Beeasy.bio · Creator Studio
+          </span>
+          <h2 class="font-clay-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:#2D2118;">
+            Welcome to Beeasy.bio
+          </h2>
+          <p class="text-xs sm:text-sm font-semibold leading-relaxed" style="color:#67584C;">
+            Sign in to claim your username and open your cozy 3D Clay dashboard.
+          </p>
         </div>
 
-        <h1 class="font-clay-display text-4xl sm:text-5xl lg:text-[56px] font-bold leading-[1.08] tracking-tight" style="color:#2D2118;">
-          One Cozy 3D Hub for Your <span style="color:#C96F53;">Links</span>, <span style="color:#4E7559;">Shop</span> &amp; <span style="color:#C68115;">AI Assistant</span>.
-        </h1>
+        <!-- Status / Error Message -->
+        <div id="authStatusMsg" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-bold border"></div>
 
-        <p class="text-base sm:text-[17px] leading-relaxed max-w-xl font-semibold" style="color:#5B4C3F;">
-          Launch a handcrafted 3D Clay creator page in 60 seconds. Paste any Amazon, Flipkart, Meesho, Myntra or Shopify link to auto-fill your shop — while <b style="color:#2D2118;">its bee 🐝</b> greets every visitor in their native language.
-        </p>
+        <!-- Google Sign-In Button -->
+        <button id="googleLoginBtn" type="button"
+          class="clay-google-btn w-full py-3.5 px-5 rounded-full font-extrabold text-sm sm:text-base flex items-center justify-center gap-3 active:scale-[0.98] cursor-pointer">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.87-3c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.25 14.27A7.2 7.2 0 0 1 4.87 12c0-.79.14-1.55.38-2.27V6.63H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.37l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.25 6.63l4 3.1C6.2 6.87 8.86 4.75 12 4.75z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
 
-        <!-- Sculpted Username Claim Bar -->
-        <form id="claimHandleForm" class="clay-input-wrap rounded-full p-1.5 pl-4 sm:pl-6 flex items-center gap-2 max-w-lg">
-          <span class="text-xs sm:text-sm font-extrabold shrink-0" style="color:#7A6859;">beeasy.bio/</span>
-          <input id="claimHandleInput" type="text" maxlength="28" autocomplete="off" placeholder="yourname"
-            class="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-extrabold outline-none" style="color:#2D2118;" />
-          <button type="submit" class="clay-pill-terra px-5 sm:px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold shrink-0 cursor-pointer">
-            Claim Free →
+        <!-- Divider -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px" style="background:#DECBB0;"></div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:#847365;">or with email</span>
+          <div class="flex-1 h-px" style="background:#DECBB0;"></div>
+        </div>
+
+        <!-- Sign In / Sign Up Tabs -->
+        <div class="clay-tab-wrap grid grid-cols-2 gap-1.5 p-1 rounded-full">
+          <button type="button" id="tabSignIn" class="clay-tab-active py-2 rounded-full text-xs font-extrabold transition cursor-pointer">Sign In</button>
+          <button type="button" id="tabSignUp" class="clay-tab-idle py-2 rounded-full text-xs font-extrabold transition cursor-pointer">Create Account</button>
+        </div>
+
+        <!-- Email + Password Form -->
+        <form id="emailAuthForm" class="space-y-3.5">
+          <div>
+            <label for="authEmail" class="block text-xs font-extrabold mb-1" style="color:#4E4035;">Email</label>
+            <input id="authEmail" type="email" required placeholder="you@example.com"
+              class="clay-field w-full rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none" />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-xs font-extrabold mb-1" style="color:#4E4035;">Password</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="••••••••"
+              class="clay-field w-full rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none" />
+          </div>
+          <button id="emailSubmitBtn" type="submit"
+            class="clay-terra-btn w-full py-3.5 rounded-full font-extrabold text-sm active:scale-[0.98] cursor-pointer">
+            Sign In to Dashboard →
           </button>
         </form>
 
-        <!-- Clean Trust Pill Strip -->
-        <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">⚡ 60-sec setup</span>
-          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">🌍 10+ Auto-Geo Languages</span>
-          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">🛍️ 0% Shop Fee</span>
-          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">📊 Free Analytics</span>
-        </div>
-      </div>
-
-      <!-- Right Interactive 3D Clay Phone Preview -->
-      <div id="its-bee-demo" class="lg:col-span-5 flex justify-center relative">
-        <div id="heroClayPhone" class="clay-phone-shell w-full max-w-[380px] p-5 space-y-4 relative">
-          <!-- Floating Cozy Tag -->
-          <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-extrabold absolute -top-3.5 right-6 shadow-md" style="background:#FFFBF4;border:1.5px solid #DEC8AA;color:#5B4C3F;">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Interactive Live Demo
-          </div>
-
-          <!-- Creator Header -->
-          <div class="flex items-center gap-3.5 pt-1">
-            <div class="clay-medallion w-14 h-14 rounded-full flex items-center justify-center text-2xl shrink-0">🎨</div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <p class="font-clay-display font-bold text-lg truncate" style="color:#2D2118;">Aanya Studio</p>
-                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-black text-white" style="background:#E5A93C;">✓</span>
-              </div>
-              <p class="text-xs font-bold truncate" style="color:#6B5D52;">@aanyastudio · Creator &amp; Gear</p>
-            </div>
-            <span class="clay-pill-terra px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0">🐝 its bee</span>
-          </div>
-
-          <p class="text-xs font-semibold leading-relaxed" style="color:#524337;">
-            Cozy desk setups, creator tools &amp; daily picks across Instagram, Snapchat &amp; YouTube.
-          </p>
-
-          <!-- Live Mini its bee AI Box -->
-          <div class="rounded-2xl p-3.5 space-y-2.5" style="background:#FFFBF5;border:1.5px solid #DFCCB1;box-shadow:inset 0 2px 6px rgba(74,53,37,0.05);">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs" style="background:#F2BF54;border:1.5px solid #FFF7E4;">🐝</span>
-                <span class="text-[11.5px] font-extrabold" style="color:#2D2118;">Try its bee AI</span>
-              </div>
-              <span id="demoLangBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:#EFE3D2;color:#67584C;">🌐 Auto: English</span>
-            </div>
-
-            <div id="demoReplyBox" class="rounded-xl p-3 text-[12px] font-semibold leading-relaxed" style="background:#F3E8D8;color:#2D2118;border:1px solid #E1CEB4;">
-              Hi! 👋 I’m <b>its bee 🐝</b> — tap any button below to see how I analyze the creator, speak 10+ languages &amp; show instant Buy cards!
-            </div>
-
-            <div id="demoProductCard" class="hidden rounded-xl p-2.5 flex items-center gap-2.5" style="background:#FBF2E4;border:1.5px solid #DEC8AA;">
-              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:#FFFDF8;border:1px solid #E5D4BC;">🎙️</div>
-              <div class="min-w-0 flex-1">
-                <p class="text-[11.5px] font-extrabold truncate" style="color:#2D2118;">Pro Wireless Creator Mic</p>
-                <p class="text-[10.5px] font-bold" style="color:#4E7559;">25% OFF · Tech Category</p>
-              </div>
-              <span class="clay-pill-terra px-3 py-1.5 rounded-full text-[10.5px] font-extrabold shrink-0">Buy ₹1,999</span>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5 pt-0.5">
-              <button type="button" data-demo-btn="about" class="clay-chip-demo px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer">✨ About Creator</button>
-              <button type="button" data-demo-btn="shop" class="clay-chip-demo px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer">🛍️ Tech Deals</button>
-              <button type="button" data-demo-btn="pa" class="clay-chip-demo px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer">🇮🇳 Punjabi</button>
-              <button type="button" data-demo-btn="fr" class="clay-chip-demo px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer">🇫🇷 Français</button>
-            </div>
-          </div>
-
-          <!-- Sample Bento Link -->
-          <div class="flex items-center justify-between px-4 py-3 rounded-2xl" style="background:#FFFBF5;border:1.5px solid #DFCCB1;box-shadow:0 4px 10px rgba(74,53,37,0.06);">
-            <span class="text-xs font-extrabold" style="color:#2D2118;">🎬 Latest YouTube Studio Tour</span>
-            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black" style="background:#EFE3D2;color:#C96F53;">↗</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS (3 COZY STEPS) -->
-    <section id="how-it-works" class="space-y-6">
-      <div class="text-center max-w-xl mx-auto space-y-2">
-        <p class="text-xs font-black uppercase tracking-wider" style="color:#C96F53;">Simple &amp; Fast</p>
-        <h2 class="font-clay-display text-3xl sm:text-4xl font-bold" style="color:#2D2118;">Go live in 3 cozy steps</h2>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-5">
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <span class="clay-step-num w-9 h-9 rounded-full inline-flex items-center justify-center text-sm font-black">1</span>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Claim &amp; Pick a Clay World</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5E4F43;">Sign in with Google, claim your clean <b>beeasy.bio/name</b> link, and choose from 8 handcrafted 3D Clay themes.</p>
-        </div>
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <span class="clay-step-num w-9 h-9 rounded-full inline-flex items-center justify-center text-sm font-black">2</span>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Paste Any Link or Product</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5E4F43;">Drop your Amazon, Flipkart, Meesho, Myntra or Shopify URLs — Photo, Price, % OFF &amp; Category auto-fill instantly.</p>
-        </div>
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <span class="clay-step-num w-9 h-9 rounded-full inline-flex items-center justify-center text-sm font-black">3</span>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Let its bee 🐝 Convert</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5E4F43;">Share your link or Smart QR on Reels &amp; YouTube. <b>its bee AI</b> greets visitors in their language and tracks every click.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ALL 8 PURE 3D CLAY WORLDS SWITCHER -->
-    <section id="clay-worlds" class="clay-slab rounded-[34px] p-6 sm:p-9 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <p class="text-xs font-black uppercase tracking-wider" style="color:#4E7559;">Handcrafted Aesthetic</p>
-          <h2 class="font-clay-display text-2xl sm:text-4xl font-bold mt-1" style="color:#2D2118;">8 Pure 3D Polymer Clay Worlds</h2>
-        </div>
-        <p class="text-xs sm:text-sm font-semibold max-w-md" style="color:#67584C;">
-          Tap any Clay World below to preview its vibe on the live phone card above!
+        <p class="text-[11px] font-semibold text-center" style="color:#7A695B;">
+          Stays signed in automatically — next visit opens your dashboard directly.
         </p>
       </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <button type="button" data-clay-preview="peach" class="clay-swatch is-active rounded-2xl p-4 text-left border-2 border-[#E3C8AE]" style="background:linear-gradient(145deg,#FCE7D3,#F0C7A7);">
-          <span class="text-xl">🍑</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Peach</p>
-          <p class="text-[11px] font-bold" style="color:#6B4E3D;">Warm Studio</p>
-        </button>
-        <button type="button" data-clay-preview="sakura" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#ECC6D1]" style="background:linear-gradient(145deg,#FDE9F0,#F2C6D5);">
-          <span class="text-xl">🌸</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Sakura</p>
-          <p class="text-[11px] font-bold" style="color:#6E4554;">Soft Blossom</p>
-        </button>
-        <button type="button" data-clay-preview="mint" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#BFD9C8]" style="background:linear-gradient(145deg,#E7F5EC,#C3E0CF);">
-          <span class="text-xl">🌿</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Mint</p>
-          <p class="text-[11px] font-bold" style="color:#385644;">Fresh Sage</p>
-        </button>
-        <button type="button" data-clay-preview="ocean" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#BBD4E6]" style="background:linear-gradient(145deg,#E5F2FC,#C0DBEF);">
-          <span class="text-xl">🌊</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Ocean</p>
-          <p class="text-[11px] font-bold" style="color:#355166;">Coastal Sky</p>
-        </button>
-        <button type="button" data-clay-preview="lavender" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#D4C7E8]" style="background:linear-gradient(145deg,#F1ECFB,#D9CCF1);">
-          <span class="text-xl">🪻</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Lavender</p>
-          <p class="text-[11px] font-bold" style="color:#4E3E68;">Dreamy Lilac</p>
-        </button>
-        <button type="button" data-clay-preview="strawberry" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#EFC2C2]" style="background:linear-gradient(145deg,#FDEAE8,#F4C5C1);">
-          <span class="text-xl">🍓</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Berry</p>
-          <p class="text-[11px] font-bold" style="color:#6E3D3B;">Sweet Cream</p>
-        </button>
-        <button type="button" data-clay-preview="castle" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#DFCFAF]" style="background:linear-gradient(145deg,#FAF3DF,#E8D7B2);">
-          <span class="text-xl">🏰</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Castle</p>
-          <p class="text-[11px] font-bold" style="color:#665434;">Golden Sand</p>
-        </button>
-        <button type="button" data-clay-preview="midnight" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#C8C3D6]" style="background:linear-gradient(145deg,#E6E3F0,#CFC9E0);">
-          <span class="text-xl">🌙</span>
-          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Twilight</p>
-          <p class="text-[11px] font-bold" style="color:#47415E;">Cozy Dusk</p>
-        </button>
-      </div>
-    </section>
-
-    <!-- 6 CORE FEATURES BENTO GRID -->
-    <section id="features" class="space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-2.5">
-        <p class="text-xs font-black uppercase tracking-wider" style="color:#4E7559;">Everything Creators Actually Need</p>
-        <h2 class="font-clay-display text-3xl sm:text-4xl font-bold tracking-tight" style="color:#2D2118;">Built to turn profile visits into clicks &amp; sales</h2>
-        <p class="text-sm sm:text-base font-semibold" style="color:#67584C;">Zero clutter, zero coding, zero API keys — everything stays synced automatically.</p>
-      </div>
-
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F9E7BE;border:1.5px solid #E6C37C;">🐝</div>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">its bee Multilingual AI</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Auto-detects visitor country &amp; chats in 10+ languages (English, Punjabi, Hindi, French, Spanish, Urdu &amp; more) with instant Buy cards and a private Creator Copilot.</p>
-        </div>
-
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F5D8CC;border:1.5px solid #E3AE99;">🛍️</div>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Auto-Scrape Mini-Shop 2.0</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Paste any Amazon, Flipkart, Meesho, Myntra or Shopify URL — Beeasy.bio automatically extracts Photo, Price, % OFF Discount &amp; Category in seconds.</p>
-        </div>
-
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#D8E9DD;border:1.5px solid #B2D0BC;">📊</div>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Live Creator Analytics</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Track private visitor counts, Daily/Weekly/Monthly trends, Top Countries, Devices, Traffic Sources, CTR % &amp; top-earning products.</p>
-        </div>
-
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F9E7BE;border:1.5px solid #E6C37C;">📱</div>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Smart QR Studio</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Generate branded clay QR codes with your photo in HD PNG/SVG for Reels, YouTube banners &amp; packaging — with automatic scan tracking.</p>
-        </div>
-
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F5D8CC;border:1.5px solid #E3AE99;">📣</div>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Growth &amp; Lead Tools</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Add an Announcement Banner, direct WhatsApp CTA, Newsletter collector, and Brand Inquiry Contact Form with 1-click CSV export.</p>
-        </div>
-
-        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#D8E9DD;border:1.5px solid #B2D0BC;">🩺</div>
-          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">AI Page Health Audit</h3>
-          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Ask its bee inside your Dashboard for a live 0–100 Page Score, weak 0-click links, and a personalized plan to boost clicks and shop sales.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FINAL CONVERSION BANNER -->
-    <section class="clay-slab rounded-[36px] p-8 sm:p-12 text-center space-y-5" style="background:linear-gradient(155deg,#FFF8EC 0%,#F2DFC6 100%);">
-      <div class="clay-medallion w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl">🐝</div>
-      <h2 class="font-clay-display text-3xl sm:text-4xl font-bold tracking-tight" style="color:#2D2118;">Claim your cozy creator hub today</h2>
-      <p class="text-sm sm:text-base font-semibold max-w-xl mx-auto" style="color:#5B4C3F;">
-        Start free forever with unlimited links, 3D Clay themes, Mini-Shop &amp; its bee AI — no credit card required.
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <a href="login.html" class="clay-pill-terra px-7 py-3.5 rounded-full text-sm font-extrabold">Create My Free Page →</a>
-        <a href="pricing.html" class="clay-pill-cream px-6 py-3.5 rounded-full text-sm font-extrabold">See Plans &amp; Pricing</a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="border-t-2 py-8 px-4" style="border-color:#E1CEB4;color:#67584C;">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold">
-      <div class="flex items-center gap-2">
-        <span>🐝</span>
-        <span class="font-clay-display text-sm font-bold" style="color:#2D2118;">Beeasy.bio</span>
-        <span>· Handcrafted 3D Clay Creator Platform</span>
-      </div>
-      <div class="flex items-center gap-5">
-        <a href="pricing.html" class="hover:text-[#C96F53]">Pricing</a>
-        <a href="login.html" class="hover:text-[#C96F53]">Sign In</a>
-        <a href="editor.html" class="hover:text-[#C96F53]">Dashboard</a>
-      </div>
     </div>
-  </footer>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
-      if (window.lucide) window.lucide.createIcons();
+      const SUPABASE_URL = 'https://mewtjfwjrwahtxmvzyxg.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6';
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storage: window.localStorage
+        }
+      });
 
-      try {
-        const sb = window.supabase.createClient(
-          'https://mewtjfwjrwahtxmvzyxg.supabase.co',
-          'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6',
-          { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage } }
-        );
+      const statusBox = document.getElementById('authStatusMsg');
+      function showStatus(msg, isError) {
+        statusBox.textContent = msg;
+        statusBox.classList.remove('hidden');
+        statusBox.style.background = isError ? '#FCE8E6' : '#E3F2E8';
+        statusBox.style.borderColor = isError ? '#E6A7A1' : '#A9D1B5';
+        statusBox.style.color = isError ? '#8A2B22' : '#255233';
+      }
+
+      // 1. Auto-open dashboard if already logged in (unless ?home=1)
+      const stayHome = new URLSearchParams(window.location.search).get('home') === '1';
+      if (!stayHome) {
         sb.auth.getSession().then(function (res) {
           if (res && res.data && res.data.session && res.data.session.user) {
-            const pBtn = document.getElementById('navPrimaryBtn');
-            const sBtn = document.getElementById('navSignInBtn');
-            if (pBtn) { pBtn.textContent = 'Open Dashboard →'; pBtn.href = 'editor.html'; }
-            if (sBtn) { sBtn.classList.add('hidden'); }
-          }
-        }).catch(function () {});
-      } catch (e) {}
-
-      const claimForm = document.getElementById('claimHandleForm');
-      const claimInp = document.getElementById('claimHandleInput');
-      if (claimForm) {
-        claimForm.addEventListener('submit', function (e) {
-          e.preventDefault();
-          const raw = (claimInp ? claimInp.value : '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 28);
-          if (raw) {
-            try { localStorage.setItem('be_claim_handle', raw); } catch (err) {}
-            window.location.href = 'login.html?claim=' + encodeURIComponent(raw);
-          } else {
-            window.location.href = 'login.html';
+            const ov = document.getElementById('authCheckOverlay');
+            if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+            window.location.replace('editor.html');
           }
         });
       }
 
-      const demoReplyBox = document.getElementById('demoReplyBox');
-      const demoProdCard = document.getElementById('demoProductCard');
-      const demoLangBadge = document.getElementById('demoLangBadge');
-      const demoContent = {
-        about: {
-          badge: '🌐 Auto: English',
-          html: '✨ <b>Aanya Studio</b> (@aanyastudio) creates cozy desk setups &amp; creator gear guides.<br>📱 Active on Instagram, Snapchat &amp; YouTube.<br>🛍️ Curates Tech &amp; Art picks with active deals.',
-          showProd: false
-        },
-        shop: {
-          badge: '🌐 Auto: English',
-          html: '🛍️ Found <b>1 top Tech deal</b> in Aanya Studio’s shop — tap Buy below to order directly:',
-          showProd: true
-        },
-        pa: {
-          badge: '🌐 Auto: Punjabi (India)',
-          html: 'Sat Sri Akal! 👋 Main <b>its bee 🐝</b> haan — Aanya Studio da assistant. Tusi ohna de links, profile ya shop deals baare kujh vi puchh sakde ho!',
-          showProd: false
-        },
-        fr: {
-          badge: '🌐 Auto: Français (France)',
-          html: 'Bonjour ! 👋 Je suis <b>its bee 🐝</b> — l’assistant d’Aanya Studio. Voici sa meilleure offre Tech du moment :',
-          showProd: true
-        }
-      };
-
-      document.querySelectorAll('[data-demo-btn]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const key = btn.getAttribute('data-demo-btn');
-          const d = demoContent[key];
-          if (!d || !demoReplyBox) return;
-          document.querySelectorAll('[data-demo-btn]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-          if (demoProdCard) demoProdCard.classList.add('hidden');
-          demoReplyBox.innerHTML = '<div class="bio-ai-searching" style="padding:6px 10px;box-shadow:none;border:none;background:transparent;"><span class="bio-ai-search-bee">🐝</span><span>Searching...</span><span class="bio-ai-search-dots"><span></span><span></span><span></span></span></div>';
-          setTimeout(function () {
-            if (demoLangBadge) demoLangBadge.textContent = d.badge;
-            demoReplyBox.innerHTML = d.html;
-            if (demoProdCard) demoProdCard.classList.toggle('hidden', !d.showProd);
-          }, 480);
+      // 2. Google Login Button
+      const googleBtn = document.getElementById('googleLoginBtn');
+      googleBtn.addEventListener('click', async function () {
+        googleBtn.disabled = true;
+        googleBtn.style.opacity = '0.75';
+        const redirectTo = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'editor.html';
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: redirectTo,
+            queryParams: { access_type: 'offline', prompt: 'select_account' }
+          }
         });
+        if (error) {
+          googleBtn.disabled = false;
+          googleBtn.style.opacity = '1';
+          showStatus('Google login failed: ' + error.message, true);
+        }
       });
 
-      const heroPhone = document.getElementById('heroClayPhone');
-      const themes = {
-        peach: 'linear-gradient(180deg,#FBF2E4 0%,#ECDBC4 100%)',
-        sakura: 'linear-gradient(180deg,#FCEAF0 0%,#F2D2DC 100%)',
-        mint: 'linear-gradient(180deg,#E8F5EC 0%,#CEE5D6 100%)',
-        ocean: 'linear-gradient(180deg,#E6F2FB 0%,#CBE0F2 100%)',
-        lavender: 'linear-gradient(180deg,#F2EDFC 0%,#DDD1F3 100%)',
-        strawberry: 'linear-gradient(180deg,#FDECEB 0%,#F4CCC8 100%)',
-        castle: 'linear-gradient(180deg,#FAF3DF 0%,#E9D9B6 100%)',
-        midnight: 'linear-gradient(180deg,#E8E5F2 0%,#D2CCE3 100%)'
-      };
-      document.querySelectorAll('[data-clay-preview]').forEach(function (sw) {
-        sw.addEventListener('click', function () {
-          const k = sw.getAttribute('data-clay-preview');
-          document.querySelectorAll('[data-clay-preview]').forEach(function (s) { s.classList.toggle('is-active', s === sw); });
-          if (heroPhone && themes[k]) heroPhone.style.background = themes[k];
-        });
+      // 3. Sign In / Sign Up Mode Toggle
+      let mode = 'signin';
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabSignUp = document.getElementById('tabSignUp');
+      const submitBtn = document.getElementById('emailSubmitBtn');
+
+      function setMode(next) {
+        mode = next;
+        statusBox.classList.add('hidden');
+        if (mode === 'signin') {
+          tabSignIn.className = 'clay-tab-active py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          tabSignUp.className = 'clay-tab-idle py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          submitBtn.textContent = 'Sign In to Dashboard →';
+        } else {
+          tabSignUp.className = 'clay-tab-active py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          tabSignIn.className = 'clay-tab-idle py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          submitBtn.textContent = 'Create Account & Claim Username →';
+        }
+      }
+      tabSignIn.addEventListener('click', function () { setMode('signin'); });
+      tabSignUp.addEventListener('click', function () { setMode('signup'); });
+
+      // 4. Email + Password Submit
+      document.getElementById('emailAuthForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        if (!email || !password) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = mode === 'signin' ? 'Signing in...' : 'Creating account...';
+
+        if (mode === 'signin') {
+          const { error } = await sb.auth.signInWithPassword({ email: email, password: password });
+          if (error) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Sign In to Dashboard →';
+            showStatus(error.message, true);
+            return;
+          }
+          window.location.replace('editor.html');
+        } else {
+          const { data, error } = await sb.auth.signUp({ email: email, password: password });
+          if (error) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Account & Claim Username →';
+            showStatus(error.message, true);
+            return;
+          }
+          if (data && data.session) {
+            window.location.replace('editor.html');
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Account & Claim Username →';
+            showStatus('Account created! Please check your email inbox to confirm, then Sign In.', false);
+          }
+        }
       });
     })();
   </script>

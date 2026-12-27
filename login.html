@@ -2,164 +2,179 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Login to Beeasy.bio</title>
-  <meta name="description" content="Sign in with Google or Email to claim your Beeasy.bio link and open your creator dashboard." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Beeasy.bio — Sign In &amp; Claim Your 3D Clay Hub</title>
+  <meta name="description" content="Sign in to Beeasy.bio, claim your username, and launch your cozy 3D Clay creator page with Mini-Shop & its bee AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="style.css?v=51" />
+  <link rel="stylesheet" href="style.css?v=54" />
   <style>
-    body.clay-login-page {
-      background-color: #EFE6DA;
+    :root {
+      --bg-main: #F5EBDC !important;
+      --text-primary: #2D2118 !important;
+    }
+    html {
+      background-color: #F5EBDC !important;
+    }
+    body.clay-login {
+      background-color: #F5EBDC !important;
       background-image:
-        radial-gradient(circle at 18% 12%, rgba(255, 252, 247, 0.85) 0%, transparent 45%),
-        radial-gradient(circle at 86% 88%, rgba(214, 198, 232, 0.42) 0%, transparent 48%),
-        linear-gradient(160deg, #F5EEE5 0%, #ECE2D5 100%);
-      color: #3A2E28;
+        radial-gradient(760px 520px at 8% 6%, rgba(242, 193, 102, 0.34), transparent 62%),
+        radial-gradient(740px 520px at 94% 12%, rgba(224, 134, 104, 0.25), transparent 60%),
+        radial-gradient(720px 520px at 50% 98%, rgba(132, 174, 142, 0.22), transparent 65%) !important;
+      color: #2D2118 !important;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
     }
-    .clay-login-card {
-      background: linear-gradient(155deg, #FBF6F0 0%, #F0E6DA 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.90);
-      border-radius: 34px;
+    .font-clay-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .clay-auth-card {
+      background: linear-gradient(180deg, #FCF7EF 0%, #EFE2CE 100%);
+      border: 3px solid #E1CCB0;
+      border-radius: 36px;
       box-shadow:
-        16px 22px 44px rgba(120, 98, 82, 0.22),
-        -10px -10px 24px rgba(255, 253, 249, 0.88),
-        inset 3px 4px 8px rgba(255, 255, 255, 0.92),
-        inset -4px -5px 12px rgba(176, 154, 134, 0.20);
+        0 26px 58px rgba(74, 53, 37, 0.14),
+        0 8px 18px rgba(74, 53, 37, 0.07),
+        inset 0 3px 5px rgba(255, 253, 248, 0.96),
+        inset 0 -5px 10px rgba(173, 145, 112, 0.18);
     }
-    .clay-input-pill {
-      background: #EFE7DC;
-      border: 1.5px solid rgba(255, 255, 255, 0.86);
-      border-radius: 9999px;
-      box-shadow:
-        inset 4px 4px 9px rgba(142, 120, 102, 0.18),
-        inset -3px -3px 8px rgba(255, 253, 249, 0.86);
+    .clay-medallion {
+      background: linear-gradient(145deg, #F5C65E 0%, #DC9624 100%);
+      border: 3.5px solid #FFF8E6;
+      box-shadow: 0 10px 22px rgba(196, 132, 26, 0.34), inset 0 2px 3px rgba(255, 255, 255, 0.58);
     }
-    .clay-icon-orb {
-      width: 40px;
-      height: 40px;
-      border-radius: 9999px;
-      background: linear-gradient(145deg, #B59EEB 0%, #9277D6 100%);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow:
-        4px 6px 12px rgba(114, 88, 178, 0.34),
-        inset 2px 2px 4px rgba(255, 255, 255, 0.45);
+    .clay-google-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FBF5EC 100%) !important;
+      color: #2D2118 !important;
+      border: 2px solid #DFCCB2;
+      box-shadow: 0 8px 18px rgba(74, 53, 37, 0.10), inset 0 2px 2px rgba(255, 255, 255, 0.95);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .clay-lavender-btn {
-      background: linear-gradient(180deg, #B29BE8 0%, #8E72D1 100%);
-      color: #FFFFFF;
-      border: 1.5px solid rgba(255, 255, 255, 0.50);
-      border-radius: 9999px;
-      box-shadow:
-        0 12px 24px -6px rgba(124, 96, 192, 0.45),
-        inset 2px 3px 5px rgba(255, 255, 255, 0.48),
-        inset -2px -3px 6px rgba(96, 68, 162, 0.30);
+    .clay-google-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(74, 53, 37, 0.14);
     }
-    .clay-google-pill {
-      background: linear-gradient(155deg, #FFFDF9 0%, #EFE6DA 100%);
-      color: #3A2E28;
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
-      border-radius: 9999px;
-      box-shadow:
-        7px 9px 18px rgba(128, 106, 88, 0.20),
-        -5px -5px 14px rgba(255, 253, 249, 0.90),
-        inset 2px 2px 4px rgba(255, 255, 255, 0.92);
+    .clay-terra-btn {
+      background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%);
+      color: #FFFDF8 !important;
+      border: 1.5px solid #EEA68E;
+      box-shadow: 0 10px 22px rgba(194, 103, 74, 0.32), inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .clay-tab-track {
-      background: #E8DED1;
-      border-radius: 9999px;
-      padding: 4px;
-      box-shadow: inset 3px 3px 7px rgba(138, 118, 98, 0.20), inset -2px -2px 6px rgba(255, 253, 249, 0.80);
+    .clay-terra-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(194, 103, 74, 0.38);
+    }
+    .clay-field {
+      background: #FFFBF5 !important;
+      border: 2px solid #DFCBB0 !important;
+      color: #2D2118 !important;
+      box-shadow: inset 0 2px 6px rgba(74, 53, 37, 0.07);
+    }
+    .clay-field::placeholder { color: #9A897A !important; }
+    .clay-field:focus {
+      border-color: #C96F53 !important;
+      box-shadow: 0 0 0 3px rgba(201, 111, 83, 0.16), inset 0 2px 5px rgba(74, 53, 37, 0.05);
+    }
+    .clay-tab-wrap {
+      background: #E8DAC6;
+      border: 1.5px solid #DAC5A7;
+      box-shadow: inset 0 2px 5px rgba(74, 53, 37, 0.09);
     }
     .clay-tab-active {
-      background: linear-gradient(180deg, #B29BE8 0%, #8E72D1 100%);
-      color: #FFFFFF;
-      border-radius: 9999px;
-      box-shadow: 0 5px 12px rgba(124, 96, 192, 0.34), inset 1px 2px 3px rgba(255, 255, 255, 0.42);
+      background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%);
+      color: #FFFDF8 !important;
+      box-shadow: 0 4px 10px rgba(194, 103, 74, 0.28);
     }
     .clay-tab-idle {
-      color: #766558;
-      border-radius: 9999px;
+      background: transparent;
+      color: #655548 !important;
+    }
+    .clay-badge-pill {
+      background: linear-gradient(180deg, #FFFBF4 0%, #EFE1CD 100%);
+      border: 1.5px solid #DFCBB0;
+      color: #3C2E23;
+      box-shadow: 0 6px 14px rgba(74, 53, 37, 0.08);
     }
   </style>
 </head>
-<body class="clay-login-page min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden">
+<body class="clay-login min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden">
+
   <!-- Auto-login spinner overlay -->
-  <div id="authCheckOverlay" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#EFE6DA]/95 backdrop-blur-sm">
-    <div class="flex flex-col items-center gap-3">
-      <div class="w-9 h-9 rounded-full border-2 border-[#8E72D1] border-t-transparent animate-spin"></div>
-      <p class="text-xs font-semibold text-[#5C4B3E]">Opening your dashboard...</p>
+  <div id="authCheckOverlay" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(245,235,220,0.92);backdrop-filter:blur(8px);">
+    <div class="clay-auth-card px-7 py-6 flex flex-col items-center gap-3">
+      <div class="clay-medallion w-12 h-12 rounded-full flex items-center justify-center text-2xl animate-bounce">🐝</div>
+      <p class="font-clay-display text-base font-bold" style="color:#2D2118;">Opening your Beeasy.bio dashboard...</p>
     </div>
   </div>
 
-  <main class="relative z-10 w-full max-w-[400px] my-6">
-    <div class="clay-login-card px-6 pt-6 pb-7 sm:px-8 sm:pt-7 sm:pb-8">
-      <!-- Top Header ("Welcome Back") -->
-      <div class="flex flex-col items-center text-center">
-        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#F79AB3] to-[#E86D8E] shadow-md flex items-center justify-center mb-2">
-          <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        </div>
-        <h1 class="font-heading text-3xl font-extrabold tracking-tight text-[#7C66B3]">
-          Welcome Back
-        </h1>
-        <p class="text-xs text-[#7D6C5F] font-medium mt-1">
-          Login to your Beeasy.bio creator studio
-        </p>
+  <main class="relative z-10 w-full max-w-5xl grid lg:grid-cols-12 gap-8 lg:gap-10 items-center my-4">
 
-        <!-- Cute 3D Clay Peeking Character -->
-        <div class="relative w-44 h-40 mt-3 -mb-4 rounded-3xl overflow-hidden flex items-center justify-center">
-          <img src="data:image/webp;base64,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" alt="Beeasy.bio 3D Clay Mascot" class="w-full h-full object-cover" style="mix-blend-mode:multiply;" />
+    <!-- Left Cozy Brand Intro (Desktop) -->
+    <div class="hidden lg:flex lg:col-span-6 flex-col space-y-6 pr-4">
+      <div class="inline-flex items-center gap-2.5 self-start px-4 py-2 rounded-full text-xs font-extrabold" style="background:#FBF0D9;border:1.5px solid #E8C784;color:#7C4E12;">
+        <span>✨</span> Pure 3D Polymer Clay · Free to Start
+      </div>
+
+      <div class="flex items-center gap-3.5">
+        <span class="clay-medallion w-14 h-14 rounded-full flex items-center justify-center text-3xl shrink-0">🐝</span>
+        <div>
+          <p class="font-clay-display text-3xl font-bold leading-none" style="color:#2D2118;">Beeasy.bio</p>
+          <p class="text-xs font-bold mt-1" style="color:#6B5B4E;">Your Cozy 3D Creator Hub</p>
         </div>
       </div>
 
-      <!-- Inner Raised Login Form Pod -->
-      <div class="relative z-10 rounded-[26px] bg-gradient-to-b from-[#FDF9F4] to-[#F3EAE0] border border-white/90 p-5 shadow-[0_12px_26px_rgba(128,106,88,0.16),inset_0_2px_4px_#FFFFFF] space-y-4">
+      <h1 class="font-clay-display text-4xl xl:text-[44px] font-bold leading-[1.12]" style="color:#2D2118;">
+        Sign in once, claim your <span style="color:#C96F53;">link</span> &amp; launch in <span style="color:#4E7559;">60 seconds</span>.
+      </h1>
+
+      <p class="text-[15px] font-semibold leading-relaxed max-w-md" style="color:#5B4C3F;">
+        Handcrafted 3D Clay themes, auto-scraped Mini-Shop, live analytics, and <b style="color:#2D2118;">its bee 🐝 AI</b> that chats with your audience in 10+ languages.
+      </p>
+
+      <!-- 3 Cozy Clay Feature Pills -->
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">🎨 8 Pure 3D Clay Worlds</span>
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">🐝 its bee Multilingual AI</span>
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">🛍️ Auto-Fill Mini-Shop</span>
+        <span class="clay-badge-pill px-3.5 py-2 rounded-full text-xs font-extrabold">📊 Live Creator Analytics</span>
+      </div>
+
+      <!-- 3-Step Visual Journey -->
+      <div class="flex items-center gap-2 text-xs font-extrabold pt-2" style="color:#6B5B4E;">
+        <span class="px-3 py-1.5 rounded-full" style="background:#F3D8CC;color:#8D3F27;">1. Login</span>
+        <span>→</span>
+        <span class="px-3 py-1.5 rounded-full" style="background:#F9E7BE;color:#7C4E12;">2. Claim Username</span>
+        <span>→</span>
+        <span class="px-3 py-1.5 rounded-full" style="background:#D8E9DD;color:#2E5238;">3. Go Live!</span>
+      </div>
+    </div>
+
+    <!-- Right Sculpted 3D Clay Login Card -->
+    <div class="lg:col-span-6 w-full max-w-md mx-auto">
+      <div class="clay-auth-card p-6 sm:p-8 space-y-5">
+        <!-- Brand Header -->
+        <div class="flex flex-col items-center text-center space-y-2.5">
+          <div class="clay-medallion w-14 h-14 rounded-full flex items-center justify-center text-3xl">🐝</div>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold" style="background:#F7E7C8;border:1.5px solid #E5C484;color:#7C4E12;">
+            Beeasy.bio · Creator Studio
+          </span>
+          <h2 class="font-clay-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:#2D2118;">
+            Welcome to Beeasy.bio
+          </h2>
+          <p class="text-xs sm:text-sm font-semibold leading-relaxed" style="color:#67584C;">
+            Sign in to claim your username and open your cozy 3D Clay dashboard.
+          </p>
+        </div>
+
         <!-- Status / Error Message -->
-        <div id="authStatusMsg" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-semibold border"></div>
+        <div id="authStatusMsg" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-bold border"></div>
 
-        <!-- Sign In / Sign Up Clay Pill Tabs -->
-        <div class="clay-tab-track grid grid-cols-2 gap-1">
-          <button type="button" id="tabSignIn" class="py-2 text-xs font-bold transition clay-tab-active">Sign In</button>
-          <button type="button" id="tabSignUp" class="py-2 text-xs font-bold transition clay-tab-idle">Sign Up</button>
-        </div>
-
-        <!-- Email + Password Form -->
-        <form id="emailAuthForm" class="space-y-3">
-          <div class="clay-input-pill flex items-center gap-2.5 p-1.5 pr-4">
-            <span class="clay-icon-orb" aria-hidden="true">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
-            <input id="authEmail" type="email" required placeholder="Email address"
-              class="w-full bg-transparent text-sm font-medium text-[#3A2E28] placeholder-[#948376] focus:outline-none" />
-          </div>
-
-          <div class="clay-input-pill flex items-center gap-2.5 p-1.5 pr-4">
-            <span class="clay-icon-orb" aria-hidden="true">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </span>
-            <input id="authPassword" type="password" required minlength="6" placeholder="Password"
-              class="w-full bg-transparent text-sm font-medium text-[#3A2E28] placeholder-[#948376] focus:outline-none" />
-          </div>
-
-          <button id="emailSubmitBtn" type="submit"
-            class="clay-lavender-btn w-full py-3.5 text-sm font-extrabold tracking-wide active:scale-[0.98] transition cursor-pointer">
-            Login
-          </button>
-        </form>
-
-        <!-- Divider -->
-        <div class="flex items-center gap-3 pt-0.5">
-          <div class="flex-1 h-px bg-[#D9CCB9]"></div>
-          <span class="text-[11px] font-semibold text-[#8A796C]">or continue with</span>
-          <div class="flex-1 h-px bg-[#D9CCB9]"></div>
-        </div>
-
-        <!-- Google Sign-In Clay Pill -->
+        <!-- Google Sign-In Button -->
         <button id="googleLoginBtn" type="button"
-          class="clay-google-pill w-full py-3 px-5 font-bold text-sm flex items-center justify-center gap-2.5 active:scale-[0.98] transition cursor-pointer">
+          class="clay-google-btn w-full py-3.5 px-5 rounded-full font-extrabold text-sm sm:text-base flex items-center justify-center gap-3 active:scale-[0.98] cursor-pointer">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.87-3c-1.07.72-2.44 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.1A12 12 0 0 0 12 24z"/>
@@ -169,8 +184,39 @@
           <span>Continue with Google</span>
         </button>
 
-        <p class="text-[11px] text-center text-[#8C7B6E]">
-          Stays signed in automatically for instant dashboard access.
+        <!-- Divider -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px" style="background:#DECBB0;"></div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:#847365;">or with email</span>
+          <div class="flex-1 h-px" style="background:#DECBB0;"></div>
+        </div>
+
+        <!-- Sign In / Sign Up Tabs -->
+        <div class="clay-tab-wrap grid grid-cols-2 gap-1.5 p-1 rounded-full">
+          <button type="button" id="tabSignIn" class="clay-tab-active py-2 rounded-full text-xs font-extrabold transition cursor-pointer">Sign In</button>
+          <button type="button" id="tabSignUp" class="clay-tab-idle py-2 rounded-full text-xs font-extrabold transition cursor-pointer">Create Account</button>
+        </div>
+
+        <!-- Email + Password Form -->
+        <form id="emailAuthForm" class="space-y-3.5">
+          <div>
+            <label for="authEmail" class="block text-xs font-extrabold mb-1" style="color:#4E4035;">Email</label>
+            <input id="authEmail" type="email" required placeholder="you@example.com"
+              class="clay-field w-full rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none" />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-xs font-extrabold mb-1" style="color:#4E4035;">Password</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="••••••••"
+              class="clay-field w-full rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none" />
+          </div>
+          <button id="emailSubmitBtn" type="submit"
+            class="clay-terra-btn w-full py-3.5 rounded-full font-extrabold text-sm active:scale-[0.98] cursor-pointer">
+            Sign In to Dashboard →
+          </button>
+        </form>
+
+        <p class="text-[11px] font-semibold text-center" style="color:#7A695B;">
+          Stays signed in automatically — next visit opens your dashboard directly.
         </p>
       </div>
     </div>
@@ -194,13 +240,12 @@
       function showStatus(msg, isError) {
         statusBox.textContent = msg;
         statusBox.classList.remove('hidden');
-        statusBox.className = 'rounded-2xl px-3.5 py-2.5 text-xs font-semibold border ' + (
-          isError
-            ? 'bg-rose-100 border-rose-300 text-rose-700'
-            : 'bg-emerald-100 border-emerald-300 text-emerald-700'
-        );
+        statusBox.style.background = isError ? '#FCE8E6' : '#E3F2E8';
+        statusBox.style.borderColor = isError ? '#E6A7A1' : '#A9D1B5';
+        statusBox.style.color = isError ? '#8A2B22' : '#255233';
       }
 
+      // 1. Auto-open dashboard if already logged in (unless ?home=1)
       const stayHome = new URLSearchParams(window.location.search).get('home') === '1';
       if (!stayHome) {
         sb.auth.getSession().then(function (res) {
@@ -212,6 +257,7 @@
         });
       }
 
+      // 2. Google Login Button
       const googleBtn = document.getElementById('googleLoginBtn');
       googleBtn.addEventListener('click', async function () {
         googleBtn.disabled = true;
@@ -231,6 +277,7 @@
         }
       });
 
+      // 3. Sign In / Sign Up Mode Toggle
       let mode = 'signin';
       const tabSignIn = document.getElementById('tabSignIn');
       const tabSignUp = document.getElementById('tabSignUp');
@@ -240,18 +287,19 @@
         mode = next;
         statusBox.classList.add('hidden');
         if (mode === 'signin') {
-          tabSignIn.className = 'py-2 text-xs font-bold transition clay-tab-active';
-          tabSignUp.className = 'py-2 text-xs font-bold transition clay-tab-idle';
-          submitBtn.textContent = 'Login';
+          tabSignIn.className = 'clay-tab-active py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          tabSignUp.className = 'clay-tab-idle py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          submitBtn.textContent = 'Sign In to Dashboard →';
         } else {
-          tabSignUp.className = 'py-2 text-xs font-bold transition clay-tab-active';
-          tabSignIn.className = 'py-2 text-xs font-bold transition clay-tab-idle';
-          submitBtn.textContent = 'Create Account';
+          tabSignUp.className = 'clay-tab-active py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          tabSignIn.className = 'clay-tab-idle py-2 rounded-full text-xs font-extrabold transition cursor-pointer';
+          submitBtn.textContent = 'Create Account & Claim Username →';
         }
       }
       tabSignIn.addEventListener('click', function () { setMode('signin'); });
       tabSignUp.addEventListener('click', function () { setMode('signup'); });
 
+      // 4. Email + Password Submit
       document.getElementById('emailAuthForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         const email = document.getElementById('authEmail').value.trim();
@@ -265,7 +313,7 @@
           const { error } = await sb.auth.signInWithPassword({ email: email, password: password });
           if (error) {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Login';
+            submitBtn.textContent = 'Sign In to Dashboard →';
             showStatus(error.message, true);
             return;
           }
@@ -274,7 +322,7 @@
           const { data, error } = await sb.auth.signUp({ email: email, password: password });
           if (error) {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Create Account';
+            submitBtn.textContent = 'Create Account & Claim Username →';
             showStatus(error.message, true);
             return;
           }
@@ -282,8 +330,8 @@
             window.location.replace('editor.html');
           } else {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Create Account';
-            showStatus('Account created! Check your email to confirm, then Login.', false);
+            submitBtn.textContent = 'Create Account & Claim Username →';
+            showStatus('Account created! Please check your email inbox to confirm, then Sign In.', false);
           }
         }
       });

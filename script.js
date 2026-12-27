@@ -3864,6 +3864,86 @@ async function handleLogout() {
   window.location.replace('index.html?home=1');
 }
 
+
+// ============================================================
+// DASHBOARD PLANS MODAL (Auto-show after Login / Claim Username, Close with X)
+// ============================================================
+function openDashboardPlansModal() {
+  const modal = document.getElementById('dashPlansModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeDashboardPlansModal() {
+  const modal = document.getElementById('dashPlansModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  try { sessionStorage.setItem('be_plans_seen', '1'); } catch (e) {}
+}
+
+function bindDashboardPlansModal() {
+  const modal = document.getElementById('dashPlansModal');
+  if (!modal || modal.dataset.bound === '1') return;
+  modal.dataset.bound = '1';
+
+  const closeBtn = document.getElementById('dashPlansCloseBtn');
+  if (closeBtn) closeBtn.addEventListener('click', closeDashboardPlansModal);
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeDashboardPlansModal();
+  });
+  modal.querySelectorAll('[data-close-plans]').forEach(function (btn) {
+    btn.addEventListener('click', closeDashboardPlansModal);
+  });
+
+  const sideBtn = document.getElementById('openPlansSidebarBtn');
+  if (sideBtn) sideBtn.addEventListener('click', openDashboardPlansModal);
+
+  const inrBtn = document.getElementById('modalCurInr');
+  const usdBtn = document.getElementById('modalCurUsd');
+  const proEl = document.getElementById('modalProPrice');
+  const freeEl = document.getElementById('modalFreePrice');
+  function setModalCurrency(isInr) {
+    if (proEl) proEl.textContent = isInr ? '₹199' : '$5';
+    if (freeEl) freeEl.textContent = isInr ? '₹0' : '$0';
+    if (inrBtn) {
+      inrBtn.style.background = isInr ? 'linear-gradient(180deg,#DA8265 0%,#C2674A 100%)' : 'transparent';
+      inrBtn.style.color = isInr ? '#FFFDF8' : '#65564A';
+    }
+    if (usdBtn) {
+      usdBtn.style.background = !isInr ? 'linear-gradient(180deg,#DA8265 0%,#C2674A 100%)' : 'transparent';
+      usdBtn.style.color = !isInr ? '#FFFDF8' : '#65564A';
+    }
+  }
+  if (inrBtn) inrBtn.addEventListener('click', function () { setModalCurrency(true); });
+  if (usdBtn) usdBtn.addEventListener('click', function () { setModalCurrency(false); });
+
+  const claimFoundingBtn = document.getElementById('modalClaimFoundingBtn');
+  if (claimFoundingBtn) {
+    claimFoundingBtn.addEventListener('click', async function () {
+      claimFoundingBtn.disabled = true;
+      claimFoundingBtn.textContent = 'Activating 90-Day Trial...';
+      try {
+        if (currentProfile && currentUser) {
+          const nextSoc = Object.assign({}, getSocialsObj(currentProfile), {
+            _trial: { plan: 'founding_90d', startedAt: new Date().toISOString() }
+          });
+          const { data } = await sb.from('profiles')
+            .update({ socials: nextSoc, updated_at: new Date().toISOString() })
+            .eq('id', currentUser.id).select().single();
+          if (data) currentProfile = data;
+        }
+      } catch (e) {}
+      closeDashboardPlansModal();
+      showToast('🎉 Founding Creator 90-Day Pro Trial activated!');
+      claimFoundingBtn.disabled = false;
+      claimFoundingBtn.textContent = 'Claim 90 Days Free ✨';
+    });
+  }
+}
+
 async function ensureUserProfile(user) {
   const { data: existing } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (existing) return existing;
@@ -3929,7 +4009,7 @@ async function initDashboard() {
   const loader = document.getElementById('dashboardLoader');
   if (loader) loader.classList.add('hidden');
 
-  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); handleIncomingGrabbedProduct();
+  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
 
   const socials = getSocialsObj(currentProfile);
   if (!currentProfile.handle || socials._usernameClaimed === false) {
@@ -3941,6 +4021,13 @@ async function initDashboard() {
     if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
     if (inp) setTimeout(function () { inp.focus(); }, 120);
     return;
+  }
+
+  let plansSeen = false;
+  try { plansSeen = sessionStorage.getItem('be_plans_seen') === '1'; } catch (e) {}
+  const hasActiveTrial = Boolean(socials && socials._trial && socials._trial.plan);
+  if (!plansSeen && currentProfile.plan !== 'pro' && !hasActiveTrial) {
+    setTimeout(function () { openDashboardPlansModal(); }, 400);
   }
 
   let shouldShatter = false;
@@ -4298,6 +4385,7 @@ function bindDashboardEvents() {
       renderOverview(); populateProfileForm(); renderSettings(); renderLivePreview();
       playGlassShatterAnimation({ label: '@' + handle + ' Live!', duration: 540 });
       showToast('Username claimed! Welcome to your dashboard.');
+      setTimeout(function () { openDashboardPlansModal(); }, 450);
     });
   }
 }

@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=51" />
+  <link rel="stylesheet" href="style.css?v=54" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -87,6 +87,10 @@
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Settings</span>
         </button>
+            <button id="openPlansSidebarBtn" type="button" class="dash-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+              <i data-lucide="crown" class="w-4 h-4"></i>
+              <span>Plans &amp; Pro</span>
+            </button>
       </nav>
 
       <div class="p-3 border-t border-white/10">
@@ -1233,6 +1237,111 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=51"></script>
+  <script src="script.js?v=54"></script>
+
+  <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
+  <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
+    <div id="dashPlansCard" class="relative w-full max-w-4xl my-auto rounded-[34px] p-5 sm:p-8 space-y-6" style="background:linear-gradient(180deg,#FBF5EB 0%,#EFE2CE 100%);border:3px solid #E1CCB0;box-shadow:0 32px 72px rgba(45,33,24,0.32),inset 0 3px 5px rgba(255,253,248,0.96);color:#2D2118;">
+      <!-- Top-Right Cross Button -->
+      <button id="dashPlansCloseBtn" type="button" aria-label="Close Plans"
+        class="absolute top-4 right-4 sm:top-5 sm:right-5 w-10 h-10 rounded-full flex items-center justify-center font-black text-base cursor-pointer transition hover:scale-105"
+        style="background:linear-gradient(180deg,#FFFBF4 0%,#E7D5BC 100%);border:2px solid #D8C0A0;color:#2D2118;box-shadow:0 5px 12px rgba(74,53,37,0.12);">
+        ✕
+      </button>
+
+      <!-- Header -->
+      <div class="text-center max-w-xl mx-auto space-y-2.5 pr-6 sm:pr-0">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold" style="background:#D9E8DD;border:1.5px solid #B0CEBA;color:#2E5238;">
+          ✨ Unlock Your Full Beeasy.bio Studio
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black tracking-tight" style="color:#2D2118;">
+          Choose a Plan — or Close &amp; Use Free
+        </h2>
+        <p class="text-xs sm:text-sm font-semibold" style="color:#65564A;">
+          Upgrade anytime for all 8 Clay Worlds, unlimited shop products &amp; advanced <b>its bee 🐝 AI</b> — or tap <b>✕</b> to continue free!
+        </p>
+
+        <!-- Currency Toggle -->
+        <div class="inline-flex items-center p-1 rounded-full mt-1" style="background:#E6D7C3;border:1.5px solid #D6C0A2;">
+          <button id="modalCurInr" type="button" class="px-3.5 py-1.5 rounded-full text-[11.5px] font-extrabold cursor-pointer" style="background:linear-gradient(180deg,#DA8265 0%,#C2674A 100%);color:#FFFDF8;">🇮🇳 India (₹ INR)</button>
+          <button id="modalCurUsd" type="button" class="px-3.5 py-1.5 rounded-full text-[11.5px] font-extrabold cursor-pointer" style="color:#65564A;">🌍 Global ($ USD)</button>
+        </div>
+      </div>
+
+      <!-- 3 Cozy Clay Plan Cards -->
+      <div class="grid md:grid-cols-3 gap-4 items-stretch">
+        <!-- Free Starter -->
+        <div class="rounded-[26px] p-5 flex flex-col justify-between space-y-4" style="background:#FFFBF5;border:2px solid #E1CEB4;box-shadow:0 10px 22px rgba(74,53,37,0.07);">
+          <div class="space-y-3">
+            <div>
+              <p class="text-[11px] font-black uppercase tracking-wider" style="color:#6B5B4E;">Starter</p>
+              <h3 class="text-xl font-black" style="color:#2D2118;">Free Forever</h3>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="modalFreePrice" class="text-3xl font-black" style="color:#2D2118;">₹0</span>
+              <span class="text-xs font-bold" style="color:#6B5B4E;">/ month</span>
+            </div>
+            <ul class="space-y-1.5 text-xs font-semibold" style="color:#4E4035;">
+              <li>✓ Unlimited links &amp; Bento profile</li>
+              <li>✓ Mini-Shop (up to 5 products)</li>
+              <li>✓ Public <b>its bee 🐝 AI</b> (10+ langs)</li>
+              <li>✓ Smart QR &amp; Live Views</li>
+            </ul>
+          </div>
+          <button type="button" data-close-plans="1" class="w-full py-2.5 rounded-full text-xs font-extrabold cursor-pointer" style="background:linear-gradient(180deg,#FFFBF4 0%,#EAD9C2 100%);border:1.5px solid #D8C2A4;color:#2D2118;">
+            Continue Free →
+          </button>
+        </div>
+
+        <!-- Creator Pro (Highlighted) -->
+        <div class="rounded-[26px] p-5 flex flex-col justify-between space-y-4 relative" style="background:linear-gradient(180deg,#FFF7EA 0%,#F3E1C8 100%);border:2.5px solid #D98567;box-shadow:0 16px 32px rgba(194,103,74,0.18);">
+          <span class="absolute -top-3 right-4 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white" style="background:linear-gradient(180deg,#DA8265 0%,#C2674A 100%);">Most Popular</span>
+          <div class="space-y-3">
+            <div>
+              <p class="text-[11px] font-black uppercase tracking-wider" style="color:#C96F53;">Creator Pro</p>
+              <h3 class="text-xl font-black" style="color:#2D2118;">Pro Plan</h3>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="modalProPrice" class="text-3xl font-black" style="color:#2D2118;">₹199</span>
+              <span class="text-xs font-bold" style="color:#6B5B4E;">/ month</span>
+            </div>
+            <ul class="space-y-1.5 text-xs font-semibold" style="color:#4E4035;">
+              <li>✓ All <b>8 Pure 3D Clay Worlds</b></li>
+              <li>✓ <b>Unlimited</b> Mini-Shop (0% fee)</li>
+              <li>✓ Full 6-Month Analytics &amp; Countries</li>
+              <li>✓ Verified gold badge · No branding</li>
+            </ul>
+          </div>
+          <a href="pricing.html" class="w-full py-2.5 rounded-full text-center text-xs font-extrabold text-white block" style="background:linear-gradient(180deg,#DA8265 0%,#C2674A 100%);border:1.5px solid #ECA38B;box-shadow:0 6px 14px rgba(194,103,74,0.28);">
+            Upgrade to Pro →
+          </a>
+        </div>
+
+        <!-- Founding Creator 90-Day Free -->
+        <div class="rounded-[26px] p-5 flex flex-col justify-between space-y-4" style="background:linear-gradient(180deg,#F2F8F4 0%,#E2EFE6 100%);border:2px solid #B5D2BE;box-shadow:0 10px 22px rgba(78,117,89,0.10);">
+          <div class="space-y-3">
+            <div>
+              <p class="text-[11px] font-black uppercase tracking-wider" style="color:#4E7559;">Early Creators</p>
+              <h3 class="text-xl font-black" style="color:#2D2118;">Founding Pass</h3>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-3xl font-black" style="color:#4E7559;">Free</span>
+              <span class="text-xs font-bold" style="color:#4E7559;">for 90 days</span>
+            </div>
+            <ul class="space-y-1.5 text-xs font-semibold" style="color:#35523D;">
+              <li>★ All Pro features unlocked 3 months</li>
+              <li>★ Permanent Founding badge</li>
+              <li>★ Zero credit card required</li>
+              <li>★ First 200 creators only</li>
+            </ul>
+          </div>
+          <button id="modalClaimFoundingBtn" type="button" class="w-full py-2.5 rounded-full text-xs font-extrabold text-white cursor-pointer" style="background:linear-gradient(180deg,#6B8B73 0%,#53715B 100%);border:1.5px solid #88A890;box-shadow:0 6px 14px rgba(83,113,91,0.26);">
+            Claim 90 Days Free ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
