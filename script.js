@@ -190,23 +190,14 @@ function getSocialsObj(profile) {
   return profile && profile.socials && typeof profile.socials === 'object' ? profile.socials : {};
 }
 
-const NATURE_THEMES = ['forest', 'sakura', 'alpine', 'ocean', 'sunset', 'sage', 'lavender', 'autumn', 'desert', 'mist', 'beach', 'woodland'];
-const PREMIUM_THEMES = ['clay-craft', 'anime-tokyo', 'kawaii-sky', 'kawaii-cat', 'rose-glam', 'celestial-butterfly', 'supercar-night', 'drift-neon', 'cyber-tech'];
-const ALL_THEMES = NATURE_THEMES.concat(PREMIUM_THEMES);
+const NATURE_THEMES = [];
+const PREMIUM_THEMES = ['clay-craft', 'paris-cafe', 'luxury-penthouse', 'lofi-studio', 'anime-tokyo', 'kawaii-sky', 'kawaii-cat', 'rose-glam', 'celestial-butterfly', 'supercar-night', 'drift-neon', 'cyber-tech'];
+const ALL_THEMES = PREMIUM_THEMES.slice();
 const THEME_LABELS = {
-  forest: 'Emerald Pine',
-  sakura: 'Cherry Blossom',
-  alpine: 'Starlit Alpine',
-  ocean: 'Coastal Tide',
-  sunset: 'Golden Dusk',
-  sage: 'Sunlit Woods',
-  lavender: 'Lavender Dusk',
-  autumn: 'Autumn Maple',
-  desert: 'Golden Valley',
-  mist: 'Misty Peaks',
-  beach: 'Tropical Shore',
-  woodland: 'Deep Rainforest',
   'clay-craft': '3D Clay Craft',
+  'paris-cafe': 'Golden Paris Café',
+  'luxury-penthouse': 'Midnight Penthouse',
+  'lofi-studio': 'Cozy Lo-Fi Rain',
   'anime-tokyo': 'Neon Anime Night',
   'kawaii-sky': 'Dreamy Anime Sky',
   'kawaii-cat': 'Kawaii Cozy Cat',
@@ -219,11 +210,11 @@ const THEME_LABELS = {
 const ANIMATION_MODES = ['default', 'aurora-flow', 'floating-particles', 'sakura-fall', 'rain-glass', 'interactive-glow', 'gentle-gradient'];
 const BTN_SURFACES = ['glass', 'solid', 'outline'];
 const BG_EFFECTS = ['balanced', 'soft-blur', 'vivid', 'minimal'];
-const DASH_AMBIENCES = ['clay3d', 'dusk', 'pine', 'alpine', 'ocean', 'sakura', 'lavender', 'autumn', 'mist', 'anime-tokyo', 'kawaii-sky', 'supercar-night', 'cyber-tech'];
+const DASH_AMBIENCES = ['clay3d', 'lofi-studio', 'luxury-penthouse', 'cyber-tech'];
 let appearanceDraft = null;
 
 function resolveNatureTheme(rawTheme) {
-  return ALL_THEMES.includes(rawTheme) ? rawTheme : 'forest';
+  return ALL_THEMES.includes(rawTheme) ? rawTheme : 'clay-craft';
 }
 
 function getStyleConfig(profile) {

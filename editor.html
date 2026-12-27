@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Creator Dashboard — Beeasy.bio</title>
-  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=27" />
+  <link rel="stylesheet" href="style.css?v=28" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -498,7 +497,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-2xl font-extrabold text-white">Appearance &amp; Theme Studio</h2>
-              <p class="text-sm text-[#94A3B8] mt-0.5">Preview 20 handcrafted themes, customize animations, colors, fonts &amp; buttons, then apply when ready.</p>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Preview 12 handcrafted signature themes, customize animations, colors, fonts &amp; buttons, then apply when ready.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="appearanceDraftBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-semibold text-sky-300">
@@ -521,15 +520,15 @@
               <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div class="min-w-0">
-                    <h3 class="font-heading text-base font-bold text-white">Anime, Aesthetic, Supercars &amp; Tech Worlds</h3>
-                    <p class="text-xs text-[#94A3B8] mt-0.5">Full-bleed HD animated worlds with live camera motion, neon rain, sakura &amp; sparkles.</p>
+                    <h3 class="font-heading text-base font-bold text-white">Signature Living Themes</h3>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">12 handcrafted HD worlds — 3D Clay, Lifestyle, Luxury, Anime, Supercars &amp; Tech with live motion.</p>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/35 text-[11px] text-fuchsia-300 font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
-                    <i data-lucide="zap" class="w-3 h-3 shrink-0"></i> 9 Living Worlds
+                    <i data-lucide="sparkles" class="w-3 h-3 shrink-0"></i> 12 Signature Themes
                   </span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                   <button data-theme="clay-craft" type="button" class="theme-opt theme-poster-card text-left">
                     <div class="world-poster-bg world-bg-clay-craft"></div>
                     <div class="world-poster-scrim"></div>
@@ -539,6 +538,39 @@
                     <div class="world-poster-meta">
                       <span class="world-poster-title">3D Clay Craft</span>
                       <span class="world-poster-sub">Cream clay • Starry banner</span>
+                    </div>
+                  </button>
+                  <button data-theme="paris-cafe" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-paris-cafe"></div>
+                    <div class="world-poster-scrim"></div>
+                    <span class="world-poster-cat">Lifestyle</span>
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="world-poster-meta">
+                      <span class="world-poster-title">Golden Paris Café</span>
+                      <span class="world-poster-sub">Sunset bistro • Warm glow</span>
+                    </div>
+                  </button>
+                  <button data-theme="luxury-penthouse" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-luxury-penthouse"></div>
+                    <div class="world-poster-scrim"></div>
+                    <span class="world-poster-cat">Luxury</span>
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="world-poster-meta">
+                      <span class="world-poster-title">Midnight Penthouse</span>
+                      <span class="world-poster-sub">Skyline terrace • Gold glint</span>
+                    </div>
+                  </button>
+                  <button data-theme="lofi-studio" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-lofi-studio"></div>
+                    <div class="world-poster-scrim"></div>
+                    <span class="world-poster-cat">Cozy</span>
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="world-poster-meta">
+                      <span class="world-poster-title">Cozy Lo-Fi Rain</span>
+                      <span class="world-poster-sub">Twilight window • Soft rain</span>
                     </div>
                   </button>
                   <button data-theme="anime-tokyo" type="button" class="theme-opt theme-poster-card text-left">
@@ -627,142 +659,6 @@
                     <div class="world-poster-meta">
                       <span class="world-poster-title">Cyber Tech Lab</span>
                       <span class="world-poster-sub">Futuristic desk • Cyber orbs</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              <!-- PRESERVED: 12 Living Nature Photo Themes (Public Profile) -->
-              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div class="min-w-0">
-                    <h3 class="font-heading text-base font-bold text-white">Living Nature Profile Themes</h3>
-                    <p class="text-xs text-[#94A3B8] mt-0.5">Real HD nature backdrops with animated fireflies, sakura petals, snowfall, rain &amp; sunlit motes.</p>
-                  </div>
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] text-emerald-300 font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
-                    <i data-lucide="sparkles" class="w-3 h-3 shrink-0"></i> 12 Living Scenes
-                  </span>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                  <button data-theme="forest" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Emerald Pine</span>
-                      <span class="world-poster-sub">Misty valley • Fireflies</span>
-                    </div>
-                  </button>
-                  <button data-theme="sakura" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1514337224818-9787cf717f2a?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Cherry Blossom</span>
-                      <span class="world-poster-sub">Mt. Fuji • Falling petals</span>
-                    </div>
-                  </button>
-                  <button data-theme="alpine" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Starlit Alpine</span>
-                      <span class="world-poster-sub">Milky Way • Gentle snow</span>
-                    </div>
-                  </button>
-                  <button data-theme="ocean" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Coastal Tide</span>
-                      <span class="world-poster-sub">Turquoise sea • Sparkles</span>
-                    </div>
-                  </button>
-                  <button data-theme="sunset" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Golden Dusk</span>
-                      <span class="world-poster-sub">Mountain sunset • Embers</span>
-                    </div>
-                  </button>
-                  <button data-theme="sage" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Sunlit Woods</span>
-                      <span class="world-poster-sub">Pine sunbeams • Motes</span>
-                    </div>
-                  </button>
-                  <button data-theme="lavender" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Lavender Dusk</span>
-                      <span class="world-poster-sub">Purple fields • Lilac glow</span>
-                    </div>
-                  </button>
-                  <button data-theme="autumn" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Autumn Maple</span>
-                      <span class="world-poster-sub">Golden woods • Leaves</span>
-                    </div>
-                  </button>
-                  <button data-theme="desert" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Golden Valley</span>
-                      <span class="world-poster-sub">Sunlit ridge • Gold dust</span>
-                    </div>
-                  </button>
-                  <button data-theme="mist" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Misty Peaks</span>
-                      <span class="world-poster-sub">Cloudy summit • Soft mist</span>
-                    </div>
-                  </button>
-                  <button data-theme="beach" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Tropical Shore</span>
-                      <span class="world-poster-sub">Golden surf • Sun glint</span>
-                    </div>
-                  </button>
-                  <button data-theme="woodland" type="button" class="theme-opt theme-poster-card theme-poster-nature text-left">
-                    <div class="world-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=420&q=75')"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Deep Rainforest</span>
-                      <span class="world-poster-sub">Emerald canopy • Rain</span>
                     </div>
                   </button>
                 </div>
@@ -870,87 +766,41 @@
                 </div>
               </div>
 
-              <!-- PRESERVED + EXPANDED: 12 Dashboard Ambience Modes -->
+              <!-- CURATED: 4 Bespoke Dashboard Studio Modes -->
               <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div class="min-w-0">
-                    <h3 class="font-heading text-base font-bold text-white">Dashboard Studio Ambience</h3>
-                    <p class="text-xs text-[#94A3B8] mt-0.5">Personalize the live animated backdrop behind your Creator Dashboard.</p>
+                    <h3 class="font-heading text-base font-bold text-white">Dashboard Studio Theme</h3>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">Switch between Warm 3D Clay or sleek dark living backdrops for your private studio.</p>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-[11px] text-violet-300 font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
-                    <i data-lucide="palette" class="w-3 h-3 shrink-0"></i> 13 Studio Themes
+                    <i data-lucide="palette" class="w-3 h-3 shrink-0"></i> 4 Studio Modes
                   </span>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <button type="button" data-ambience="clay3d" class="dash-amb-opt amb-poster-card text-left">
                     <div class="amb-poster-bg amb-bg-clay3d"></div>
                     <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">3D Clay</span>
+                    <span class="amb-poster-tag">Default</span>
                     <span class="amb-poster-label">Warm 3D Clay</span>
                   </button>
-                  <button type="button" data-ambience="anime-tokyo" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg world-bg-anime-tokyo"></div>
+                  <button type="button" data-ambience="lofi-studio" class="dash-amb-opt amb-poster-card text-left">
+                    <div class="amb-poster-bg world-bg-lofi-studio"></div>
                     <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">New</span>
-                    <span class="amb-poster-label">Neon Anime Night</span>
+                    <span class="amb-poster-tag">Cozy</span>
+                    <span class="amb-poster-label">Lo-Fi Rain</span>
                   </button>
-                  <button type="button" data-ambience="kawaii-sky" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg world-bg-kawaii-sky"></div>
+                  <button type="button" data-ambience="luxury-penthouse" class="dash-amb-opt amb-poster-card text-left">
+                    <div class="amb-poster-bg world-bg-luxury-penthouse"></div>
                     <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">New</span>
-                    <span class="amb-poster-label">Dreamy Sky</span>
-                  </button>
-                  <button type="button" data-ambience="supercar-night" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg world-bg-supercar-night"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">New</span>
-                    <span class="amb-poster-label">Midnight Supercar</span>
+                    <span class="amb-poster-tag">Luxury</span>
+                    <span class="amb-poster-label">Penthouse</span>
                   </button>
                   <button type="button" data-ambience="cyber-tech" class="dash-amb-opt amb-poster-card text-left">
                     <div class="amb-poster-bg world-bg-cyber-tech"></div>
                     <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">New</span>
-                    <span class="amb-poster-label">Cyber Tech Lab</span>
-                  </button>
-                  <button type="button" data-ambience="dusk" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Mountain Dusk</span>
-                  </button>
-                  <button type="button" data-ambience="pine" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Misty Pine</span>
-                  </button>
-                  <button type="button" data-ambience="alpine" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Starlit Alpine</span>
-                  </button>
-                  <button type="button" data-ambience="ocean" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Deep Ocean</span>
-                  </button>
-                  <button type="button" data-ambience="sakura" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1514337224818-9787cf717f2a?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Kyoto Sakura</span>
-                  </button>
-                  <button type="button" data-ambience="lavender" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Lavender Dusk</span>
-                  </button>
-                  <button type="button" data-ambience="autumn" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1550631392-26e6823af219?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Autumn Maple</span>
-                  </button>
-                  <button type="button" data-ambience="mist" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg" style="background-image:url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=360&q=75')"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-label">Misty Peaks</span>
+                    <span class="amb-poster-tag">Tech</span>
+                    <span class="amb-poster-label">Cyber Tech</span>
                   </button>
                 </div>
               </div>
@@ -1129,6 +979,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=27"></script>
+  <script src="script.js?v=28"></script>
 </body>
 </html>
