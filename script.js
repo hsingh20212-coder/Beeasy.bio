@@ -1610,7 +1610,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
 
   let regularHtml = '';
   if (activeLinks.length === 0 && shopItems.length === 0) {
-    regularHtml = '<div class="bio-bento-empty">No active links yet. Add links or products from your dashboard!</div>';
+    regularHtml = '<div class="bio-bento-empty" style="color:#5C4F44 !important;text-shadow:none !important;">No active links yet. Add links or products from your dashboard!</div>';
   } else if (useVisualGrid) {
     regularHtml = '<div class="bio-link-grid">' + regularLinks.map(function (link) {
       const href = normalizeUrl(link.url), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
@@ -1618,8 +1618,8 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + ' class="bio-bento-tile">' +
         '<div class="bio-bento-tile-thumb">' + (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' : '<div class="w-full h-full flex items-center justify-center opacity-50"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-6 h-6"></i></div>') + '</div>' +
         '<div class="px-3 py-2.5 flex items-center justify-between gap-1.5"><div class="min-w-0 text-left">' +
-        '<p class="bio-bento-title truncate">' + escapeHtml(link.title) + '</p>' +
-        '<span class="bio-bento-sub">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(brand.name) + '</span></span>' +
+        '<p class="bio-bento-title truncate" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(link.title) + '</p>' +
+        '<span class="bio-bento-sub" style="color:#6B5D52 !important;text-shadow:none !important;">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(brand.name) + '</span></span>' +
         '</div><span class="bio-bento-arrow"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span></div></a>';
     }).join('') + '</div>';
   } else if (regularLinks.length > 0) {
@@ -1632,8 +1632,8 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
           ? '<span class="bio-bento-icon-pod"><img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" class="w-5 h-5 object-contain" onerror="this.style.display=\'none\'" /></span>'
           : '<span class="bio-bento-icon-pod"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-4 h-4"></i></span>');
       return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + ' class="bio-bento-link">' +
-        thumb + '<div class="flex-1 min-w-0 text-left"><p class="bio-bento-title truncate">' + escapeHtml(link.title) + '</p>' +
-        '<span class="bio-bento-sub">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(brand.name) + '</span></span>' +
+        thumb + '<div class="flex-1 min-w-0 text-left"><p class="bio-bento-title truncate" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(link.title) + '</p>' +
+        '<span class="bio-bento-sub" style="color:#6B5D52 !important;text-shadow:none !important;">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(brand.name) + '</span></span>' +
         '</div><span class="bio-bento-arrow"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span></a>';
     }).join('') + '</div>';
   }
@@ -1662,36 +1662,42 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       const payUrl = normalizeUrl(item.payment_url || '#');
       const pImg = normalizeProductImageUrl(productImages[item.id] || '');
       const priceLabel = item.price_inr ? ('Buy ₹' + item.price_inr) : (item.price_usd ? ('Buy $' + item.price_usd) : 'Get Now');
+      const searchData = escapeHtml((item.title + ' ' + (item.description || '')).toLowerCase());
       if (isSingle) {
         const thumb = pImg
           ? '<div class="bio-bento-shop-single-img"><img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
           : '<div class="bio-bento-shop-single-img flex items-center justify-center"><i data-lucide="shopping-bag" class="w-8 h-8 opacity-40"></i></div>';
-        return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" class="bio-bento-shop-single">' +
+        return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" class="bio-bento-shop-single">' +
           thumb +
           '<div class="bio-bento-shop-single-body">' +
-          '<span class="bio-bento-kicker">Featured Pick</span>' +
-          '<h3 class="bio-bento-shop-name">' + escapeHtml(item.title) + '</h3>' +
-          (item.description ? '<p class="bio-bento-shop-desc">' + escapeHtml(item.description) + '</p>' : '') +
-          '<span class="bio-bento-buy-pill">' + escapeHtml(priceLabel) + ' <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>' +
+          '<span class="bio-bento-kicker" style="color:#2F5E4E !important;text-shadow:none !important;">Featured Pick</span>' +
+          '<h3 class="bio-bento-shop-name" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(item.title) + '</h3>' +
+          (item.description ? '<p class="bio-bento-shop-desc" style="color:#6B5D52 !important;text-shadow:none !important;">' + escapeHtml(item.description) + '</p>' : '') +
+          '<span class="bio-bento-buy-pill" style="color:#FFFDF8 !important;text-shadow:none !important;">' + escapeHtml(priceLabel) + ' <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>' +
           '</div></a>';
       }
       const thumbHtml = pImg
         ? '<div class="bio-bento-shop-thumb"><img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
         : '<div class="bio-bento-shop-thumb flex items-center justify-center"><i data-lucide="shopping-bag" class="w-6 h-6 opacity-40"></i></div>';
-      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" class="bio-bento-shop-card">' +
+      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" class="bio-bento-shop-card">' +
         thumbHtml +
         '<div class="p-2.5 flex-1 flex flex-col justify-between text-left">' +
-        '<div><p class="bio-bento-shop-name-sm">' + escapeHtml(item.title) + '</p>' +
-        (item.description ? '<p class="bio-bento-shop-desc-sm">' + escapeHtml(item.description) + '</p>' : '') + '</div>' +
-        '<span class="bio-bento-buy-pill-sm mt-2">' + escapeHtml(priceLabel) + '</span>' +
+        '<div><p class="bio-bento-shop-name-sm" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(item.title) + '</p>' +
+        (item.description ? '<p class="bio-bento-shop-desc-sm" style="color:#6B5D52 !important;text-shadow:none !important;">' + escapeHtml(item.description) + '</p>' : '') + '</div>' +
+        '<span class="bio-bento-buy-pill-sm mt-2" style="color:#FFFDF8 !important;text-shadow:none !important;">' + escapeHtml(priceLabel) + '</span>' +
         '</div></a>';
     }).join('');
 
+    const shopSearchHtml = shopItems.length >= 4
+      ? '<div class="mb-3"><input type="search" data-bio-shop-search="1" placeholder="Search products..." class="bio-growth-input" style="color:#231D19 !important;" /></div>'
+      : '';
+
     shopHtml = '<div class="bio-bento-shop-wrap">' +
       '<div class="bio-bento-section-head">' +
-      '<span class="bio-bento-section-label"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Shop My Favorites</span>' +
-      '<span class="bio-bento-count-pill">' + shopItems.length + (shopItems.length === 1 ? ' Item' : ' Items') + '</span>' +
+      '<span class="bio-bento-section-label" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Creator Shop</span>' +
+      '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + shopItems.length + (shopItems.length === 1 ? ' Item' : ' Items') + '</span>' +
       '</div>' +
+      shopSearchHtml +
       (isSingle ? cardsMarkup : '<div class="bio-bento-shop-grid">' + cardsMarkup + '</div>') +
       '</div>';
   }
@@ -1704,10 +1710,10 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     }).join('') + '</div>';
   }
 
-  const verifiedHtml = isVerified ? '<span class="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-[#2F5E4E] text-white ml-1.5 align-middle shadow-sm" title="Verified"><i data-lucide="check" class="w-2.5 h-2.5"></i></span>' : '';
+  const verifiedHtml = isVerified ? '<span class="inline-flex items-center justify-center w-[19px] h-[19px] rounded-full bg-[#2F5E4E] text-white ml-1.5 align-middle shadow-sm" title="Verified"><i data-lucide="check" class="w-3 h-3"></i></span>' : '';
   const footerHtml = '<div class="pt-5 pb-6 flex flex-col items-center gap-3">' +
     (socialsHtml ? '<div class="bio-bento-dock">' + socialsHtml + '</div>' : '') +
-    (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Create your free Beeasy.bio</span></a>') +
+    (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span style="color:#231D19 !important;">Create your free Beeasy.bio</span></a>') +
     '</div>';
 
   const natureSceneHtml = buildNatureSceneHTML(style.theme, style);
@@ -1722,9 +1728,9 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     const bText = escapeHtml(String(growth.bannerText).trim());
     const bUrl = growth.bannerUrl ? normalizeUrl(growth.bannerUrl) : '';
     if (bUrl) {
-      announceHtml = '<a href="' + escapeHtml(bUrl) + '" target="_blank" rel="noopener noreferrer" class="bio-announce-pill"><span>' + bEmoji + '</span><span>' + bText + '</span><span style="opacity:0.65;">→</span></a>';
+      announceHtml = '<a href="' + escapeHtml(bUrl) + '" target="_blank" rel="noopener noreferrer" class="bio-announce-pill" style="color:#231D19 !important;text-shadow:none !important;"><span>' + bEmoji + '</span><span style="color:#231D19 !important;">' + bText + '</span><span style="opacity:0.65;color:#231D19 !important;">→</span></a>';
     } else {
-      announceHtml = '<div class="bio-announce-pill"><span>' + bEmoji + '</span><span>' + bText + '</span></div>';
+      announceHtml = '<div class="bio-announce-pill" style="color:#231D19 !important;text-shadow:none !important;"><span>' + bEmoji + '</span><span style="color:#231D19 !important;">' + bText + '</span></div>';
     }
   }
 
@@ -1732,23 +1738,19 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const hasWaBtn = waDigits.length >= 7;
   const waHref = hasWaBtn ? ('https://wa.me/' + waDigits + '?text=' + encodeURIComponent(growth.whatsappMessage || 'Hi! I found you on Beeasy.bio')) : '';
 
-  const totalViews = Number(profile && profile.views) || 0;
-  const viewsFmt = totalViews >= 1000 ? (totalViews / 1000).toFixed(1) + 'K' : String(totalViews);
-  const totalItems = activeLinks.length + shopItems.length;
-
   let heroActionsHtml = '';
   if (hasWaBtn) {
     heroActionsHtml = '<div class="bio-bento-actions">' +
-      '<a href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" class="bio-bento-act-primary"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp</span></a>' +
+      '<a href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp</span></a>' +
       (isPreview
-        ? '<span class="bio-bento-act-secondary"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></span>'
-        : '<button type="button" id="publicCopyLinkBtn" class="bio-bento-act-secondary"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></button>') +
+        ? '<span class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></span>'
+        : '<button type="button" id="publicCopyLinkBtn" class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></button>') +
       '</div>';
   } else {
     heroActionsHtml = '<div class="bio-bento-actions">' +
       (isPreview
-        ? '<span class="bio-bento-act-primary"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></span><span class="bio-bento-act-secondary"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></span>'
-        : '<button type="button" id="publicCopyLinkBtn" class="bio-bento-act-primary"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></button><button type="button" id="publicShareBtn" class="bio-bento-act-secondary"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></button>') +
+        ? '<span class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></span><span class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></span>'
+        : '<button type="button" id="publicCopyLinkBtn" class="bio-bento-act-primary" style="color:#FFFDF8 !important;text-shadow:none !important;"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></button><button type="button" id="publicShareBtn" class="bio-bento-act-secondary" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span></button>') +
       '</div>';
   }
 
@@ -1757,28 +1759,50 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     const nTitle = escapeHtml(growth.newsletterTitle || 'Join my VIP list');
     const nSub = escapeHtml(growth.newsletterSubtitle || 'Get exclusive drops, updates & freebies.');
     growthCardsHtml += '<div class="bio-growth-card">' +
-      '<h3>' + nTitle + '</h3><p>' + nSub + '</p>' +
+      '<h3 style="color:#231D19 !important;text-shadow:none !important;">' + nTitle + '</h3><p style="color:#6B5D52 !important;text-shadow:none !important;">' + nSub + '</p>' +
       '<form id="bioNewsletterForm" class="flex gap-2">' +
-      '<input id="bioNewsEmail" type="email" required placeholder="Enter your email..." class="bio-growth-input flex-1" />' +
+      '<input id="bioNewsEmail" type="email" required placeholder="Enter your email..." class="bio-growth-input flex-1" style="color:#231D19 !important;" />' +
       '<button type="submit" class="bio-growth-btn shrink-0">Subscribe</button>' +
       '</form>' +
-      '<p id="bioNewsStatus" class="text-[11px] font-bold mt-2 hidden" style="color:#059669 !important;"></p>' +
+      '<p id="bioNewsStatus" class="text-[11px] font-bold mt-2 hidden" style="color:#059669 !important;text-shadow:none !important;"></p>' +
       '</div>';
   }
   if (growth.contactEnabled) {
     const cTitle = escapeHtml(growth.contactTitle || 'Work with me / Say Hi');
     growthCardsHtml += '<div class="bio-growth-card">' +
-      '<h3>' + cTitle + '</h3><p>Send a message directly to ' + escapeHtml(displayName) + '.</p>' +
+      '<h3 style="color:#231D19 !important;text-shadow:none !important;">' + cTitle + '</h3><p style="color:#6B5D52 !important;text-shadow:none !important;">Send a message directly to ' + escapeHtml(displayName) + '.</p>' +
       '<form id="bioContactForm" class="space-y-2">' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
-      '<input id="bioContactName" type="text" required maxlength="60" placeholder="Your name" class="bio-growth-input" />' +
-      '<input id="bioContactEmail" type="email" required maxlength="80" placeholder="Your email" class="bio-growth-input" />' +
+      '<input id="bioContactName" type="text" required maxlength="60" placeholder="Your name" class="bio-growth-input" style="color:#231D19 !important;" />' +
+      '<input id="bioContactEmail" type="email" required maxlength="80" placeholder="Your email" class="bio-growth-input" style="color:#231D19 !important;" />' +
       '</div>' +
-      '<textarea id="bioContactMsg" rows="2" required maxlength="400" placeholder="Write your message or collab idea..." class="bio-growth-input"></textarea>' +
+      '<textarea id="bioContactMsg" rows="2" required maxlength="400" placeholder="Write your message or collab idea..." class="bio-growth-input" style="color:#231D19 !important;"></textarea>' +
       '<button type="submit" class="bio-growth-btn w-full">Send Message</button>' +
       '</form>' +
-      '<p id="bioContactStatus" class="text-[11px] font-bold mt-2 hidden" style="color:#059669 !important;"></p>' +
+      '<p id="bioContactStatus" class="text-[11px] font-bold mt-2 hidden" style="color:#059669 !important;text-shadow:none !important;"></p>' +
       '</div>';
+  }
+
+  // Dedicated Segmented Tabs (Links | Shop) whenever Shop has items
+  const hasShop = shopItems.length > 0;
+  const hasLinksContent = activeLinks.length > 0 || gallery.length > 0 || Boolean(growthCardsHtml);
+  const defaultShopActive = hasShop && !hasLinksContent;
+
+  let bodyTabsHtml = '';
+  if (hasShop && hasLinksContent) {
+    bodyTabsHtml = '<div class="bio-bento-tabs" role="tablist">' +
+      '<button type="button" data-bio-tab="links" class="bio-bento-tab-btn active" style="text-shadow:none !important;"><i data-lucide="link-2" class="w-3.5 h-3.5"></i><span>Links</span><span class="bio-tab-cnt">' + activeLinks.length + '</span></button>' +
+      '<button type="button" data-bio-tab="shop" class="bio-bento-tab-btn" style="text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>Shop</span><span class="bio-tab-cnt">' + shopItems.length + '</span></button>' +
+      '</div>' +
+      '<div data-bio-panel="links" class="mt-3">' + regularHtml + featuredHtml + galleryHtml + growthCardsHtml + '</div>' +
+      '<div data-bio-panel="shop" class="mt-3 hidden">' + shopHtml + '</div>';
+  } else if (defaultShopActive) {
+    bodyTabsHtml = '<div class="bio-bento-tabs" role="tablist">' +
+      '<button type="button" data-bio-tab="shop" class="bio-bento-tab-btn active" style="text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>Shop</span><span class="bio-tab-cnt">' + shopItems.length + '</span></button>' +
+      '</div>' +
+      '<div data-bio-panel="shop" class="mt-3">' + shopHtml + '</div>';
+  } else {
+    bodyTabsHtml = '<div class="mt-3.5">' + regularHtml + featuredHtml + galleryHtml + growthCardsHtml + '</div>';
   }
 
   const glowAttr = (style.animationsEnabled !== false && style.animation === 'interactive-glow') ? ' data-interactive-glow="1"' : '';
@@ -1788,19 +1812,41 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     '<div class="w-full">' +
     announceHtml +
     '<div class="bio-bento-hero">' +
-    '<div class="bio-bento-hero-top">' +
-    '<div class="bio-bento-stat"><span class="bio-bento-stat-num">' + escapeHtml(viewsFmt) + '</span><span class="bio-bento-stat-lbl">visits</span></div>' +
-    '<div class="bio-bento-avatar-ring"><img src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(displayName) + '" fetchpriority="high" decoding="async" /></div>' +
-    '<div class="bio-bento-stat"><span class="bio-bento-stat-num">' + escapeHtml(String(totalItems)) + '</span><span class="bio-bento-stat-lbl">' + (totalItems === 1 ? 'item' : 'items') + '</span></div>' +
+    '<div class="flex flex-col items-center text-center">' +
+    '<div class="bio-bento-avatar-ring mb-3"><img src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(displayName) + '" fetchpriority="high" decoding="async" /></div>' +
+    '<h1 class="bio-bento-name" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(displayName) + verifiedHtml + '</h1>' +
+    '<p class="bio-bento-handle" style="color:#6B5D52 !important;text-shadow:none !important;">' + (handle ? '@' + escapeHtml(handle) : '@creator') + '</p>' +
+    (bioText ? '<p class="bio-bento-bio" style="color:#4A3F37 !important;text-shadow:none !important;">' + escapeHtml(bioText) + '</p>' : '') +
     '</div>' +
-    '<h1 class="bio-bento-name">' + escapeHtml(displayName) + verifiedHtml + '</h1>' +
-    '<p class="bio-bento-handle">' + (handle ? '@' + escapeHtml(handle) : '@creator') + '</p>' +
-    (bioText ? '<p class="bio-bento-bio">' + escapeHtml(bioText) + '</p>' : '') +
     heroActionsHtml +
     '</div>' +
-    '<div class="mt-3.5">' + regularHtml + featuredHtml + shopHtml + galleryHtml + growthCardsHtml + '</div>' +
+    bodyTabsHtml +
     '</div>' +
     '<div>' + footerHtml + '</div></div></div>';
+}
+
+function bindBioTabs(rootEl) {
+  if (!rootEl) return;
+  const btns = rootEl.querySelectorAll('[data-bio-tab]');
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.getAttribute('data-bio-tab');
+      btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+      rootEl.querySelectorAll('[data-bio-panel]').forEach(function (p) {
+        p.classList.toggle('hidden', p.getAttribute('data-bio-panel') !== target);
+      });
+    });
+  });
+  const searchInp = rootEl.querySelector('[data-bio-shop-search]');
+  if (searchInp) {
+    searchInp.addEventListener('input', function () {
+      const q = searchInp.value.trim().toLowerCase();
+      rootEl.querySelectorAll('[data-shop-item]').forEach(function (card) {
+        const hay = card.getAttribute('data-shop-item') || '';
+        card.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+      });
+    });
+  }
 }
 
 async function initPublicBioPage() {
@@ -1833,6 +1879,7 @@ async function initPublicBioPage() {
   page.className = 'bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' ' + getBtnSurfaceClass(style.btnSurface) + ' ' + getBgEffectClass(style.bgEffect) + (style.animationsEnabled === false ? ' bio-anim-off' : '') + ' flex-1 min-h-[100dvh] w-full flex flex-col p-0 m-0';
   card.innerHTML = buildPublicBioHTML(profile, links, false, products);
   bindInteractiveGlow(card);
+  bindBioTabs(card);
   if (window.lucide) window.lucide.createIcons();
 
   const viewKey = 'be_viewed_' + profile.id;
