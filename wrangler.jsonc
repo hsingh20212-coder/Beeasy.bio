@@ -2,6 +2,9 @@
   "name": "be-easy-bio",
   "compatibility_date": "2026-01-01",
   "main": "worker.js",
+  "ai": {
+    "binding": "AI"
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

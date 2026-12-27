@@ -568,24 +568,29 @@ function fetchWithTimeout(url, opts, timeoutMs) {
   });
 }
 
+function stripPromoPricePhrases(text) {
+  return String(text || '')
+    .replace(/(?:free delivery|free shipping|orders?\s+(?:over|above)|cashback|emi|per month|\/mo|save|flat|extra|off|discount|coupon|voucher|bank offer|exchange|up\s+to|starting|under|below|delivery\s+charge|shipping\s+fee)(?:\s+(?:on|orders?|over|above|starts?|at|from|of|up|to|with|for)){0,4}\s*[:\-]?\s*(?:₹|Rs\.?|INR|US\$|\$|USD|€|£)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?(?:\s*\/\s*mo(?:nth)?)?/gi, ' ');
+}
+
 function parsePriceFromText(text) {
-  const s = String(text || '');
+  const s = stripPromoPricePhrases(text);
   const out = { inr: '', usd: '' };
   const inrMatch = s.match(/(?:₹|Rs\.?|INR)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if (inrMatch) {
     const num = Math.round(parseFloat(inrMatch[1].replace(/,/g, '')));
-    if (!isNaN(num) && num > 0 && num < 10000000) out.inr = String(num);
+    if (!isNaN(num) && num >= 10 && num < 10000000) out.inr = String(num);
   }
   const usdMatch = s.match(/(?:US\$|\$|USD|€|EUR|£|GBP)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if (usdMatch) {
     const num = parseFloat(usdMatch[1].replace(/,/g, ''));
-    if (!isNaN(num) && num > 0 && num < 100000) out.usd = String(num);
+    if (!isNaN(num) && num >= 0.5 && num < 100000) out.usd = String(num);
   }
   return out;
 }
 
-const BAD_PROD_TITLE_RE = /(server busy|robot check|are you a robot|sorry!?\s*something went wrong|something went wrong|access denied|just a moment|attention required|service unavailable|page not found|continue shopping|security check|verify you are human|captcha|too many requests|403 forbidden|404 not found|500 internal|502 bad gateway|503 service|please wait|checking your browser|enable javascript|blocked|pardon our interruption|request blocked)/i;
-const BARE_PROD_SITE_RE = /^(amazon\.in|amazon\.com|amazon\.co\.uk|amazon\.eu|amazon\.de|amazon|amzn|flipkart\.com|flipkart|myntra|meesho|ajio|nykaa|gumroad|etsy|shopify|ebay|walmart|target|aliexpress|error|loading|home)$/i;
+const BAD_PROD_TITLE_RE = /(server busy|robot check|are you a robot|sorry!?\s*something went wrong|something went wrong|access denied|just a moment|attention required|service unavailable|page not found|continue shopping|security check|verify you are human|captcha|too many requests|403 forbidden|404 not found|500 internal|502 bad gateway|503 service|please wait|checking your browser|enable javascript|blocked|pardon our interruption|request blocked|unusual traffic|online shopping site|shop online in india|lowest prices|sign in|log in|login|my account|shopping cart|welcome to|redirecting|open in app|bot detection|human verification)/i;
+const BARE_PROD_SITE_RE = /^(amazon\.in|amazon\.com|amazon\.co\.uk|amazon\.eu|amazon\.de|amazon|amzn|flipkart\.com|flipkart|myntra|meesho|ajio|nykaa|gumroad|etsy|shopify|ebay|walmart|target|aliexpress|error|loading|home|shop|store|product)$/i;
 
 function normalizeProductImageUrl(url) {
   let u = String(url || '').trim();
@@ -603,7 +608,7 @@ function isValidProductImageUrl(url) {
   const u = normalizeProductImageUrl(url);
   if (!/^https?:\/\//i.test(u)) return false;
   if (/\.svg(\?|$)/i.test(u)) return false;
-  if (/(sprite|icon|logo|favicon|badge|prime|rating|star|arrow|banner|pixel|1x1|blank|transparent|avatar|flag|captcha|sorry|dog|nav-logo|play-button|\/G\/01\/|\/G\/31\/|\/G\/02\/|grey-pixel|flipkart-logo|fk-p-linchpin|\/www\/linchpin|\/promos\/|flixcart\.com\/www\/)/i.test(u)) {
+  if (/(sprite|icon|logo|favicon|badge|prime|rating|star|arrow|banner|pixel|1x1|blank|transparent|avatar|flag|captcha|sorry|dog|nav-logo|play-button|\/G\/01\/|\/G\/31\/|\/G\/02\/|grey-pixel|flipkart-logo|fk-p-linchpin|\/www\/linchpin|\/promos\/|flixcart\.com\/www\/|static-assets-web\.flixcart\.com|images-eu\.ssl-images-amazon\.com\/images\/G\/|m\.media-amazon\.com\/images\/G\/|bing\.com|microsoft\.com|placeholder|no-image|default-og)/i.test(u)) {
     return false;
   }
   return true;
@@ -624,19 +629,24 @@ function cleanProductTitle(rawTitle) {
   if (!cleaned || cleaned.length < 3 || BAD_PROD_TITLE_RE.test(cleaned) || BARE_PROD_SITE_RE.test(cleaned)) {
     return '';
   }
-  return cleaned.slice(0, 86);
+  return cleaned.slice(0, 96);
 }
 
 function extractProductFromHtml(html, sourceUrl) {
-  const res = { title: '', description: '', image: '', inr: '', usd: '' };
-  if (!html || typeof html !== 'string') return res;
+  const res = { title: '', description: '', image: '', inr: '', usd: '', quality: 0 };
+  if (!html || typeof html !== 'string' || html.length < 200) return res;
   try {
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    const rawDocTitle = doc.title || '';
+    if (BAD_PROD_TITLE_RE.test(rawDocTitle) && !html.includes('application/ld+json') && !html.includes('productTitle')) {
+      return res;
+    }
     const getMeta = function (sel) {
       const m = doc.querySelector(sel);
       return m ? (m.getAttribute('content') || '').trim() : '';
     };
     const isIndiaSite = /\.in\b|flipkart|myntra|meesho|nykaa|ajio/i.test(String(sourceUrl || ''));
+    let hasStructured = false;
 
     const ldScripts = doc.querySelectorAll('script[type="application/ld+json"]');
     ldScripts.forEach(function (sc) {
@@ -647,6 +657,7 @@ function extractProductFromHtml(html, sourceUrl) {
           if (!item || typeof item !== 'object') return;
           const t = String(item['@type'] || '').toLowerCase();
           if (t.includes('product') || item.offers) {
+            hasStructured = true;
             if (!res.title && item.name) res.title = String(item.name);
             if (!res.description && item.description) res.description = String(item.description);
             if (!res.image && item.image) {
@@ -675,7 +686,7 @@ function extractProductFromHtml(html, sourceUrl) {
       } catch (e) {}
     });
 
-    if (!res.title) res.title = getMeta('meta[property="og:title"]') || getMeta('meta[name="twitter:title"]') || (doc.title || '');
+    if (!res.title) res.title = getMeta('meta[property="og:title"]') || getMeta('meta[name="twitter:title"]') || rawDocTitle;
     if (!res.description) res.description = getMeta('meta[property="og:description"]') || getMeta('meta[name="description"]');
     if (!res.image) res.image = getMeta('meta[property="og:image:secure_url"]') || getMeta('meta[property="og:image"]') || getMeta('meta[name="twitter:image"]') || getMeta('meta[itemprop="image"]');
 
@@ -694,11 +705,11 @@ function extractProductFromHtml(html, sourceUrl) {
       const mainImg = doc.querySelector('#landingImage, #imgBlkFront, img[itemprop="image"], .product-featured-img, .woocommerce-product-gallery__image img');
       if (mainImg) res.image = mainImg.getAttribute('data-old-hires') || mainImg.getAttribute('data-large_image') || mainImg.getAttribute('src') || '';
     }
-    if (!res.image) {
+    if (!res.image && hasStructured) {
       res.image = pickBestProductImageFromText(html);
     }
     if (!res.inr && !res.usd) {
-      const pEl = doc.querySelector('.a-price-whole, ._30jeq3, .Nx9bqj, [itemprop="price"], .woocommerce-Price-amount, .price-item--sale, .price-item--regular, .product-price, [data-product-price]');
+      const pEl = doc.querySelector('#corePriceDisplay_desktop_feature_div .a-price-whole, .priceToPay .a-price-whole, .a-price-whole, ._30jeq3, .Nx9bqj, [itemprop="price"], .woocommerce-Price-amount, .price-item--sale, .price-item--regular, .product-price, [data-product-price]');
       if (pEl) {
         const rawP = (pEl.getAttribute('content') || pEl.textContent || '').trim();
         const pr = parsePriceFromText(rawP);
@@ -706,13 +717,14 @@ function extractProductFromHtml(html, sourceUrl) {
         else if (pr.usd) res.usd = pr.usd;
         else {
           const n = parseFloat(rawP.replace(/[^0-9.]/g, ''));
-          if (!isNaN(n) && n > 0 && n < 10000000) {
+          if (!isNaN(n) && n >= 10 && n < 10000000) {
             if (isIndiaSite) res.inr = String(Math.round(n));
             else res.usd = String(n);
           }
         }
       }
     }
+    res.quality = hasStructured ? 90 : ((res.title || res.image || res.inr || res.usd) ? 72 : 0);
   } catch (e) {}
   return res;
 }
@@ -720,32 +732,37 @@ function extractProductFromHtml(html, sourceUrl) {
 function pickBestProductImageFromText(text) {
   const s = String(text || '');
   const urls = [];
-  const mdRe = /!\[[^\]]*\]\((https?:\/\/[^)\s"']+)\)/gi;
-  let m;
-  while ((m = mdRe.exec(s)) !== null) urls.push(m[1]);
   const rawRe = /(https?:\/\/(?:m\.media-amazon\.com\/images\/I\/|images-[a-z]+\.ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com\/s\/files\/|public-files\.gumroad\.com\/|i\.etsystatic\.com\/|i\.ebayimg\.com\/|i5\.walmartimages\.com\/|ae01\.alicdn\.com\/|static\.nike\.com\/)[^\s"'()<>\\]+\.(?:jpg|jpeg|png|webp)[^\s"'()<>\\]*)/gi;
+  let m;
   while ((m = rawRe.exec(s)) !== null) urls.push(m[1].replace(/\\u002F/g, '/'));
-
-  const priorityRe = /m\.media-amazon\.com\/images\/I\/|ssl-images-amazon\.com\/images\/I\/|rukminim[0-9]*\.flixcart\.com\/image\/|assets\.myntassets\.com\/|images\.meesho\.com\/images\/products\/|assets\.ajio\.com\/|images-static\.nykaa\.com\/|cdn\.shopify\.com|gumroad\.com|etsystatic\.com|ebayimg\.com|walmartimages\.com|alicdn\.com|static\.nike\.com/i;
   const cleanList = urls.filter(isValidProductImageUrl);
-  const prio = cleanList.find(function (u) { return priorityRe.test(u); });
-  return normalizeProductImageUrl(prio || cleanList[0] || '');
+  return normalizeProductImageUrl(cleanList[0] || '');
 }
 
 function parseJinaReaderText(text) {
-  const out = { title: '', description: '', image: '', inr: '', usd: '', finalUrl: '' };
-  if (!text || typeof text !== 'string') return out;
+  const out = { title: '', description: '', image: '', inr: '', usd: '', finalUrl: '', quality: 0 };
+  if (!text || typeof text !== 'string' || text.length < 60) return out;
   const tMatch = text.match(/^Title:\s*(.+)$/m);
-  if (tMatch && tMatch[1]) out.title = cleanProductTitle(tMatch[1].trim());
+  const rawTitle = (tMatch && tMatch[1]) ? tMatch[1].trim() : '';
   const uMatch = text.match(/^URL Source:\s*(https?:\/\/\S+)$/m);
-  if (uMatch && uMatch[1]) out.finalUrl = uMatch[1].trim();
+  const finalUrl = (uMatch && uMatch[1]) ? uMatch[1].trim() : '';
+
+  if (BAD_PROD_TITLE_RE.test(rawTitle) || /\/login|\/signin|\/ap\/signin|captcha|robot/i.test(finalUrl)) {
+    return out;
+  }
 
   const bodyIdx = text.indexOf('Markdown Content:');
   const body = bodyIdx >= 0 ? text.slice(bodyIdx + 17) : text;
+  if (BAD_PROD_TITLE_RE.test(body.slice(0, 600)) && body.length < 1500) {
+    return out;
+  }
+
+  out.title = cleanProductTitle(rawTitle);
+  out.finalUrl = finalUrl;
   out.image = pickBestProductImageFromText(body);
 
-  const headSlice = body.slice(0, 4500);
-  const pr = parsePriceFromText((tMatch ? tMatch[1] : '') + ' ' + headSlice);
+  const headSlice = body.slice(0, 3500);
+  const pr = parsePriceFromText((out.title || '') + ' ' + headSlice);
   out.inr = pr.inr;
   out.usd = pr.usd;
 
@@ -760,6 +777,7 @@ function parseJinaReaderText(text) {
   if (lines[0] && !BAD_PROD_TITLE_RE.test(lines[0])) {
     out.description = lines[0].replace(/\*\*|__|`/g, '').trim().slice(0, 118);
   }
+  out.quality = (out.title || out.image || out.inr || out.usd) ? 55 : 0;
   return out;
 }
 
@@ -773,7 +791,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   if (prodUrlInput && prodUrlInput.value.trim() !== urlStr) {
     prodUrlInput.value = urlStr;
   }
-  if (!forceOverwrite && urlStr === lastProdAutoUrl) return;
+  const isNewUrl = urlStr !== lastProdAutoUrl;
+  if (!forceOverwrite && !isNewUrl) return;
   lastProdAutoUrl = urlStr;
 
   const titleEl = document.getElementById('prodTitle');
@@ -783,42 +802,44 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   const imgEl = document.getElementById('prodImageUrl');
   if (!titleEl) return;
 
+  // When a brand-new link is pasted (or re-detect clicked), clear stale fields from any previous product!
+  const shouldClearOld = forceOverwrite || isNewUrl;
+  if (shouldClearOld) {
+    titleEl.value = '';
+    if (descEl) descEl.value = '';
+    if (inrEl) inrEl.value = '';
+    if (usdEl) usdEl.value = '';
+    if (imgEl) imgEl.value = '';
+    updateProdImagePreview('');
+  }
+
   const mySeq = ++smartProdSeq;
   const brand = getSiteBrand(urlStr);
   const slugTitle = extractTitleFromProductUrl(urlStr);
 
-  if (titleEl.value && BAD_PROD_TITLE_RE.test(titleEl.value)) {
-    titleEl.value = '';
-  }
-
-  const existingTitle = (!forceOverwrite && titleEl.value.trim() && !BAD_PROD_TITLE_RE.test(titleEl.value)) ? titleEl.value.trim() : '';
-  const existingInr = (!forceOverwrite && inrEl && inrEl.value.trim()) ? inrEl.value.trim() : '';
-  const existingUsd = (!forceOverwrite && usdEl && usdEl.value.trim()) ? usdEl.value.trim() : '';
-  const existingImg = (!forceOverwrite && imgEl && imgEl.value.trim() && isValidProductImageUrl(imgEl.value)) ? imgEl.value.trim() : '';
-
   const merged = {
-    title: sharePre.title || existingTitle || '',
+    title: sharePre.title || '',
     description: '',
-    image: existingImg || '',
-    inr: sharePre.inr || existingInr || '',
-    usd: sharePre.usd || existingUsd || '',
+    image: '',
+    inr: sharePre.inr || '',
+    usd: sharePre.usd || '',
     finalUrl: urlStr
   };
+  const scores = {
+    title: sharePre.title ? 85 : 0,
+    description: 0,
+    image: 0,
+    inr: sharePre.inr ? 85 : 0,
+    usd: sharePre.usd ? 85 : 0
+  };
 
-  if (sharePre.title && (forceOverwrite || !titleEl.value.trim())) {
-    titleEl.value = sharePre.title;
-  } else if (slugTitle && (forceOverwrite || !titleEl.value.trim())) {
-    titleEl.value = slugTitle;
-  }
-  if (sharePre.inr && inrEl && (forceOverwrite || !inrEl.value.trim())) {
-    inrEl.value = sharePre.inr;
-  }
-  if (sharePre.usd && usdEl && (forceOverwrite || !usdEl.value.trim())) {
-    usdEl.value = sharePre.usd;
-  }
+  if (sharePre.title) titleEl.value = sharePre.title;
+  else if (slugTitle) titleEl.value = slugTitle;
+  if (sharePre.inr && inrEl) inrEl.value = sharePre.inr;
+  if (sharePre.usd && usdEl) usdEl.value = sharePre.usd;
 
   setProdScanningState(true, brand.name);
-  setProdDetectStatus('Scanning store for title, photo & price...', 'info');
+  setProdDetectStatus('Scanning store for verified title, photo & price...', 'info');
 
   const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
     ? LIVE_PUBLIC_ORIGIN
@@ -826,27 +847,27 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
 
   let finished = false;
   let safetyTimer = null;
+  let workerDone = false;
 
   function applyLiveFields() {
     if (mySeq !== smartProdSeq) return;
-    const curTitleIsJunk = !titleEl.value.trim() || titleEl.value.trim() === slugTitle || BAD_PROD_TITLE_RE.test(titleEl.value);
-    if (merged.title && (forceOverwrite || curTitleIsJunk)) {
+    if (merged.title) {
       titleEl.value = merged.title;
       titleEl.classList.remove('be-field-scanning');
     }
-    if (descEl && merged.description && (forceOverwrite || !descEl.value.trim())) {
+    if (descEl && merged.description) {
       descEl.value = String(merged.description).replace(/\s+/g, ' ').trim().slice(0, 118);
     }
-    if (imgEl && merged.image && (forceOverwrite || !imgEl.value.trim())) {
+    if (imgEl && merged.image) {
       imgEl.value = merged.image;
       imgEl.classList.remove('be-field-scanning');
       updateProdImagePreview(merged.image);
     }
-    if (inrEl && merged.inr && (forceOverwrite || !inrEl.value.trim())) {
+    if (inrEl && merged.inr) {
       inrEl.value = merged.inr;
       inrEl.classList.remove('be-field-scanning');
     }
-    if (usdEl && merged.usd && (forceOverwrite || !usdEl.value.trim())) {
+    if (usdEl && merged.usd) {
       usdEl.value = merged.usd;
       usdEl.classList.remove('be-field-scanning');
     }
@@ -859,8 +880,6 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
 
     if (!merged.title) merged.title = slugTitle || extractTitleFromProductUrl(merged.finalUrl) || '';
     applyLiveFields();
-
-    // Immediately stop scanning animation as soon as fields are filled
     setProdScanningState(false);
 
     const found = [];
@@ -868,43 +887,62 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     if (merged.image) found.push('Photo');
     if (merged.inr || merged.usd) found.push('Price');
 
-    if (found.length > 0) {
-      const msg = 'Auto-filled ' + found.join(', ') + '!';
-      setProdDetectStatus('✓ ' + msg + (!merged.image ? ' (Tap 📸 Pick Photo if needed)' : ''), 'ok');
-      showToast(msg);
+    if (found.length === 3) {
+      setProdDetectStatus('✓ Auto-filled Title, Photo & Price!', 'ok');
+      showToast('Auto-filled Title, Photo & Price!');
+    } else if (found.length > 0) {
+      const missing = [];
+      if (!merged.image) missing.push('Photo');
+      if (!merged.inr && !merged.usd) missing.push('Price');
+      const hint = missing.length ? ' (Store blocked ' + missing.join(' & ') + ' — add manually or use 1-Click Grabber)' : '';
+      setProdDetectStatus('✓ Found ' + found.join(', ') + hint, 'ok');
+      showToast('Auto-filled ' + found.join(', '));
     } else {
-      setProdDetectStatus('Store protected — add details manually or tap 📸 Pick Photo.', 'warn');
-      showToast('Store protected — add details or pick photo');
+      setProdDetectStatus('Store blocked auto-fetch — use 1-Click Grabber on laptop or enter details / Pick Photo.', 'warn');
+      showToast('Store blocked auto-fetch — enter details or use Grabber');
     }
   }
 
   function ingestSource(r) {
     if (!r || finished || mySeq !== smartProdSeq) return;
+    const q = r.quality || 50;
     let changed = false;
-    if (!merged.title && r.title) { merged.title = r.title; changed = true; }
-    if (!merged.description && r.description) { merged.description = r.description; changed = true; }
-    if (!merged.image && r.image && isValidProductImageUrl(r.image)) {
+
+    if (r.title && q > scores.title) { merged.title = r.title; scores.title = q; changed = true; }
+    if (r.description && q > scores.description) { merged.description = r.description; scores.description = q; changed = true; }
+    if (r.image && isValidProductImageUrl(r.image) && q > scores.image) {
       merged.image = normalizeProductImageUrl(r.image);
+      scores.image = q;
       changed = true;
     }
-    if (!merged.inr && r.inr) { merged.inr = r.inr; changed = true; }
-    if (!merged.usd && r.usd) { merged.usd = r.usd; changed = true; }
+    if (r.inr && q > scores.inr) { merged.inr = r.inr; scores.inr = q; changed = true; }
+    if (r.usd && q > scores.usd) { merged.usd = r.usd; scores.usd = q; changed = true; }
     if (r.finalUrl && r.finalUrl.length > merged.finalUrl.length) {
       merged.finalUrl = r.finalUrl;
       const expSlug = extractTitleFromProductUrl(r.finalUrl);
-      if (!merged.title && expSlug) { merged.title = expSlug; changed = true; }
+      if (!merged.title && expSlug && 20 > scores.title) {
+        merged.title = expSlug;
+        scores.title = 20;
+        changed = true;
+      }
     }
+
     if (changed) {
       applyLiveFields();
       const soFar = [];
       if (merged.title) soFar.push('Title');
       if (merged.image) soFar.push('Photo');
       if (merged.inr || merged.usd) soFar.push('Price');
-      // As soon as Title + Photo + Price are all filled, stop animation IMMEDIATELY!
-      if (merged.title && merged.image && (merged.inr || merged.usd)) {
+
+      const highConfidenceComplete =
+        merged.title && scores.title >= 75 &&
+        merged.image && scores.image >= 75 &&
+        ((merged.inr && scores.inr >= 75) || (merged.usd && scores.usd >= 75));
+
+      if (highConfidenceComplete && workerDone) {
         finishScan();
       } else if (soFar.length > 0) {
-        setProdDetectStatus('✓ Found ' + soFar.join(', ') + ' — checking remaining...', 'info');
+        setProdDetectStatus('✓ Found ' + soFar.join(', ') + ' — verifying...', 'info');
       }
     }
   }
@@ -912,11 +950,12 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   function buildSourcePromises(targetUrl) {
     const jobs = [];
 
-    // 1. Beeasy Worker /api/scrape
+    // 1. Beeasy Worker /api/scrape v11 (Primary, highest trust)
     jobs.push(
-      fetchWithTimeout(apiBase + '/api/scrape?url=' + encodeURIComponent(targetUrl), {}, 6500)
+      fetchWithTimeout(apiBase + '/api/scrape?url=' + encodeURIComponent(targetUrl), {}, 9000)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
+          workerDone = true;
           if (!j || !j.data) return null;
           const d = j.data;
           return {
@@ -925,139 +964,21 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
             image: isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '',
             inr: d.inr || '',
             usd: d.usd || '',
-            finalUrl: d.finalUrl || ''
+            finalUrl: d.finalUrl || '',
+            quality: 95
           };
         })
-        .catch(function () { return null; })
+        .catch(function () { workerDone = true; return null; })
     );
 
-    // 2. Dub.co Metatags (fast OG title + image)
-    jobs.push(
-      fetchWithTimeout('https://api.dub.co/metatags?url=' + encodeURIComponent(targetUrl), {}, 5500)
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d) return null;
-          const t = cleanProductTitle(d.title || '');
-          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
-          const img = isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '';
-          const pr = parsePriceFromText((d.title || '') + ' ' + desc);
-          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
-        })
-        .catch(function () { return null; })
-    );
-
-    // 3. Microlink API
-    jobs.push(
-      fetchWithTimeout('https://api.microlink.io/?url=' + encodeURIComponent(targetUrl), {}, 6000)
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          if (!j || !j.data) return null;
-          const d = j.data;
-          const t = cleanProductTitle(d.title || '');
-          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
-          const rawImg = (d.image && d.image.url) || '';
-          const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
-          const pr = parsePriceFromText((d.title || '') + ' ' + desc);
-          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
-        })
-        .catch(function () { return null; })
-    );
-
-    // 4. JsonLink Extractor
-    jobs.push(
-      fetchWithTimeout('https://jsonlink.io/api/extract?url=' + encodeURIComponent(targetUrl), {}, 6000)
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d) return null;
-          const t = cleanProductTitle(d.title || '');
-          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
-          const rawImg = (Array.isArray(d.images) && d.images[0]) ? d.images[0] : '';
-          const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
-          const pr = parsePriceFromText((d.title || '') + ' ' + desc);
-          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '' };
-        })
-        .catch(function () { return null; })
-    );
-
-    // 5. Jina Reader (headless rendered markdown — catches JS prices & images)
-    jobs.push(
-      fetchWithTimeout('https://r.jina.ai/' + targetUrl, {}, 6500)
-        .then(function (r) { return r.ok ? r.text() : ''; })
-        .then(function (txt) {
-          if (!txt || txt.length < 40) return null;
-          const p = parseJinaReaderText(txt);
-          p.title = cleanProductTitle(p.title);
-          p.image = isValidProductImageUrl(p.image) ? normalizeProductImageUrl(p.image) : '';
-          return p;
-        })
-        .catch(function () { return null; })
-    );
-
-    // 6. AllOrigins CORS HTML proxy
-    jobs.push(
-      fetchWithTimeout('https://api.allorigins.win/get?url=' + encodeURIComponent(targetUrl), {}, 6500)
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          if (!j || !j.contents) return null;
-          const ex = extractProductFromHtml(j.contents, targetUrl);
-          ex.title = cleanProductTitle(ex.title);
-          ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
-          if (!ex.inr && !ex.usd) {
-            const pr = parsePriceFromText(ex.title + ' ' + ex.description);
-            ex.inr = pr.inr;
-            ex.usd = pr.usd;
-          }
-          return ex;
-        })
-        .catch(function () { return null; })
-    );
-
-    // 7. CorsProxy.io HTML proxy (separate IP pool)
-    jobs.push(
-      fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(targetUrl), {}, 6000)
-        .then(function (r) { return r.ok ? r.text() : ''; })
-        .then(function (html) {
-          if (!html || html.length < 100) return null;
-          const ex = extractProductFromHtml(html, targetUrl);
-          ex.title = cleanProductTitle(ex.title);
-          ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
-          if (!ex.inr && !ex.usd) {
-            const pr = parsePriceFromText(ex.title + ' ' + ex.description);
-            ex.inr = pr.inr;
-            ex.usd = pr.usd;
-          }
-          return ex;
-        })
-        .catch(function () { return null; })
-    );
-
-    // 8. CodeTabs CORS HTML proxy (3rd IP pool)
-    jobs.push(
-      fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl), {}, 6000)
-        .then(function (r) { return r.ok ? r.text() : ''; })
-        .then(function (html) {
-          if (!html || html.length < 100) return null;
-          const ex = extractProductFromHtml(html, targetUrl);
-          ex.title = cleanProductTitle(ex.title);
-          ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
-          if (!ex.inr && !ex.usd) {
-            const pr = parsePriceFromText(ex.title + ' ' + ex.description);
-            ex.inr = pr.inr;
-            ex.usd = pr.usd;
-          }
-          return ex;
-        })
-        .catch(function () { return null; })
-    );
-
-    // 9. Shopify Public Product JSON API (works on tens of thousands of global stores!)
+    // 2. Shopify Public Product JSON API (100% exact on Shopify stores)
     try {
       const uObj = new URL(targetUrl);
       const shopifyM = uObj.pathname.match(/\/products\/([^/?#]+)/i);
       if (shopifyM && shopifyM[1]) {
         const jsonEndpoint = uObj.origin + '/products/' + shopifyM[1] + '.json';
         jobs.push(
-          fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(jsonEndpoint), {}, 5500)
+          fetchWithTimeout('https://api.allorigins.win/raw?url=' + encodeURIComponent(jsonEndpoint), {}, 6000)
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) {
               const p = j && j.product;
@@ -1071,7 +992,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
                 image: isValidProductImageUrl(img) ? normalizeProductImageUrl(img) : '',
                 inr: isIn && price ? String(Math.round(parseFloat(price))) : '',
                 usd: !isIn && price ? String(parseFloat(price)) : '',
-                finalUrl: targetUrl
+                finalUrl: targetUrl,
+                quality: 100
               };
             })
             .catch(function () { return null; })
@@ -1079,43 +1001,88 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
       }
     } catch (e) {}
 
-    // 10. Amazon Mobile /gp/aw/d/ASIN lightweight endpoint (bypasses many desktop walls)
-    try {
-      const uObj = new URL(targetUrl);
-      if (/amazon\./i.test(uObj.hostname)) {
-        const am = uObj.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
-        if (am && am[1]) {
-          const mobUrl = uObj.origin + '/gp/aw/d/' + am[1].toUpperCase();
-          jobs.push(
-            fetchWithTimeout('https://api.dub.co/metatags?url=' + encodeURIComponent(mobUrl), {}, 5500)
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (d) {
-                if (!d) return null;
-                const t = cleanProductTitle(d.title || '');
-                const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
-                const img = isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '';
-                const pr = parsePriceFromText((d.title || '') + ' ' + desc);
-                return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
-              })
-              .catch(function () { return null; })
-          );
-          jobs.push(
-            fetchWithTimeout('https://r.jina.ai/' + mobUrl, {}, 6500)
-              .then(function (r) { return r.ok ? r.text() : ''; })
-              .then(function (txt) {
-                if (!txt || txt.length < 40) return null;
-                const p = parseJinaReaderText(txt);
-                p.title = cleanProductTitle(p.title);
-                p.image = isValidProductImageUrl(p.image) ? normalizeProductImageUrl(p.image) : '';
-                return p;
-              })
-              .catch(function () { return null; })
-          );
-        }
-      }
-    } catch (e) {}
+    // 3. Dub.co Metatags (OG title + image)
+    jobs.push(
+      fetchWithTimeout('https://api.dub.co/metatags?url=' + encodeURIComponent(targetUrl), {}, 6000)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return null;
+          const t = cleanProductTitle(d.title || '');
+          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+          const img = isValidProductImageUrl(d.image) ? normalizeProductImageUrl(d.image) : '';
+          const pr = parsePriceFromText((t || '') + ' ' + desc);
+          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: '', quality: 75 };
+        })
+        .catch(function () { return null; })
+    );
 
-    // 11. NoEmbed universal oEmbed fallback (creator stores, media & digital products)
+    // 4. Microlink API
+    jobs.push(
+      fetchWithTimeout('https://api.microlink.io/?url=' + encodeURIComponent(targetUrl), {}, 6500)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.data) return null;
+          const d = j.data;
+          const t = cleanProductTitle(d.title || '');
+          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+          const rawImg = (d.image && d.image.url) || '';
+          const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
+          const pr = parsePriceFromText((t || '') + ' ' + desc);
+          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '', quality: 75 };
+        })
+        .catch(function () { return null; })
+    );
+
+    // 5. JsonLink Extractor
+    jobs.push(
+      fetchWithTimeout('https://jsonlink.io/api/extract?url=' + encodeURIComponent(targetUrl), {}, 6500)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return null;
+          const t = cleanProductTitle(d.title || '');
+          const desc = (d.description && !BAD_PROD_TITLE_RE.test(d.description)) ? String(d.description).replace(/\s+/g, ' ').trim() : '';
+          const rawImg = (Array.isArray(d.images) && d.images[0]) ? d.images[0] : '';
+          const img = isValidProductImageUrl(rawImg) ? normalizeProductImageUrl(rawImg) : '';
+          const pr = parsePriceFromText((t || '') + ' ' + desc);
+          return { title: t, description: desc, image: img, inr: pr.inr, usd: pr.usd, finalUrl: d.url || '', quality: 72 };
+        })
+        .catch(function () { return null; })
+    );
+
+    // 6. Jina Reader (strictly filtered — only store CDN images & non-promo prices)
+    jobs.push(
+      fetchWithTimeout('https://r.jina.ai/' + targetUrl, {}, 7500)
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (txt) {
+          if (!txt || txt.length < 60) return null;
+          const p = parseJinaReaderText(txt);
+          if (!p.quality) return null;
+          return p;
+        })
+        .catch(function () { return null; })
+    );
+
+    // 7. AllOrigins HTML parser (strictly rejects captcha/login walls)
+    jobs.push(
+      fetchWithTimeout('https://api.allorigins.win/get?url=' + encodeURIComponent(targetUrl), {}, 7000)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !j.contents) return null;
+          const ex = extractProductFromHtml(j.contents, targetUrl);
+          if (!ex.quality) return null;
+          ex.title = cleanProductTitle(ex.title);
+          ex.image = isValidProductImageUrl(ex.image) ? normalizeProductImageUrl(ex.image) : '';
+          if (!ex.inr && !ex.usd) {
+            const pr = parsePriceFromText(ex.title + ' ' + ex.description);
+            ex.inr = pr.inr;
+            ex.usd = pr.usd;
+          }
+          return ex;
+        })
+        .catch(function () { return null; })
+    );
+
+    // 8. NoEmbed oEmbed fallback (creator stores & media)
     jobs.push(
       fetchWithTimeout('https://noembed.com/embed?url=' + encodeURIComponent(targetUrl), {}, 4500)
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -1123,8 +1090,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
           if (!d || d.error) return null;
           const t = cleanProductTitle(d.title || '');
           const img = isValidProductImageUrl(d.thumbnail_url) ? normalizeProductImageUrl(d.thumbnail_url) : '';
-          const pr = parsePriceFromText(d.title || '');
-          return { title: t, description: '', image: img, inr: pr.inr, usd: pr.usd, finalUrl: '' };
+          const pr = parsePriceFromText(t || '');
+          return { title: t, description: '', image: img, inr: pr.inr, usd: pr.usd, finalUrl: '', quality: 70 };
         })
         .catch(function () { return null; })
     );
@@ -1132,10 +1099,10 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     return jobs;
   }
 
-  // Hard 7.5s cap so animation NEVER gets stuck spinning
+  // Hard 10s cap so animation NEVER gets stuck spinning
   safetyTimer = setTimeout(function () {
     finishScan();
-  }, 7500);
+  }, 10000);
 
   const jobs = buildSourcePromises(urlStr);
   let remaining = jobs.length;
@@ -1145,7 +1112,6 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     }).finally(function () {
       remaining--;
       if (remaining <= 0) {
-        // If a short link expanded and we still miss photo/price, run one quick pass on expanded URL
         if (!finished && merged.finalUrl && merged.finalUrl !== urlStr && (!merged.image || (!merged.inr && !merged.usd))) {
           const jobs2 = buildSourcePromises(merged.finalUrl);
           let rem2 = jobs2.length;
