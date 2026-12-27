@@ -3424,3 +3424,135 @@ body.dash-nature-clay3d #sec-shop kbd {
   font-weight: 600;
   border: 1.5px dashed rgba(139, 118, 98, 0.35);
 }
+
+
+/* ============================================================
+   BENTO 3D CLAY HIGH-CONTRAST & SCULPTED POLISH (v35)
+   ============================================================ */
+/* Override high-specificity .bio-surface.bio-is-nature h1/h2/h3/p white-text + shadow rules */
+.bio-surface.bio-is-nature .bio-bento-hero,
+.bio-surface.bio-is-nature .bio-bento-hero h1,
+.bio-surface.bio-is-nature .bio-bento-hero .bio-bento-name,
+.bio-surface.bio-is-nature .bio-bento-shop-wrap h3,
+.bio-surface.bio-is-nature .bio-bento-shop-wrap .bio-bento-shop-name,
+.bio-surface.bio-is-nature .bio-bento-shop-wrap .bio-bento-shop-name-sm,
+.bio-surface.bio-is-nature .bio-bento-link p,
+.bio-surface.bio-is-nature .bio-bento-tile p,
+.bio-surface.bio-is-nature .bio-growth-card h3 {
+  color: #231D19 !important;
+  text-shadow: none !important;
+}
+
+.bio-surface.bio-is-nature .bio-bento-hero .bio-bento-handle,
+.bio-surface.bio-is-nature .bio-bento-hero .bio-bento-bio,
+.bio-surface.bio-is-nature .bio-bento-shop-wrap p.bio-bento-shop-desc,
+.bio-surface.bio-is-nature .bio-bento-shop-wrap p.bio-bento-shop-desc-sm,
+.bio-surface.bio-is-nature .bio-growth-card p {
+  color: #6B5D52 !important;
+  text-shadow: none !important;
+}
+
+/* Sculpted 3D Clay Cards & Stat Pods */
+.bio-bento-hero {
+  background: rgba(255, 251, 245, 0.94) !important;
+  border: 2px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 32px !important;
+  padding: 22px 20px 20px !important;
+  box-shadow: 0 20px 44px rgba(35, 29, 25, 0.18), 0 4px 12px rgba(35, 29, 25, 0.08), inset 0 3px 6px rgba(255, 255, 255, 1), inset 0 -4px 10px rgba(214, 198, 178, 0.35) !important;
+}
+
+.bio-bento-stat {
+  background: #F4ECE1;
+  border-radius: 18px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), 0 4px 10px rgba(35, 29, 25, 0.05);
+}
+
+.bio-bento-avatar-ring {
+  width: 88px !important;
+  height: 88px !important;
+  padding: 4px !important;
+  background: linear-gradient(145deg, #FFFFFF, #E5D6C3) !important;
+  box-shadow: 0 12px 26px rgba(35, 29, 25, 0.20), 0 0 0 3px rgba(255, 255, 255, 0.85) !important;
+}
+
+.bio-bento-name {
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  margin-top: 2px !important;
+}
+
+.bio-bento-handle {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 9999px;
+  background: #F4ECE1;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  margin-top: 6px !important;
+}
+
+.bio-bento-act-primary {
+  background: linear-gradient(135deg, #2D2621, #1A1512) !important;
+  box-shadow: 0 10px 20px rgba(35, 29, 25, 0.24), inset 0 2px 3px rgba(255, 255, 255, 0.22) !important;
+}
+
+.bio-bento-act-secondary {
+  background: linear-gradient(180deg, #FBF6EE, #EDE2D3) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 6px 14px rgba(35, 29, 25, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Sculpted Bento Shop Card + Uncropped Product Photo */
+.bio-bento-shop-wrap {
+  background: rgba(255, 251, 245, 0.94) !important;
+  border: 2px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 30px !important;
+  padding: 18px !important;
+  box-shadow: 0 20px 42px rgba(35, 29, 25, 0.16), inset 0 3px 6px rgba(255, 255, 255, 1), inset 0 -4px 10px rgba(214, 198, 178, 0.32) !important;
+}
+
+.bio-bento-shop-single {
+  background: #FFFFFF !important;
+  border-radius: 22px !important;
+  padding: 12px !important;
+  border: 1px solid rgba(139, 118, 98, 0.14) !important;
+  box-shadow: 0 8px 20px rgba(35, 29, 25, 0.07) !important;
+}
+
+.bio-bento-shop-single-img {
+  background: #FFFFFF !important;
+  padding: 6px;
+  border: 1px solid rgba(139, 118, 98, 0.12);
+}
+.bio-bento-shop-single-img img {
+  object-fit: contain !important;
+}
+
+.bio-bento-shop-thumb {
+  background: #FFFFFF !important;
+  padding: 6px;
+}
+.bio-bento-shop-thumb img {
+  object-fit: contain !important;
+}
+
+/* Warm Frosted Clay Social Dock */
+.bio-bento-dock {
+  background: rgba(255, 251, 245, 0.92) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 12px 28px rgba(35, 29, 25, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
+}
+.bio-bento-dock .bio-social-btn {
+  background: #F4ECE1 !important;
+  color: #231D19 !important;
+  border: 1px solid rgba(139, 118, 98, 0.18) !important;
+  box-shadow: 0 3px 8px rgba(35, 29, 25, 0.08), inset 0 2px 3px rgba(255, 255, 255, 0.9) !important;
+}
+.bio-bento-dock .bio-social-btn * { color: #231D19 !important; }
+.bio-bento-dock .bio-social-btn:hover {
+  background: #231D19 !important;
+  color: #FFFDF8 !important;
+}
+.bio-bento-dock .bio-social-btn:hover * { color: #FFFDF8 !important; }
