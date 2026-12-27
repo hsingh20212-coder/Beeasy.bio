@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=28" />
+  <link rel="stylesheet" href="style.css?v=29" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -497,7 +497,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-2xl font-extrabold text-white">Appearance &amp; Theme Studio</h2>
-              <p class="text-sm text-[#94A3B8] mt-0.5">Preview 12 handcrafted signature themes, customize animations, colors, fonts &amp; buttons, then apply when ready.</p>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Pick any of our 12 handcrafted HD themes, preview live, and tap Apply Theme — 1 click, zero clutter.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="appearanceDraftBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-semibold text-sky-300">
@@ -536,8 +536,8 @@
                     <span class="theme-selected-badge badge-active">Selected</span>
                     <span class="theme-selected-badge badge-preview">Preview</span>
                     <div class="world-poster-meta">
-                      <span class="world-poster-title">3D Clay Craft</span>
-                      <span class="world-poster-sub">Cream clay • Starry banner</span>
+                      <span class="world-poster-title">3D Clay World</span>
+                      <span class="world-poster-sub">Clay castle • Starry sky</span>
                     </div>
                   </button>
                   <button data-theme="paris-cafe" type="button" class="theme-opt theme-poster-card text-left">
@@ -661,108 +661,6 @@
                       <span class="world-poster-sub">Futuristic desk • Cyber orbs</span>
                     </div>
                   </button>
-                </div>
-              </div>
-
-              <!-- Optional Lightweight Animation Library -->
-              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 class="font-heading text-base font-bold text-white">Animation Library</h3>
-                    <p class="text-xs text-[#94A3B8] mt-0.5">Lightweight GPU-friendly motion effects that respect reduced-motion accessibility settings.</p>
-                  </div>
-                  <div class="flex items-center gap-2.5 shrink-0">
-                    <span id="animationsToggleLabel" class="text-[11px] font-semibold text-emerald-300">Animations On</span>
-                    <button id="toggleAnimationsBtn" type="button" role="switch" aria-checked="true" aria-label="Enable or disable profile animations" class="toggle-pill is-on"></button>
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                  <button type="button" data-animation="default" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
-                    <span class="text-xs font-semibold block text-white">Theme Default</span>
-                    <span class="text-[10px] text-[#94A3B8]">Signature scene motion</span>
-                  </button>
-                  <button type="button" data-animation="aurora-flow" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
-                    <span class="text-xs font-semibold block text-white">Aurora Flow</span>
-                    <span class="text-[10px] text-[#94A3B8]">Drifting northern bands</span>
-                  </button>
-                  <button type="button" data-animation="floating-particles" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
-                    <span class="text-xs font-semibold block text-white">Floating Particles</span>
-                    <span class="text-[10px] text-[#94A3B8]">Soft ambient light orbs</span>
-                  </button>
-                  <button type="button" data-animation="sakura-fall" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
-                    <span class="text-xs font-semibold block text-white">Sakura Fall</span>
-                    <span class="text-[10px] text-[#94A3B8]">Drifting blossom petals</span>
-                  </button>
-                  <button type="button" data-animation="rain-glass" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
-                    <span class="text-xs font-semibold block text-white">Rain on Glass</span>
-                    <span class="text-[10px] text-[#94A3B8]">Gentle raindrop streaks</span>
-                  </button>
-                  <button type="button" data-animation="interactive-glow" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
-                    <span class="text-xs font-semibold block text-white">Interactive Glow</span>
-                    <span class="text-[10px] text-[#94A3B8]">Cursor-following aura</span>
-                  </button>
-                  <button type="button" data-animation="gentle-gradient" class="anim-opt px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-left transition">
-                    <span class="text-xs font-semibold block text-white">Gentle Gradient</span>
-                    <span class="text-[10px] text-[#94A3B8]">Slow atmospheric drift</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Customization Controls: Accent, Button Shape/Style, Font, Background Effects -->
-              <div class="grid md:grid-cols-2 gap-4">
-                <div class="saas-card rounded-2xl p-5 space-y-3">
-                  <div class="flex items-center justify-between">
-                    <h3 class="font-heading text-sm font-bold text-white">Accent Color</h3>
-                    <label class="inline-flex items-center gap-1.5 text-[11px] text-[#94A3B8] cursor-pointer">
-                      <span>Custom</span>
-                      <input id="customAccentInput" type="color" value="#8B5CF6" class="w-6 h-6 rounded-md bg-transparent border-0 cursor-pointer p-0" title="Choose custom accent color" />
-                    </label>
-                  </div>
-                  <div class="flex flex-wrap gap-2.5">
-                    <button type="button" data-accent="#8B5CF6" class="accent-opt w-8 h-8 rounded-full bg-[#8B5CF6] border-2 border-transparent transition" title="Violet"></button>
-                    <button type="button" data-accent="#10B981" class="accent-opt w-8 h-8 rounded-full bg-[#10B981] border-2 border-transparent transition" title="Emerald"></button>
-                    <button type="button" data-accent="#3B82F6" class="accent-opt w-8 h-8 rounded-full bg-[#3B82F6] border-2 border-transparent transition" title="Blue"></button>
-                    <button type="button" data-accent="#EC4899" class="accent-opt w-8 h-8 rounded-full bg-[#EC4899] border-2 border-transparent transition" title="Pink"></button>
-                    <button type="button" data-accent="#F59E0B" class="accent-opt w-8 h-8 rounded-full bg-[#F59E0B] border-2 border-transparent transition" title="Amber"></button>
-                    <button type="button" data-accent="#D4AF37" class="accent-opt w-8 h-8 rounded-full bg-[#D4AF37] border-2 border-transparent transition" title="Luxury Gold"></button>
-                    <button type="button" data-accent="#06B6D4" class="accent-opt w-8 h-8 rounded-full bg-[#06B6D4] border-2 border-transparent transition" title="Aqua Cyan"></button>
-                    <button type="button" data-accent="#F97316" class="accent-opt w-8 h-8 rounded-full bg-[#F97316] border-2 border-transparent transition" title="Terracotta"></button>
-                  </div>
-                </div>
-
-                <div class="saas-card rounded-2xl p-5 space-y-3">
-                  <h3 class="font-heading text-sm font-bold text-white">Font Combination</h3>
-                  <select id="appearanceFontSelect" class="saas-input w-full px-3 py-2.5 rounded-xl text-xs font-medium">
-                    <option value="serif">Playfair Serif (Luxury Editorial)</option>
-                    <option value="manrope">Outfit (Modern SaaS)</option>
-                    <option value="jakarta">Plus Jakarta Sans (Clean Creator)</option>
-                    <option value="grotesk">Space Grotesk (Futuristic Tech)</option>
-                    <option value="inter">Inter (Minimal Classic)</option>
-                  </select>
-                </div>
-
-                <div class="saas-card rounded-2xl p-5 space-y-3">
-                  <h3 class="font-heading text-sm font-bold text-white">Button Shape &amp; Surface</h3>
-                  <div class="grid grid-cols-3 gap-2">
-                    <button type="button" data-btn-style="pill" class="btn-style-opt py-2 rounded-full border border-white/10 text-xs font-semibold text-[#94A3B8]">Pill</button>
-                    <button type="button" data-btn-style="rounded" class="btn-style-opt py-2 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Rounded</button>
-                    <button type="button" data-btn-style="sharp" class="btn-style-opt py-2 rounded-md border border-white/10 text-xs font-semibold text-[#94A3B8]">Sharp</button>
-                  </div>
-                  <div class="grid grid-cols-3 gap-2 pt-1">
-                    <button type="button" data-btn-surface="glass" class="btn-surface-opt py-1.5 rounded-lg border border-white/10 text-[11px] font-semibold text-[#94A3B8]">Frosted</button>
-                    <button type="button" data-btn-surface="solid" class="btn-surface-opt py-1.5 rounded-lg border border-white/10 text-[11px] font-semibold text-[#94A3B8]">Accent Fill</button>
-                    <button type="button" data-btn-surface="outline" class="btn-surface-opt py-1.5 rounded-lg border border-white/10 text-[11px] font-semibold text-[#94A3B8]">Outline</button>
-                  </div>
-                </div>
-
-                <div class="saas-card rounded-2xl p-5 space-y-3">
-                  <h3 class="font-heading text-sm font-bold text-white">Background Effect</h3>
-                  <div class="grid grid-cols-2 gap-2">
-                    <button type="button" data-bgfx="balanced" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Balanced</button>
-                    <button type="button" data-bgfx="soft-blur" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Soft Blur</button>
-                    <button type="button" data-bgfx="vivid" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Vivid Glow</button>
-                    <button type="button" data-bgfx="minimal" class="bgfx-opt py-2 px-2.5 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8]">Minimal Veil</button>
-                  </div>
                 </div>
               </div>
 
@@ -979,6 +877,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=28"></script>
+  <script src="script.js?v=29"></script>
 </body>
 </html>

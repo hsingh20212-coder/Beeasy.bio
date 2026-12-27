@@ -194,7 +194,7 @@ const NATURE_THEMES = [];
 const PREMIUM_THEMES = ['clay-craft', 'paris-cafe', 'luxury-penthouse', 'lofi-studio', 'anime-tokyo', 'kawaii-sky', 'kawaii-cat', 'rose-glam', 'celestial-butterfly', 'supercar-night', 'drift-neon', 'cyber-tech'];
 const ALL_THEMES = PREMIUM_THEMES.slice();
 const THEME_LABELS = {
-  'clay-craft': '3D Clay Craft',
+  'clay-craft': '3D Clay World',
   'paris-cafe': 'Golden Paris Café',
   'luxury-penthouse': 'Midnight Penthouse',
   'lofi-studio': 'Cozy Lo-Fi Rain',
