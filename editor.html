@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=57" />
+  <link rel="stylesheet" href="style.css?v=59" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -498,11 +498,68 @@
                   <label for="inpWa" class="block text-xs font-medium text-[#94A3B8] mb-1.5">WhatsApp Link</label>
                   <input id="inpWa" type="text" placeholder="https://wa.me/91..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                 </div>
-                <div class="sm:col-span-2">
+                <div>
+                  <label for="inpSnap" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Snapchat URL / Handle</label>
+                  <input id="inpSnap" type="text" placeholder="https://snapchat.com/add/username" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
                   <label for="inpEmail" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Public Contact Email</label>
                   <input id="inpEmail" type="email" placeholder="hello@yourdomain.com" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                 </div>
               </div>
+            </div>
+
+            <!-- Cover Banner Image (Phase 1 Pro) -->
+            <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-heading text-base font-bold text-white">Profile Cover Banner (Optional)</h3>
+                  <p class="text-xs text-[#94A3B8] mt-0.5">Add a wide header banner behind your avatar for a studio-grade creator hero card.</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer transition">
+                    <i data-lucide="image" class="w-4 h-4 text-[#A78BFA]"></i> Upload Cover
+                    <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="removeCoverBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-semibold text-rose-300 transition">
+                    Remove
+                  </button>
+                </div>
+              </div>
+              <div id="editorCoverPreviewWrap" class="hidden rounded-2xl overflow-hidden border border-white/15 h-32 sm:h-36 relative">
+                <img id="editorCoverPreviewImg" src="" alt="Cover preview" class="w-full h-full object-cover" />
+              </div>
+              <div>
+                <label for="inpCoverUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Or Paste Cover Image URL</label>
+                <input id="inpCoverUrl" type="url" placeholder="https://images.unsplash.com/..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+
+            <!-- Featured Video Embed (Phase 1 Pro) -->
+            <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <div>
+                <h3 class="font-heading text-base font-bold text-white">Featured Video Embed (YouTube / Vimeo)</h3>
+                <p class="text-xs text-[#94A3B8] mt-0.5">Embed your latest YouTube video, Short, or Vimeo reel directly on your public profile.</p>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inpVideoTitle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Video Section Heading (Optional)</label>
+                  <input id="inpVideoTitle" type="text" maxlength="60" placeholder="Watch My Latest Video" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label for="inpVideoUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">YouTube / Shorts / Vimeo URL</label>
+                  <input id="inpVideoUrl" type="url" placeholder="https://youtube.com/watch?v=... or https://youtu.be/..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Reorderable Profile Sections (Phase 1 Pro) -->
+            <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-3.5">
+              <div>
+                <h3 class="font-heading text-base font-bold text-white">Reorder Profile Sections</h3>
+                <p class="text-xs text-[#94A3B8] mt-0.5">Control the order and visibility of sections on your public page. Changes preview &amp; save instantly.</p>
+              </div>
+              <div id="profileSectionOrderList" class="space-y-2"></div>
             </div>
 
             <!-- Visual Photo Grid Showcase (Optional, up to 4 photos) -->
@@ -652,6 +709,61 @@
                       <span class="world-poster-title">Strawberry Cream Clay</span>
                       <span class="world-poster-sub">Clay berries • Butterflies</span>
                     </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Creator Niche Starter Templates (Phase 1 Pro — 1-Click Clay Preset) -->
+              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <h3 class="font-heading text-base font-bold text-white">Creator Niche Templates (1-Click Setup)</h3>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">Pick your creator niche to apply a curated 3D Clay world, font, accent &amp; section layout — never deletes your links or products.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-[11px] text-amber-300 font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
+                    <i data-lucide="wand-2" class="w-3 h-3 shrink-0"></i> 8 Pro Presets
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <button type="button" data-niche-template="influencer" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">✨</div>
+                    <div class="text-xs font-bold text-white">Influencer</div>
+                    <div class="text-[11px] text-[#94A3B8]">Peach Café · Pill links</div>
+                  </button>
+                  <button type="button" data-niche-template="beauty" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">💄</div>
+                    <div class="text-xs font-bold text-white">Beauty Creator</div>
+                    <div class="text-[11px] text-[#94A3B8]">Sakura · Editorial serif</div>
+                  </button>
+                  <button type="button" data-niche-template="fitness" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">🏋️</div>
+                    <div class="text-xs font-bold text-white">Fitness Coach</div>
+                    <div class="text-[11px] text-[#94A3B8]">Mint Studio · Bold clean</div>
+                  </button>
+                  <button type="button" data-niche-template="travel" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">✈️</div>
+                    <div class="text-xs font-bold text-white">Travel Blogger</div>
+                    <div class="text-[11px] text-[#94A3B8]">Clay Cove · Photo-first</div>
+                  </button>
+                  <button type="button" data-niche-template="photographer" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">📸</div>
+                    <div class="text-xs font-bold text-white">Photographer</div>
+                    <div class="text-[11px] text-[#94A3B8]">Midnight · Visual gallery</div>
+                  </button>
+                  <button type="button" data-niche-template="artist" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">🎨</div>
+                    <div class="text-xs font-bold text-white">Artist</div>
+                    <div class="text-[11px] text-[#94A3B8]">Strawberry · Playful clay</div>
+                  </button>
+                  <button type="button" data-niche-template="coach" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">🎯</div>
+                    <div class="text-xs font-bold text-white">Coach / Mentor</div>
+                    <div class="text-[11px] text-[#94A3B8]">Clay Castle · Video-first</div>
+                  </button>
+                  <button type="button" data-niche-template="business" class="niche-tpl-btn text-left p-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/10 transition space-y-1">
+                    <div class="text-xl">💼</div>
+                    <div class="text-xs font-bold text-white">Business Owner</div>
+                    <div class="text-[11px] text-[#94A3B8]">Lavender · Lead-focused</div>
                   </button>
                 </div>
               </div>
@@ -812,12 +924,15 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-2xl font-extrabold text-white">Live Profile Preview</h2>
-              <p class="text-sm text-[#94A3B8] mt-0.5">Switch between Mobile and Desktop views to verify layout &amp; contrast before sharing.</p>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Switch between Mobile, Tablet, and Desktop views to verify layout &amp; contrast before sharing.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-black/30 border border-white/10">
                 <button type="button" data-preview-device="mobile" class="preview-device-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#94A3B8] inline-flex items-center gap-1.5 transition">
                   <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Mobile
+                </button>
+                <button type="button" data-preview-device="tablet" class="preview-device-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#94A3B8] inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="tablet" class="w-3.5 h-3.5"></i> Tablet
                 </button>
                 <button type="button" data-preview-device="desktop" class="preview-device-btn active px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#94A3B8] inline-flex items-center gap-1.5 transition">
                   <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Desktop
@@ -1237,7 +1352,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=57"></script>
+  <script src="script.js?v=59"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

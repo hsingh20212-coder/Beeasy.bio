@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="beGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="52%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#080B14" stroke="url(#beGrad)" stroke-opacity="0.28" stroke-width="2"/>
+  <!-- Upper B loop interlocked with center chain link -->
+  <path d="M21 15H34.5C40.8513 15 46 20.1487 46 26.5C46 32.8513 40.8513 38 34.5 38H27.5C23.9101 38 21 35.0899 21 31.5V15Z" stroke="url(#beGrad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lower B loop interlocked with center chain link -->
+  <path d="M43 49H29.5C23.1487 49 18 43.8513 18 37.5C18 31.1487 23.1487 26 29.5 26H36.5C40.0899 26 43 28.9101 43 32.5V49Z" stroke="url(#beGrad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

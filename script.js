@@ -1654,6 +1654,114 @@ function ensureLuxuryFontsLoaded() {
   document.head.appendChild(link);
 }
 
+const DEFAULT_PROFILE_SECTION_ORDER = ['links', 'video', 'gallery', 'growth'];
+
+function getProfileExt(profile) {
+  const socials = getSocialsObj(profile);
+  const raw = (socials && socials._profileExt && typeof socials._profileExt === 'object') ? socials._profileExt : {};
+  const validKeys = DEFAULT_PROFILE_SECTION_ORDER;
+  let order = Array.isArray(raw.sectionOrder) ? raw.sectionOrder.filter(function (k) { return validKeys.includes(k); }) : [];
+  validKeys.forEach(function (k) { if (!order.includes(k)) order.push(k); });
+  const hidden = Array.isArray(raw.hiddenSections) ? raw.hiddenSections.filter(function (k) { return validKeys.includes(k); }) : [];
+  return {
+    coverUrl: typeof raw.coverUrl === 'string' ? raw.coverUrl.trim() : '',
+    videoUrl: typeof raw.videoUrl === 'string' ? raw.videoUrl.trim() : '',
+    videoTitle: typeof raw.videoTitle === 'string' ? raw.videoTitle.trim() : '',
+    sectionOrder: order,
+    hiddenSections: hidden,
+    nicheTemplate: typeof raw.nicheTemplate === 'string' ? raw.nicheTemplate : ''
+  };
+}
+
+function parseVideoEmbedUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  let ytMatch = s.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (ytMatch && ytMatch[1]) {
+    return 'https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '?rel=0';
+  }
+  let vimeoMatch = s.match(/vimeo\.com\/(?:video\/)?(\d{5,12})/);
+  if (vimeoMatch && vimeoMatch[1]) {
+    return 'https://player.vimeo.com/video/' + vimeoMatch[1];
+  }
+  return '';
+}
+
+const CREATOR_NICHE_TEMPLATES = {
+  influencer: {
+    label: 'Influencer',
+    theme: 'clay-peach',
+    accent: '#C96F53',
+    font: 'fredoka',
+    btnStyle: 'pill',
+    sectionOrder: ['links', 'video', 'gallery', 'growth'],
+    defaultBio: 'LIFESTYLE • DAILY VLOGS • BRAND COLLABS'
+  },
+  beauty: {
+    label: 'Beauty Creator',
+    theme: 'clay-sakura',
+    accent: '#D95D87',
+    font: 'playfair',
+    btnStyle: 'soft',
+    sectionOrder: ['links', 'gallery', 'video', 'growth'],
+    defaultBio: 'SKINCARE • MAKEUP TUTORIALS • FAVORITES'
+  },
+  fitness: {
+    label: 'Fitness Coach',
+    theme: 'clay-mint',
+    accent: '#4E7559',
+    font: 'outfit',
+    btnStyle: 'sharp',
+    sectionOrder: ['video', 'links', 'growth', 'gallery'],
+    defaultBio: 'ONLINE COACHING • WORKOUT PLANS • NUTRITION'
+  },
+  travel: {
+    label: 'Travel Blogger',
+    theme: 'clay-ocean',
+    accent: '#2B8A9C',
+    font: 'jakarta',
+    btnStyle: 'pill',
+    sectionOrder: ['gallery', 'links', 'video', 'growth'],
+    defaultBio: 'TRAVEL GUIDES • ITINERARIES • GEAR PICKS'
+  },
+  photographer: {
+    label: 'Photographer',
+    theme: 'clay-midnight',
+    accent: '#7C6CE0',
+    font: 'space',
+    btnStyle: 'soft',
+    sectionOrder: ['gallery', 'links', 'growth', 'video'],
+    defaultBio: 'VISUAL STORYTELLER • PRESETS • BOOKINGS'
+  },
+  artist: {
+    label: 'Artist',
+    theme: 'clay-strawberry',
+    accent: '#D45769',
+    font: 'fredoka',
+    btnStyle: 'pill',
+    sectionOrder: ['gallery', 'links', 'video', 'growth'],
+    defaultBio: 'ORIGINAL ART • PRINTS • COMMISSIONS OPEN'
+  },
+  coach: {
+    label: 'Coach / Mentor',
+    theme: 'clay-castle',
+    accent: '#C96F53',
+    font: 'jakarta',
+    btnStyle: 'soft',
+    sectionOrder: ['video', 'links', 'growth', 'gallery'],
+    defaultBio: '1:1 COACHING • RESOURCES • FREE GUIDE'
+  },
+  business: {
+    label: 'Business Owner',
+    theme: 'clay-lavender',
+    accent: '#6D5BD0',
+    font: 'inter',
+    btnStyle: 'sharp',
+    sectionOrder: ['links', 'growth', 'video', 'gallery'],
+    defaultBio: 'FOUNDER • PRODUCTS & SERVICES • WORK WITH US'
+  }
+};
+
 function buildPublicBioHTML(profile, links, isPreview, products) {
   ensureLuxuryFontsLoaded();
   const style = getStyleConfig(profile);
@@ -1675,6 +1783,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     { key: 'instagram', icon: 'instagram', label: 'Instagram', prefix: 'https://instagram.com/' },
     { key: 'tiktok', icon: 'music', label: 'TikTok', prefix: 'https://tiktok.com/@' },
     { key: 'youtube', icon: 'youtube', label: 'YouTube', prefix: 'https://youtube.com/' },
+    { key: 'snapchat', icon: 'ghost', label: 'Snapchat', prefix: 'https://snapchat.com/add/' },
     { key: 'whatsapp', icon: 'message-circle', label: 'WhatsApp', prefix: 'https://wa.me/' },
     { key: 'email', icon: 'mail', label: 'Email', prefix: 'mailto:' }
   ].forEach(function (s) {
@@ -1929,9 +2038,35 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '</div>';
   }
 
+  const profExt = getProfileExt(profile);
+  const coverUrl = profExt.coverUrl;
+  const coverBannerHtml = coverUrl
+    ? '<div class="bio-bento-cover"><img src="' + escapeHtml(coverUrl) + '" alt="Profile cover" loading="eager" decoding="async" referrerpolicy="no-referrer" /></div>'
+    : '';
+  const videoEmbedUrl = parseVideoEmbedUrl(profExt.videoUrl);
+  let videoHtml = '';
+  if (videoEmbedUrl) {
+    const vTitle = escapeHtml(profExt.videoTitle || 'Featured Video');
+    videoHtml = '<div class="bio-video-card">' +
+      '<div class="bio-video-head"><i data-lucide="play-circle" class="w-4 h-4 text-[#C96F53]"></i><span>' + vTitle + '</span></div>' +
+      '<div class="bio-video-frame"><iframe src="' + escapeHtml(videoEmbedUrl) + '" title="' + vTitle + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
+      '</div>';
+  }
+
+  const sectionHtmlMap = {
+    links: regularHtml + featuredHtml,
+    video: videoHtml,
+    gallery: galleryHtml,
+    growth: growthCardsHtml
+  };
+  const orderedMainHtml = profExt.sectionOrder
+    .filter(function (k) { return !profExt.hiddenSections.includes(k); })
+    .map(function (k) { return sectionHtmlMap[k] || ''; })
+    .join('');
+
   // Dedicated Segmented Tabs (Links | Shop) whenever Shop has items
   const hasShop = shopItems.length > 0;
-  const hasLinksContent = activeLinks.length > 0 || gallery.length > 0 || Boolean(growthCardsHtml);
+  const hasLinksContent = activeLinks.length > 0 || gallery.length > 0 || Boolean(growthCardsHtml) || Boolean(videoHtml);
   const defaultShopActive = hasShop && !hasLinksContent;
 
   let bodyTabsHtml = '';
@@ -1940,7 +2075,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '<button type="button" data-bio-tab="links" class="bio-bento-tab-btn active" style="text-shadow:none !important;"><i data-lucide="link-2" class="w-3.5 h-3.5"></i><span>Links</span><span class="bio-tab-cnt">' + activeLinks.length + '</span></button>' +
       '<button type="button" data-bio-tab="shop" class="bio-bento-tab-btn" style="text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>Shop</span><span class="bio-tab-cnt">' + shopItems.length + '</span></button>' +
       '</div>' +
-      '<div data-bio-panel="links" class="mt-3">' + regularHtml + featuredHtml + galleryHtml + growthCardsHtml + '</div>' +
+      '<div data-bio-panel="links" class="mt-3">' + orderedMainHtml + '</div>' +
       '<div data-bio-panel="shop" class="mt-3 hidden">' + shopHtml + '</div>';
   } else if (defaultShopActive) {
     bodyTabsHtml = '<div class="bio-bento-tabs" role="tablist">' +
@@ -1948,7 +2083,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '</div>' +
       '<div data-bio-panel="shop" class="mt-3">' + shopHtml + '</div>';
   } else {
-    bodyTabsHtml = '<div class="mt-3.5">' + regularHtml + featuredHtml + galleryHtml + growthCardsHtml + '</div>';
+    bodyTabsHtml = '<div class="mt-3.5">' + orderedMainHtml + '</div>';
   }
 
   const glowAttr = (style.animationsEnabled !== false && style.animation === 'interactive-glow') ? ' data-interactive-glow="1"' : '';
@@ -1958,8 +2093,9 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     '<div class="w-full">' +
     announceHtml +
     '<div class="bio-bento-hero">' +
+    coverBannerHtml +
     '<div class="flex flex-col items-center text-center">' +
-    '<div class="bio-bento-avatar-ring mb-3"><img src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(displayName) + '" fetchpriority="high" decoding="async" /></div>' +
+    '<div class="bio-bento-avatar-ring ' + (coverUrl ? 'has-cover ' : '') + 'mb-3"><img src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(displayName) + '" fetchpriority="high" decoding="async" /></div>' +
     '<h1 class="bio-bento-name" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(displayName) + verifiedHtml + '</h1>' +
     '<p class="bio-bento-handle" style="color:#6B5D52 !important;text-shadow:none !important;">' + (handle ? '@' + escapeHtml(handle) : '@creator') + '</p>' +
     (bioText ? '<p class="bio-bento-bio" style="color:#4A3F37 !important;text-shadow:none !important;">' + escapeHtml(bioText) + '</p>' : '') +
@@ -3671,8 +3807,91 @@ function populateProfileForm() {
   setVal('inpYt', socials.youtube);
   setVal('inpTiktok', socials.tiktok);
   setVal('inpWa', socials.whatsapp);
+  setVal('inpSnap', socials.snapchat);
   setVal('inpEmail', socials.email);
+  const ext = getProfileExt(currentProfile);
+  setVal('inpCoverUrl', ext.coverUrl && !ext.coverUrl.startsWith('data:') ? ext.coverUrl : '');
+  setVal('inpVideoTitle', ext.videoTitle);
+  setVal('inpVideoUrl', ext.videoUrl);
+  updateCoverPreviewUI(ext.coverUrl);
+  renderSectionOrderEditor();
   renderGalleryEditor();
+}
+
+function updateCoverPreviewUI(coverUrl) {
+  const wrap = document.getElementById('editorCoverPreviewWrap');
+  const img = document.getElementById('editorCoverPreviewImg');
+  const rmBtn = document.getElementById('removeCoverBtn');
+  const hasCover = Boolean(coverUrl && String(coverUrl).trim());
+  if (wrap) wrap.classList.toggle('hidden', !hasCover);
+  if (img && hasCover) img.src = coverUrl;
+  if (rmBtn) rmBtn.classList.toggle('hidden', !hasCover);
+}
+
+function renderSectionOrderEditor() {
+  const list = document.getElementById('profileSectionOrderList');
+  if (!list || !currentProfile) return;
+  const ext = getProfileExt(currentProfile);
+  const meta = {
+    links: { label: 'Links & Featured Cards', icon: 'link-2' },
+    video: { label: 'Featured Video Embed', icon: 'play-circle' },
+    gallery: { label: 'Visual Photo Showcase', icon: 'images' },
+    growth: { label: 'Newsletter & Contact Cards', icon: 'mail' }
+  };
+  list.innerHTML = ext.sectionOrder.map(function (key, idx) {
+    const m = meta[key] || { label: key, icon: 'layers' };
+    const isHidden = ext.hiddenSections.includes(key);
+    return '<div class="profile-sec-order-row">' +
+      '<div class="flex items-center gap-2.5 min-w-0">' +
+        '<span class="w-6 h-6 rounded-lg bg-black/5 flex items-center justify-center text-xs font-bold text-[#7A6A5B]">' + (idx + 1) + '</span>' +
+        '<i data-lucide="' + m.icon + '" class="w-4 h-4 text-[#C96F53] shrink-0"></i>' +
+        '<span class="text-xs font-bold truncate ' + (isHidden ? 'opacity-45 line-through' : '') + '">' + m.label + '</span>' +
+      '</div>' +
+      '<div class="flex items-center gap-1.5 shrink-0">' +
+        '<button type="button" data-sec-move="up" data-sec-key="' + key + '" ' + (idx === 0 ? 'disabled' : '') + ' class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold disabled:opacity-30 transition" title="Move Up">▲</button>' +
+        '<button type="button" data-sec-move="down" data-sec-key="' + key + '" ' + (idx === ext.sectionOrder.length - 1 ? 'disabled' : '') + ' class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold disabled:opacity-30 transition" title="Move Down">▼</button>' +
+        '<button type="button" data-sec-toggle="' + key + '" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ' + (isHidden ? 'bg-rose-500/15 border-rose-400/30 text-rose-400' : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-500') + '">' + (isHidden ? 'Hidden' : 'Visible') + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  async function saveProfileExtPatch(patch) {
+    const prev = getProfileExt(currentProfile);
+    const nextExt = Object.assign({}, prev, patch);
+    const socials = Object.assign({}, getSocialsObj(currentProfile), { _profileExt: nextExt });
+    currentProfile.socials = socials;
+    renderSectionOrderEditor();
+    renderLivePreview();
+    await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+  }
+
+  list.querySelectorAll('[data-sec-move]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const dir = btn.getAttribute('data-sec-move');
+      const key = btn.getAttribute('data-sec-key');
+      const arr = getProfileExt(currentProfile).sectionOrder.slice();
+      const idx = arr.indexOf(key);
+      if (idx < 0) return;
+      const swapIdx = dir === 'up' ? idx - 1 : idx + 1;
+      if (swapIdx < 0 || swapIdx >= arr.length) return;
+      const tmp = arr[idx]; arr[idx] = arr[swapIdx]; arr[swapIdx] = tmp;
+      saveProfileExtPatch({ sectionOrder: arr });
+      showToast('Section order updated');
+    });
+  });
+
+  list.querySelectorAll('[data-sec-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const key = btn.getAttribute('data-sec-toggle');
+      const hidden = getProfileExt(currentProfile).hiddenSections.slice();
+      const pos = hidden.indexOf(key);
+      if (pos >= 0) hidden.splice(pos, 1);
+      else hidden.push(key);
+      saveProfileExtPatch({ hiddenSections: hidden });
+      showToast(pos >= 0 ? 'Section shown' : 'Section hidden');
+    });
+  });
+  if (window.lucide) window.lucide.createIcons();
 }
 
 function renderGalleryEditor() {
@@ -3818,15 +4037,16 @@ async function updateAppearance(patch) {
 }
 
 function setPreviewViewportMode(mode) {
-  const isMobile = mode === 'mobile';
+  const m = (mode === 'mobile' || mode === 'tablet' || mode === 'desktop') ? mode : 'mobile';
   ['appearancePreviewWrap', 'fullPreviewViewportWrap'].forEach(function (id) {
     const wrap = document.getElementById(id);
     if (!wrap) return;
-    wrap.classList.toggle('is-mobile-view', isMobile);
-    wrap.classList.toggle('is-desktop-view', !isMobile);
+    wrap.classList.toggle('is-mobile-view', m === 'mobile');
+    wrap.classList.toggle('is-tablet-view', m === 'tablet');
+    wrap.classList.toggle('is-desktop-view', m === 'desktop');
   });
   document.querySelectorAll('.preview-device-btn').forEach(function (btn) {
-    btn.classList.toggle('active', btn.getAttribute('data-preview-device') === (isMobile ? 'mobile' : 'desktop'));
+    btn.classList.toggle('active', btn.getAttribute('data-preview-device') === m);
   });
 }
 
@@ -4343,6 +4563,75 @@ function bindDashboardEvents() {
     });
   }
 
+  const coverFile = document.getElementById('coverFileInput');
+  if (coverFile) {
+    coverFile.addEventListener('change', async function () {
+      const f = coverFile.files && coverFile.files[0];
+      if (!f) return;
+      const dataUrl = await compressImageFile(f, 1100, 0.80);
+      const nextExt = Object.assign({}, getProfileExt(currentProfile), { coverUrl: dataUrl });
+      const socials = Object.assign({}, getSocialsObj(currentProfile), { _profileExt: nextExt });
+      currentProfile.socials = socials;
+      const urlInp = document.getElementById('inpCoverUrl');
+      if (urlInp) urlInp.value = '';
+      updateCoverPreviewUI(dataUrl);
+      coverFile.value = '';
+      await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+      renderLivePreview();
+      showToast('Cover banner updated!');
+    });
+  }
+
+  const removeCoverBtn = document.getElementById('removeCoverBtn');
+  if (removeCoverBtn) {
+    removeCoverBtn.addEventListener('click', async function () {
+      const nextExt = Object.assign({}, getProfileExt(currentProfile), { coverUrl: '' });
+      const socials = Object.assign({}, getSocialsObj(currentProfile), { _profileExt: nextExt });
+      currentProfile.socials = socials;
+      const urlInp = document.getElementById('inpCoverUrl');
+      if (urlInp) urlInp.value = '';
+      updateCoverPreviewUI('');
+      await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+      renderLivePreview();
+      showToast('Cover banner removed');
+    });
+  }
+
+  document.querySelectorAll('[data-niche-template]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      const key = btn.getAttribute('data-niche-template');
+      const tpl = CREATOR_NICHE_TEMPLATES[key];
+      if (!tpl || !currentProfile) return;
+      document.querySelectorAll('[data-niche-template]').forEach(function (b) {
+        b.classList.toggle('is-selected', b === btn);
+      });
+      previewAppearance({
+        theme: tpl.theme,
+        accent: tpl.accent,
+        font: tpl.font,
+        btnStyle: tpl.btnStyle
+      });
+      const nextExt = Object.assign({}, getProfileExt(currentProfile), {
+        sectionOrder: tpl.sectionOrder.slice(),
+        nicheTemplate: key
+      });
+      const socials = Object.assign({}, getSocialsObj(currentProfile), { _profileExt: nextExt });
+      currentProfile.socials = socials;
+      let bioUpdate = {};
+      if (!currentProfile.bio || !String(currentProfile.bio).trim()) {
+        currentProfile.bio = tpl.defaultBio;
+        bioUpdate.bio = tpl.defaultBio;
+        const bioEl = document.getElementById('inpBio');
+        if (bioEl) bioEl.value = tpl.defaultBio;
+      }
+      renderSectionOrderEditor();
+      await applyAppearanceChanges();
+      await sb.from('profiles').update(Object.assign({ socials: socials, updated_at: new Date().toISOString() }, bioUpdate)).eq('id', currentUser.id);
+      renderLivePreview();
+      showToast(tpl.label + ' template applied!');
+    });
+  });
+
   const profileForm = document.getElementById('profileForm');
   if (profileForm) {
     profileForm.addEventListener('submit', async function (e) {
@@ -4351,12 +4640,27 @@ function bindDashboardEvents() {
       const handle = sanitizeHandle(document.getElementById('inpHandle').value);
       const bio = document.getElementById('inpBio').value.trim();
       if (!handle) return showToast('Please enter a valid username');
+      const curExt = getProfileExt(currentProfile);
+      const coverUrlInputVal = document.getElementById('inpCoverUrl') ? document.getElementById('inpCoverUrl').value.trim() : '';
+      const nextCoverUrl = coverUrlInputVal || (curExt.coverUrl && curExt.coverUrl.startsWith('data:') ? curExt.coverUrl : '');
+      const nextVideoUrl = document.getElementById('inpVideoUrl') ? document.getElementById('inpVideoUrl').value.trim() : '';
+      const nextVideoTitle = document.getElementById('inpVideoTitle') ? document.getElementById('inpVideoTitle').value.trim() : '';
+      if (nextVideoUrl && !parseVideoEmbedUrl(nextVideoUrl)) {
+        return showToast('Please enter a valid YouTube, Shorts, or Vimeo URL');
+      }
+      const nextExt = Object.assign({}, curExt, {
+        coverUrl: nextCoverUrl,
+        videoUrl: nextVideoUrl,
+        videoTitle: nextVideoTitle
+      });
       const socials = Object.assign({}, getSocialsObj(currentProfile), {
         instagram: document.getElementById('inpInsta').value.trim(),
         youtube: document.getElementById('inpYt').value.trim(),
         tiktok: document.getElementById('inpTiktok').value.trim(),
+        snapchat: document.getElementById('inpSnap') ? document.getElementById('inpSnap').value.trim() : '',
         whatsapp: document.getElementById('inpWa').value.trim(),
-        email: document.getElementById('inpEmail').value.trim()
+        email: document.getElementById('inpEmail').value.trim(),
+        _profileExt: nextExt
       });
       const { data, error } = await sb.from('profiles').update({ name: name, handle: handle, bio: bio, socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id).select().single();
       if (error) return showToast(error.code === '23505' ? 'Username already taken!' : 'Error saving profile');
