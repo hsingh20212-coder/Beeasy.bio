@@ -1767,7 +1767,8 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       const thumb = pImg
         ? '<div class="bio-bento-shop-single-img relative">' + discBadge + '<img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
         : '<div class="bio-bento-shop-single-img relative flex items-center justify-center">' + discBadge + '<i data-lucide="shopping-bag" class="w-8 h-8 opacity-40"></i></div>';
-      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" data-shop-cat="' + catAttr + '" class="bio-bento-shop-single' + (isHeroFeatured ? ' is-featured' : '') + '">' +
+      const prodTrack = isPreview ? '' : (' data-track-prod="' + escapeHtml(item.id) + '" data-track-title="' + escapeHtml(item.title) + '"');
+      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer"' + prodTrack + ' data-shop-item="' + searchData + '" data-shop-cat="' + catAttr + '" class="bio-bento-shop-single' + (isHeroFeatured ? ' is-featured' : '') + '">' +
         thumb +
         '<div class="bio-bento-shop-single-body">' +
         featBadge +
@@ -1788,7 +1789,8 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       const thumbHtml = pImg
         ? '<div class="bio-bento-shop-thumb relative">' + discBadge + '<img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
         : '<div class="bio-bento-shop-thumb relative flex items-center justify-center">' + discBadge + '<i data-lucide="shopping-bag" class="w-6 h-6 opacity-40"></i></div>';
-      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" data-shop-cat="' + catAttr + '" class="bio-bento-shop-card">' +
+      const prodTrack = isPreview ? '' : (' data-track-prod="' + escapeHtml(item.id) + '" data-track-title="' + escapeHtml(item.title) + '"');
+      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer"' + prodTrack + ' data-shop-item="' + searchData + '" data-shop-cat="' + catAttr + '" class="bio-bento-shop-card">' +
         thumbHtml +
         '<div class="p-2.5 flex-1 flex flex-col justify-between text-left">' +
         '<div>' +
@@ -2038,21 +2040,138 @@ async function initPublicBioPage() {
   const qrKey = 'be_qr_' + profile.id;
   const shouldIncView = !sessionStorage.getItem(viewKey);
   const shouldIncQr = isQrVisit && !sessionStorage.getItem(qrKey);
+
+  function getTodayDateKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function detectClientDevice() {
+    const ua = (navigator.userAgent || '').toLowerCase();
+    if (/ipad|tablet|playbook|silk|(android(?!.*mobile))/i.test(ua)) return 'Tablet';
+    if (/mobi|iphone|ipod|android|blackberry|opera mini|iemobile/i.test(ua)) return 'Mobile';
+    return 'Desktop';
+  }
+
+  function detectClientReferrer(fromQr) {
+    if (fromQr) return 'QR Code';
+    const ref = (document.referrer || '').toLowerCase();
+    if (!ref) return 'Direct';
+    if (ref.includes('instagram.com') || ref.includes('l.instagram.com')) return 'Instagram';
+    if (ref.includes('youtube.com') || ref.includes('youtu.be')) return 'YouTube';
+    if (ref.includes('tiktok.com')) return 'TikTok';
+    if (ref.includes('whatsapp.com') || ref.includes('wa.me')) return 'WhatsApp';
+    if (ref.includes('facebook.com') || ref.includes('fb.me')) return 'Facebook';
+    if (ref.includes('twitter.com') || ref.includes('t.co') || ref.includes('x.com')) return 'X / Twitter';
+    if (ref.includes('google.')) return 'Google';
+    if (ref.includes('linkedin.com')) return 'LinkedIn';
+    return 'Other Web';
+  }
+
+  function ensureAnalyticsStruct(socObj) {
+    const a = Object.assign({
+      totalViews: 0,
+      totalLinkClicks: 0,
+      totalShopClicks: 0,
+      daily: {},
+      countries: {},
+      devices: {},
+      referrers: {},
+      links: {},
+      products: {}
+    }, (socObj && socObj._analytics && typeof socObj._analytics === 'object') ? socObj._analytics : {});
+    a.daily = Object.assign({}, a.daily || {});
+    a.countries = Object.assign({}, a.countries || {});
+    a.devices = Object.assign({}, a.devices || {});
+    a.referrers = Object.assign({}, a.referrers || {});
+    a.links = Object.assign({}, a.links || {});
+    a.products = Object.assign({}, a.products || {});
+    return a;
+  }
+
   if (shouldIncView || shouldIncQr) {
     if (shouldIncView) sessionStorage.setItem(viewKey, '1');
     if (shouldIncQr) sessionStorage.setItem(qrKey, '1');
-    const patch = {};
-    if (shouldIncView) patch.views = (profile.views || 0) + 1;
-    if (shouldIncQr) {
+    (async function () {
+      let countryName = 'Direct / Unknown';
+      if (shouldIncView) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(function () { ctrl.abort(); }, 1800);
+          const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+            ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+          const gr = await fetch(apiBase + '/api/geo', { signal: ctrl.signal });
+          clearTimeout(t);
+          if (gr.ok) {
+            const gj = await gr.json();
+            if (gj && gj.countryName) countryName = String(gj.countryName);
+          }
+        } catch (e) {}
+      }
       const nextSoc = Object.assign({}, getSocialsObj(profile));
-      const curQr = Object.assign({ fg: '#2D2621', bg: '#FFFDF8', style: 'rounded', showLogo: true, label: '', scans: 0 }, nextSoc._qr || {});
-      curQr.scans = (Number(curQr.scans) || 0) + 1;
-      nextSoc._qr = curQr;
+      const patch = {};
+      if (shouldIncView) {
+        patch.views = (profile.views || 0) + 1;
+        const ana = ensureAnalyticsStruct(nextSoc);
+        const dayKey = getTodayDateKey();
+        const dev = detectClientDevice();
+        const ref = detectClientReferrer(isQrVisit);
+        ana.totalViews = Math.max(Number(ana.totalViews) || 0, Number(profile.views) || 0) + 1;
+        const dBucket = Object.assign({ views: 0, clicks: 0 }, ana.daily[dayKey] || {});
+        dBucket.views = (Number(dBucket.views) || 0) + 1;
+        ana.daily[dayKey] = dBucket;
+        // Keep last 180 days max
+        const dKeys = Object.keys(ana.daily).sort();
+        while (dKeys.length > 180) { delete ana.daily[dKeys.shift()]; }
+        ana.countries[countryName] = (Number(ana.countries[countryName]) || 0) + 1;
+        ana.devices[dev] = (Number(ana.devices[dev]) || 0) + 1;
+        ana.referrers[ref] = (Number(ana.referrers[ref]) || 0) + 1;
+        nextSoc._analytics = ana;
+      }
+      if (shouldIncQr) {
+        const curQr = Object.assign({ fg: '#2D2621', bg: '#FFFDF8', style: 'rounded', showLogo: true, label: '', scans: 0 }, nextSoc._qr || {});
+        curQr.scans = (Number(curQr.scans) || 0) + 1;
+        nextSoc._qr = curQr;
+      }
       profile.socials = nextSoc;
       patch.socials = nextSoc;
-    }
-    sb.from('profiles').update(patch).eq('id', profile.id).then(function () {});
+      sb.from('profiles').update(patch).eq('id', profile.id).then(function () {});
+    })();
   }
+
+  // Track Link & Shop Product Clicks
+  card.addEventListener('click', function (e) {
+    const linkEl = e.target.closest('a[data-track-link]');
+    const prodEl = e.target.closest('a[data-track-prod]');
+    if (!linkEl && !prodEl) return;
+    const nextSoc = Object.assign({}, getSocialsObj(profile));
+    const ana = ensureAnalyticsStruct(nextSoc);
+    const dayKey = getTodayDateKey();
+    const dBucket = Object.assign({ views: 0, clicks: 0 }, ana.daily[dayKey] || {});
+    dBucket.clicks = (Number(dBucket.clicks) || 0) + 1;
+    ana.daily[dayKey] = dBucket;
+
+    if (linkEl) {
+      const lid = linkEl.getAttribute('data-track-link');
+      const foundL = links.find(function (l) { return String(l.id) === String(lid); });
+      const lTitle = (foundL && foundL.title) || (linkEl.textContent || '').trim().slice(0, 60) || 'Link';
+      ana.totalLinkClicks = (Number(ana.totalLinkClicks) || 0) + 1;
+      const prev = ana.links[lid] || { title: lTitle, clicks: 0 };
+      ana.links[lid] = { title: lTitle, clicks: (Number(prev.clicks) || 0) + 1 };
+    } else if (prodEl) {
+      const pid = prodEl.getAttribute('data-track-prod');
+      const pTitle = prodEl.getAttribute('data-track-title') || 'Product';
+      ana.totalShopClicks = (Number(ana.totalShopClicks) || 0) + 1;
+      const prev = ana.products[pid] || { title: pTitle, clicks: 0 };
+      ana.products[pid] = { title: pTitle, clicks: (Number(prev.clicks) || 0) + 1 };
+    }
+    nextSoc._analytics = ana;
+    profile.socials = nextSoc;
+    sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
+  });
 
   async function savePublicLead(entry) {
     const nextSoc = Object.assign({}, getSocialsObj(profile));
@@ -2155,8 +2274,198 @@ async function initPublicBioPage() {
 // ============================================================
 // 6. PRIVATE CREATOR DASHBOARD (editor.html)
 // ============================================================
+let activeAnalyticsRange = 'daily';
+
+const COUNTRY_FLAGS = {
+  'India': '🇮🇳', 'United States': '🇺🇸', 'United Kingdom': '🇬🇧', 'Canada': '🇨🇦',
+  'Australia': '🇦🇺', 'UAE': '🇦🇪', 'Germany': '🇩🇪', 'France': '🇫🇷', 'Singapore': '🇸🇬',
+  'Netherlands': '🇳🇱', 'Brazil': '🇧🇷', 'Indonesia': '🇮🇩', 'Pakistan': '🇵🇰',
+  'Bangladesh': '🇧🇩', 'Nepal': '🇳🇵', 'Saudi Arabia': '🇸🇦', 'New Zealand': '🇳🇿',
+  'Malaysia': '🇲🇾', 'Philippines': '🇵🇭', 'Japan': '🇯🇵', 'Italy': '🇮🇹', 'Spain': '🇪🇸',
+  'Sweden': '🇸🇪', 'Switzerland': '🇨🇭', 'Ireland': '🇮🇪', 'South Africa': '🇿🇦'
+};
+
+function bindAnalyticsRangePills() {
+  document.querySelectorAll('[data-ana-range]').forEach(function (btn) {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function () {
+      activeAnalyticsRange = btn.getAttribute('data-ana-range') || 'daily';
+      document.querySelectorAll('[data-ana-range]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      renderAnalyticsSection(activeAnalyticsRange);
+    });
+  });
+}
+
+function renderAnalyticsSection(rangeOverride) {
+  if (!currentProfile) return;
+  bindAnalyticsRangePills();
+  const range = rangeOverride || activeAnalyticsRange || 'daily';
+  const soc = getSocialsObj(currentProfile);
+  const ana = (soc && soc._analytics && typeof soc._analytics === 'object') ? soc._analytics : {};
+  const qr = (soc && soc._qr && typeof soc._qr === 'object') ? soc._qr : {};
+  const gr = (soc && soc._growth && typeof soc._growth === 'object') ? soc._growth : {};
+
+  const totalViews = Math.max(Number(currentProfile.views) || 0, Number(ana.totalViews) || 0);
+  const linkClicks = Number(ana.totalLinkClicks) || 0;
+  const shopClicks = Number(ana.totalShopClicks) || 0;
+  const totalClicks = linkClicks + shopClicks;
+  const ctr = totalViews > 0 ? Math.min(100, Math.round((totalClicks / totalViews) * 1000) / 10) : 0;
+  const qrScans = Number(qr.scans) || 0;
+  const leadsCount = Array.isArray(gr.leads) ? gr.leads.length : 0;
+
+  setTxt('anaTotalViews', totalViews.toLocaleString());
+  setTxt('anaTotalClicks', totalClicks.toLocaleString());
+  setTxt('anaClicksSplit', linkClicks + ' Links · ' + shopClicks + ' Shop');
+  setTxt('anaCtrValue', ctr + '%');
+  setTxt('anaQrLeadsValue', (qrScans + leadsCount).toLocaleString());
+  setTxt('anaQrLeadsSub', qrScans + ' QR scans · ' + leadsCount + ' leads');
+
+  // Build chart buckets (Daily 7D, Weekly 4W, Monthly 6M)
+  const daily = (ana.daily && typeof ana.daily === 'object') ? ana.daily : {};
+  const buckets = [];
+  const now = new Date();
+  const fmtKey = function (d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  if (range === 'daily') {
+    setTxt('anaChartSubtitle', 'Last 7 days performance');
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const k = fmtKey(d);
+      const b = daily[k] || {};
+      buckets.push({
+        label: i === 0 ? 'Today' : DAYS[d.getDay()],
+        full: k,
+        views: Number(b.views) || 0,
+        clicks: Number(b.clicks) || 0
+      });
+    }
+  } else if (range === 'weekly') {
+    setTxt('anaChartSubtitle', 'Last 4 weeks performance');
+    for (let w = 3; w >= 0; w--) {
+      let vSum = 0, cSum = 0;
+      for (let dOff = w * 7 + 6; dOff >= w * 7; dOff--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dOff);
+        const b = daily[fmtKey(d)] || {};
+        vSum += Number(b.views) || 0;
+        cSum += Number(b.clicks) || 0;
+      }
+      buckets.push({
+        label: w === 0 ? 'This Wk' : (w + 'w ago'),
+        full: w === 0 ? 'Current 7 days' : (w + ' week(s) ago'),
+        views: vSum,
+        clicks: cSum
+      });
+    }
+  } else {
+    setTxt('anaChartSubtitle', 'Last 6 months performance');
+    for (let m = 5; m >= 0; m--) {
+      const target = new Date(now.getFullYear(), now.getMonth() - m, 1);
+      const prefix = target.getFullYear() + '-' + String(target.getMonth() + 1).padStart(2, '0');
+      let vSum = 0, cSum = 0;
+      Object.keys(daily).forEach(function (k) {
+        if (k.startsWith(prefix)) {
+          vSum += Number(daily[k].views) || 0;
+          cSum += Number(daily[k].clicks) || 0;
+        }
+      });
+      buckets.push({
+        label: MONTHS[target.getMonth()],
+        full: MONTHS[target.getMonth()] + ' ' + target.getFullYear(),
+        views: vSum,
+        clicks: cSum
+      });
+    }
+  }
+
+  const chartEl = document.getElementById('anaChartContainer');
+  if (chartEl) {
+    const maxVal = Math.max(1, ...buckets.map(function (b) { return Math.max(b.views, b.clicks); }));
+    const hasAnyData = buckets.some(function (b) { return b.views > 0 || b.clicks > 0; });
+    if (!hasAnyData) {
+      chartEl.innerHTML = '<div class="w-full ana-empty-box">Share your Beeasy.bio link or QR code — your daily, weekly &amp; monthly visitor and click bars will appear here live!</div>';
+    } else {
+      chartEl.innerHTML = buckets.map(function (b) {
+        const vh = Math.max(b.views > 0 ? 10 : 3, Math.round((b.views / maxVal) * 100));
+        const ch = Math.max(b.clicks > 0 ? 10 : 3, Math.round((b.clicks / maxVal) * 100));
+        const tip = escapeHtml(b.full + ': ' + b.views + ' visitors, ' + b.clicks + ' clicks');
+        return '<div class="ana-bar-group" title="' + tip + '">' +
+          '<span class="ana-bar-val">' + (b.views + b.clicks > 0 ? b.views : '') + '</span>' +
+          '<div class="ana-bars-pair">' +
+          '<div class="ana-bar ana-bar-views" style="height:' + vh + '%"></div>' +
+          '<div class="ana-bar ana-bar-clicks" style="height:' + ch + '%"></div>' +
+          '</div>' +
+          '<span class="ana-bar-lbl">' + escapeHtml(b.label) + '</span>' +
+          '</div>';
+      }).join('');
+    }
+  }
+
+  // Helper to render progress breakdown list
+  function renderBreakdown(elId, obj, emptyText, isAccent, withFlags) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const entries = Object.entries(obj || {}).filter(function (e) { return Number(e[1]) > 0; })
+      .sort(function (a, b) { return Number(b[1]) - Number(a[1]); }).slice(0, 6);
+    const sum = entries.reduce(function (acc, e) { return acc + Number(e[1]); }, 0);
+    if (entries.length === 0 || sum === 0) {
+      el.innerHTML = '<div class="ana-empty-box">' + emptyText + '</div>';
+      return;
+    }
+    el.innerHTML = entries.map(function (e) {
+      const name = String(e[0]);
+      const val = Number(e[1]);
+      const pct = Math.round((val / sum) * 100);
+      const prefix = withFlags ? ((COUNTRY_FLAGS[name] || '🌍') + ' ') : '';
+      return '<div class="ana-prog-row">' +
+        '<div class="ana-prog-head"><span class="truncate">' + prefix + escapeHtml(name) + '</span><span class="ana-prog-meta">' + val + ' (' + pct + '%)</span></div>' +
+        '<div class="ana-prog-track"><div class="ana-prog-fill' + (isAccent ? ' is-accent' : '') + '" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  renderBreakdown('anaCountriesList', ana.countries, 'Country stats appear once visitors open your profile.', false, true);
+  renderBreakdown('anaDevicesList', ana.devices, 'Mobile vs Desktop split appears after first visits.', true, false);
+  renderBreakdown('anaReferrersList', ana.referrers, 'Instagram, YouTube & QR traffic sources appear here.', false, false);
+
+  // Best-Performing Links & Top Shop Products
+  function renderTopList(elId, mapObj, emptyText) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const rows = Object.values(mapObj || {}).filter(function (x) { return x && Number(x.clicks) > 0; })
+      .sort(function (a, b) { return Number(b.clicks) - Number(a.clicks); }).slice(0, 5);
+    if (rows.length === 0) {
+      el.innerHTML = '<div class="ana-empty-box">' + emptyText + '</div>';
+      return;
+    }
+    el.innerHTML = rows.map(function (r, idx) {
+      const itemCtr = totalViews > 0 ? Math.min(100, Math.round((Number(r.clicks) / totalViews) * 1000) / 10) : 0;
+      return '<div class="ana-rank-row">' +
+        '<div class="flex items-center gap-2.5 min-w-0">' +
+        '<span class="ana-rank-badge' + (idx === 0 ? ' is-top' : '') + '">#' + (idx + 1) + '</span>' +
+        '<span class="text-xs font-bold truncate" style="color:#231D19;">' + escapeHtml(r.title || 'Untitled') + '</span>' +
+        '</div>' +
+        '<div class="text-right shrink-0">' +
+        '<span class="text-xs font-extrabold" style="color:#2F5E4E;">' + Number(r.clicks) + ' clicks</span>' +
+        '<span class="block text-[10px] font-semibold" style="color:#6B5D52;">' + itemCtr + '% CTR</span>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  renderTopList('anaTopLinksList', ana.links, 'No link clicks yet — clicks on your links rank automatically here.');
+  renderTopList('anaTopProductsList', ana.products, 'No shop clicks yet — your top-clicked products appear here.');
+  if (window.lucide) window.lucide.createIcons();
+}
+
 const SECTION_META = {
   overview: { title: 'Overview', sub: 'Your live creator hub & real-time stats' },
+  analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
   shop: { title: 'My Mini-Shop', sub: 'Sell digital products, coaching & affiliate favorites — 0% fee' },
   profile: { title: 'My Profile', sub: 'Photo, bio, social icons & photo showcase' },
@@ -2177,6 +2486,7 @@ function switchSection(sectionKey) {
   if (key === 'preview') renderLivePreview();
   if (key === 'qr') renderQrStudio();
   if (key === 'growth') renderGrowthTools();
+  if (key === 'analytics') renderAnalyticsSection();
 }
 
 function renderOverview() {

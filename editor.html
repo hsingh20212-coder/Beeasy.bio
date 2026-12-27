@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=39" />
+  <link rel="stylesheet" href="style.css?v=40" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -46,6 +46,10 @@
         <button type="button" data-section="overview" class="sidebar-link active">
           <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Overview</span>
+        </button>
+        <button type="button" data-section="analytics" class="sidebar-link">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Analytics</span>
         </button>
         <button type="button" data-section="links" class="sidebar-link">
           <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
@@ -680,6 +684,121 @@
           </div>
         </section>
 
+        <!-- SECTION: ADVANCED CREATOR ANALYTICS -->
+        <section id="sec-analytics" class="dash-section hidden space-y-6 anim-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-2xl font-extrabold text-white">Creator Analytics</h2>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Live profile visitors, link &amp; shop clicks, CTR, country &amp; device insights.</p>
+            </div>
+            <div class="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-white/5 border border-white/10 self-start sm:self-auto" role="group" aria-label="Analytics timeframe">
+              <button type="button" data-ana-range="daily" class="ana-range-pill active">Daily (7D)</button>
+              <button type="button" data-ana-range="weekly" class="ana-range-pill">Weekly (4W)</button>
+              <button type="button" data-ana-range="monthly" class="ana-range-pill">Monthly (6M)</button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-[#94A3B8]">Total Visitors</span>
+                <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
+              </div>
+              <p id="anaTotalViews" class="font-heading text-2xl sm:text-3xl font-extrabold">0</p>
+              <p id="anaViewsSub" class="text-[11px] text-[#94A3B8] mt-1">Private — only you see this</p>
+            </div>
+
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-[#94A3B8]">Total Clicks</span>
+                <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="mouse-pointer-click" class="w-4 h-4"></i></span>
+              </div>
+              <p id="anaTotalClicks" class="font-heading text-2xl sm:text-3xl font-extrabold">0</p>
+              <p id="anaClicksSplit" class="text-[11px] text-[#94A3B8] mt-1">0 Links · 0 Shop</p>
+            </div>
+
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-[#94A3B8]">Click-Through (CTR)</span>
+                <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+              </div>
+              <p id="anaCtrValue" class="font-heading text-2xl sm:text-3xl font-extrabold">0%</p>
+              <p class="text-[11px] text-[#94A3B8] mt-1">Clicks per 100 visitors</p>
+            </div>
+
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-[#94A3B8]">QR Scans &amp; Leads</span>
+                <span class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center"><i data-lucide="qr-code" class="w-4 h-4"></i></span>
+              </div>
+              <p id="anaQrLeadsValue" class="font-heading text-2xl sm:text-3xl font-extrabold">0</p>
+              <p id="anaQrLeadsSub" class="text-[11px] text-[#94A3B8] mt-1">0 QR scans · 0 leads</p>
+            </div>
+          </div>
+
+          <!-- Traffic & Clicks Chart -->
+          <div class="saas-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-heading text-base font-extrabold">Visitors &amp; Clicks Trend</h3>
+                <p id="anaChartSubtitle" class="text-xs text-[#94A3B8] mt-0.5">Last 7 days performance</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2F5E4E] inline-block"></span> Visitors</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D97757] inline-block"></span> Clicks</span>
+              </div>
+            </div>
+            <div id="anaChartContainer" class="ana-chart-wrap"></div>
+          </div>
+
+          <!-- Country + Device + Traffic Sources Grid -->
+          <div class="grid lg:grid-cols-3 gap-5">
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-[#2F5E4E]"></i> Top Countries</h3>
+                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Cloudflare Geo</span>
+              </div>
+              <div id="anaCountriesList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-[#D97757]"></i> Devices</h3>
+                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Visitor Split</span>
+              </div>
+              <div id="anaDevicesList" class="space-y-3"></div>
+            </div>
+
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="share-2" class="w-4 h-4 text-[#6366F1]"></i> Traffic Sources</h3>
+                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Referrers</span>
+              </div>
+              <div id="anaReferrersList" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Best-Performing Links & Shop Items -->
+          <div class="grid lg:grid-cols-2 gap-5">
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-[#D97757]"></i> Best-Performing Links</h3>
+                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Ranked by Clicks</span>
+              </div>
+              <div id="anaTopLinksList" class="space-y-2"></div>
+            </div>
+
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-[#2F5E4E]"></i> Top Shop Products</h3>
+                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Buy Clicks</span>
+              </div>
+              <div id="anaTopProductsList" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- ===================== 5. LIVE PREVIEW (MOBILE & DESKTOP RESPONSIVE) ===================== -->
         <section id="sec-preview" class="dash-section hidden space-y-5 anim-fade-up">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -977,6 +1096,9 @@
     <button type="button" data-section="qr" class="mobile-nav-btn">
       <i data-lucide="qr-code" class="w-4 h-4"></i><span>QR</span>
     </button>
+    <button type="button" data-section="analytics" class="mobile-nav-btn">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Stats</span>
+    </button>
     <button type="button" data-section="growth" class="mobile-nav-btn">
       <i data-lucide="megaphone" class="w-4 h-4"></i><span>Growth</span>
     </button>
@@ -1019,6 +1141,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=39"></script>
+  <script src="script.js?v=40"></script>
 </body>
 </html>

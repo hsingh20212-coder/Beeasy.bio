@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v12 — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v13 + /api/geo — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -597,7 +597,7 @@ export default {
 
       const quick = mergeByQuality(collected, can);
       if (quick.title && quick.image && (quick.inr || quick.usd)) {
-        return new Response(JSON.stringify({ ok: true, data: quick, version: 'v11' }), { status: 200, headers: CORS });
+        return new Response(JSON.stringify({ ok: true, data: quick, version: 'v13' }), { status: 200, headers: CORS });
       }
 
       const amz = amazonInfo(can);
@@ -631,7 +631,7 @@ export default {
       const merged = mergeByQuality(collected, can);
       if (!merged.title) merged.title = slugTitle(merged.finalUrl);
 
-      return new Response(JSON.stringify({ ok: true, data: merged, version: 'v11' }), { status: 200, headers: CORS });
+      return new Response(JSON.stringify({ ok: true, data: merged, version: 'v13' }), { status: 200, headers: CORS });
     }
     return env.ASSETS.fetch(request);
   }
