@@ -2727,12 +2727,159 @@ function renderAnalyticsSection(rangeOverride) {
 
 let activeAiMode = 'bio';
 
+function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
+  const soc = getSocialsObj(currentProfile);
+  const ana = (soc && soc._analytics && typeof soc._analytics === 'object') ? soc._analytics : {};
+  const qr = (soc && soc._qr && typeof soc._qr === 'object') ? soc._qr : {};
+  const gr = (soc && soc._growth && typeof soc._growth === 'object') ? soc._growth : {};
+  const prodMeta = getProductMetaMap(currentProfile);
+  const style = getStyleConfig(currentProfile);
+  const dashLang = (document.getElementById('aiDashLangSelect') || {}).value || 'auto';
+
+  const fmtTop = function (obj) {
+    const arr = Object.entries(obj || {}).filter(function (e) { return Number(e[1]) > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4);
+    return arr.length ? arr.map(function (e) { return e[0] + ' (' + e[1] + ')'; }).join(', ') : 'No visits yet';
+  };
+
+  const linksArr = (currentLinks || []).filter(function (l) { return l.active !== false; }).map(function (l) {
+    const lc = (ana.links && ana.links[l.id]) ? Number(ana.links[l.id].clicks || 0) : 0;
+    return { id: l.id, title: l.title || 'Link', url: l.url || '', clicks: lc };
+  });
+
+  const prodsArr = (currentProducts || []).map(function (p) {
+    const m = prodMeta[p.id] || {};
+    const pc = (ana.products && ana.products[p.id]) ? Number(ana.products[p.id].clicks || 0) : 0;
+    return {
+      id: p.id, title: p.title || 'Product', price_inr: p.price_inr || '', price_usd: p.price_usd || '',
+      category: m.category || 'General', discount: m.discount || '', featured: Boolean(m.featured), clicks: pc
+    };
+  });
+
+  const topCountry = Object.entries(ana.countries || {}).sort(function (a, b) { return b[1] - a[1]; })[0];
+  const topDevice = Object.entries(ana.devices || {}).sort(function (a, b) { return b[1] - a[1]; })[0];
+  const topRef = Object.entries(ana.referrers || {}).sort(function (a, b) { return b[1] - a[1]; })[0];
+  const topLink = Object.values(ana.links || {}).sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); })[0];
+  const topProd = Object.values(ana.products || {}).sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); })[0];
+
+  return {
+    mode: mode,
+    lang: dashLang,
+    name: currentProfile.name || 'Creator',
+    handle: currentProfile.handle || 'creator',
+    bio: currentProfile.bio || '',
+    niche: (nicheText || '').trim(),
+    prompt: (promptText || '').trim(),
+    views: Math.max(Number(currentProfile.views) || 0, Number(ana.totalViews) || 0),
+    linkClicks: Number(ana.totalLinkClicks) || 0,
+    shopClicks: Number(ana.totalShopClicks) || 0,
+    qrScans: Number(qr.scans) || 0,
+    leadsCount: Array.isArray(gr.leads) ? gr.leads.length : 0,
+    countriesSummary: fmtTop(ana.countries),
+    devicesSummary: fmtTop(ana.devices),
+    referrersSummary: fmtTop(ana.referrers),
+    topCountry: topCountry ? topCountry[0] : 'No visits yet',
+    topDevice: topDevice ? topDevice[0] : 'No visits yet',
+    topReferrer: topRef ? topRef[0] : 'Direct',
+    topLink: topLink ? topLink.title : 'No clicks yet',
+    topProduct: topProd ? topProd.title : 'No clicks yet',
+    linksCount: linksArr.length,
+    productsCount: prodsArr.length,
+    links: linksArr,
+    products: prodsArr,
+    theme: style.theme || 'clay-peach'
+  };
+}
+
 function renderAiAssistantSection() {
   if (!currentProfile) return;
   const nicheEl = document.getElementById('aiNicheInput');
   if (nicheEl && !nicheEl.value && currentProfile.bio) {
     nicheEl.value = String(currentProfile.bio).slice(0, 60);
   }
+
+  // 1. Bind Creator Free-Text Chat
+  const chatForm = document.getElementById('aiDashChatForm');
+  const chatInp = document.getElementById('aiDashChatInput');
+  const chatMsgs = document.getElementById('aiDashChatMessages');
+  const clearBtn = document.getElementById('aiClearChatBtn');
+
+  async function sendCreatorChat(question) {
+    const q = String(question || '').trim();
+    if (!q || !chatMsgs) return;
+    const uBubble = document.createElement('div');
+    uBubble.className = 'bio-ai-bubble is-user';
+    uBubble.textContent = q;
+    chatMsgs.appendChild(uBubble);
+
+    const bBubble = document.createElement('div');
+    bBubble.className = 'bio-ai-bubble is-bot';
+    bBubble.textContent = '🐝 its bee is checking your live stats, links & shop...';
+    chatMsgs.appendChild(bBubble);
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+
+    const payload = buildCreatorLiveAiPayload('chat', q, nicheEl ? nicheEl.value : '');
+    try {
+      const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+        ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, 5000);
+      const res = await fetch(apiBase + '/api/bio-ai', {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || !data.reply) throw new Error('Empty');
+      bBubble.textContent = data.reply;
+    } catch (e) {
+      const totClk = payload.linkClicks + payload.shopClicks;
+      const ctr = payload.views > 0 ? Math.min(100, Math.round((totClk / payload.views) * 1000) / 10) : 0;
+      const ql = q.toLowerCase();
+      if (/product|shop|store|item|price|discount|category/.test(ql)) {
+        bBubble.textContent = payload.products.length
+          ? '🐝 You have ' + payload.products.length + ' shop item(s) (' + payload.shopClicks + ' clicks):\n' + payload.products.map(function (p, i) { return (i + 1) + '. ' + p.title + ' (' + p.clicks + ' clicks)'; }).join('\n')
+          : '🐝 Your Mini-Shop has 0 items right now. Add a product link in My Shop to auto-fill everything!';
+      } else if (/link|url|youtube|insta/.test(ql)) {
+        bBubble.textContent = payload.links.length
+          ? '🐝 You have ' + payload.links.length + ' active link(s) (' + payload.linkClicks + ' clicks):\n' + payload.links.map(function (l, i) { return (i + 1) + '. ' + l.title + ' (' + l.clicks + ' clicks)'; }).join('\n')
+          : '🐝 No active links yet. Add your links in the My Links tab!';
+      } else {
+        bBubble.textContent = '🐝 Live Summary for ' + payload.name + ':\n• Visitors: ' + payload.views + ' | Clicks: ' + totClk + ' | CTR: ' + ctr + '%\n• Countries: ' + payload.countriesSummary + '\n• Devices: ' + payload.devicesSummary + '\n• Hub: ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans';
+      }
+    }
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+  }
+
+  if (chatForm && chatForm.dataset.bound !== '1') {
+    chatForm.dataset.bound = '1';
+    chatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = chatInp ? chatInp.value.trim() : '';
+      if (!val) return;
+      if (chatInp) chatInp.value = '';
+      sendCreatorChat(val);
+    });
+  }
+  if (clearBtn && clearBtn.dataset.bound !== '1') {
+    clearBtn.dataset.bound = '1';
+    clearBtn.addEventListener('click', function () {
+      if (chatMsgs) {
+        chatMsgs.innerHTML = '<div class="bio-ai-bubble is-bot">Chat cleared! Ask <b>its bee</b> 🐝 anything about your audience, links, or shop products.</div>';
+      }
+    });
+  }
+  document.querySelectorAll('[data-dash-chat]').forEach(function (chip) {
+    if (chip.dataset.bound === '1') return;
+    chip.dataset.bound = '1';
+    chip.addEventListener('click', function () {
+      sendCreatorChat(chip.getAttribute('data-dash-chat'));
+    });
+  });
+
+  // 2. Bind 1-Click Generator Tools
   document.querySelectorAll('[data-ai-mode]').forEach(function (btn) {
     if (btn.dataset.bound === '1') return;
     btn.dataset.bound = '1';
@@ -2751,130 +2898,104 @@ function renderAiAssistantSection() {
       const btnTxt = document.getElementById('aiGenerateBtnText');
       const replyEl = document.getElementById('aiReplyText');
       const listEl = document.getElementById('aiSuggestionsList');
-      const srcBadge = document.getElementById('aiSourceBadge');
-      const niche = (document.getElementById('aiNicheInput') || {}).value || '';
-      const prompt = (document.getElementById('aiPromptInput') || {}).value || '';
-      const style = getStyleConfig(currentProfile);
+      const niche = nicheEl ? nicheEl.value : '';
 
       genBtn.disabled = true;
       if (btnTxt) btnTxt.textContent = 'Generating...';
-      if (srcBadge) srcBadge.textContent = 'Thinking...';
+      const payload = buildCreatorLiveAiPayload(activeAiMode, '', niche);
+
+      function renderSuggs(replyTitle, suggs) {
+        if (replyEl) replyEl.textContent = replyTitle;
+        if (!listEl) return;
+        listEl.innerHTML = suggs.map(function (s, idx) {
+          const applyLabel = activeAiMode === 'bio' ? 'Use Bio' : (activeAiMode === 'cta' ? 'Use Banner' : '');
+          return '<div class="ai-sugg-card">' +
+            '<p class="ai-sugg-text">' + escapeHtml(s) + '</p>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+            (applyLabel ? '<button type="button" data-ai-apply="' + idx + '" class="ai-sugg-btn ai-sugg-apply">' + applyLabel + '</button>' : '') +
+            '<button type="button" data-ai-copy="' + idx + '" class="ai-sugg-btn ai-sugg-copy">Copy</button>' +
+            '</div></div>';
+        }).join('');
+        listEl.querySelectorAll('[data-ai-copy]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const txt = suggs[Number(b.getAttribute('data-ai-copy'))] || '';
+            navigator.clipboard && navigator.clipboard.writeText(txt).catch(function () {});
+            showToast('Copied!');
+          });
+        });
+        listEl.querySelectorAll('[data-ai-apply]').forEach(function (b) {
+          b.addEventListener('click', async function () {
+            const txt = suggs[Number(b.getAttribute('data-ai-apply'))] || '';
+            if (!txt) return;
+            if (activeAiMode === 'bio') {
+              const { error } = await sb.from('profiles').update({ bio: txt }).eq('id', currentProfile.id);
+              if (!error) {
+                currentProfile.bio = txt;
+                const bioInp = document.getElementById('profBio');
+                if (bioInp) bioInp.value = txt;
+                renderOverview();
+                showToast('Bio updated live!');
+              }
+            } else if (activeAiMode === 'cta') {
+              const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+              const curGr = Object.assign({}, nextSoc._growth || {});
+              curGr.bannerEnabled = true;
+              curGr.bannerText = txt;
+              nextSoc._growth = curGr;
+              const { error } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentProfile.id);
+              if (!error) {
+                currentProfile.socials = nextSoc;
+                showToast('Banner updated live!');
+              }
+            }
+          });
+        });
+      }
 
       try {
         const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
           ? LIVE_PUBLIC_ORIGIN : window.location.origin;
-        const dashLang = (document.getElementById('aiDashLangSelect') || {}).value || 'auto';
         const ctrl = new AbortController();
-        const timer = setTimeout(function () { ctrl.abort(); }, 4500);
+        const timer = setTimeout(function () { ctrl.abort(); }, 5000);
         const res = await fetch(apiBase + '/api/bio-ai', {
           method: 'POST',
           signal: ctrl.signal,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            mode: activeAiMode,
-            lang: dashLang,
-            name: currentProfile.name || 'Creator',
-            handle: currentProfile.handle || 'creator',
-            bio: currentProfile.bio || '',
-            niche: niche.trim(),
-            prompt: prompt.trim(),
-            linksCount: Array.isArray(currentLinks) ? currentLinks.length : 0,
-            productsCount: Array.isArray(currentProducts) ? currentProducts.length : 0,
-            views: Math.max(Number(currentProfile.views) || 0, Number((((getSocialsObj(currentProfile)._analytics) || {}).totalViews)) || 0),
-            linkClicks: Number((((getSocialsObj(currentProfile)._analytics) || {}).totalLinkClicks)) || 0,
-            shopClicks: Number((((getSocialsObj(currentProfile)._analytics) || {}).totalShopClicks)) || 0,
-            qrScans: Number((((getSocialsObj(currentProfile)._qr) || {}).scans)) || 0,
-            leadsCount: Array.isArray(((getSocialsObj(currentProfile)._growth) || {}).leads) ? getSocialsObj(currentProfile)._growth.leads.length : 0,
-            topCountry: (function () { const e = Object.entries(((getSocialsObj(currentProfile)._analytics) || {}).countries || {}).sort(function (a, b) { return b[1] - a[1]; })[0]; return e ? e[0] : 'No visits yet'; })(),
-            topDevice: (function () { const e = Object.entries(((getSocialsObj(currentProfile)._analytics) || {}).devices || {}).sort(function (a, b) { return b[1] - a[1]; })[0]; return e ? e[0] : 'No visits yet'; })(),
-            topReferrer: (function () { const e = Object.entries(((getSocialsObj(currentProfile)._analytics) || {}).referrers || {}).sort(function (a, b) { return b[1] - a[1]; })[0]; return e ? e[0] : 'Direct'; })(),
-            topLink: (function () { const e = Object.values(((getSocialsObj(currentProfile)._analytics) || {}).links || {}).sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); })[0]; return e ? e.title : 'No clicks yet'; })(),
-            topProduct: (function () { const e = Object.values(((getSocialsObj(currentProfile)._analytics) || {}).products || {}).sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); })[0]; return e ? e.title : 'No clicks yet'; })(),
-            theme: style.theme || 'clay-peach'
-          })
+          body: JSON.stringify(payload)
         });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (replyEl) replyEl.textContent = (data && data.reply) ? data.reply : 'Done!';
-        if (srcBadge) {
-          srcBadge.textContent = (data && data.source === 'cloudflare-ai') ? 'its bee · Live AI' : (data && data.source === 'guard' ? 'Protected' : 'its bee · Smart');
-        }
-        const suggs = (data && Array.isArray(data.suggestions)) ? data.suggestions : [];
-        if (listEl) {
-          if (!suggs.length) {
-            listEl.innerHTML = '<div class="ana-empty-box">Try asking about your bio, banner CTA, link titles, or page improvement tips.</div>';
-          } else {
-            listEl.innerHTML = suggs.map(function (s, idx) {
-              const applyLabel = activeAiMode === 'bio' ? 'Use Bio' : (activeAiMode === 'cta' ? 'Use Banner' : '');
-              return '<div class="ai-sugg-card">' +
-                '<p class="ai-sugg-text">' + escapeHtml(s) + '</p>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' +
-                (applyLabel ? '<button type="button" data-ai-apply="' + idx + '" class="ai-sugg-btn ai-sugg-apply">' + applyLabel + '</button>' : '') +
-                '<button type="button" data-ai-copy="' + idx + '" class="ai-sugg-btn ai-sugg-copy">Copy</button>' +
-                '</div></div>';
-            }).join('');
-            listEl.querySelectorAll('[data-ai-copy]').forEach(function (b) {
-              b.addEventListener('click', function () {
-                const txt = suggs[Number(b.getAttribute('data-ai-copy'))] || '';
-                navigator.clipboard && navigator.clipboard.writeText(txt).catch(function () {});
-                showToast('Copied!');
-              });
-            });
-            listEl.querySelectorAll('[data-ai-apply]').forEach(function (b) {
-              b.addEventListener('click', async function () {
-                const txt = suggs[Number(b.getAttribute('data-ai-apply'))] || '';
-                if (!txt) return;
-                if (activeAiMode === 'bio') {
-                  const { error } = await sb.from('profiles').update({ bio: txt }).eq('id', currentProfile.id);
-                  if (!error) {
-                    currentProfile.bio = txt;
-                    const bioInp = document.getElementById('profBio');
-                    if (bioInp) bioInp.value = txt;
-                    renderOverview();
-                    showToast('Bio updated live!');
-                  }
-                } else if (activeAiMode === 'cta') {
-                  const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
-                  const curGr = Object.assign({}, nextSoc._growth || {});
-                  curGr.bannerEnabled = true;
-                  curGr.bannerText = txt;
-                  nextSoc._growth = curGr;
-                  const { error } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentProfile.id);
-                  if (!error) {
-                    currentProfile.socials = nextSoc;
-                    showToast('Announcement banner updated!');
-                  }
-                }
-              });
-            });
-          }
-        }
+        const suggs = (data && Array.isArray(data.suggestions) && data.suggestions.length) ? data.suggestions : null;
+        if (!suggs) throw new Error('No suggs');
+        renderSuggs(data.reply || '🐝 its bee suggestions:', suggs);
       } catch (e) {
-        // Zero-error local copilot fallback
-        const ana = (getSocialsObj(currentProfile)._analytics) || {};
-        const vTot = Math.max(Number(currentProfile.views) || 0, Number(ana.totalViews) || 0);
-        const lClk = Number(ana.totalLinkClicks) || 0;
-        const sClk = Number(ana.totalShopClicks) || 0;
-        const ctr = vTot > 0 ? Math.min(100, Math.round(((lClk + sClk) / vTot) * 1000) / 10) : 0;
-        const localSuggs = activeAiMode === 'stats'
-          ? [
-              '📊 Traffic: ' + vTot + ' visitors · ' + (lClk + sClk) + ' clicks (' + lClk + ' Links, ' + sClk + ' Shop) · ' + ctr + '% CTR',
-              '📦 Hub: ' + currentLinks.length + ' active links · ' + currentProducts.length + ' shop products'
-            ]
-          : [
-              (niche || currentProfile.name || 'Creator') + ' • Curated links, honest picks & shop deals ↓',
-              'Hey, I’m ' + (currentProfile.name || 'Creator') + ' ✨ Explore my links, favorites & direct contact below',
-              'All my latest videos, recommendations & top deals in one cozy hub'
-            ];
-        if (replyEl) replyEl.textContent = '🐝 its bee (Instant Smart Mode):';
-        if (srcBadge) srcBadge.textContent = 'its bee · Instant';
-        if (listEl) {
-          listEl.innerHTML = localSuggs.map(function (s) {
-            return '<div class="ai-sugg-card"><p class="ai-sugg-text">' + escapeHtml(s) + '</p></div>';
-          }).join('');
-        }
+        const fallbackMap = {
+          bio: [
+            (niche || payload.name) + ' • Curated links, honest picks & shop deals ↓',
+            'Hey, I’m ' + payload.name + ' ✨ Explore my links, favorites & shop below',
+            'All my latest content, top recommendations & direct contact in one hub'
+          ],
+          cta: [
+            '🔥 New top picks & deals live in my Shop — tap now!',
+            '✨ Latest video & links just updated below',
+            '💌 Want to collaborate? Reach out directly here!'
+          ],
+          titles: [
+            '⚡ Watch My Latest Video (Must-See)',
+            '🛍️ My #1 Favorite Pick — Best Value Deal',
+            '📩 Work With Me / Collaborations'
+          ],
+          tips: [
+            'Mark your highest-value product as ★ Featured so it stands out at the top of your Shop.',
+            'Share your Smart QR code on Reels & YouTube banners to grow beyond ' + payload.views + ' visits.',
+            'Add a 1-line bio & Announcement Banner to boost your click-through rate.'
+          ]
+        };
+        renderSuggs('🐝 its bee ready options:', fallbackMap[activeAiMode] || fallbackMap.bio);
       } finally {
         genBtn.disabled = false;
-        if (btnTxt) btnTxt.textContent = 'Ask its bee';
+        if (btnTxt) btnTxt.textContent = 'Generate Ready Options';
         if (window.lucide) window.lucide.createIcons();
       }
     });

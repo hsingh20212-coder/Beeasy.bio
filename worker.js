@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v16 (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v17 (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -610,8 +610,8 @@ function detectLanguage(text, requestedLang) {
   if (/[\u0900-\u097F]/.test(s)) return 'hi';
   const low = s.toLowerCase();
   if (/\b(bonjour|salut|merci|produits|prix|liens|montre|tous|réduction|achat|catégorie)\b/.test(low)) return 'fr';
+  if (/\b(olá|ola|obrigado|produtos|preço|preco|desconto|categoria|você|voce)\b/.test(low)) return 'pt';
   if (/\b(hola|gracias|productos|precio|enlaces|mostrar|todos|descuento|comprar|categoría)\b/.test(low)) return 'es';
-  if (/\b(olá|ola|obrigado|produtos|preço|preco|links|mostrar|todos|desconto|comprar|categoria)\b/.test(low)) return 'pt';
   if (/\b(dikha|saare|kehre|kede|kinne|paise|sasta|baare|tusi|kive|haan|vich)\b/.test(low)) return 'hi';
   return 'en';
 }
@@ -981,6 +981,75 @@ export default {
 
         let aiData = null;
         let source = 'smart';
+
+        if (mode === 'chat') {
+          const qText = prompt || niche || 'Give me a full summary of my audience, links, and shop products.';
+          const linksList = Array.isArray(body.links) ? body.links : [];
+          const prodsList = Array.isArray(body.products) ? body.products : [];
+          const countriesStr = body.countriesSummary || body.topCountry || 'No visits yet';
+          const devicesStr = body.devicesSummary || body.topDevice || 'No visits yet';
+          const refsStr = body.referrersSummary || body.topReferrer || 'Direct';
+          const linksSummary = linksList.length
+            ? linksList.map((l, i) => `${i + 1}. ${l.title} (${l.clicks || 0} clicks)`).join('\n')
+            : 'No links added yet.';
+          const prodsSummary = prodsList.length
+            ? prodsList.map((p, i) => `${i + 1}. ${p.title} — ${p.price_inr ? '₹' + p.price_inr : (p.price_usd ? '$' + p.price_usd : 'Link')} [${p.category || 'General'}${p.discount ? ', ' + p.discount : ''}] (${p.clicks || 0} clicks)`).join('\n')
+            : 'No shop products added yet.';
+
+          let chatReply = '';
+          if (env && env.AI && typeof env.AI.run === 'function') {
+            try {
+              const sysChat = [
+                `You are "its bee" 🐝, the personal AI copilot for creator "${name}" (@${handle}) inside their Beeasy.bio dashboard.`,
+                `STRICT LANGUAGE RULE: Reply naturally in ${langName} (matching the creator's language: English, French, Spanish, Portuguese, Russian, Thai, Chinese, Urdu, Hindi, or Punjabi).`,
+                `STRICT SCOPE RULE: Answer ONLY using this creator's Beeasy.bio data below (audience, visitors, countries, devices, CTR, links, shop products, categories, discounts, bio, growth). Politely refuse unrelated topics.`,
+                `Be helpful, warm, concise (max 5 short lines), and give exact numbers from the live data below.`,
+                `LIVE STATS: Visitors=${body.views || 0}, LinkClicks=${body.linkClicks || 0}, ShopClicks=${body.shopClicks || 0}, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}`,
+                `COUNTRIES: ${countriesStr}`,
+                `DEVICES: ${devicesStr}`,
+                `TRAFFIC SOURCES: ${refsStr}`,
+                `CREATOR BIO: ${body.bio || 'Not set'}`,
+                `ACTIVE LINKS (${linksList.length}):\n${linksSummary}`,
+                `SHOP PRODUCTS (${prodsList.length}):\n${prodsSummary}`
+              ].join('\n');
+
+              const aiOut = await env.AI.run(AI_MODEL, {
+                messages: [
+                  { role: 'system', content: sysChat },
+                  { role: 'user', content: qText }
+                ],
+                max_tokens: 260,
+                temperature: 0.3
+              });
+              const txt = aiOut && (aiOut.response || (aiOut.result && aiOut.result.response) || '');
+              if (txt && String(txt).trim().length > 4) {
+                chatReply = String(txt).trim();
+                source = 'cloudflare-ai';
+              }
+            } catch (e) { chatReply = ''; }
+          }
+
+          if (!chatReply) {
+            const ql = qText.toLowerCase();
+            const lClk = Number(body.linkClicks) || 0;
+            const sClk = Number(body.shopClicks) || 0;
+            const vTot = Number(body.views) || 0;
+            const ctr = vTot > 0 ? Math.min(100, Math.round(((lClk + sClk) / vTot) * 1000) / 10) : 0;
+            if (/product|shop|store|item|price|discount|category|sale/.test(ql)) {
+              chatReply = prodsList.length
+                ? `🐝 You have ${prodsList.length} live shop product(s) (${sClk} total shop clicks):\n` + prodsSummary
+                : `🐝 Your Mini-Shop has 0 products right now. Go to My Shop → + Add Product and paste any link to auto-detect Title, Photo, Price, Category & Discount!`;
+            } else if (/link|url|click|youtube|insta/.test(ql)) {
+              chatReply = linksList.length
+                ? `🐝 You have ${linksList.length} active link(s) (${lClk} total link clicks):\n` + linksSummary
+                : `🐝 You don't have any active links yet. Add your YouTube, Instagram or website in My Links!`;
+            } else {
+              chatReply = `🐝 Live Beeasy.bio Snapshot for ${name}:\n• Visitors: ${vTot} | Clicks: ${lClk + sClk} (${lClk} Links, ${sClk} Shop) | CTR: ${ctr}%\n• Audience: ${countriesStr} | Devices: ${devicesStr}\n• Traffic: ${refsStr} | QR Scans: ${body.qrScans || 0} | Leads: ${body.leadsCount || 0}\n• Hub: ${linksList.length} Links & ${prodsList.length} Shop Products live.`;
+            }
+          }
+          return jsonRes({ ok: true, source, lang, reply: chatReply, suggestions: [] });
+        }
+
         if (env && env.AI && typeof env.AI.run === 'function') {
           try {
             const taskMap = {
