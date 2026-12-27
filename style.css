@@ -3612,3 +3612,102 @@ body.dash-nature-clay3d #sec-shop kbd {
 .bio-bento-tab-btn.active .bio-tab-cnt {
   background: rgba(255, 255, 255, 0.20);
 }
+
+
+/* ============================================================
+   CREATOR STORE 2.0 — CATEGORIES, FEATURED, DISCOUNTS, SEARCH (v37)
+   ============================================================ */
+.bio-shop-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #F4ECE1;
+  border: 1px solid rgba(139, 118, 98, 0.22);
+  margin-bottom: 10px;
+  color: #231D19 !important;
+}
+.bio-shop-search-inp {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #231D19 !important;
+  outline: none;
+}
+.bio-shop-search-inp::placeholder { color: #7C6E62; }
+
+.bio-shop-cats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.bio-shop-cats::-webkit-scrollbar { display: none; }
+.bio-shop-cat-pill {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: #F4ECE1;
+  color: #4A3F37 !important;
+  border: 1px solid rgba(139, 118, 98, 0.20);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.bio-shop-cat-pill.active {
+  background: #231D19;
+  color: #FFFDF8 !important;
+  border-color: #231D19;
+}
+
+.bio-shop-discount-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 3;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #E11D48, #F43F5E);
+  color: #FFFFFF !important;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.35);
+}
+
+.bio-shop-featured-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: #FEF3C7;
+  color: #92400E !important;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.bio-bento-shop-single.is-featured {
+  border: 1.5px solid rgba(245, 158, 11, 0.55) !important;
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.14) !important;
+}
+
+.bio-shop-cat-mini {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #2F5E4E !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}

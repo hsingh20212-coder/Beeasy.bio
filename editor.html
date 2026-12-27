@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=36" />
+  <link rel="stylesheet" href="style.css?v=37" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -366,6 +366,29 @@
                   <label for="prodPriceUsd" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Price in USD ($) — Optional</label>
                   <input id="prodPriceUsd" type="number" min="0" step="0.01" placeholder="e.g. 9" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                 </div>
+              </div>
+              <div class="grid sm:grid-cols-3 gap-4 items-end">
+                <div>
+                  <label for="prodCategory" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Category</label>
+                  <select id="prodCategory" class="saas-input w-full px-3 py-2.5 rounded-xl text-sm">
+                    <option value="General">General</option>
+                    <option value="Tech & Gadgets">Tech &amp; Gadgets</option>
+                    <option value="Fashion & Style">Fashion &amp; Style</option>
+                    <option value="Beauty & Care">Beauty &amp; Care</option>
+                    <option value="Digital & Presets">Digital &amp; Presets</option>
+                    <option value="Home & Travel">Home &amp; Travel</option>
+                    <option value="Fitness & Health">Fitness &amp; Health</option>
+                    <option value="Books & Courses">Books &amp; Courses</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="prodDiscount" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Discount Tag (Optional)</label>
+                  <input id="prodDiscount" type="text" maxlength="18" placeholder="e.g. 30% OFF / HOT DEAL" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/5 cursor-pointer select-none">
+                  <input id="prodFeatured" type="checkbox" class="w-4 h-4 accent-[#10B981] cursor-pointer" />
+                  <span class="text-xs font-bold">★ Featured Product</span>
+                </label>
               </div>
               <div class="grid sm:grid-cols-2 gap-4 items-end">
                 <div>
@@ -996,6 +1019,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=36"></script>
+  <script src="script.js?v=37"></script>
 </body>
 </html>

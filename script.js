@@ -237,6 +237,11 @@ function getProductImagesMap(profile) {
   return m && typeof m === 'object' ? m : {};
 }
 
+function getProductMetaMap(profile) {
+  const m = getSocialsObj(profile)._productMeta;
+  return m && typeof m === 'object' ? m : {};
+}
+
 function getGalleryList(profile) {
   const g = getSocialsObj(profile)._gallery;
   return Array.isArray(g) ? g.filter(Boolean).slice(0, 4) : [];
@@ -1655,42 +1660,96 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   }
 
   const productImages = getProductImagesMap(profile);
+  const productMeta = getProductMetaMap(profile);
   let shopHtml = '';
   if (shopItems.length > 0) {
-    const isSingle = shopItems.length === 1;
-    const cardsMarkup = shopItems.map(function (item) {
+    const catSet = [];
+    const enriched = shopItems.map(function (item) {
+      const m = (productMeta[item.id] && typeof productMeta[item.id] === 'object') ? productMeta[item.id] : {};
+      const category = (m.category && String(m.category).trim()) || 'General';
+      if (category !== 'General' && catSet.indexOf(category) === -1) catSet.push(category);
+      return {
+        item: item,
+        category: category,
+        discount: (m.discount && String(m.discount).trim()) || '',
+        featured: Boolean(m.featured)
+      };
+    });
+    const featuredProds = enriched.filter(function (e) { return e.featured; });
+    const regularProds = enriched.filter(function (e) { return !e.featured; });
+    const orderedProds = featuredProds.concat(regularProds);
+
+    const renderSingleCard = function (entry, isHeroFeatured) {
+      const item = entry.item;
       const payUrl = normalizeUrl(item.payment_url || '#');
       const pImg = normalizeProductImageUrl(productImages[item.id] || '');
       const priceLabel = item.price_inr ? ('Buy ₹' + item.price_inr) : (item.price_usd ? ('Buy $' + item.price_usd) : 'Get Now');
-      const searchData = escapeHtml((item.title + ' ' + (item.description || '')).toLowerCase());
-      if (isSingle) {
-        const thumb = pImg
-          ? '<div class="bio-bento-shop-single-img"><img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
-          : '<div class="bio-bento-shop-single-img flex items-center justify-center"><i data-lucide="shopping-bag" class="w-8 h-8 opacity-40"></i></div>';
-        return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" class="bio-bento-shop-single">' +
-          thumb +
-          '<div class="bio-bento-shop-single-body">' +
-          '<span class="bio-bento-kicker" style="color:#2F5E4E !important;text-shadow:none !important;">Featured Pick</span>' +
-          '<h3 class="bio-bento-shop-name" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(item.title) + '</h3>' +
-          (item.description ? '<p class="bio-bento-shop-desc" style="color:#6B5D52 !important;text-shadow:none !important;">' + escapeHtml(item.description) + '</p>' : '') +
-          '<span class="bio-bento-buy-pill" style="color:#FFFDF8 !important;text-shadow:none !important;">' + escapeHtml(priceLabel) + ' <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>' +
-          '</div></a>';
-      }
+      const searchData = escapeHtml((item.title + ' ' + (item.description || '') + ' ' + entry.category + ' ' + entry.discount).toLowerCase());
+      const catAttr = escapeHtml(entry.category);
+      const discBadge = entry.discount ? '<span class="bio-shop-discount-tag">' + escapeHtml(entry.discount) + '</span>' : '';
+      const featBadge = isHeroFeatured
+        ? '<span class="bio-shop-featured-pill">★ Featured Deal</span>'
+        : '<span class="bio-bento-kicker" style="color:#2F5E4E !important;text-shadow:none !important;">' + escapeHtml(entry.category) + '</span>';
+      const thumb = pImg
+        ? '<div class="bio-bento-shop-single-img relative">' + discBadge + '<img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
+        : '<div class="bio-bento-shop-single-img relative flex items-center justify-center">' + discBadge + '<i data-lucide="shopping-bag" class="w-8 h-8 opacity-40"></i></div>';
+      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" data-shop-cat="' + catAttr + '" class="bio-bento-shop-single' + (isHeroFeatured ? ' is-featured' : '') + '">' +
+        thumb +
+        '<div class="bio-bento-shop-single-body">' +
+        featBadge +
+        '<h3 class="bio-bento-shop-name" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(item.title) + '</h3>' +
+        (item.description ? '<p class="bio-bento-shop-desc" style="color:#6B5D52 !important;text-shadow:none !important;">' + escapeHtml(item.description) + '</p>' : '') +
+        '<span class="bio-bento-buy-pill" style="color:#FFFDF8 !important;text-shadow:none !important;">' + escapeHtml(priceLabel) + ' <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>' +
+        '</div></a>';
+    };
+
+    const renderGridCard = function (entry) {
+      const item = entry.item;
+      const payUrl = normalizeUrl(item.payment_url || '#');
+      const pImg = normalizeProductImageUrl(productImages[item.id] || '');
+      const priceLabel = item.price_inr ? ('Buy ₹' + item.price_inr) : (item.price_usd ? ('Buy $' + item.price_usd) : 'Get Now');
+      const searchData = escapeHtml((item.title + ' ' + (item.description || '') + ' ' + entry.category + ' ' + entry.discount).toLowerCase());
+      const catAttr = escapeHtml(entry.category);
+      const discBadge = entry.discount ? '<span class="bio-shop-discount-tag">' + escapeHtml(entry.discount) + '</span>' : '';
       const thumbHtml = pImg
-        ? '<div class="bio-bento-shop-thumb"><img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
-        : '<div class="bio-bento-shop-thumb flex items-center justify-center"><i data-lucide="shopping-bag" class="w-6 h-6 opacity-40"></i></div>';
-      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" class="bio-bento-shop-card">' +
+        ? '<div class="bio-bento-shop-thumb relative">' + discBadge + '<img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
+        : '<div class="bio-bento-shop-thumb relative flex items-center justify-center">' + discBadge + '<i data-lucide="shopping-bag" class="w-6 h-6 opacity-40"></i></div>';
+      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" data-shop-item="' + searchData + '" data-shop-cat="' + catAttr + '" class="bio-bento-shop-card">' +
         thumbHtml +
         '<div class="p-2.5 flex-1 flex flex-col justify-between text-left">' +
-        '<div><p class="bio-bento-shop-name-sm" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(item.title) + '</p>' +
+        '<div>' +
+        (entry.category !== 'General' ? '<span class="bio-shop-cat-mini">' + escapeHtml(entry.category) + '</span>' : '') +
+        '<p class="bio-bento-shop-name-sm" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(item.title) + '</p>' +
         (item.description ? '<p class="bio-bento-shop-desc-sm" style="color:#6B5D52 !important;text-shadow:none !important;">' + escapeHtml(item.description) + '</p>' : '') + '</div>' +
         '<span class="bio-bento-buy-pill-sm mt-2" style="color:#FFFDF8 !important;text-shadow:none !important;">' + escapeHtml(priceLabel) + '</span>' +
         '</div></a>';
-    }).join('');
+    };
 
-    const shopSearchHtml = shopItems.length >= 4
-      ? '<div class="mb-3"><input type="search" data-bio-shop-search="1" placeholder="Search products..." class="bio-growth-input" style="color:#231D19 !important;" /></div>'
+    const catsHtml = catSet.length > 0
+      ? '<div class="bio-shop-cats">' +
+        '<button type="button" data-bio-cat="ALL" class="bio-shop-cat-pill active">All</button>' +
+        catSet.map(function (c) {
+          return '<button type="button" data-bio-cat="' + escapeHtml(c) + '" class="bio-shop-cat-pill">' + escapeHtml(c) + '</button>';
+        }).join('') +
+        '</div>'
       : '';
+
+    const shopSearchHtml = shopItems.length >= 2
+      ? '<div class="bio-shop-search-wrap"><i data-lucide="search" class="w-3.5 h-3.5 opacity-55"></i><input type="search" data-bio-shop-search="1" placeholder="Search ' + shopItems.length + ' products..." class="bio-shop-search-inp" /></div>'
+      : '';
+
+    let itemsLayoutHtml = '';
+    if (orderedProds.length === 1) {
+      itemsLayoutHtml = renderSingleCard(orderedProds[0], orderedProds[0].featured);
+    } else {
+      const featBlock = featuredProds.length > 0
+        ? '<div class="space-y-2.5 mb-3">' + featuredProds.map(function (e) { return renderSingleCard(e, true); }).join('') + '</div>'
+        : '';
+      const regBlock = regularProds.length > 0
+        ? '<div class="bio-bento-shop-grid">' + regularProds.map(renderGridCard).join('') + '</div>'
+        : '';
+      itemsLayoutHtml = featBlock + regBlock;
+    }
 
     shopHtml = '<div class="bio-bento-shop-wrap">' +
       '<div class="bio-bento-section-head">' +
@@ -1698,7 +1757,9 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + shopItems.length + (shopItems.length === 1 ? ' Item' : ' Items') + '</span>' +
       '</div>' +
       shopSearchHtml +
-      (isSingle ? cardsMarkup : '<div class="bio-bento-shop-grid">' + cardsMarkup + '</div>') +
+      catsHtml +
+      itemsLayoutHtml +
+      '<div data-bio-shop-empty="1" class="hidden text-center py-6 text-xs font-semibold" style="color:#6B5D52 !important;text-shadow:none !important;">No matching products found.</div>' +
       '</div>';
   }
 
@@ -1838,15 +1899,31 @@ function bindBioTabs(rootEl) {
     });
   });
   const searchInp = rootEl.querySelector('[data-bio-shop-search]');
-  if (searchInp) {
-    searchInp.addEventListener('input', function () {
-      const q = searchInp.value.trim().toLowerCase();
-      rootEl.querySelectorAll('[data-shop-item]').forEach(function (card) {
-        const hay = card.getAttribute('data-shop-item') || '';
-        card.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
-      });
+  const catBtns = rootEl.querySelectorAll('[data-bio-cat]');
+  let activeCat = 'ALL';
+  function applyShopFilters() {
+    const q = searchInp ? searchInp.value.trim().toLowerCase() : '';
+    let visibleCount = 0;
+    rootEl.querySelectorAll('[data-shop-item]').forEach(function (card) {
+      const hay = card.getAttribute('data-shop-item') || '';
+      const cat = card.getAttribute('data-shop-cat') || 'General';
+      const matchQ = !q || hay.includes(q);
+      const matchCat = activeCat === 'ALL' || cat === activeCat;
+      const show = matchQ && matchCat;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount++;
     });
+    const emptyEl = rootEl.querySelector('[data-bio-shop-empty]');
+    if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
   }
+  if (searchInp) searchInp.addEventListener('input', applyShopFilters);
+  catBtns.forEach(function (cb) {
+    cb.addEventListener('click', function () {
+      activeCat = cb.getAttribute('data-bio-cat') || 'ALL';
+      catBtns.forEach(function (b) { b.classList.toggle('active', b === cb); });
+      applyShopFilters();
+    });
+  });
 }
 
 async function initPublicBioPage() {
@@ -2262,19 +2339,26 @@ function renderProductsList() {
   }
 
   const pImgs = getProductImagesMap(currentProfile);
+  const pMeta = getProductMetaMap(currentProfile);
   listEl.innerHTML = currentProducts.map(function (prod) {
     const imgUrl = normalizeProductImageUrl(pImgs[prod.id] || '');
+    const meta = (pMeta[prod.id] && typeof pMeta[prod.id] === 'object') ? pMeta[prod.id] : {};
     const buyUrl = normalizeUrl(prod.payment_url || '#');
     const priceTxt = prod.price_inr ? ('₹' + prod.price_inr) : (prod.price_usd ? ('$' + prod.price_usd) : 'Free / Link');
+    const badges = [
+      meta.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600">★ Featured</span>' : '',
+      meta.discount ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600">' + escapeHtml(meta.discount) + '</span>' : '',
+      (meta.category && meta.category !== 'General') ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700">' + escapeHtml(meta.category) + '</span>' : ''
+    ].filter(Boolean).join(' ');
     return '<div class="glass-panel winter-card rounded-2xl p-4 flex items-center gap-3.5">' +
       '<a href="' + escapeHtml(buyUrl) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 flex-1 min-w-0 group">' +
       (imgUrl
-        ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-white/15" />'
+        ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-14 h-14 rounded-xl object-contain bg-white p-1 shrink-0 border border-white/15" />'
         : '<div class="w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="shopping-bag" class="w-6 h-6"></i></div>') +
       '<div class="flex-1 min-w-0">' +
       '<p class="text-sm font-semibold text-white group-hover:text-sky-300 transition truncate">' + escapeHtml(prod.title) + '</p>' +
       (prod.description ? '<p class="text-xs text-slate-400 truncate mt-0.5">' + escapeHtml(prod.description) + '</p>' : '') +
-      '<p class="text-xs font-bold text-emerald-400 mt-1">' + escapeHtml(priceTxt) + '</p>' +
+      '<div class="flex flex-wrap items-center gap-1.5 mt-1"><span class="text-xs font-bold text-emerald-400">' + escapeHtml(priceTxt) + '</span>' + badges + '</div>' +
       '</div></a><div class="flex items-center gap-1.5 shrink-0">' +
       '<a href="' + escapeHtml(buyUrl) + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-sky-400/15 hover:bg-sky-400/30 text-sky-200 transition" title="Open Buy Page"><i data-lucide="external-link" class="w-4 h-4"></i></a>' +
       '<button type="button" data-edit-prod="' + escapeHtml(prod.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>' +
@@ -2302,6 +2386,13 @@ function openEditProductForm(prodId) {
   const pImg = normalizeProductImageUrl(getProductImagesMap(currentProfile)[found.id] || '');
   document.getElementById('prodImageUrl').value = pImg;
   updateProdImagePreview(pImg);
+  const meta = getProductMetaMap(currentProfile)[found.id] || {};
+  const catEl = document.getElementById('prodCategory');
+  const discEl = document.getElementById('prodDiscount');
+  const featEl = document.getElementById('prodFeatured');
+  if (catEl) catEl.value = meta.category || 'General';
+  if (discEl) discEl.value = meta.discount || '';
+  if (featEl) featEl.checked = Boolean(meta.featured);
 }
 
 function resetProductForm() {
@@ -2321,12 +2412,24 @@ function resetProductForm() {
   if (card) card.classList.add('hidden');
 }
 
-async function saveProductImageMeta(prodId, imgDataUrl) {
+async function saveProductImageMeta(prodId, imgDataUrl, extraMeta) {
   const socials = Object.assign({}, getSocialsObj(currentProfile));
   const map = Object.assign({}, getProductImagesMap(currentProfile));
   if (imgDataUrl && imgDataUrl.trim()) map[prodId] = normalizeProductImageUrl(imgDataUrl.trim());
   else delete map[prodId];
   socials._productImages = map;
+
+  const metaMap = Object.assign({}, getProductMetaMap(currentProfile));
+  if (extraMeta === null) {
+    delete metaMap[prodId];
+  } else if (extraMeta && typeof extraMeta === 'object') {
+    metaMap[prodId] = {
+      category: extraMeta.category || 'General',
+      discount: (extraMeta.discount || '').trim().slice(0, 18),
+      featured: Boolean(extraMeta.featured)
+    };
+  }
+  socials._productMeta = metaMap;
   currentProfile.socials = socials;
   await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
 }
@@ -2335,7 +2438,7 @@ async function deleteProduct(prodId) {
   const { error } = await sb.from('products').delete().eq('id', prodId);
   if (error) return showToast('Error deleting product');
   currentProducts = currentProducts.filter(function (p) { return String(p.id) !== String(prodId); });
-  await saveProductImageMeta(prodId, '');
+  await saveProductImageMeta(prodId, '', null);
   renderProductsList(); renderLivePreview();
   showToast('Product deleted');
 }
@@ -2768,6 +2871,11 @@ function bindDashboardEvents() {
       const price_inr = rawInr !== '' ? Number(rawInr) : null;
       const price_usd = rawUsd !== '' ? Number(rawUsd) : null;
       const imgUrl = (document.getElementById('prodImageUrl') && document.getElementById('prodImageUrl').value.trim()) || '';
+      const prodMetaObj = {
+        category: (document.getElementById('prodCategory') && document.getElementById('prodCategory').value) || 'General',
+        discount: (document.getElementById('prodDiscount') && document.getElementById('prodDiscount').value.trim()) || '',
+        featured: Boolean(document.getElementById('prodFeatured') && document.getElementById('prodFeatured').checked)
+      };
       if (!title || !payment_url) return showToast('Please enter product title and buy link');
 
       if (editId) {
@@ -2775,7 +2883,7 @@ function bindDashboardEvents() {
         if (error) return showToast('Error updating product: ' + error.message);
         const idx = currentProducts.findIndex(function (p) { return String(p.id) === String(editId); });
         if (idx >= 0) currentProducts[idx] = data;
-        await saveProductImageMeta(editId, imgUrl);
+        await saveProductImageMeta(editId, imgUrl, prodMetaObj);
         showToast('Product updated!');
       } else {
         const { data, error } = await sb.from('products').insert({
@@ -2783,7 +2891,7 @@ function bindDashboardEvents() {
         }).select().single();
         if (error) return showToast('Error adding product: ' + error.message);
         currentProducts.unshift(data);
-        if (imgUrl) await saveProductImageMeta(data.id, imgUrl);
+        await saveProductImageMeta(data.id, imgUrl, prodMetaObj);
         showToast('Product added to Mini-Shop!');
       }
       resetProductForm(); renderProductsList(); renderLivePreview();
