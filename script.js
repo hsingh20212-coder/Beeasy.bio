@@ -170,14 +170,18 @@ function normalizeUrl(raw) {
 
 function getPublicProfileUrl(handle) {
   const clean = sanitizeHandle(handle);
-  return window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'bio.html?u=' + encodeURIComponent(clean);
+  const host = (window.location.hostname || '').toLowerCase();
+  if (host === '127.0.0.1' || host === 'localhost' || host === '' || window.location.protocol === 'file:') {
+    return window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'bio.html?u=' + encodeURIComponent(clean);
+  }
+  return window.location.origin + '/@' + encodeURIComponent(clean);
 }
 
 function getMobileScanUrl(handle) {
   const clean = sanitizeHandle(handle);
   const host = (window.location.hostname || '').toLowerCase();
-  if (host === '127.0.0.1' || host === 'localhost' || host === '') {
-    return LIVE_PUBLIC_ORIGIN + '/bio.html?u=' + encodeURIComponent(clean);
+  if (host === '127.0.0.1' || host === 'localhost' || host === '' || window.location.protocol === 'file:') {
+    return LIVE_PUBLIC_ORIGIN + '/@' + encodeURIComponent(clean);
   }
   return getPublicProfileUrl(clean);
 }
@@ -2466,7 +2470,9 @@ async function initPublicBioPage() {
   if (!card || !page) return;
 
   const params = new URLSearchParams(window.location.search);
-  const handle = sanitizeHandle(params.get('u') || params.get('handle') || '');
+  const pathMatch = (window.location.pathname || '').replace(/\/+$/, '').match(/^\/@?([a-zA-Z0-9._-]{2,32})$/);
+  const pathHandle = (pathMatch && !/\.(html|css|js|svg|png|jpg)$/i.test(pathMatch[1])) ? pathMatch[1] : '';
+  const handle = sanitizeHandle(window.__BEEASY_HANDLE__ || params.get('u') || params.get('handle') || pathHandle || '');
   if (!handle) {
     card.innerHTML = '<div class="text-center py-20 px-6"><h1 class="text-2xl font-bold mb-2">Beeasy.bio</h1><p class="text-sm opacity-70 mb-6">No creator username specified.</p><a href="index.html?home=1" class="inline-flex px-5 py-2.5 rounded-full bg-[#8B5CF6] text-white text-sm font-semibold">Go to Login</a></div>';
     return;

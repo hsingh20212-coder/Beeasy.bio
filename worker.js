@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v22 (Auto Geo-Pricing + its bee Advanced Copilot) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v23 (Clean /@username Short Links + Dynamic OpenGraph Previews) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -1168,6 +1168,105 @@ function pricingFromCountry(code) {
   return { currency: 'USD', flag: '🌍', free: '$0', pro: '$5' };
 }
 
+
+const SUPABASE_REST_URL = 'https://mewtjfwjrwahtxmvzyxg.supabase.co/rest/v1/profiles';
+const SUPABASE_PUB_KEY = 'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6';
+
+function escAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function extractCleanHandleFromPath(pathname) {
+  const cleanPath = String(pathname || '').replace(/\/+$/, '');
+  if (!cleanPath || cleanPath === '/') return '';
+  // Skip known static/app files and routes
+  if (/^\/(api|index\.html|editor\.html|login\.html|pricing\.html|bio\.html|style\.css|script\.js|logo\.svg|favicon\.ico|robots\.txt|sitemap\.xml)/i.test(cleanPath)) {
+    return '';
+  }
+  const m = cleanPath.match(/^\/@?([a-zA-Z0-9._-]{2,32})$/);
+  if (!m) return '';
+  const seg = m[1];
+  // Ignore anything with a file extension like .js, .css, .png, .html
+  if (/\.(html|css|js|svg|png|jpg|jpeg|webp|ico|json|xml|txt)$/i.test(seg)) return '';
+  return seg.toLowerCase();
+}
+
+async function fetchPublicProfileMeta(handle) {
+  try {
+    const u = `${SUPABASE_REST_URL}?handle=eq.${encodeURIComponent(handle)}&select=name,handle,bio,avatar_url&limit=1`;
+    const res = await fetchT(u, {
+      headers: {
+        apikey: SUPABASE_PUB_KEY,
+        Accept: 'application/json'
+      }
+    }, 2200);
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function serveCreatorBioWithOG(request, env, url, handle) {
+  const cleanHandle = String(handle || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 32);
+  const assetReq = new Request(url.origin + '/bio.html', { method: 'GET' });
+  const assetRes = await env.ASSETS.fetch(assetReq);
+  if (!assetRes.ok) return assetRes;
+
+  let html = await assetRes.text();
+  if (!cleanHandle) {
+    return new Response(html, {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
+    });
+  }
+
+  const prof = await fetchPublicProfileMeta(cleanHandle);
+  const displayName = (prof && prof.name) ? String(prof.name).trim() : ('@' + cleanHandle);
+  const title = `${displayName} (@${cleanHandle}) — Beeasy.bio`;
+  const desc = (prof && prof.bio && String(prof.bio).trim())
+    ? String(prof.bio).trim().slice(0, 180)
+    : `Explore ${displayName}'s links, Mini-Shop & its bee AI assistant on Beeasy.bio.`;
+  const rawAvatar = (prof && prof.avatar_url && /^https?:\/\//i.test(prof.avatar_url))
+    ? prof.avatar_url
+    : (url.origin + '/logo.svg');
+  const canonicalUrl = `${url.origin}/@${encodeURIComponent(cleanHandle)}`;
+
+  const ogTags = [
+    `<title>${escAttr(title)}</title>`,
+    `<meta name="description" content="${escAttr(desc)}" />`,
+    `<link rel="canonical" href="${escAttr(canonicalUrl)}" />`,
+    `<meta property="og:type" content="profile" />`,
+    `<meta property="og:site_name" content="Beeasy.bio" />`,
+    `<meta property="og:title" content="${escAttr(title)}" />`,
+    `<meta property="og:description" content="${escAttr(desc)}" />`,
+    `<meta property="og:url" content="${escAttr(canonicalUrl)}" />`,
+    `<meta property="og:image" content="${escAttr(rawAvatar)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escAttr(title)}" />`,
+    `<meta name="twitter:description" content="${escAttr(desc)}" />`,
+    `<meta name="twitter:image" content="${escAttr(rawAvatar)}" />`
+  ].join('\n  ');
+
+  // Replace existing <title> & inject OG tags cleanly + ensure root-relative asset paths
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, ogTags);
+  html = html.replace(/href="style\.css/g, 'href="/style.css').replace(/src="script\.js/g, 'src="/script.js');
+  html = html.replace('</body>', `<script>window.__BEEASY_HANDLE__=${JSON.stringify(cleanHandle)};</script>\n</body>`);
+
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=120'
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1518,6 +1617,17 @@ export default {
       if (!merged.title) merged.title = slugTitle(merged.finalUrl);
 
       return new Response(JSON.stringify({ ok: true, data: merged, version: 'v13' }), { status: 200, headers: CORS });
+    }
+    // Dynamic OpenGraph & Clean /@username Short Links (v23)
+    if (request.method === 'GET') {
+      if (url.pathname === '/bio.html') {
+        const qHandle = url.searchParams.get('u') || url.searchParams.get('handle') || '';
+        if (qHandle) return serveCreatorBioWithOG(request, env, url, qHandle);
+      }
+      const shortHandle = extractCleanHandleFromPath(url.pathname);
+      if (shortHandle) {
+        return serveCreatorBioWithOG(request, env, url, shortHandle);
+      }
     }
     return env.ASSETS.fetch(request);
   }
