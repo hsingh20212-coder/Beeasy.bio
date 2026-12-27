@@ -2336,6 +2336,7 @@ function bindAnalyticsRangePills() {
 function renderAnalyticsSection(rangeOverride) {
   if (!currentProfile) return;
   bindAnalyticsRangePills();
+  const setTxt = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
   const range = rangeOverride || activeAnalyticsRange || 'daily';
   const soc = getSocialsObj(currentProfile);
   const ana = (soc && soc._analytics && typeof soc._analytics === 'object') ? soc._analytics : {};
