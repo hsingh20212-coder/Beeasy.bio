@@ -2396,14 +2396,17 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       tDiv.textContent = data.reply;
       appendBotCards(data);
     } catch (e) {
-      const ql = cleanQ.toLowerCase();
+      const ql = cleanQ.toLowerCase().replace(/[!?.।,]+/g, '').trim();
+      const isGreet = /^(hi+|hii+|hey+|hello+|hlo|yo|hola|bonjour|namaste|sat sri akal|ssa|salam|thanks|thank you|ok|bye)$/.test(ql);
       const isAbout = /(\babout\b|who is|tell me about|\bbio\b|\bintro\b|\bprofile\b|baare|bare|kon aa|kaun hai|dasso|batao)/.test(ql);
       const wantsLinks = /link|channel|youtube|insta|snap|tiktok|whatsapp|email|social|contact/.test(ql);
       const catHits = liveProducts.filter(function (p) {
         const c = (p.category || '').toLowerCase();
         return c && c !== 'general' && (ql === c || ql === ('category: ' + c) || ql.includes(c));
       });
-      if (isAbout) {
+      if (isGreet) {
+        tDiv.textContent = 'Hi! 👋 I\'m its bee 🐝 — ' + creatorName + '\'s assistant. Tap any chip below or ask about ' + creatorName + ', their links, or shop!';
+      } else if (isAbout) {
         const plats = [];
         if (publicSocials.instagram) plats.push('Instagram');
         if (publicSocials.snapchat) plats.push('Snapchat');

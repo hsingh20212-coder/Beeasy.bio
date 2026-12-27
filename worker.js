@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v19 (its bee Deep Creator About + Auto-Geo Multilingual) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v20 (its bee Smart Greeting + Word-Boundary + Deep About) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -807,19 +807,27 @@ function matchProductsForQuery(products, query) {
   }
 
   const tokens = q.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((t) =>
-    t.length >= 2 && !/^(the|and|for|with|are|you|your|can|show|me|my|find|give|have|any|hai|ka|ki|ke|ko|de|di|da|nu|te|ch|vich|menu|mainu|plz|please|want|need|buy|get|list|all|under|below|from|this|that|what|which|is|in|on|of|to)$/.test(t)
+    t.length >= 2 && !/^(hi|hey|hello|ok|no|yes|yo|the|and|for|with|are|you|your|can|show|me|my|find|give|have|any|hai|ka|ki|ke|ko|de|di|da|nu|te|ch|vich|menu|mainu|plz|please|want|need|buy|get|list|all|under|below|from|this|that|what|which|is|in|on|of|to)$/.test(t)
   );
   if (tokens.length > 0) {
     const scored = filtered.map((p) => {
       const hay = [p.title, p.category, p.description, p.discount].filter(Boolean).join(' ').toLowerCase();
       let sc = p.featured ? 0.5 : 0;
-      for (const tok of tokens) { if (hay.includes(tok)) sc += 2; }
+      for (const tok of tokens) {
+        if (tok.length <= 3) {
+          const rx = new RegExp('\\b' + tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+          if (rx.test(hay)) sc += 2;
+        } else if (hay.includes(tok)) {
+          sc += 2;
+        }
+      }
       return { p, sc };
     }).sort((a, b) => b.sc - a.sc);
     const hits = scored.filter((x) => x.sc >= 2).map((x) => x.p);
     if (hits.length > 0) return hits.slice(0, 6);
   }
-  return filtered.slice(0, 6);
+  const hasShopIntent = /product|item|shop|store|buy|price|deal|discount|offer|sale|under|below|budget|cheap|featured|best|recommend|suggest|catalog|sasta|khareed|kharid/.test(q);
+  return hasShopIntent ? filtered.slice(0, 6) : [];
 }
 
 function matchLinksForQuery(links, socials, query) {
@@ -854,6 +862,51 @@ function matchLinksForQuery(links, socials, query) {
   return (specific.length > 0 ? specific : allLinks).slice(0, 8);
 }
 
+
+
+function isGreetingOrSmallTalk(query) {
+  const q = String(query || '').toLowerCase().replace(/[!?.।,]+/g, '').trim();
+  if (!q) return false;
+  return /^(hi+|hii+|hey+|hello+|hlo|yo|sup|heyy+|hola|bonjour|salut|ol[aá]|oi|привет|здравствуйте|สวัสดี|你好|嗨|سلام|السلام علیکم|namaste|namaskar|sat sri akal|ssa|ki haal|kidaan|kida|kiddan|kaise ho|how are you|whats up|what's up|good morning|good afternoon|good evening|thanks|thank you|thx|shukriya|dhanwad|dhanyawad|merci|gracias|obrigado|спасибо|ขอบคุณ|谢谢|شکریہ|ok|okay|nice|cool|great|awesome|bye|goodbye|see ya)$/.test(q);
+}
+
+function buildGreetingReply(creator, query, lang) {
+  const c = (creator && creator.name) || 'this creator';
+  const q = String(query || '').toLowerCase();
+  const isThanks = /(thank|thx|shukriya|dhanwad|dhanyawad|merci|gracias|obrigado|спасибо|ขอบคุณ|谢谢|شکریہ)/.test(q);
+  const isBye = /(bye|goodbye|see ya)/.test(q);
+  const l = lang || 'en';
+
+  if (isThanks) {
+    const map = {
+      pa: `Welcome ji! 🐝 Je ${c} de links, profile ya shop baare hor kujh puchhna hove taan dasna!`,
+      hi: `आपका स्वागत है! 🐝 ${c} के लिंक, प्रोफ़ाइल या शॉप के बारे में कुछ भी पूछें!`,
+      en: `You're welcome! 🐝 Ask me anytime about ${c}'s profile, links, or shop!`
+    };
+    return map[l] || map.en;
+  }
+  if (isBye) {
+    const map = {
+      pa: `Bye! 👋 Fer milange — ${c} da page visit karan layi shukriya 🐝`,
+      hi: `अलविदा! 👋 ${c} के पेज पर आने के लिए धन्यवाद 🐝`,
+      en: `See you soon! 👋 Thanks for visiting ${c}'s page 🐝`
+    };
+    return map[l] || map.en;
+  }
+  const map = {
+    en: `Hi there! 👋 I'm its bee 🐝 — ${c}'s assistant. Ask me about ${c}, their social links, or any shop product!`,
+    pa: `Sat Sri Akal! 👋 Main its bee 🐝 haan — ${c} da assistant. Tusi ${c} baare, ohna de links, ya shop products baare kujh vi puchh sakde ho!`,
+    hi: `नमस्ते! 👋 मैं its bee 🐝 हूँ — ${c} का असिस्टेंट। आप ${c} के बारे में, उनके लिंक या शॉप प्रोडक्ट्स के बारे में कुछ भी पूछ सकते हैं!`,
+    fr: `Bonjour ! 👋 Je suis its bee 🐝, l'assistant de ${c}. Demandez-moi son profil, ses liens ou sa boutique !`,
+    es: `¡Hola! 👋 Soy its bee 🐝, el asistente de ${c}. ¡Pregúntame sobre su perfil, enlaces o tienda!`,
+    pt: `Olá! 👋 Sou o its bee 🐝, assistente de ${c}. Pergunte sobre o perfil, links ou loja!`,
+    ru: `Привет! 👋 Я its bee 🐝 — помощник ${c}. Спросите о профиле, ссылках или магазине!`,
+    th: `สวัสดี! 👋 ฉันคือ its bee 🐝 ผู้ช่วยของ ${c} ถามเกี่ยวกับโปรไฟล์ ลิงก์ หรือสินค้าได้เลย!`,
+    zh: `你好！👋 我是 its bee 🐝，${c} 的助手。你可以问我关于主页、链接或商品的任何问题！`,
+    ur: `السلام علیکم! 👋 میں its bee 🐝 ہوں — ${c} کا اسسٹنٹ۔ پروفائل، لنکس یا شاپ کے بارے میں کچھ بھی پوچھیں!`
+  };
+  return map[l] || map.en;
+}
 
 function isAboutCreatorQuery(query) {
   const q = String(query || '').toLowerCase().trim();
@@ -1117,6 +1170,14 @@ export default {
         const lang = detectLanguage(query, body.lang, geoLang);
         const langName = LANG_NAMES[lang] || 'English';
         if (!query) return jsonRes({ ok: false, error: 'Query required' }, 400);
+
+        if (isGreetingOrSmallTalk(query)) {
+          return jsonRes({
+            ok: true, source: 'greeting', lang,
+            reply: buildGreetingReply(creator, query, lang),
+            products: [], links: []
+          });
+        }
 
         if (isClearlyOffTopic(query)) {
           return jsonRes({
