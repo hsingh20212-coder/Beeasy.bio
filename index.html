@@ -5,99 +5,133 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Beeasy.bio — Cozy 3D Clay Link-in-Bio, Mini-Shop &amp; its bee AI</title>
   <meta name="description" content="Build a handcrafted 3D Clay link-in-bio page in 60 seconds with auto-scraped Mini-Shop, live analytics, Smart QR Studio, and its bee multilingual AI assistant." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=52" />
+  <link rel="stylesheet" href="style.css?v=53" />
   <style>
     :root {
-      --clay-bg: #F5EBDD;
+      --bg-main: #F4E9DA !important;
+      --text-primary: #2D2118 !important;
+      --clay-bg: #F4E9DA;
       --clay-card: #EFE3D2;
       --clay-card-hi: #FBF6EE;
-      --clay-rim: #E2D0B7;
+      --clay-rim: #E1CEB4;
       --clay-ink: #2D2118;
-      --clay-muted: #6B5D52;
+      --clay-muted: #67584C;
       --clay-terra: #C96F53;
-      --clay-terra-dark: #B65D41;
       --clay-honey: #E5A93C;
-      --clay-sage: #5D7A64;
+      --clay-sage: #4E7559;
     }
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      background-color: #F4E9DA !important;
+    }
     body.clay-home {
-      background:
-        radial-gradient(900px 520px at 10% -5%, rgba(229, 169, 60, 0.22), transparent 60%),
-        radial-gradient(820px 520px at 92% 10%, rgba(201, 111, 83, 0.18), transparent 58%),
-        radial-gradient(760px 520px at 50% 100%, rgba(93, 122, 100, 0.15), transparent 65%),
-        var(--clay-bg);
-      color: var(--clay-ink);
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4E9DA !important;
+      background-image:
+        radial-gradient(880px 520px at 8% -4%, rgba(235, 181, 79, 0.28), transparent 60%),
+        radial-gradient(760px 500px at 94% 6%, rgba(214, 124, 96, 0.22), transparent 58%),
+        radial-gradient(820px 560px at 50% 98%, rgba(112, 152, 122, 0.18), transparent 64%) !important;
+      color: #2D2118 !important;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    }
+    .font-clay-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .clay-nav {
+      background: linear-gradient(180deg, rgba(251, 245, 236, 0.94) 0%, rgba(242, 231, 214, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      border: 2px solid #E2CEB4;
+      box-shadow: 0 12px 30px rgba(74, 53, 37, 0.10), inset 0 2px 2px rgba(255, 253, 248, 0.95);
     }
     .clay-slab {
-      background: linear-gradient(180deg, #F8EFE2 0%, #EFE3D2 100%);
-      border: 2.5px solid var(--clay-rim);
+      background: linear-gradient(180deg, #FBF5EB 0%, #EFE2CE 100%);
+      border: 2.5px solid #E1CEB4;
       box-shadow:
-        0 18px 40px rgba(74, 53, 37, 0.11),
-        0 4px 10px rgba(74, 53, 37, 0.06),
-        inset 0 2px 3px rgba(255, 252, 246, 0.92),
-        inset 0 -3px 6px rgba(173, 145, 112, 0.16);
+        0 16px 36px rgba(74, 53, 37, 0.10),
+        0 4px 10px rgba(74, 53, 37, 0.05),
+        inset 0 2px 3px rgba(255, 253, 248, 0.95),
+        inset 0 -3px 6px rgba(173, 145, 112, 0.15);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .clay-card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 22px 44px rgba(74, 53, 37, 0.14),
+        0 6px 14px rgba(74, 53, 37, 0.06),
+        inset 0 2px 3px rgba(255, 253, 248, 0.95);
     }
     .clay-pill-terra {
-      background: linear-gradient(180deg, #D87F63 0%, #C2674A 100%);
-      color: #FFFDF8;
-      border: 1.5px solid #E9A089;
-      box-shadow: 0 8px 20px rgba(194, 103, 74, 0.30), inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
+      background: linear-gradient(180deg, #DA8265 0%, #C2674A 100%);
+      color: #FFFDF8 !important;
+      border: 1.5px solid #ECA38B;
+      box-shadow: 0 8px 18px rgba(194, 103, 74, 0.30), inset 0 1.5px 1px rgba(255, 255, 255, 0.38);
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .clay-pill-terra:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(194, 103, 74, 0.36); }
+    .clay-pill-terra:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(194, 103, 74, 0.38);
+    }
     .clay-pill-cream {
-      background: linear-gradient(180deg, #FBF6EE 0%, #EADAC4 100%);
-      color: var(--clay-ink);
-      border: 1.5px solid #D9C4A7;
-      box-shadow: 0 5px 12px rgba(74, 53, 37, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+      background: linear-gradient(180deg, #FFFBF4 0%, #EBDAC3 100%);
+      color: #2D2118 !important;
+      border: 1.5px solid #D9C3A5;
+      box-shadow: 0 5px 12px rgba(74, 53, 37, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
       transition: transform 0.18s ease;
     }
     .clay-pill-cream:hover { transform: translateY(-1px); }
     .clay-phone-shell {
-      background: linear-gradient(180deg, #F7ECDD 0%, #EADAC4 100%);
-      border: 5px solid #DEC8AA;
-      border-radius: 36px;
+      background: linear-gradient(180deg, #FBF2E4 0%, #ECDBC4 100%);
+      border: 6px solid #DEC7A7;
+      border-radius: 38px;
       box-shadow:
-        0 28px 60px rgba(74, 53, 37, 0.18),
-        0 8px 18px rgba(74, 53, 37, 0.10),
-        inset 0 3px 6px rgba(255, 252, 246, 0.95),
-        inset 0 -5px 12px rgba(164, 134, 101, 0.22);
+        0 30px 64px rgba(74, 53, 37, 0.17),
+        0 10px 22px rgba(74, 53, 37, 0.09),
+        inset 0 3px 6px rgba(255, 253, 248, 0.96),
+        inset 0 -6px 14px rgba(164, 134, 101, 0.22);
+      transition: background 0.3s ease;
     }
     .clay-medallion {
-      background: linear-gradient(145deg, #F2BF54 0%, #DC9828 100%);
-      border: 3px solid #FBF1D9;
-      box-shadow: 0 8px 18px rgba(196, 132, 26, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+      background: linear-gradient(145deg, #F4C45B 0%, #DC9726 100%);
+      border: 3px solid #FFF7E4;
+      box-shadow: 0 8px 18px rgba(196, 132, 26, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.55);
     }
     .clay-input-wrap {
-      background: #FBF6EE;
-      border: 2px solid #DECBB0;
-      box-shadow: inset 0 3px 7px rgba(74, 53, 37, 0.08), 0 8px 20px rgba(74, 53, 37, 0.07);
+      background: #FFFBF5;
+      border: 2.5px solid #DEC9AA;
+      box-shadow: inset 0 3px 7px rgba(74, 53, 37, 0.07), 0 12px 28px rgba(74, 53, 37, 0.08);
     }
     .clay-chip-demo {
-      background: linear-gradient(180deg, #FBF6EE 0%, #EFE2CE 100%);
-      border: 1.5px solid #DBC5A6;
+      background: linear-gradient(180deg, #FFFBF5 0%, #EFE2CE 100%);
+      border: 1.5px solid #DAC4A5;
       color: #2D2118;
-      box-shadow: 0 3px 7px rgba(74, 53, 37, 0.08);
-      transition: transform 0.15s ease, background 0.15s ease;
+      box-shadow: 0 3px 7px rgba(74, 53, 37, 0.07);
+      transition: all 0.15s ease;
     }
     .clay-chip-demo:hover, .clay-chip-demo.is-active {
-      background: linear-gradient(180deg, #D87F63 0%, #C2674A 100%);
+      background: linear-gradient(180deg, #DA8265 0%, #C2674A 100%);
       color: #FFFDF8;
-      border-color: #E9A089;
+      border-color: #ECA38B;
       transform: translateY(-1px);
     }
     .clay-swatch {
       transition: transform 0.18s ease, box-shadow 0.18s ease;
       cursor: pointer;
     }
+    .clay-swatch:hover { transform: translateY(-2px); }
     .clay-swatch.is-active {
-      transform: translateY(-3px) scale(1.04);
-      box-shadow: 0 10px 22px rgba(74, 53, 37, 0.22);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(74, 53, 37, 0.18);
       outline: 2.5px solid #C96F53;
       outline-offset: 2px;
+    }
+    .clay-step-num {
+      background: linear-gradient(145deg, #DA8265 0%, #C2674A 100%);
+      color: #FFFDF8;
+      box-shadow: 0 5px 12px rgba(194, 103, 74, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 0.35);
     }
   </style>
 </head>
@@ -105,46 +139,46 @@
 
   <!-- Sticky Warm Clay Navbar -->
   <header class="sticky top-0 z-40 px-4 pt-3 pb-2">
-    <div class="max-w-6xl mx-auto clay-slab rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto clay-nav rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <a href="index.html" class="flex items-center gap-2.5 shrink-0">
         <span class="clay-medallion w-9 h-9 rounded-full flex items-center justify-center text-lg">🐝</span>
-        <span class="font-extrabold text-base sm:text-lg tracking-tight" style="color:#2D2118;">Beeasy.bio</span>
+        <span class="font-clay-display font-bold text-lg sm:text-xl tracking-tight" style="color:#2D2118;">Beeasy.bio</span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6 text-xs font-extrabold" style="color:#5B4D41;">
-        <a href="#features" class="hover:text-[#C96F53] transition">Features</a>
-        <a href="#its-bee-demo" class="hover:text-[#C96F53] transition">its bee AI</a>
+      <nav class="hidden md:flex items-center gap-7 text-[13px] font-extrabold" style="color:#5B4C3F;">
+        <a href="#how-it-works" class="hover:text-[#C96F53] transition">How it Works</a>
         <a href="#clay-worlds" class="hover:text-[#C96F53] transition">3D Clay Worlds</a>
+        <a href="#features" class="hover:text-[#C96F53] transition">Features</a>
         <a href="pricing.html" class="hover:text-[#C96F53] transition">Pricing</a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <a id="navSignInBtn" href="login.html" class="clay-pill-cream px-3.5 sm:px-4 py-2 rounded-full text-xs font-extrabold">Sign In</a>
+        <a id="navSignInBtn" href="login.html" class="clay-pill-cream px-4 py-2 rounded-full text-xs font-extrabold">Sign In</a>
         <a id="navPrimaryBtn" href="login.html" class="clay-pill-terra px-4 sm:px-5 py-2 rounded-full text-xs font-extrabold">Start Free →</a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-20 space-y-16 sm:space-y-24">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-14 pb-20 space-y-16 sm:space-y-24">
 
     <!-- HERO SECTION -->
-    <section class="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+    <section class="grid lg:grid-cols-12 gap-10 lg:gap-10 items-center">
       <!-- Left Copy + Username Claim -->
       <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold" style="background:#F7E7C8;border:1.5px solid #E5C484;color:#7C4E12;">
-          <span>✨</span> Pure 3D Clay Art · Built-in its bee 🐝 AI · ₹0 to Start
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm" style="background:#FBF0D9;border:1.5px solid #E8C784;color:#7C4E12;">
+          <span>✨</span> Pure 3D Polymer Clay · Built-in its bee 🐝 AI · ₹0 to Start
         </div>
 
-        <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black leading-[1.08] tracking-tight" style="color:#2D2118;">
-          One Cozy 3D Hub for Your <span style="color:#C96F53;">Links</span>, <span style="color:#5D7A64;">Shop</span> &amp; <span style="color:#C88416;">AI Assistant</span>.
+        <h1 class="font-clay-display text-4xl sm:text-5xl lg:text-[56px] font-bold leading-[1.08] tracking-tight" style="color:#2D2118;">
+          One Cozy 3D Hub for Your <span style="color:#C96F53;">Links</span>, <span style="color:#4E7559;">Shop</span> &amp; <span style="color:#C68115;">AI Assistant</span>.
         </h1>
 
-        <p class="text-base sm:text-lg leading-relaxed max-w-xl font-medium" style="color:#5C4D40;">
-          Launch a handcrafted 3D Polymer Clay creator page in 60 seconds. Paste any Amazon, Flipkart, Meesho, Myntra or Shopify link to auto-fill your shop — while <b>its bee 🐝</b> greets every visitor in their native language.
+        <p class="text-base sm:text-[17px] leading-relaxed max-w-xl font-semibold" style="color:#5B4C3F;">
+          Launch a handcrafted 3D Clay creator page in 60 seconds. Paste any Amazon, Flipkart, Meesho, Myntra or Shopify link to auto-fill your shop — while <b style="color:#2D2118;">its bee 🐝</b> greets every visitor in their native language.
         </p>
 
-        <!-- Username Claim Box -->
-        <form id="claimHandleForm" class="clay-input-wrap rounded-full p-1.5 pl-4 sm:pl-5 flex items-center gap-2 max-w-lg">
+        <!-- Sculpted Username Claim Bar -->
+        <form id="claimHandleForm" class="clay-input-wrap rounded-full p-1.5 pl-4 sm:pl-6 flex items-center gap-2 max-w-lg">
           <span class="text-xs sm:text-sm font-extrabold shrink-0" style="color:#7A6859;">beeasy.bio/</span>
           <input id="claimHandleInput" type="text" maxlength="28" autocomplete="off" placeholder="yourname"
             class="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-extrabold outline-none" style="color:#2D2118;" />
@@ -153,24 +187,29 @@
           </button>
         </form>
 
-        <!-- Trust Highlights -->
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold pt-1" style="color:#6B5D52;">
-          <span class="inline-flex items-center gap-1.5"><span style="color:#5D7A64;">●</span> 60-second setup</span>
-          <span class="inline-flex items-center gap-1.5"><span style="color:#C96F53;">●</span> 10+ Auto-Geo Languages</span>
-          <span class="inline-flex items-center gap-1.5"><span style="color:#C88416;">●</span> 0% Shop Commission</span>
-          <span class="inline-flex items-center gap-1.5"><span style="color:#5D7A64;">●</span> Free Analytics &amp; QR Studio</span>
+        <!-- Clean Trust Pill Strip -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">⚡ 60-sec setup</span>
+          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">🌍 10+ Auto-Geo Languages</span>
+          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">🛍️ 0% Shop Fee</span>
+          <span class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold" style="background:#EFE3D2;border:1.5px solid #DFCCB2;color:#4E4035;">📊 Free Analytics</span>
         </div>
       </div>
 
-      <!-- Right Interactive 3D Clay Phone Preview + Live its bee Demo -->
-      <div id="its-bee-demo" class="lg:col-span-5 flex justify-center">
-        <div id="heroClayPhone" class="clay-phone-shell w-full max-w-[375px] p-5 space-y-4">
+      <!-- Right Interactive 3D Clay Phone Preview -->
+      <div id="its-bee-demo" class="lg:col-span-5 flex justify-center relative">
+        <div id="heroClayPhone" class="clay-phone-shell w-full max-w-[380px] p-5 space-y-4 relative">
+          <!-- Floating Cozy Tag -->
+          <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-extrabold absolute -top-3.5 right-6 shadow-md" style="background:#FFFBF4;border:1.5px solid #DEC8AA;color:#5B4C3F;">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Interactive Live Demo
+          </div>
+
           <!-- Creator Header -->
-          <div class="flex items-center gap-3.5">
+          <div class="flex items-center gap-3.5 pt-1">
             <div class="clay-medallion w-14 h-14 rounded-full flex items-center justify-center text-2xl shrink-0">🎨</div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <p class="font-black text-lg truncate" style="color:#2D2118;">Aanya Studio</p>
+                <p class="font-clay-display font-bold text-lg truncate" style="color:#2D2118;">Aanya Studio</p>
                 <span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-black text-white" style="background:#E5A93C;">✓</span>
               </div>
               <p class="text-xs font-bold truncate" style="color:#6B5D52;">@aanyastudio · Creator &amp; Gear</p>
@@ -178,36 +217,33 @@
             <span class="clay-pill-terra px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0">🐝 its bee</span>
           </div>
 
-          <p class="text-xs font-semibold leading-relaxed" style="color:#4F4035;">
-            Sharing cozy desk setups, creator tools &amp; daily art picks across Instagram, Snapchat &amp; YouTube.
+          <p class="text-xs font-semibold leading-relaxed" style="color:#524337;">
+            Cozy desk setups, creator tools &amp; daily picks across Instagram, Snapchat &amp; YouTube.
           </p>
 
-          <!-- Live Mini its bee AI Interactive Box -->
-          <div class="rounded-2xl p-3.5 space-y-2.5" style="background:#FBF6EE;border:1.5px solid #DECBB0;box-shadow:inset 0 2px 6px rgba(74,53,37,0.06);">
+          <!-- Live Mini its bee AI Box -->
+          <div class="rounded-2xl p-3.5 space-y-2.5" style="background:#FFFBF5;border:1.5px solid #DFCCB1;box-shadow:inset 0 2px 6px rgba(74,53,37,0.05);">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs" style="background:#F2BF54;border:1.5px solid #FFF7E4;">🐝</span>
-                <span class="text-[11.5px] font-black" style="color:#2D2118;">Live its bee AI Demo</span>
+                <span class="text-[11.5px] font-extrabold" style="color:#2D2118;">Try its bee AI</span>
               </div>
-              <span id="demoLangBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" style="background:#EFE3D2;color:#6B5D52;">🌐 Auto: English</span>
+              <span id="demoLangBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:#EFE3D2;color:#67584C;">🌐 Auto: English</span>
             </div>
 
-            <!-- Interactive Reply Area -->
-            <div id="demoReplyBox" class="rounded-xl p-3 text-[12px] font-semibold leading-relaxed" style="background:#EFE3D2;color:#2D2118;border:1px solid #DEC9AC;">
-              Hi! 👋 I’m <b>its bee 🐝</b> — tap any button below to see how I greet visitors, analyze the creator, and show instant Buy cards!
+            <div id="demoReplyBox" class="rounded-xl p-3 text-[12px] font-semibold leading-relaxed" style="background:#F3E8D8;color:#2D2118;border:1px solid #E1CEB4;">
+              Hi! 👋 I’m <b>its bee 🐝</b> — tap any button below to see how I analyze the creator, speak 10+ languages &amp; show instant Buy cards!
             </div>
 
-            <!-- Optional Live Demo Buy Card -->
-            <div id="demoProductCard" class="hidden rounded-xl p-2.5 flex items-center gap-2.5" style="background:#F7ECDD;border:1.5px solid #DEC8AA;">
+            <div id="demoProductCard" class="hidden rounded-xl p-2.5 flex items-center gap-2.5" style="background:#FBF2E4;border:1.5px solid #DEC8AA;">
               <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:#FFFDF8;border:1px solid #E5D4BC;">🎙️</div>
               <div class="min-w-0 flex-1">
                 <p class="text-[11.5px] font-extrabold truncate" style="color:#2D2118;">Pro Wireless Creator Mic</p>
-                <p class="text-[10.5px] font-bold" style="color:#5D7A64;">25% OFF · Tech Category</p>
+                <p class="text-[10.5px] font-bold" style="color:#4E7559;">25% OFF · Tech Category</p>
               </div>
               <span class="clay-pill-terra px-3 py-1.5 rounded-full text-[10.5px] font-extrabold shrink-0">Buy ₹1,999</span>
             </div>
 
-            <!-- Tap to Test Chips -->
             <div class="flex flex-wrap gap-1.5 pt-0.5">
               <button type="button" data-demo-btn="about" class="clay-chip-demo px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer">✨ About Creator</button>
               <button type="button" data-demo-btn="shop" class="clay-chip-demo px-2.5 py-1.5 rounded-full text-[11px] font-extrabold cursor-pointer">🛍️ Tech Deals</button>
@@ -216,8 +252,8 @@
             </div>
           </div>
 
-          <!-- Sample Bento Link Preview -->
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl" style="background:#FBF6EE;border:1.5px solid #DECBB0;">
+          <!-- Sample Bento Link -->
+          <div class="flex items-center justify-between px-4 py-3 rounded-2xl" style="background:#FFFBF5;border:1.5px solid #DFCCB1;box-shadow:0 4px 10px rgba(74,53,37,0.06);">
             <span class="text-xs font-extrabold" style="color:#2D2118;">🎬 Latest YouTube Studio Tour</span>
             <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black" style="background:#EFE3D2;color:#C96F53;">↗</span>
           </div>
@@ -225,38 +261,84 @@
       </div>
     </section>
 
-    <!-- 3D CLAY WORLDS PREVIEW STRIP -->
-    <section id="clay-worlds" class="clay-slab rounded-[32px] p-6 sm:p-8 space-y-5">
+    <!-- HOW IT WORKS (3 COZY STEPS) -->
+    <section id="how-it-works" class="space-y-6">
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <p class="text-xs font-black uppercase tracking-wider" style="color:#C96F53;">Simple &amp; Fast</p>
+        <h2 class="font-clay-display text-3xl sm:text-4xl font-bold" style="color:#2D2118;">Go live in 3 cozy steps</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <span class="clay-step-num w-9 h-9 rounded-full inline-flex items-center justify-center text-sm font-black">1</span>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Claim &amp; Pick a Clay World</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5E4F43;">Sign in with Google, claim your clean <b>beeasy.bio/name</b> link, and choose from 8 handcrafted 3D Clay themes.</p>
+        </div>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <span class="clay-step-num w-9 h-9 rounded-full inline-flex items-center justify-center text-sm font-black">2</span>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Paste Any Link or Product</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5E4F43;">Drop your Amazon, Flipkart, Meesho, Myntra or Shopify URLs — Photo, Price, % OFF &amp; Category auto-fill instantly.</p>
+        </div>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <span class="clay-step-num w-9 h-9 rounded-full inline-flex items-center justify-center text-sm font-black">3</span>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Let its bee 🐝 Convert</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5E4F43;">Share your link or Smart QR on Reels &amp; YouTube. <b>its bee AI</b> greets visitors in their language and tracks every click.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL 8 PURE 3D CLAY WORLDS SWITCHER -->
+    <section id="clay-worlds" class="clay-slab rounded-[34px] p-6 sm:p-9 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p class="text-xs font-black uppercase tracking-wider" style="color:#C96F53;">Handcrafted Aesthetic</p>
-          <h2 class="text-2xl sm:text-3xl font-black mt-1" style="color:#2D2118;">8 Pure 3D Polymer Clay Worlds</h2>
+          <p class="text-xs font-black uppercase tracking-wider" style="color:#4E7559;">Handcrafted Aesthetic</p>
+          <h2 class="font-clay-display text-2xl sm:text-4xl font-bold mt-1" style="color:#2D2118;">8 Pure 3D Polymer Clay Worlds</h2>
         </div>
-        <p class="text-xs sm:text-sm font-semibold max-w-md" style="color:#6B5D52;">
-          Tap any palette below to preview how your creator page adapts — crisp readability on every phone.
+        <p class="text-xs sm:text-sm font-semibold max-w-md" style="color:#67584C;">
+          Tap any Clay World below to preview its vibe on the live phone card above!
         </p>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <button type="button" data-clay-preview="peach" class="clay-swatch is-active rounded-2xl p-4 text-left border-2 border-[#E3C8AE]" style="background:linear-gradient(145deg,#FBE5D0,#EFC4A2);">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <button type="button" data-clay-preview="peach" class="clay-swatch is-active rounded-2xl p-4 text-left border-2 border-[#E3C8AE]" style="background:linear-gradient(145deg,#FCE7D3,#F0C7A7);">
           <span class="text-xl">🍑</span>
-          <p class="text-sm font-black mt-2" style="color:#2D2118;">Clay Peach</p>
-          <p class="text-[11px] font-bold" style="color:#6B4E3D;">Warm Cozy Studio</p>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Peach</p>
+          <p class="text-[11px] font-bold" style="color:#6B4E3D;">Warm Studio</p>
         </button>
-        <button type="button" data-clay-preview="sakura" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#ECC6D1]" style="background:linear-gradient(145deg,#FCE7EE,#F1C4D3);">
+        <button type="button" data-clay-preview="sakura" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#ECC6D1]" style="background:linear-gradient(145deg,#FDE9F0,#F2C6D5);">
           <span class="text-xl">🌸</span>
-          <p class="text-sm font-black mt-2" style="color:#2D2118;">Clay Sakura</p>
-          <p class="text-[11px] font-bold" style="color:#6E4554;">Soft Blossom Vibe</p>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Sakura</p>
+          <p class="text-[11px] font-bold" style="color:#6E4554;">Soft Blossom</p>
         </button>
-        <button type="button" data-clay-preview="mint" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#BFD9C8]" style="background:linear-gradient(145deg,#E5F3EA,#C2DFCE);">
+        <button type="button" data-clay-preview="mint" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#BFD9C8]" style="background:linear-gradient(145deg,#E7F5EC,#C3E0CF);">
           <span class="text-xl">🌿</span>
-          <p class="text-sm font-black mt-2" style="color:#2D2118;">Clay Mint</p>
-          <p class="text-[11px] font-bold" style="color:#385644;">Fresh Sage Calm</p>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Mint</p>
+          <p class="text-[11px] font-bold" style="color:#385644;">Fresh Sage</p>
         </button>
-        <button type="button" data-clay-preview="ocean" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#BBD4E6]" style="background:linear-gradient(145deg,#E3F0FA,#BED9EE);">
+        <button type="button" data-clay-preview="ocean" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#BBD4E6]" style="background:linear-gradient(145deg,#E5F2FC,#C0DBEF);">
           <span class="text-xl">🌊</span>
-          <p class="text-sm font-black mt-2" style="color:#2D2118;">Clay Ocean</p>
-          <p class="text-[11px] font-bold" style="color:#355166;">Crisp Coastal Sky</p>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Ocean</p>
+          <p class="text-[11px] font-bold" style="color:#355166;">Coastal Sky</p>
+        </button>
+        <button type="button" data-clay-preview="lavender" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#D4C7E8]" style="background:linear-gradient(145deg,#F1ECFB,#D9CCF1);">
+          <span class="text-xl">🪻</span>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Lavender</p>
+          <p class="text-[11px] font-bold" style="color:#4E3E68;">Dreamy Lilac</p>
+        </button>
+        <button type="button" data-clay-preview="strawberry" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#EFC2C2]" style="background:linear-gradient(145deg,#FDEAE8,#F4C5C1);">
+          <span class="text-xl">🍓</span>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Berry</p>
+          <p class="text-[11px] font-bold" style="color:#6E3D3B;">Sweet Cream</p>
+        </button>
+        <button type="button" data-clay-preview="castle" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#DFCFAF]" style="background:linear-gradient(145deg,#FAF3DF,#E8D7B2);">
+          <span class="text-xl">🏰</span>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Castle</p>
+          <p class="text-[11px] font-bold" style="color:#665434;">Golden Sand</p>
+        </button>
+        <button type="button" data-clay-preview="midnight" class="clay-swatch rounded-2xl p-4 text-left border-2 border-[#C8C3D6]" style="background:linear-gradient(145deg,#E6E3F0,#CFC9E0);">
+          <span class="text-xl">🌙</span>
+          <p class="text-sm font-extrabold mt-2" style="color:#2D2118;">Clay Twilight</p>
+          <p class="text-[11px] font-bold" style="color:#47415E;">Cozy Dusk</p>
         </button>
       </div>
     </section>
@@ -264,55 +346,55 @@
     <!-- 6 CORE FEATURES BENTO GRID -->
     <section id="features" class="space-y-8">
       <div class="text-center max-w-2xl mx-auto space-y-2.5">
-        <p class="text-xs font-black uppercase tracking-wider" style="color:#5D7A64;">Everything Creators Actually Need</p>
-        <h2 class="text-3xl sm:text-4xl font-black tracking-tight" style="color:#2D2118;">Built to turn profile visits into clicks &amp; sales</h2>
-        <p class="text-sm sm:text-base font-medium" style="color:#6B5D52;">Zero clutter, zero coding, zero API keys — everything stays synced automatically.</p>
+        <p class="text-xs font-black uppercase tracking-wider" style="color:#4E7559;">Everything Creators Actually Need</p>
+        <h2 class="font-clay-display text-3xl sm:text-4xl font-bold tracking-tight" style="color:#2D2118;">Built to turn profile visits into clicks &amp; sales</h2>
+        <p class="text-sm sm:text-base font-semibold" style="color:#67584C;">Zero clutter, zero coding, zero API keys — everything stays synced automatically.</p>
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="clay-slab rounded-3xl p-6 space-y-3">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl" style="background:#F7E4BA;border:1.5px solid #E5C17A;">🐝</div>
-          <h3 class="text-lg font-black" style="color:#2D2118;">its bee Multilingual AI</h3>
-          <p class="text-sm font-medium leading-relaxed" style="color:#5E4F43;">Auto-detects visitor country &amp; chats in 10+ languages (English, Punjabi, Hindi, French, Spanish, Urdu &amp; more) with instant Buy cards and a private Creator Copilot.</p>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F9E7BE;border:1.5px solid #E6C37C;">🐝</div>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">its bee Multilingual AI</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Auto-detects visitor country &amp; chats in 10+ languages (English, Punjabi, Hindi, French, Spanish, Urdu &amp; more) with instant Buy cards and a private Creator Copilot.</p>
         </div>
 
-        <div class="clay-slab rounded-3xl p-6 space-y-3">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl" style="background:#F3D6CA;border:1.5px solid #E2AD99;">🛍️</div>
-          <h3 class="text-lg font-black" style="color:#2D2118;">Auto-Scrape Mini-Shop 2.0</h3>
-          <p class="text-sm font-medium leading-relaxed" style="color:#5E4F43;">Paste any Amazon, Flipkart, Meesho, Myntra or Shopify URL — Beeasy.bio automatically extracts Photo, Price, % OFF Discount &amp; Category in seconds.</p>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F5D8CC;border:1.5px solid #E3AE99;">🛍️</div>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Auto-Scrape Mini-Shop 2.0</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Paste any Amazon, Flipkart, Meesho, Myntra or Shopify URL — Beeasy.bio automatically extracts Photo, Price, % OFF Discount &amp; Category in seconds.</p>
         </div>
 
-        <div class="clay-slab rounded-3xl p-6 space-y-3">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl" style="background:#D5E5DA;border:1.5px solid #B0CEBA;">📊</div>
-          <h3 class="text-lg font-black" style="color:#2D2118;">Live Creator Analytics</h3>
-          <p class="text-sm font-medium leading-relaxed" style="color:#5E4F43;">Track private visitor counts, Daily/Weekly/Monthly trends, Top Countries, Devices, Traffic Sources, CTR % &amp; top-earning products.</p>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#D8E9DD;border:1.5px solid #B2D0BC;">📊</div>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Live Creator Analytics</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Track private visitor counts, Daily/Weekly/Monthly trends, Top Countries, Devices, Traffic Sources, CTR % &amp; top-earning products.</p>
         </div>
 
-        <div class="clay-slab rounded-3xl p-6 space-y-3">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl" style="background:#F7E4BA;border:1.5px solid #E5C17A;">📱</div>
-          <h3 class="text-lg font-black" style="color:#2D2118;">Smart QR Studio</h3>
-          <p class="text-sm font-medium leading-relaxed" style="color:#5E4F43;">Generate branded clay QR codes with your photo in HD PNG/SVG for Reels, YouTube banners &amp; packaging — with automatic scan tracking.</p>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F9E7BE;border:1.5px solid #E6C37C;">📱</div>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Smart QR Studio</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Generate branded clay QR codes with your photo in HD PNG/SVG for Reels, YouTube banners &amp; packaging — with automatic scan tracking.</p>
         </div>
 
-        <div class="clay-slab rounded-3xl p-6 space-y-3">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl" style="background:#F3D6CA;border:1.5px solid #E2AD99;">📣</div>
-          <h3 class="text-lg font-black" style="color:#2D2118;">Growth &amp; Lead Tools</h3>
-          <p class="text-sm font-medium leading-relaxed" style="color:#5E4F43;">Add an Announcement Banner, direct WhatsApp CTA, Newsletter collector, and Brand Inquiry Contact Form with 1-click CSV export.</p>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#F5D8CC;border:1.5px solid #E3AE99;">📣</div>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">Growth &amp; Lead Tools</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Add an Announcement Banner, direct WhatsApp CTA, Newsletter collector, and Brand Inquiry Contact Form with 1-click CSV export.</p>
         </div>
 
-        <div class="clay-slab rounded-3xl p-6 space-y-3">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl" style="background:#D5E5DA;border:1.5px solid #B0CEBA;">🩺</div>
-          <h3 class="text-lg font-black" style="color:#2D2118;">AI Page Health Audit</h3>
-          <p class="text-sm font-medium leading-relaxed" style="color:#5E4F43;">Ask its bee inside your Dashboard for a live 0–100 Page Score, weak 0-click links, and a personalized plan to boost clicks and shop sales.</p>
+        <div class="clay-slab clay-card-hover rounded-3xl p-6 space-y-3">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl" style="background:#D8E9DD;border:1.5px solid #B2D0BC;">🩺</div>
+          <h3 class="font-clay-display text-xl font-bold" style="color:#2D2118;">AI Page Health Audit</h3>
+          <p class="text-sm font-semibold leading-relaxed" style="color:#5B4C3F;">Ask its bee inside your Dashboard for a live 0–100 Page Score, weak 0-click links, and a personalized plan to boost clicks and shop sales.</p>
         </div>
       </div>
     </section>
 
     <!-- FINAL CONVERSION BANNER -->
-    <section class="clay-slab rounded-[34px] p-8 sm:p-12 text-center space-y-5" style="background:linear-gradient(160deg,#F9EFE1 0%,#F2DFC6 100%);">
-      <div class="clay-medallion w-14 h-14 rounded-full mx-auto flex items-center justify-center text-2xl">🐝</div>
-      <h2 class="text-3xl sm:text-4xl font-black tracking-tight" style="color:#2D2118;">Claim your cozy creator hub today</h2>
-      <p class="text-sm sm:text-base font-semibold max-w-xl mx-auto" style="color:#5E4F43;">
+    <section class="clay-slab rounded-[36px] p-8 sm:p-12 text-center space-y-5" style="background:linear-gradient(155deg,#FFF8EC 0%,#F2DFC6 100%);">
+      <div class="clay-medallion w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl">🐝</div>
+      <h2 class="font-clay-display text-3xl sm:text-4xl font-bold tracking-tight" style="color:#2D2118;">Claim your cozy creator hub today</h2>
+      <p class="text-sm sm:text-base font-semibold max-w-xl mx-auto" style="color:#5B4C3F;">
         Start free forever with unlimited links, 3D Clay themes, Mini-Shop &amp; its bee AI — no credit card required.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -322,11 +404,11 @@
     </section>
   </main>
 
-  <footer class="border-t-2 py-8 px-4 text-center" style="border-color:#E2D0B7;color:#6B5D52;">
+  <footer class="border-t-2 py-8 px-4" style="border-color:#E1CEB4;color:#67584C;">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold">
       <div class="flex items-center gap-2">
         <span>🐝</span>
-        <span style="color:#2D2118;font-weight:900;">Beeasy.bio</span>
+        <span class="font-clay-display text-sm font-bold" style="color:#2D2118;">Beeasy.bio</span>
         <span>· Handcrafted 3D Clay Creator Platform</span>
       </div>
       <div class="flex items-center gap-5">
@@ -342,7 +424,6 @@
     (function () {
       if (window.lucide) window.lucide.createIcons();
 
-      // 1. Check active session — show "Open Dashboard →" cleanly without jarring redirect
       try {
         const sb = window.supabase.createClient(
           'https://mewtjfwjrwahtxmvzyxg.supabase.co',
@@ -359,7 +440,6 @@
         }).catch(function () {});
       } catch (e) {}
 
-      // 2. Claim Username Form
       const claimForm = document.getElementById('claimHandleForm');
       const claimInp = document.getElementById('claimHandleInput');
       if (claimForm) {
@@ -375,7 +455,6 @@
         });
       }
 
-      // 3. Interactive Live its bee AI Demo inside Hero Phone (with Searching Animation!)
       const demoReplyBox = document.getElementById('demoReplyBox');
       const demoProdCard = document.getElementById('demoProductCard');
       const demoLangBadge = document.getElementById('demoLangBadge');
@@ -418,13 +497,16 @@
         });
       });
 
-      // 4. Clay World Swatch Preview on Hero Phone
       const heroPhone = document.getElementById('heroClayPhone');
       const themes = {
-        peach: 'linear-gradient(180deg,#F7ECDD 0%,#EADAC4 100%)',
+        peach: 'linear-gradient(180deg,#FBF2E4 0%,#ECDBC4 100%)',
         sakura: 'linear-gradient(180deg,#FCEAF0 0%,#F2D2DC 100%)',
         mint: 'linear-gradient(180deg,#E8F5EC 0%,#CEE5D6 100%)',
-        ocean: 'linear-gradient(180deg,#E6F2FB 0%,#CBE0F2 100%)'
+        ocean: 'linear-gradient(180deg,#E6F2FB 0%,#CBE0F2 100%)',
+        lavender: 'linear-gradient(180deg,#F2EDFC 0%,#DDD1F3 100%)',
+        strawberry: 'linear-gradient(180deg,#FDECEB 0%,#F4CCC8 100%)',
+        castle: 'linear-gradient(180deg,#FAF3DF 0%,#E9D9B6 100%)',
+        midnight: 'linear-gradient(180deg,#E8E5F2 0%,#D2CCE3 100%)'
       };
       document.querySelectorAll('[data-clay-preview]').forEach(function (sw) {
         sw.addEventListener('click', function () {
