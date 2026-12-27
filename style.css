@@ -3864,89 +3864,106 @@ body.dash-nature-clay3d #sec-shop kbd {
   border: 1px dashed rgba(139, 118, 98, 0.25);
 }
 
-/* ==================== STEP 4: BEEASY AI ASSISTANT (v44) ==================== */
+/* ==================== STEP 4: ITS BEE COZY CLAY ART AI (v46) ==================== */
 .ai-mode-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 10px;
-  border-radius: 14px;
+  padding: 10px 11px;
+  border-radius: 16px;
   font-size: 11.5px;
-  font-weight: 700;
-  color: #4A3F37;
-  background: rgba(244, 236, 224, 0.72);
-  border: 1px solid rgba(139, 118, 98, 0.18);
+  font-weight: 800;
+  color: #3D2E23;
+  background: #EFE3D2;
+  border: 2px solid #E2D1B8;
+  box-shadow: 0 4px 10px rgba(74, 53, 37, 0.10), inset 0 2px 3px rgba(255, 250, 242, 0.9);
   cursor: pointer;
-  transition: all 150ms ease;
+  transition: transform 140ms ease, background 150ms ease;
 }
-.ai-mode-btn:hover { background: rgba(255, 253, 248, 0.95); color: #231D19; }
+.ai-mode-btn:hover { background: #F7EFE2; transform: translateY(-1px); }
 .ai-mode-btn.active {
-  background: #231D19 !important;
+  background: linear-gradient(180deg, #D57C60 0%, #C2674A 100%) !important;
   color: #FFFDF8 !important;
-  border-color: #231D19 !important;
-  box-shadow: 0 6px 14px rgba(35, 29, 25, 0.18);
+  border-color: #DF8E74 !important;
+  box-shadow: 0 6px 14px rgba(194, 103, 74, 0.34), inset 0 2px 3px rgba(255, 224, 212, 0.55);
 }
 .ai-sugg-card {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: rgba(255, 253, 248, 0.92);
-  border: 1px solid rgba(139, 118, 98, 0.18);
-  box-shadow: 0 4px 12px rgba(35, 29, 25, 0.06);
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: #F4E9D9;
+  border: 2px solid #E3D2BA;
+  box-shadow: 0 5px 12px rgba(74, 53, 37, 0.09), inset 0 2px 4px rgba(255, 250, 242, 0.85);
 }
 .ai-sugg-text {
   font-size: 12.5px;
-  font-weight: 600;
-  color: #231D19;
-  line-height: 1.45;
+  font-weight: 700;
+  color: #2D2118;
+  line-height: 1.48;
   flex: 1;
   min-width: 0;
 }
 .ai-sugg-btn {
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 800;
   border: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 140ms ease, opacity 140ms ease;
+  transition: transform 140ms ease;
 }
-.ai-sugg-btn:hover { transform: translateY(-1px); opacity: 0.92; }
-.ai-sugg-apply { background: #2F5E4E; color: #FFFDF8; }
-.ai-sugg-copy { background: #EFE7DB; color: #231D19; }
+.ai-sugg-btn:hover { transform: translateY(-1px); }
+.ai-sugg-apply {
+  background: linear-gradient(180deg, #D57C60 0%, #C2674A 100%);
+  color: #FFFDF8;
+  box-shadow: 0 3px 8px rgba(194, 103, 74, 0.32);
+}
+.ai-sugg-copy { background: #E7D8C3; color: #2D2118; }
 
-/* Public Profile Compact Ask AI Pill */
+.ai-lang-select {
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #EFE3D2;
+  border: 1.5px solid #DECBB0;
+  color: #2D2118;
+  font-size: 11px;
+  font-weight: 800;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Public Profile Single Compact Sculpted Clay Pill */
 .bio-ai-ask-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  padding: 6px 13px;
   border-radius: 9999px;
-  background: #231D19;
+  background: linear-gradient(180deg, #D57C60 0%, #C2674A 100%);
   color: #FFFDF8 !important;
-  border: none;
-  font-size: 11px;
+  border: 1.5px solid #E69A82;
+  font-size: 11.5px;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(35, 29, 25, 0.22);
+  box-shadow: 0 5px 14px rgba(194, 103, 74, 0.36), inset 0 2px 3px rgba(255, 224, 212, 0.55);
   transition: transform 140ms ease;
 }
-.bio-ai-ask-btn:hover { transform: translateY(-1px); }
-.bio-ai-ask-btn * { color: #FFFDF8 !important; }
+.bio-ai-ask-btn:hover { transform: translateY(-1.5px); }
+.bio-ai-ask-btn * { color: #FFFDF8 !important; text-shadow: none !important; }
 
-/* Public AI Shop Drawer Overlay */
+/* Cozy Clay Art Drawer Overlay (matches handmade polymer clay reference) */
 .bio-ai-backdrop {
   position: fixed;
   inset: 0;
   z-index: 9990;
-  background: rgba(24, 19, 16, 0.48);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(45, 33, 24, 0.52);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -3955,25 +3972,38 @@ body.dash-nature-clay3d #sec-shop kbd {
 .bio-ai-backdrop.hidden { display: none !important; }
 .bio-ai-drawer {
   width: 100%;
-  max-width: 460px;
-  max-height: 82dvh;
-  background: #FBF5EC;
-  border-radius: 28px;
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 24px 56px rgba(24, 19, 16, 0.35);
+  max-width: 450px;
+  max-height: 84dvh;
+  background: #EFE3D2;
+  border-radius: 32px;
+  border: 3.5px solid #E3D2BA;
+  box-shadow: 0 26px 60px rgba(38, 26, 17, 0.42), inset 0 3px 6px rgba(255, 250, 242, 0.92), inset 0 -4px 10px rgba(164, 134, 101, 0.22);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: #231D19;
+  color: #2D2118;
 }
 .bio-ai-head {
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(139, 118, 98, 0.16);
+  border-bottom: 1.5px solid rgba(164, 134, 101, 0.22);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  background: #FFFDF9;
+  gap: 8px;
+  background: #F5EBDD;
+}
+.bio-ai-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #F4C45A 0%, #DF9B2D 100%);
+  border: 2.5px solid #FFF7E6;
+  box-shadow: 0 4px 10px rgba(176, 114, 24, 0.35), inset 0 2px 3px rgba(255, 247, 224, 0.7);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
 }
 .bio-ai-messages {
   flex: 1;
@@ -3984,65 +4014,72 @@ body.dash-nature-clay3d #sec-shop kbd {
   gap: 10px;
 }
 .bio-ai-bubble {
-  padding: 10px 13px;
-  border-radius: 18px;
+  padding: 11px 14px;
+  border-radius: 20px;
   font-size: 12.5px;
-  line-height: 1.45;
-  font-weight: 600;
+  line-height: 1.48;
+  font-weight: 700;
   max-width: 92%;
   white-space: pre-wrap;
 }
 .bio-ai-bubble.is-bot {
   align-self: flex-start;
-  background: #FFFDF9;
-  color: #231D19 !important;
-  border: 1px solid rgba(139, 118, 98, 0.16);
+  background: #F8F1E7;
+  color: #2D2118 !important;
+  border: 1.5px solid #E2D1B8;
+  box-shadow: 0 4px 10px rgba(74, 53, 37, 0.08), inset 0 1.5px 3px rgba(255, 252, 247, 0.9);
   text-shadow: none !important;
 }
 .bio-ai-bubble.is-user {
   align-self: flex-end;
-  background: #231D19;
+  background: linear-gradient(180deg, #D57C60 0%, #C2674A 100%);
   color: #FFFDF8 !important;
+  border: 1.5px solid #E69A82;
+  box-shadow: 0 5px 12px rgba(194, 103, 74, 0.30);
   text-shadow: none !important;
 }
 .bio-ai-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 0 14px 10px;
+  padding: 2px 14px 10px;
 }
 .bio-ai-chip {
-  padding: 6px 10px;
+  padding: 6px 11px;
   border-radius: 9999px;
-  background: #EFE7DB;
-  color: #231D19 !important;
-  border: none;
+  background: #F7EFE2;
+  color: #2D2118 !important;
+  border: 1.5px solid #DECBB0;
+  box-shadow: 0 3px 6px rgba(74, 53, 37, 0.08), inset 0 1.5px 2px rgba(255, 252, 247, 0.9);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
+  transition: transform 130ms ease, background 130ms ease;
 }
-.bio-ai-chip:hover { background: #E4D7C5; }
+.bio-ai-chip:hover { background: #FFFDF8; transform: translateY(-1px); }
 .bio-ai-prod-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 9px;
   width: 100%;
 }
 .bio-ai-prod-card {
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
-  background: #FFFDF9;
-  border: 1px solid rgba(139, 118, 98, 0.18);
+  background: #F8F1E7;
+  border: 2px solid #E2D1B8;
   text-decoration: none;
-  color: #231D19 !important;
-  box-shadow: 0 4px 12px rgba(35, 29, 25, 0.08);
+  color: #2D2118 !important;
+  box-shadow: 0 5px 12px rgba(74, 53, 37, 0.11), inset 0 2px 3px rgba(255, 252, 247, 0.9);
+  transition: transform 140ms ease;
 }
+.bio-ai-prod-card:hover { transform: translateY(-2px); }
 .bio-ai-prod-img {
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: #F5EFE6;
+  background: #EFE3D2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4051,9 +4088,9 @@ body.dash-nature-clay3d #sec-shop kbd {
 }
 .bio-ai-prod-img img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
 .bio-ai-foot {
-  padding: 10px 12px 12px;
-  border-top: 1px solid rgba(139, 118, 98, 0.16);
-  background: #FFFDF9;
+  padding: 10px 12px 13px;
+  border-top: 1.5px solid rgba(164, 134, 101, 0.22);
+  background: #F5EBDD;
   display: flex;
   gap: 8px;
 }
@@ -4061,19 +4098,21 @@ body.dash-nature-clay3d #sec-shop kbd {
   flex: 1;
   padding: 10px 14px;
   border-radius: 9999px;
-  border: 1px solid rgba(139, 118, 98, 0.25);
-  background: #F7F1E8;
-  color: #231D19;
+  border: 1.5px solid #DECBB0;
+  background: #FBF6EE;
+  color: #2D2118;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   outline: none;
+  box-shadow: inset 0 2px 5px rgba(74, 53, 37, 0.08);
 }
 .bio-ai-send {
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: 9999px;
-  background: #231D19;
+  background: linear-gradient(180deg, #D57C60 0%, #C2674A 100%);
   color: #FFFDF8;
-  border: none;
+  border: 1.5px solid #E69A82;
+  box-shadow: 0 4px 10px rgba(194, 103, 74, 0.32);
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;

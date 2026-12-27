@@ -1831,7 +1831,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '<div class="bio-bento-section-head">' +
       '<span class="bio-bento-section-label" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Creator Shop</span>' +
       '<div class="flex items-center gap-1.5">' +
-      (isPreview ? '' : '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn"><i data-lucide="sparkles" class="w-3 h-3"></i> Ask AI</button>') +
+      (isPreview ? '' : '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn"><span>🐝</span> its bee</button>') +
       '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + shopItems.length + (shopItems.length === 1 ? ' Item' : ' Items') + '</span>' +
       '</div>' +
       '</div>' +
@@ -1853,7 +1853,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const verifiedHtml = isVerified ? '<span class="inline-flex items-center justify-center w-[19px] h-[19px] rounded-full bg-[#2F5E4E] text-white ml-1.5 align-middle shadow-sm" title="Verified"><i data-lucide="check" class="w-3 h-3"></i></span>' : '';
   const footerHtml = '<div class="pt-5 pb-6 flex flex-col items-center gap-3">' +
     (socialsHtml ? '<div class="bio-bento-dock">' + socialsHtml + '</div>' : '') +
-    (!isPreview && (shopItems.length > 0 || activeLinks.length > 0) ? '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn" style="padding:7px 14px;font-size:11.5px;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ask AI about ' + escapeHtml(displayName.split(' ')[0]) + '</button>' : '') +
+    (!isPreview && shopItems.length === 0 && activeLinks.length > 0 ? '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn"><span>🐝</span> its bee</button>' : '') +
     (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span style="color:#231D19 !important;">Create your free Beeasy.bio</span></a>') +
     '</div>';
 
@@ -2046,21 +2046,21 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       '<div class="bio-ai-drawer" role="dialog" aria-label="AI Shop Assistant">' +
       '<div class="bio-ai-head">' +
       '<div class="flex items-center gap-2 min-w-0">' +
-      '<span class="w-8 h-8 rounded-full bg-[#231D19] text-[#FFFDF8] flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></span>' +
-      '<div class="min-w-0"><p class="text-sm font-extrabold truncate" style="color:#231D19;text-shadow:none;">' + escapeHtml(creatorName) + ' AI</p>' +
-      '<p class="text-[10.5px] font-semibold truncate" style="color:#6B5D52;text-shadow:none;">Ask about links, products &amp; prices</p></div>' +
+      '<span class="bio-ai-avatar">🐝</span>' +
+      '<div class="min-w-0"><p class="text-sm font-extrabold truncate" style="color:#2D2118;text-shadow:none;">its bee · ' + escapeHtml(creatorName) + '</p>' +
+      '<p class="text-[10.5px] font-semibold truncate" style="color:#6B5D52;text-shadow:none;">Pick a category or ask in any language</p></div>' +
       '</div>' +
-      '<button type="button" id="bioAiCloseBtn" class="w-8 h-8 rounded-full bg-[#EFE7DB] text-[#231D19] flex items-center justify-center font-bold border-0 cursor-pointer">✕</button>' +
+      '<div class="flex items-center gap-1.5 shrink-0">' +
+      '<select id="bioAiLangSelect" class="ai-lang-select" aria-label="Language">' +
+      '<option value="auto">🌐 Auto</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="pt">PT</option><option value="ru">RU</option><option value="th">TH</option><option value="zh">中文</option><option value="ur">اردو</option><option value="hi">HI/PA</option>' +
+      '</select>' +
+      '<button type="button" id="bioAiCloseBtn" class="w-8 h-8 rounded-full bg-[#E5D5BF] text-[#2D2118] flex items-center justify-center font-bold border-0 cursor-pointer">✕</button>' +
+      '</div>' +
       '</div>' +
       '<div id="bioAiMessages" class="bio-ai-messages">' +
-      '<div class="bio-ai-bubble is-bot">Sat Sri Akal! Main ' + escapeHtml(creatorName) + ' da Beeasy.bio AI haan. Tusi mainu saare products di list, budget (e.g. under ₹2000), discount deals ya links baare puchh sakde ho!</div>' +
+      '<div class="bio-ai-bubble is-bot">Hi! I’m <b>its bee</b> 🐝 — ' + escapeHtml(creatorName) + '’s smart hub assistant. Tap any <b>Category</b> below for instant product lists &amp; buy links, or ask in any language!</div>' +
       '</div>' +
-      '<div class="bio-ai-chips">' +
-      '<button type="button" class="bio-ai-chip" data-ai-chip="Show all products">All products</button>' +
-      '<button type="button" class="bio-ai-chip" data-ai-chip="Show discount deals">Discount deals</button>' +
-      '<button type="button" class="bio-ai-chip" data-ai-chip="Best products under ₹2000">Under ₹2000</button>' +
-      '<button type="button" class="bio-ai-chip" data-ai-chip="Show all creator links">Creator links</button>' +
-      '</div>' +
+      '<div id="bioAiChips" class="bio-ai-chips"></div>' +
       '<form id="bioAiForm" class="bio-ai-foot">' +
       '<input id="bioAiInput" type="text" maxlength="240" placeholder="Ask about products, prices or links..." class="bio-ai-inp" />' +
       '<button type="submit" class="bio-ai-send">Ask</button>' +
@@ -2074,7 +2074,37 @@ function bindPublicShopAi(rootEl, profile, links, products) {
   const inpEl = document.getElementById('bioAiInput');
   const closeBtn = document.getElementById('bioAiCloseBtn');
 
+  function renderLiveCategoryChips() {
+    const chipsWrap = document.getElementById('bioAiChips');
+    if (!chipsWrap) return;
+    const catCounts = {};
+    liveProducts.forEach(function (p) {
+      const c = (p.category && String(p.category).trim()) || 'General';
+      if (c !== 'General') catCounts[c] = (catCounts[c] || 0) + 1;
+    });
+    const chips = [];
+    Object.keys(catCounts).forEach(function (c) {
+      chips.push({ label: c + ' (' + catCounts[c] + ')', q: 'Category: ' + c });
+    });
+    if (liveProducts.length > 0) {
+      chips.push({ label: 'All Products (' + liveProducts.length + ')', q: 'Show all products' });
+      if (liveProducts.some(function (p) { return p.discount; })) {
+        chips.push({ label: 'Discount Deals', q: 'Show discount deals' });
+      }
+    }
+    if (liveLinks.length > 0) chips.push({ label: 'Creator Links (' + liveLinks.length + ')', q: 'Show all creator links' });
+    chips.push({ label: 'About ' + creatorName.split(' ')[0], q: 'Tell me about ' + creatorName });
+
+    chipsWrap.innerHTML = chips.map(function (ch) {
+      return '<button type="button" class="bio-ai-chip" data-ai-chip="' + escapeHtml(ch.q) + '">' + escapeHtml(ch.label) + '</button>';
+    }).join('');
+    chipsWrap.querySelectorAll('[data-ai-chip]').forEach(function (chip) {
+      chip.onclick = function () { askAi(chip.getAttribute('data-ai-chip')); };
+    });
+  }
+
   function openDrawer() {
+    renderLiveCategoryChips();
     backdrop.classList.remove('hidden');
     if (inpEl) setTimeout(function () { inpEl.focus(); }, 60);
   }
@@ -2140,21 +2170,45 @@ function bindPublicShopAi(rootEl, profile, links, products) {
     try {
       const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
         ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+      const selLang = (document.getElementById('bioAiLangSelect') || {}).value || 'auto';
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, 4500);
       const res = await fetch(apiBase + '/api/shop-ai', {
         method: 'POST',
+        signal: ctrl.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: cleanQ,
+          lang: selLang,
           creator: { name: creatorName, handle: profile.handle || '', bio: profile.bio || '' },
           links: liveLinks,
           products: liveProducts
         })
       });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      tDiv.textContent = (data && data.reply) ? data.reply : 'Koi error aayi — dobara try kar!';
-      if (data && data.ok) appendBotCards(data);
+      if (!data || !data.reply) throw new Error('Empty reply');
+      tDiv.textContent = data.reply;
+      appendBotCards(data);
     } catch (e) {
-      tDiv.textContent = 'Network error — dobara try kar ya upar Shop tab vich dekho.';
+      // Zero-error built-in local smart fallback
+      const ql = cleanQ.toLowerCase();
+      const catHits = liveProducts.filter(function (p) {
+        const c = (p.category || '').toLowerCase();
+        return c && c !== 'general' && (ql === c || ql === ('category: ' + c) || ql.includes(c));
+      });
+      const wantsLinks = /link|channel|youtube|insta|tiktok|whatsapp|email|social/.test(ql);
+      const matched = catHits.length ? catHits : liveProducts.slice(0, 8);
+      if (wantsLinks && liveLinks.length) {
+        tDiv.textContent = 'Here are ' + creatorName + '’s live links — tap any below to open:';
+        appendBotCards({ products: [], links: liveLinks.slice(0, 6) });
+      } else if (matched.length) {
+        tDiv.textContent = 'Here are ' + matched.length + ' live item(s) from ' + creatorName + '’s shop — tap any card to buy directly!';
+        appendBotCards({ products: matched, links: [] });
+      } else {
+        tDiv.textContent = creatorName + ' hasn’t uploaded products in this category yet. Explore the Links tab above!';
+      }
     }
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
@@ -2709,11 +2763,16 @@ function renderAiAssistantSection() {
       try {
         const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
           ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+        const dashLang = (document.getElementById('aiDashLangSelect') || {}).value || 'auto';
+        const ctrl = new AbortController();
+        const timer = setTimeout(function () { ctrl.abort(); }, 4500);
         const res = await fetch(apiBase + '/api/bio-ai', {
           method: 'POST',
+          signal: ctrl.signal,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             mode: activeAiMode,
+            lang: dashLang,
             name: currentProfile.name || 'Creator',
             handle: currentProfile.handle || 'creator',
             bio: currentProfile.bio || '',
@@ -2721,14 +2780,23 @@ function renderAiAssistantSection() {
             prompt: prompt.trim(),
             linksCount: Array.isArray(currentLinks) ? currentLinks.length : 0,
             productsCount: Array.isArray(currentProducts) ? currentProducts.length : 0,
-            views: Number(currentProfile.views) || 0,
+            views: Math.max(Number(currentProfile.views) || 0, Number((((getSocialsObj(currentProfile)._analytics) || {}).totalViews)) || 0),
+            linkClicks: Number((((getSocialsObj(currentProfile)._analytics) || {}).totalLinkClicks)) || 0,
+            shopClicks: Number((((getSocialsObj(currentProfile)._analytics) || {}).totalShopClicks)) || 0,
+            qrScans: Number((((getSocialsObj(currentProfile)._qr) || {}).scans)) || 0,
+            leadsCount: Array.isArray(((getSocialsObj(currentProfile)._growth) || {}).leads) ? getSocialsObj(currentProfile)._growth.leads.length : 0,
+            topCountry: (function () { const e = Object.entries(((getSocialsObj(currentProfile)._analytics) || {}).countries || {}).sort(function (a, b) { return b[1] - a[1]; })[0]; return e ? e[0] : 'No visits yet'; })(),
+            topDevice: (function () { const e = Object.entries(((getSocialsObj(currentProfile)._analytics) || {}).devices || {}).sort(function (a, b) { return b[1] - a[1]; })[0]; return e ? e[0] : 'No visits yet'; })(),
+            topReferrer: (function () { const e = Object.entries(((getSocialsObj(currentProfile)._analytics) || {}).referrers || {}).sort(function (a, b) { return b[1] - a[1]; })[0]; return e ? e[0] : 'Direct'; })(),
+            topLink: (function () { const e = Object.values(((getSocialsObj(currentProfile)._analytics) || {}).links || {}).sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); })[0]; return e ? e.title : 'No clicks yet'; })(),
+            topProduct: (function () { const e = Object.values(((getSocialsObj(currentProfile)._analytics) || {}).products || {}).sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); })[0]; return e ? e.title : 'No clicks yet'; })(),
             theme: style.theme || 'clay-peach'
           })
         });
         const data = await res.json();
         if (replyEl) replyEl.textContent = (data && data.reply) ? data.reply : 'Done!';
         if (srcBadge) {
-          srcBadge.textContent = (data && data.source === 'cloudflare-ai') ? 'Cloudflare AI' : (data && data.source === 'guard' ? 'Protected' : 'Smart Assistant');
+          srcBadge.textContent = (data && data.source === 'cloudflare-ai') ? 'its bee · Live AI' : (data && data.source === 'guard' ? 'Protected' : 'its bee · Smart');
         }
         const suggs = (data && Array.isArray(data.suggestions)) ? data.suggestions : [];
         if (listEl) {
@@ -2781,10 +2849,32 @@ function renderAiAssistantSection() {
           }
         }
       } catch (e) {
-        if (replyEl) replyEl.textContent = 'Could not reach AI endpoint — please try again in a moment.';
+        // Zero-error local copilot fallback
+        const ana = (getSocialsObj(currentProfile)._analytics) || {};
+        const vTot = Math.max(Number(currentProfile.views) || 0, Number(ana.totalViews) || 0);
+        const lClk = Number(ana.totalLinkClicks) || 0;
+        const sClk = Number(ana.totalShopClicks) || 0;
+        const ctr = vTot > 0 ? Math.min(100, Math.round(((lClk + sClk) / vTot) * 1000) / 10) : 0;
+        const localSuggs = activeAiMode === 'stats'
+          ? [
+              '📊 Traffic: ' + vTot + ' visitors · ' + (lClk + sClk) + ' clicks (' + lClk + ' Links, ' + sClk + ' Shop) · ' + ctr + '% CTR',
+              '📦 Hub: ' + currentLinks.length + ' active links · ' + currentProducts.length + ' shop products'
+            ]
+          : [
+              (niche || currentProfile.name || 'Creator') + ' • Curated links, honest picks & shop deals ↓',
+              'Hey, I’m ' + (currentProfile.name || 'Creator') + ' ✨ Explore my links, favorites & direct contact below',
+              'All my latest videos, recommendations & top deals in one cozy hub'
+            ];
+        if (replyEl) replyEl.textContent = '🐝 its bee (Instant Smart Mode):';
+        if (srcBadge) srcBadge.textContent = 'its bee · Instant';
+        if (listEl) {
+          listEl.innerHTML = localSuggs.map(function (s) {
+            return '<div class="ai-sugg-card"><p class="ai-sugg-text">' + escapeHtml(s) + '</p></div>';
+          }).join('');
+        }
       } finally {
         genBtn.disabled = false;
-        if (btnTxt) btnTxt.textContent = 'Generate with AI';
+        if (btnTxt) btnTxt.textContent = 'Ask its bee';
         if (window.lucide) window.lucide.createIcons();
       }
     });
@@ -2795,7 +2885,7 @@ function renderAiAssistantSection() {
 const SECTION_META = {
   overview: { title: 'Overview', sub: 'Your live creator hub & real-time stats' },
   analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
-  ai: { title: 'AI Bio Assistant', sub: 'Free Cloudflare AI — bio writer, CTAs, titles & page tips' },
+  ai: { title: 'its bee AI 🐝', sub: 'Your full Beeasy.bio copilot — live stats, bio, CTAs & tips' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
   shop: { title: 'My Mini-Shop', sub: 'Sell digital products, coaching & affiliate favorites — 0% fee' },
   profile: { title: 'My Profile', sub: 'Photo, bio, social icons & photo showcase' },
