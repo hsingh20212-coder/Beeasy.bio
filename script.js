@@ -2141,25 +2141,19 @@ async function initPublicBioPage() {
       // Primary: safe SECURITY DEFINER RPC (works for anonymous phone/incognito visitors under RLS)
       let rpcOk = false;
       try {
-        const rpcBody = JSON.stringify({
+        const { error: rpcErr } = await sb.rpc('record_bio_event', {
           p_profile_id: profile.id,
           p_inc_views: shouldIncView ? 1 : 0,
           p_socials: nextSoc
         });
-        const rr = await fetch(SUPABASE_URL + '/rest/v1/rpc/record_bio_event', {
-          method: 'POST',
-          keepalive: true,
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_KEY,
-            'Authorization': 'Bearer ' + SUPABASE_KEY
-          },
-          body: rpcBody
-        });
-        rpcOk = rr.ok;
-      } catch (e) {}
+        rpcOk = !rpcErr;
+        if (rpcErr) console.warn('[Beeasy Analytics] RPC error:', rpcErr.message || rpcErr);
+      } catch (e) {
+        console.warn('[Beeasy Analytics] RPC failed:', e);
+      }
       if (!rpcOk) {
-        sb.from('profiles').update(patch).eq('id', profile.id).then(function () {});
+        const { error: updErr } = await sb.from('profiles').update(patch).eq('id', profile.id);
+        if (updErr) console.warn('[Beeasy Analytics] Update error:', updErr.message || updErr);
       }
     })();
   }
@@ -2193,30 +2187,18 @@ async function initPublicBioPage() {
     nextSoc._analytics = ana;
     profile.socials = nextSoc;
     // Use keepalive fetch so mobile browsers don't cancel tracking when opening target link
-    try {
-      fetch(SUPABASE_URL + '/rest/v1/rpc/record_bio_event', {
-        method: 'POST',
-        keepalive: true,
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          p_profile_id: profile.id,
-          p_inc_views: 0,
-          p_socials: nextSoc
-        })
-      }).then(function (rr) {
-        if (!rr || !rr.ok) {
-          sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
-        }
-      }).catch(function () {
+    sb.rpc('record_bio_event', {
+      p_profile_id: profile.id,
+      p_inc_views: 0,
+      p_socials: nextSoc
+    }).then(function (res) {
+      if (res && res.error) {
+        console.warn('[Beeasy Analytics] Click RPC error:', res.error.message || res.error);
         sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
-      });
-    } catch (err) {
+      }
+    }).catch(function () {
       sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
-    }
+    });
   });
 
   async function savePublicLead(entry) {
@@ -2227,7 +2209,13 @@ async function initPublicBioPage() {
     curGr.leads = leads;
     nextSoc._growth = curGr;
     profile.socials = nextSoc;
-    return sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id);
+    const { error: lRpcErr } = await sb.rpc('record_bio_event', {
+      p_profile_id: profile.id,
+      p_inc_views: 0,
+      p_socials: nextSoc
+    });
+    if (lRpcErr) return sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id);
+    return { error: null };
   }
 
   const newsForm = document.getElementById('bioNewsletterForm');
