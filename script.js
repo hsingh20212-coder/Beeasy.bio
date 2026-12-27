@@ -520,6 +520,18 @@ function injectProductSmartUI() {
     '<div class="be-scan-track"><div class="be-scan-beam"></div></div>';
   urlEl.parentNode.appendChild(scanBar);
 
+  const prodTitleEl = document.getElementById('prodTitle');
+  if (prodTitleEl && !prodTitleEl.dataset.catBound) {
+    prodTitleEl.dataset.catBound = '1';
+    prodTitleEl.addEventListener('input', function () {
+      const cEl = document.getElementById('prodCategory');
+      const uEl = document.getElementById('prodUrl');
+      if (cEl && (!cEl.value || cEl.value === 'General')) {
+        const dc = autoDetectProductCategory(prodTitleEl.value, '', uEl ? uEl.value : '');
+        if (dc && dc !== 'General') cEl.value = dc;
+      }
+    });
+  }
   const imgUrlEl = document.getElementById('prodImageUrl');
   if (imgUrlEl && !document.getElementById('prodImgPreviewWrap')) {
     const prev = document.createElement('div');
@@ -770,6 +782,8 @@ function parseJinaReaderText(text) {
   const pr = parsePriceFromText((out.title || '') + ' ' + headSlice);
   out.inr = pr.inr;
   out.usd = pr.usd;
+  out.discount = autoDetectDiscountTag((out.title || '') + ' ' + headSlice);
+  out.category = autoDetectProductCategory(out.title, '', out.finalUrl || '');
 
   if (!out.title && out.finalUrl) {
     out.title = extractTitleFromProductUrl(out.finalUrl);
@@ -789,25 +803,25 @@ function parseJinaReaderText(text) {
 function autoDetectProductCategory(title, desc, urlStr) {
   const text = (String(title || '') + ' ' + String(desc || '') + ' ' + String(urlStr || '')).toLowerCase();
   if (!text.trim()) return 'General';
-  if (/nykaa|purplle|sephora|serum|sunscreen|moisturizer|face\s?wash|lipstick|makeup|perfume|shampoo|skincare|cleanser|toner|cream|hair\s?oil|cosmetic/.test(text)) {
+  if (/nykaa|purplle|sephora|serum|sunscreen|moisturizer|face\s?wash|lipstick|makeup|perfume|deo\b|deodorant|cologne|attar|shampoo|conditioner|skincare|cleanser|toner|cream|lotion|hair\s?oil|cosmetic|kajal|mascara|foundation|concealer|lip\s?balm|soap|body\s?wash|grooming|trimmer|razor|epilator|hair\s?dryer|straightener/.test(text)) {
     return 'Beauty & Care';
   }
-  if (/gumroad|topmate|cosmofeed|preset|lut\b|notion\s?template|ebook|e-book|pdf\s?guide|figma|canva|digital\s?download|wallpaper|pack\b|bundle\b|template/.test(text)) {
+  if (/gumroad|topmate|cosmofeed|preset|lut\b|notion\s?template|ebook|e-book|pdf\s?guide|figma|canva|digital\s?download|wallpaper|template|software|plugin|saas/.test(text)) {
     return 'Digital & Presets';
   }
-  if (/course|masterclass|bootcamp|workshop|book\b|novel|paperback|hardcover|kindle|study\s?guide|exam|ncert|udemy|coursera/.test(text)) {
+  if (/course|masterclass|bootcamp|workshop|book\b|books\b|novel|paperback|hardcover|kindle|study\s?guide|exam|ncert|udemy|coursera|diary|notebook|stationery/.test(text)) {
     return 'Books & Courses';
   }
-  if (/whey|protein|creatine|dumbbell|yoga|gym\b|fitness|resistance\s?band|treadmill|supplement|pre-?workout|shaker|kettlebell|skipping\s?rope/.test(text)) {
+  if (/whey|protein|creatine|dumbbell|yoga|gym\b|fitness|resistance\s?band|treadmill|supplement|pre-?workout|shaker|kettlebell|skipping\s?rope|cycle|bicycle|cricket|badminton|football|sport/.test(text)) {
     return 'Fitness & Health';
   }
-  if (/iphone|samsung|pixel|laptop|macbook|ipad|tablet|earbud|airpod|headphone|speaker|bluetooth|charger|power\s?bank|cable|tripod|gimbal|microphone|mic\b|camera|lens|keyboard|mouse|monitor|ssd|router|smart\s?watch|gadget|ring\s?light|drone|usb|tech/.test(text)) {
+  if (/iphone|samsung|oneplus|redmi|realme|xiaomi|vivo|oppo|pixel|mobile|smartphone|phone|laptop|macbook|ipad|tablet|earbud|airdope|airpod|earphone|headphone|headset|neckband|tws\b|speaker|bluetooth|charger|adapter|power\s?bank|powerbank|cable|tripod|gimbal|microphone|mic\b|camera|lens|keyboard|mouse|monitor|ssd|pendrive|hard\s?disk|router|smart\s?watch|smartwatch|gadget|ring\s?light|drone|usb|led\s?strip|webcam|ps5|xbox|gaming|cover|case|tempered|electronics|tech/.test(text)) {
     return 'Tech & Gadgets';
   }
-  if (/trolley|luggage|suitcase|backpack|duffel|travel|bottle|flask|mug|pillow|bedsheet|curtain|lamp|decor|kitchen|mixer|blender|cookware|organizer|chair|desk|table|sofa|home/.test(text)) {
+  if (/trolley|luggage|suitcase|backpack|duffel|travel|bottle|flask|thermos|mug|cup|tiffin|lunch\s?box|pillow|bedsheet|curtain|lamp|decor|kitchen|mixer|blender|grinder|juicer|cookware|cooker|pan\b|kadhai|tawa|kettle|toaster|iron|vacuum|heater|cooler|fan\b|fridge|ac\b|tv\b|organizer|chair|desk|table|sofa|mat\b|rug|carpet|towel|clock|mirror|frame|umbrella|home/.test(text)) {
     return 'Home & Travel';
   }
-  if (/myntra|ajio|zara|h&m|snitch|kurti|kurta|saree|lehenga|shirt|t-?shirt|hoodie|jacket|jeans|trouser|dress|sneaker|shoe|heel|sandal|watch|sunglass|handbag|wallet|jewel|ring|necklace|fashion|apparel|clothing/.test(text)) {
+  if (/myntra|ajio|zara|h&m|snitch|kurti|kurta|saree|sari|lehenga|shirt|t-?shirt|tshirt|hoodie|sweatshirt|sweater|cardigan|jacket|blazer|coat|jeans|denim|cargo|trouser|pant|jogger|trackpant|short|skirt|dress|gown|top\b|blouse|suit|sherwani|sneaker|shoe|heel|sandal|slipper|chappal|loafer|boot|clog|crocs|watch|sunglass|handbag|sling|tote|purse|clutch|wallet|bag\b|jewel|ring\b|necklace|bracelet|chain|earring|bangle|belt|cap\b|hat\b|scarf|dupatta|socks|fashion|apparel|clothing|wear/.test(text)) {
     return 'Fashion & Style';
   }
   return 'General';
@@ -815,7 +829,10 @@ function autoDetectProductCategory(title, desc, urlStr) {
 
 function autoDetectDiscountTag(rawText) {
   const s = String(rawText || '');
-  const m = s.match(/\b([1-8]\d|90)\s*%\s*(?:off|discount|save)\b/i) || s.match(/(?:save|flat|upto|up\s*to)\s*([1-8]\d|90)\s*%/i);
+  const m =
+    s.match(/-\s*([1-8]\d|9[0-2]|[5-9])\s*%/i) ||
+    s.match(/\b([1-8]\d|9[0-2]|[5-9])\s*%\s*(?:off|discount|save)\b/i) ||
+    s.match(/(?:save|flat|extra|upto|up\s*to)\s*([1-8]\d|9[0-2]|[5-9])\s*%/i);
   if (m && m[1]) return m[1] + '% OFF';
   return '';
 }
@@ -866,6 +883,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     image: '',
     inr: sharePre.inr || '',
     usd: sharePre.usd || '',
+    discount: autoDetectDiscountTag(rawStr),
+    category: '',
     finalUrl: urlStr
   };
   const scores = {
@@ -873,7 +892,9 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     description: 0,
     image: 0,
     inr: sharePre.inr ? 85 : 0,
-    usd: sharePre.usd ? 85 : 0
+    usd: sharePre.usd ? 85 : 0,
+    discount: merged.discount ? 75 : 0,
+    category: 0
   };
 
   if (sharePre.title) titleEl.value = sharePre.title;
@@ -915,11 +936,13 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
       usdEl.classList.remove('be-field-scanning');
     }
     if (catEl && (!catEl.value || catEl.value === 'General')) {
-      const detectedCat = autoDetectProductCategory(merged.title, merged.description, merged.finalUrl || urlStr);
+      const detectedCat = (merged.category && merged.category !== 'General')
+        ? merged.category
+        : autoDetectProductCategory(merged.title, merged.description, merged.finalUrl || urlStr);
       if (detectedCat && detectedCat !== 'General') catEl.value = detectedCat;
     }
     if (discEl && !discEl.value.trim()) {
-      const detectedDisc = autoDetectDiscountTag(rawStr + ' ' + merged.title + ' ' + merged.description);
+      const detectedDisc = merged.discount || autoDetectDiscountTag(rawStr + ' ' + merged.title + ' ' + merged.description);
       if (detectedDisc) discEl.value = detectedDisc;
     }
   }
@@ -937,10 +960,13 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     if (merged.title) found.push('Title');
     if (merged.image) found.push('Photo');
     if (merged.inr || merged.usd) found.push('Price');
+    if (catEl && catEl.value && catEl.value !== 'General') found.push('Category');
+    if (discEl && discEl.value.trim()) found.push('Discount');
 
-    if (found.length === 3) {
-      setProdDetectStatus('✓ Auto-filled Title, Photo & Price!', 'ok');
-      showToast('Auto-filled Title, Photo & Price!');
+    if (merged.title && merged.image && (merged.inr || merged.usd)) {
+      const msg = 'Auto-filled ' + found.join(', ') + '!';
+      setProdDetectStatus('✓ ' + msg, 'ok');
+      showToast(msg);
     } else if (found.length > 0) {
       const missing = [];
       if (!merged.image) missing.push('Photo');
@@ -968,6 +994,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     }
     if (r.inr && q > scores.inr) { merged.inr = r.inr; scores.inr = q; changed = true; }
     if (r.usd && q > scores.usd) { merged.usd = r.usd; scores.usd = q; changed = true; }
+    if (r.discount && q > scores.discount) { merged.discount = r.discount; scores.discount = q; changed = true; }
+    if (r.category && r.category !== 'General' && q > scores.category) { merged.category = r.category; scores.category = q; changed = true; }
     if (r.finalUrl && r.finalUrl.length > merged.finalUrl.length) {
       merged.finalUrl = r.finalUrl;
       const expSlug = extractTitleFromProductUrl(r.finalUrl);

@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v11 — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v12 — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -114,6 +114,54 @@ function stripPromoPrices(text) {
     .replace(/(?:free delivery|free shipping|orders?\s+(?:over|above)|cashback|emi|per month|\/mo|save|flat|extra|off|discount|coupon|voucher|bank offer|exchange|up\s+to|starting|under|below|delivery\s+charge|shipping\s+fee)(?:\s+(?:on|orders?|over|above|starts?|at|from|of|up|to|with|for)){0,4}\s*[:\-]?\s*(?:₹|Rs\.?|INR|US\$|\$|USD|€|£)?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?(?:\s*\/\s*mo(?:nth)?)?/gi, ' ');
 }
 
+
+function calcDiscountTag(sale, mrp) {
+  const s = parseFloat(String(sale || '').replace(/,/g, ''));
+  const m = parseFloat(String(mrp || '').replace(/,/g, ''));
+  if (!isFinite(s) || !isFinite(m) || s <= 0 || m <= s) return '';
+  const pct = Math.round(((m - s) / m) * 100);
+  if (pct >= 5 && pct <= 92) return pct + '% OFF';
+  return '';
+}
+
+function extractDiscountFromText(text) {
+  const s = String(text || '');
+  const m =
+    s.match(/(?:savingPercentage|savingsPercentage|discount_percentage|discountPercent)["']?\s*[:=]\s*["']?-?([1-8]\d|9[0-2]|[5-9])\b/i) ||
+    s.match(/-\s*([1-8]\d|9[0-2]|[5-9])\s*%/i) ||
+    s.match(/\b([1-8]\d|9[0-2]|[5-9])\s*%\s*(?:off|discount|save)\b/i) ||
+    s.match(/(?:save|flat|extra)\s*([1-8]\d|9[0-2]|[5-9])\s*%/i);
+  if (m && m[1]) return m[1] + '% OFF';
+  return '';
+}
+
+function detectCategoryFromData(title, desc, urlStr, rawCat) {
+  const text = [rawCat, title, desc, urlStr].filter(Boolean).join(' ').toLowerCase();
+  if (!text.trim()) return 'General';
+  if (/nykaa|purplle|sephora|serum|sunscreen|moisturizer|face\s?wash|lipstick|makeup|perfume|deo\b|deodorant|cologne|attar|shampoo|conditioner|skincare|cleanser|toner|cream|lotion|hair\s?oil|cosmetic|kajal|mascara|foundation|concealer|lip\s?balm|soap|body\s?wash|grooming|trimmer|razor|epilator|hair\s?dryer|straightener/.test(text)) {
+    return 'Beauty & Care';
+  }
+  if (/gumroad|topmate|cosmofeed|preset|lut\b|notion\s?template|ebook|e-book|pdf\s?guide|figma|canva|digital\s?download|wallpaper|template|software|plugin|saas/.test(text)) {
+    return 'Digital & Presets';
+  }
+  if (/course|masterclass|bootcamp|workshop|book\b|books\b|novel|paperback|hardcover|kindle|study\s?guide|exam|ncert|udemy|coursera|diary|notebook|stationery/.test(text)) {
+    return 'Books & Courses';
+  }
+  if (/whey|protein|creatine|dumbbell|yoga|gym\b|fitness|resistance\s?band|treadmill|supplement|pre-?workout|shaker|kettlebell|skipping\s?rope|cycle|bicycle|cricket|badminton|football|sport/.test(text)) {
+    return 'Fitness & Health';
+  }
+  if (/iphone|samsung|oneplus|redmi|realme|xiaomi|vivo|oppo|pixel|mobile|smartphone|phone|laptop|macbook|ipad|tablet|earbud|airdope|airpod|earphone|headphone|headset|neckband|tws\b|speaker|bluetooth|charger|adapter|power\s?bank|powerbank|cable|tripod|gimbal|microphone|mic\b|camera|lens|keyboard|mouse|monitor|ssd|pendrive|hard\s?disk|router|smart\s?watch|smartwatch|gadget|ring\s?light|drone|usb|led\s?strip|webcam|ps5|xbox|gaming|cover|case|tempered|electronics|tech/.test(text)) {
+    return 'Tech & Gadgets';
+  }
+  if (/trolley|luggage|suitcase|backpack|duffel|travel|bottle|flask|thermos|mug|cup|tiffin|lunch\s?box|pillow|bedsheet|curtain|lamp|decor|kitchen|mixer|blender|grinder|juicer|cookware|cooker|pan\b|kadhai|tawa|kettle|toaster|iron|vacuum|heater|cooler|fan\b|fridge|ac\b|tv\b|organizer|chair|desk|table|sofa|mat\b|rug|carpet|towel|clock|mirror|frame|umbrella|home/.test(text)) {
+    return 'Home & Travel';
+  }
+  if (/myntra|ajio|zara|h&m|snitch|kurti|kurta|saree|sari|lehenga|shirt|t-?shirt|tshirt|hoodie|sweatshirt|sweater|cardigan|jacket|blazer|coat|jeans|denim|cargo|trouser|pant|jogger|trackpant|short|skirt|dress|gown|top\b|blouse|suit|sherwani|sneaker|shoe|heel|sandal|slipper|chappal|loafer|boot|clog|crocs|watch|sunglass|handbag|sling|tote|purse|clutch|wallet|bag\b|jewel|ring\b|necklace|bracelet|chain|earring|bangle|belt|cap\b|hat\b|scarf|dupatta|socks|fashion|apparel|clothing|wear/.test(text)) {
+    return 'Fashion & Style';
+  }
+  return 'General';
+}
+
 function parsePrice(text) {
   const s = stripPromoPrices(text), out = { inr: '', usd: '' };
   const im = s.match(/(?:₹|Rs\.?|INR)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
@@ -165,7 +213,7 @@ function extractRedirectFromHtml(html, baseUrl) {
 }
 
 function parseHtml(html, finalUrl) {
-  const res = { title: '', description: '', image: '', inr: '', usd: '', finalUrl, quality: 0 };
+  const res = { title: '', description: '', image: '', inr: '', usd: '', discount: '', category: '', finalUrl, quality: 0 };
   if (!html || html.length < 200) return res;
 
   // Reject captcha / block pages immediately
@@ -224,6 +272,10 @@ function parseHtml(html, finalUrl) {
           if (!res.image && validImg(pImg)) res.image = normImg(pImg);
           const pVal = prod.min_product_price || prod.discounted_price || prod.price;
           if (!res.inr && pVal && Number(pVal) > 0) res.inr = String(Math.round(Number(pVal)));
+          const mMrp = prod.mrp || prod.original_price || prod.max_product_price;
+          if (!res.discount && prod.discount_percentage) res.discount = Math.round(Number(prod.discount_percentage)) + '% OFF';
+          if (!res.discount && pVal && mMrp) res.discount = calcDiscountTag(pVal, mMrp);
+          if (!res.category && (prod.category_name || prod.sub_category_name)) res.category = detectCategoryFromData(res.title, res.description, finalUrl, (prod.category_name || '') + ' ' + (prod.sub_category_name || ''));
         }
       } catch (e) {}
     }
@@ -244,6 +296,8 @@ function parseHtml(html, finalUrl) {
           if (!res.image && validImg(img)) res.image = normImg(img);
           const pVal = pdp.price?.discounted || pdp.price?.mrp;
           if (!res.inr && pVal && Number(pVal) > 0) res.inr = String(Math.round(Number(pVal)));
+          if (!res.discount && pdp.price?.discounted && pdp.price?.mrp) res.discount = calcDiscountTag(pdp.price.discounted, pdp.price.mrp);
+          if (!res.category) res.category = detectCategoryFromData(res.title, res.description, finalUrl, (pdp.analytics?.masterCategory || '') + ' ' + (pdp.analytics?.subCategory || ''));
         }
       } catch (e) {}
     }
@@ -277,17 +331,39 @@ function parseHtml(html, finalUrl) {
         }
       }
     }
+    if (!res.discount) {
+      const pBlock = html.match(/id=["']corePriceDisplay[^"']*["'][\s\S]{0,3000}/i)?.[0] || html.slice(0, 60000);
+      const sp = pBlock.match(/class=["'][^"']*savingsPercentage[^"']*["'][^>]*>[^0-9]*([0-9]{1,2})%/i) ||
+                 pBlock.match(/"savingsPercentage"\s*:\s*([0-9]{1,2})/i);
+      if (sp && Number(sp[1]) >= 5 && Number(sp[1]) <= 92) {
+        res.discount = sp[1] + '% OFF';
+      } else {
+        const mrpM = pBlock.match(/basisPrice[\s\S]{0,300}a-offscreen[^>]*>[^0-9]*([0-9,]+(?:\.[0-9]{1,2})?)/i);
+        if (mrpM && (res.inr || res.usd)) res.discount = calcDiscountTag(res.inr || res.usd, mrpM[1]);
+      }
+    }
   }
 
   // 5. Flipkart JSON/DOM fields
   if (/flipkart\.com/i.test(finalUrl)) {
     if (!res.inr) {
-      const fp = html.match(/"finalPrice"\s*:\s*\{\s*"[^"]*"\s*:\s*[^,}]*"value"\s*:\s*([0-9]+)/i) ||
+      const fp = html.match(/"finalPrice"\s*:\s*\{[^}]*"value"\s*:\s*([0-9]+)/i) ||
                  html.match(/"sellingPrice"\s*:\s*\{\s*"value"\s*:\s*([0-9]+)/i) ||
                  html.match(/class=["'][^"']*(?:Nx9bqj|_30jeq3)[^"']*["'][^>]*>[^0-9]*([0-9,]+)/i);
       if (fp) {
         const n = parseInt(fp[1].replace(/,/g, ''), 10);
         if (n >= 10 && n < 10000000) { res.inr = String(n); hasStructured = true; }
+      }
+    }
+    if (!res.discount) {
+      const fd = html.match(/"totalDiscount"\s*:\s*([0-9]{1,2})\b/i) ||
+                 html.match(/"discount"\s*:\s*([0-9]{1,2})\b/i) ||
+                 html.match(/class=["'][^"']*(?:UkUFwK|_3Ay6Sb)[^"']*["'][^>]*>[^0-9]*([0-9]{1,2})%/i);
+      if (fd && Number(fd[1]) >= 5 && Number(fd[1]) <= 92) {
+        res.discount = fd[1] + '% OFF';
+      } else {
+        const fmrp = html.match(/"mrp"\s*:\s*\{[^}]*"value"\s*:\s*([0-9]+)/i);
+        if (fmrp && res.inr) res.discount = calcDiscountTag(res.inr, fmrp[1]);
       }
     }
   }
@@ -332,6 +408,12 @@ function parseHtml(html, finalUrl) {
     res.inr = pr.inr; res.usd = pr.usd;
   }
 
+  if (!res.discount) {
+    res.discount = extractDiscountFromText(res.title + ' ' + res.description + ' ' + html.slice(0, 35000));
+  }
+  if (!res.category || res.category === 'General') {
+    res.category = detectCategoryFromData(res.title, res.description, finalUrl, '');
+  }
   res.quality = hasStructured ? 95 : ((res.title || res.image || res.inr || res.usd) ? 75 : 0);
   return res;
 }
@@ -392,6 +474,8 @@ async function fetchJina(targetUrl, ms = 4800) {
       image: bestStoreImgFromText(body),
       inr: pr.inr,
       usd: pr.usd,
+      discount: extractDiscountFromText(cleanT + ' ' + body.slice(0, 3500)),
+      category: detectCategoryFromData(cleanT, '', finalUrl || targetUrl, ''),
       finalUrl,
       quality: 55
     };
@@ -460,13 +544,17 @@ async function fetchShopify(targetUrl) {
     if (!p) return null;
     const img = p.image?.src || p.images?.[0]?.src || '';
     const price = p.variants?.[0]?.price || '';
+    const compareAt = p.variants?.[0]?.compare_at_price || '';
     const isIn = /\.in$/i.test(u.hostname);
+    const shopDesc = dec(String(p.body_html || '').replace(/<[^>]+>/g, ' ')).slice(0, 120);
     return {
       title: cleanTitle(p.title),
-      description: dec(String(p.body_html || '').replace(/<[^>]+>/g, ' ')).slice(0, 120),
+      description: shopDesc,
       image: validImg(img) ? normImg(img) : '',
       inr: isIn && price ? String(Math.round(parseFloat(price))) : '',
       usd: !isIn && price ? String(parseFloat(price)) : '',
+      discount: calcDiscountTag(price, compareAt),
+      category: detectCategoryFromData(p.title, shopDesc, targetUrl, p.product_type || (Array.isArray(p.tags) ? p.tags.join(' ') : String(p.tags || ''))),
       finalUrl: targetUrl,
       quality: 100
     };
@@ -475,13 +563,15 @@ async function fetchShopify(targetUrl) {
 
 function mergeByQuality(sources, initialUrl) {
   const sorted = sources.filter(Boolean).sort((a, b) => (b.quality || 0) - (a.quality || 0));
-  const dst = { title: '', description: '', image: '', inr: '', usd: '', finalUrl: initialUrl };
+  const dst = { title: '', description: '', image: '', inr: '', usd: '', discount: '', category: '', finalUrl: initialUrl };
   for (const src of sorted) {
     if (!dst.title && src.title) dst.title = src.title;
     if (!dst.description && src.description) dst.description = src.description;
     if (!dst.image && src.image && validImg(src.image)) dst.image = normImg(src.image);
     if (!dst.inr && src.inr) dst.inr = src.inr;
     if (!dst.usd && src.usd) dst.usd = src.usd;
+    if (!dst.discount && src.discount) dst.discount = src.discount;
+    if ((!dst.category || dst.category === 'General') && src.category && src.category !== 'General') dst.category = src.category;
     if (src.finalUrl && src.finalUrl.length > dst.finalUrl.length && !isShortUrl(src.finalUrl)) dst.finalUrl = src.finalUrl;
   }
   return dst;
