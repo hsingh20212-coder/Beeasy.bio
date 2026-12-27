@@ -191,30 +191,26 @@ function getSocialsObj(profile) {
 }
 
 const NATURE_THEMES = [];
-const PREMIUM_THEMES = ['clay-craft', 'paris-cafe', 'luxury-penthouse', 'lofi-studio', 'anime-tokyo', 'kawaii-sky', 'kawaii-cat', 'rose-glam', 'celestial-butterfly', 'supercar-night', 'drift-neon', 'cyber-tech'];
+const PREMIUM_THEMES = ['clay-castle', 'clay-peach', 'clay-sakura', 'clay-ocean', 'clay-lavender', 'clay-mint', 'clay-midnight', 'clay-strawberry'];
 const ALL_THEMES = PREMIUM_THEMES.slice();
 const THEME_LABELS = {
-  'clay-craft': '3D Clay World',
-  'paris-cafe': 'Golden Paris Café',
-  'luxury-penthouse': 'Midnight Penthouse',
-  'lofi-studio': 'Cozy Lo-Fi Rain',
-  'anime-tokyo': 'Neon Anime Night',
-  'kawaii-sky': 'Dreamy Anime Sky',
-  'kawaii-cat': 'Kawaii Cozy Cat',
-  'rose-glam': 'Rose Gold Glam',
-  'celestial-butterfly': 'Cosmic Butterfly',
-  'supercar-night': 'Midnight Supercar',
-  'drift-neon': 'Tokyo Drift Neon',
-  'cyber-tech': 'Cyber Tech Lab'
+  'clay-castle': 'Starry Clay Castle',
+  'clay-peach': 'Peach Cloud Café',
+  'clay-sakura': 'Sakura Clay Garden',
+  'clay-ocean': 'Bubblegum Clay Cove',
+  'clay-lavender': 'Lavender Moon Dream',
+  'clay-mint': 'Mint Matcha Studio',
+  'clay-midnight': 'Midnight Clay Galaxy',
+  'clay-strawberry': 'Strawberry Cream Clay'
 };
 const ANIMATION_MODES = ['default', 'aurora-flow', 'floating-particles', 'sakura-fall', 'rain-glass', 'interactive-glow', 'gentle-gradient'];
 const BTN_SURFACES = ['glass', 'solid', 'outline'];
 const BG_EFFECTS = ['balanced', 'soft-blur', 'vivid', 'minimal'];
-const DASH_AMBIENCES = ['clay3d', 'lofi-studio', 'luxury-penthouse', 'cyber-tech'];
+const DASH_AMBIENCES = ['clay3d'];
 let appearanceDraft = null;
 
 function resolveNatureTheme(rawTheme) {
-  return ALL_THEMES.includes(rawTheme) ? rawTheme : 'clay-craft';
+  return ALL_THEMES.includes(rawTheme) ? rawTheme : 'clay-castle';
 }
 
 function getStyleConfig(profile) {
@@ -1594,7 +1590,7 @@ function applyDashboardAmbience(mode) {
   const clean = DASH_AMBIENCES.includes(mode) ? mode : 'clay3d';
   DASH_AMBIENCES.forEach(function (m) { document.body.classList.remove('dash-nature-' + m); });
   document.body.classList.add('dash-nature-' + clean);
-  try { localStorage.setItem('be_dash_ambience_v24', clean); } catch (e) {}
+  try { localStorage.setItem('be_dash_ambience_v30', clean); } catch (e) {}
   document.querySelectorAll('.dash-amb-opt').forEach(function (btn) {
     btn.classList.toggle('active', btn.getAttribute('data-ambience') === clean);
   });
@@ -2288,7 +2284,7 @@ function renderAppearanceControls() {
   if (draftBadge) draftBadge.classList.toggle('hidden', !dirty);
   if (resetBtn) resetBtn.classList.toggle('hidden', !dirty);
 
-  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience_v24') || 'clay3d'); } catch (e) {}
+  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience_v30') || 'clay3d'); } catch (e) {}
 }
 
 function previewAppearance(patch) {
@@ -2440,7 +2436,7 @@ function waitForAuthSession() {
 
 async function initDashboard() {
   if (!document.getElementById('sec-overview')) return;
-  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience_v24') || 'clay3d'); } catch (e) {}
+  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience_v30') || 'clay3d'); } catch (e) {}
   const session = await waitForAuthSession();
   if (!session || !session.user) return window.location.replace('index.html');
   if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {

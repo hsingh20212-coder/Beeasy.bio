@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=29" />
+  <link rel="stylesheet" href="style.css?v=30" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -497,7 +497,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-heading text-2xl font-extrabold text-white">Appearance &amp; Theme Studio</h2>
-              <p class="text-sm text-[#94A3B8] mt-0.5">Pick any of our 12 handcrafted HD themes, preview live, and tap Apply Theme — 1 click, zero clutter.</p>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Choose from 8 adorable handcrafted 3D Clay worlds — 1 click preview &amp; apply.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="appearanceDraftBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[11px] font-semibold text-sky-300">
@@ -520,185 +520,102 @@
               <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div class="min-w-0">
-                    <h3 class="font-heading text-base font-bold text-white">Signature Living Themes</h3>
-                    <p class="text-xs text-[#94A3B8] mt-0.5">12 handcrafted HD worlds — 3D Clay, Lifestyle, Luxury, Anime, Supercars &amp; Tech with live motion.</p>
+                    <h3 class="font-heading text-base font-bold text-white">Handcrafted 3D Clay Themes</h3>
+                    <p class="text-xs text-[#94A3B8] mt-0.5">Pick your favorite 3D clay world, check the live preview, and tap Apply Theme — super simple &amp; cute.</p>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/35 text-[11px] text-fuchsia-300 font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
-                    <i data-lucide="sparkles" class="w-3 h-3 shrink-0"></i> 12 Signature Themes
+                    <i data-lucide="sparkles" class="w-3 h-3 shrink-0"></i> 8 Clay Worlds
                   </span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                  <button data-theme="clay-craft" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-clay-craft"></div>
+                <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  <button data-theme="clay-castle" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-castle"></div>
                     <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">3D Clay</span>
+                    <span class="world-poster-cat">Castle</span>
                     <span class="theme-selected-badge badge-active">Selected</span>
                     <span class="theme-selected-badge badge-preview">Preview</span>
                     <div class="world-poster-meta">
-                      <span class="world-poster-title">3D Clay World</span>
+                      <span class="world-poster-title">Starry Clay Castle</span>
                       <span class="world-poster-sub">Clay castle • Starry sky</span>
                     </div>
                   </button>
-                  <button data-theme="paris-cafe" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-paris-cafe"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Lifestyle</span>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Golden Paris Café</span>
-                      <span class="world-poster-sub">Sunset bistro • Warm glow</span>
-                    </div>
-                  </button>
-                  <button data-theme="luxury-penthouse" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-luxury-penthouse"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Luxury</span>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Midnight Penthouse</span>
-                      <span class="world-poster-sub">Skyline terrace • Gold glint</span>
-                    </div>
-                  </button>
-                  <button data-theme="lofi-studio" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-lofi-studio"></div>
+                  <button data-theme="clay-peach" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-peach"></div>
                     <div class="world-poster-scrim"></div>
                     <span class="world-poster-cat">Cozy</span>
                     <span class="theme-selected-badge badge-active">Selected</span>
                     <span class="theme-selected-badge badge-preview">Preview</span>
                     <div class="world-poster-meta">
-                      <span class="world-poster-title">Cozy Lo-Fi Rain</span>
-                      <span class="world-poster-sub">Twilight window • Soft rain</span>
+                      <span class="world-poster-title">Peach Cloud Café</span>
+                      <span class="world-poster-sub">Latte nook • Fairy lights</span>
                     </div>
                   </button>
-                  <button data-theme="anime-tokyo" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-anime-tokyo"></div>
+                  <button data-theme="clay-sakura" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-sakura"></div>
                     <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Anime</span>
+                    <span class="world-poster-cat">Garden</span>
                     <span class="theme-selected-badge badge-active">Selected</span>
                     <span class="theme-selected-badge badge-preview">Preview</span>
                     <div class="world-poster-meta">
-                      <span class="world-poster-title">Neon Anime Night</span>
-                      <span class="world-poster-sub">Tokyo cyber alley • Neon rain</span>
+                      <span class="world-poster-title">Sakura Clay Garden</span>
+                      <span class="world-poster-sub">Pink blossoms • Clay bridge</span>
                     </div>
                   </button>
-                  <button data-theme="kawaii-sky" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-kawaii-sky"></div>
+                  <button data-theme="clay-ocean" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-ocean"></div>
                     <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Anime</span>
+                    <span class="world-poster-cat">Beach</span>
                     <span class="theme-selected-badge badge-active">Selected</span>
                     <span class="theme-selected-badge badge-preview">Preview</span>
                     <div class="world-poster-meta">
-                      <span class="world-poster-title">Dreamy Anime Sky</span>
-                      <span class="world-poster-sub">Pastel moon • Sakura petals</span>
+                      <span class="world-poster-title">Bubblegum Clay Cove</span>
+                      <span class="world-poster-sub">Turquoise bay • Starfish</span>
                     </div>
                   </button>
-                  <button data-theme="kawaii-cat" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-kawaii-cat"></div>
+                  <button data-theme="clay-lavender" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-lavender"></div>
+                    <div class="world-poster-scrim"></div>
+                    <span class="world-poster-cat">Dreamy</span>
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="world-poster-meta">
+                      <span class="world-poster-title">Lavender Moon Dream</span>
+                      <span class="world-poster-sub">Smiling moon • Gold stars</span>
+                    </div>
+                  </button>
+                  <button data-theme="clay-mint" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-mint"></div>
+                    <div class="world-poster-scrim"></div>
+                    <span class="world-poster-cat">Studio</span>
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="world-poster-meta">
+                      <span class="world-poster-title">Mint Matcha Studio</span>
+                      <span class="world-poster-sub">Sage desk • Iced matcha</span>
+                    </div>
+                  </button>
+                  <button data-theme="clay-midnight" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-midnight"></div>
+                    <div class="world-poster-scrim"></div>
+                    <span class="world-poster-cat">Galaxy</span>
+                    <span class="theme-selected-badge badge-active">Selected</span>
+                    <span class="theme-selected-badge badge-preview">Preview</span>
+                    <div class="world-poster-meta">
+                      <span class="world-poster-title">Midnight Clay Galaxy</span>
+                      <span class="world-poster-sub">Saturn rings • Clay rocket</span>
+                    </div>
+                  </button>
+                  <button data-theme="clay-strawberry" type="button" class="theme-opt theme-poster-card text-left">
+                    <div class="world-poster-bg world-bg-clay-strawberry"></div>
                     <div class="world-poster-scrim"></div>
                     <span class="world-poster-cat">Cute</span>
                     <span class="theme-selected-badge badge-active">Selected</span>
                     <span class="theme-selected-badge badge-preview">Preview</span>
                     <div class="world-poster-meta">
-                      <span class="world-poster-title">Kawaii Cozy Cat</span>
-                      <span class="world-poster-sub">Anime kitten • Fairy sparkles</span>
+                      <span class="world-poster-title">Strawberry Cream Clay</span>
+                      <span class="world-poster-sub">Clay berries • Butterflies</span>
                     </div>
-                  </button>
-                  <button data-theme="rose-glam" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-rose-glam"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Glam</span>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Rose Gold Glam</span>
-                      <span class="world-poster-sub">Velvet roses • Gold bokeh</span>
-                    </div>
-                  </button>
-                  <button data-theme="celestial-butterfly" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-celestial-butterfly"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Fantasy</span>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Cosmic Butterfly</span>
-                      <span class="world-poster-sub">Neon wings • Galaxy stardust</span>
-                    </div>
-                  </button>
-                  <button data-theme="supercar-night" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-supercar-night"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Cars</span>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Midnight Supercar</span>
-                      <span class="world-poster-sub">Stealth hypercar • Rain</span>
-                    </div>
-                  </button>
-                  <button data-theme="drift-neon" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-drift-neon"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Cars</span>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Tokyo Drift Neon</span>
-                      <span class="world-poster-sub">JDM highway • Neon sparks</span>
-                    </div>
-                  </button>
-                  <button data-theme="cyber-tech" type="button" class="theme-opt theme-poster-card text-left">
-                    <div class="world-poster-bg world-bg-cyber-tech"></div>
-                    <div class="world-poster-scrim"></div>
-                    <span class="world-poster-cat">Tech</span>
-                    <span class="theme-selected-badge badge-active">Selected</span>
-                    <span class="theme-selected-badge badge-preview">Preview</span>
-                    <div class="world-poster-meta">
-                      <span class="world-poster-title">Cyber Tech Lab</span>
-                      <span class="world-poster-sub">Futuristic desk • Cyber orbs</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              <!-- CURATED: 4 Bespoke Dashboard Studio Modes -->
-              <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div class="min-w-0">
-                    <h3 class="font-heading text-base font-bold text-white">Dashboard Studio Theme</h3>
-                    <p class="text-xs text-[#94A3B8] mt-0.5">Switch between Warm 3D Clay or sleek dark living backdrops for your private studio.</p>
-                  </div>
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-[11px] text-violet-300 font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
-                    <i data-lucide="palette" class="w-3 h-3 shrink-0"></i> 4 Studio Modes
-                  </span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <button type="button" data-ambience="clay3d" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg amb-bg-clay3d"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">Default</span>
-                    <span class="amb-poster-label">Warm 3D Clay</span>
-                  </button>
-                  <button type="button" data-ambience="lofi-studio" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg world-bg-lofi-studio"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">Cozy</span>
-                    <span class="amb-poster-label">Lo-Fi Rain</span>
-                  </button>
-                  <button type="button" data-ambience="luxury-penthouse" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg world-bg-luxury-penthouse"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">Luxury</span>
-                    <span class="amb-poster-label">Penthouse</span>
-                  </button>
-                  <button type="button" data-ambience="cyber-tech" class="dash-amb-opt amb-poster-card text-left">
-                    <div class="amb-poster-bg world-bg-cyber-tech"></div>
-                    <div class="amb-poster-scrim"></div>
-                    <span class="amb-poster-tag">Tech</span>
-                    <span class="amb-poster-label">Cyber Tech</span>
                   </button>
                 </div>
               </div>
@@ -877,6 +794,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=29"></script>
+  <script src="script.js?v=30"></script>
 </body>
 </html>
