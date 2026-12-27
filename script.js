@@ -2138,7 +2138,29 @@ async function initPublicBioPage() {
       }
       profile.socials = nextSoc;
       patch.socials = nextSoc;
-      sb.from('profiles').update(patch).eq('id', profile.id).then(function () {});
+      // Primary: safe SECURITY DEFINER RPC (works for anonymous phone/incognito visitors under RLS)
+      let rpcOk = false;
+      try {
+        const rpcBody = JSON.stringify({
+          p_profile_id: profile.id,
+          p_inc_views: shouldIncView ? 1 : 0,
+          p_socials: nextSoc
+        });
+        const rr = await fetch(SUPABASE_URL + '/rest/v1/rpc/record_bio_event', {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY
+          },
+          body: rpcBody
+        });
+        rpcOk = rr.ok;
+      } catch (e) {}
+      if (!rpcOk) {
+        sb.from('profiles').update(patch).eq('id', profile.id).then(function () {});
+      }
     })();
   }
 
@@ -2170,7 +2192,31 @@ async function initPublicBioPage() {
     }
     nextSoc._analytics = ana;
     profile.socials = nextSoc;
-    sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
+    // Use keepalive fetch so mobile browsers don't cancel tracking when opening target link
+    try {
+      fetch(SUPABASE_URL + '/rest/v1/rpc/record_bio_event', {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          p_profile_id: profile.id,
+          p_inc_views: 0,
+          p_socials: nextSoc
+        })
+      }).then(function (rr) {
+        if (!rr || !rr.ok) {
+          sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
+        }
+      }).catch(function () {
+        sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
+      });
+    } catch (err) {
+      sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id).then(function () {});
+    }
   });
 
   async function savePublicLead(entry) {
