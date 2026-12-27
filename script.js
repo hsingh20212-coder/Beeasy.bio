@@ -786,6 +786,40 @@ function parseJinaReaderText(text) {
   return out;
 }
 
+function autoDetectProductCategory(title, desc, urlStr) {
+  const text = (String(title || '') + ' ' + String(desc || '') + ' ' + String(urlStr || '')).toLowerCase();
+  if (!text.trim()) return 'General';
+  if (/nykaa|purplle|sephora|serum|sunscreen|moisturizer|face\s?wash|lipstick|makeup|perfume|shampoo|skincare|cleanser|toner|cream|hair\s?oil|cosmetic/.test(text)) {
+    return 'Beauty & Care';
+  }
+  if (/gumroad|topmate|cosmofeed|preset|lut\b|notion\s?template|ebook|e-book|pdf\s?guide|figma|canva|digital\s?download|wallpaper|pack\b|bundle\b|template/.test(text)) {
+    return 'Digital & Presets';
+  }
+  if (/course|masterclass|bootcamp|workshop|book\b|novel|paperback|hardcover|kindle|study\s?guide|exam|ncert|udemy|coursera/.test(text)) {
+    return 'Books & Courses';
+  }
+  if (/whey|protein|creatine|dumbbell|yoga|gym\b|fitness|resistance\s?band|treadmill|supplement|pre-?workout|shaker|kettlebell|skipping\s?rope/.test(text)) {
+    return 'Fitness & Health';
+  }
+  if (/iphone|samsung|pixel|laptop|macbook|ipad|tablet|earbud|airpod|headphone|speaker|bluetooth|charger|power\s?bank|cable|tripod|gimbal|microphone|mic\b|camera|lens|keyboard|mouse|monitor|ssd|router|smart\s?watch|gadget|ring\s?light|drone|usb|tech/.test(text)) {
+    return 'Tech & Gadgets';
+  }
+  if (/trolley|luggage|suitcase|backpack|duffel|travel|bottle|flask|mug|pillow|bedsheet|curtain|lamp|decor|kitchen|mixer|blender|cookware|organizer|chair|desk|table|sofa|home/.test(text)) {
+    return 'Home & Travel';
+  }
+  if (/myntra|ajio|zara|h&m|snitch|kurti|kurta|saree|lehenga|shirt|t-?shirt|hoodie|jacket|jeans|trouser|dress|sneaker|shoe|heel|sandal|watch|sunglass|handbag|wallet|jewel|ring|necklace|fashion|apparel|clothing/.test(text)) {
+    return 'Fashion & Style';
+  }
+  return 'General';
+}
+
+function autoDetectDiscountTag(rawText) {
+  const s = String(rawText || '');
+  const m = s.match(/\b([1-8]\d|90)\s*%\s*(?:off|discount|save)\b/i) || s.match(/(?:save|flat|upto|up\s*to)\s*([1-8]\d|90)\s*%/i);
+  if (m && m[1]) return m[1] + '% OFF';
+  return '';
+}
+
 async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   const rawStr = String(rawUrl || '').trim();
   const sharePre = parseAppShareText(rawStr);
@@ -805,6 +839,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   const inrEl = document.getElementById('prodPriceInr');
   const usdEl = document.getElementById('prodPriceUsd');
   const imgEl = document.getElementById('prodImageUrl');
+  const catEl = document.getElementById('prodCategory');
+  const discEl = document.getElementById('prodDiscount');
   if (!titleEl) return;
 
   // When a brand-new link is pasted (or re-detect clicked), clear stale fields from any previous product!
@@ -815,6 +851,8 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     if (inrEl) inrEl.value = '';
     if (usdEl) usdEl.value = '';
     if (imgEl) imgEl.value = '';
+    if (catEl) catEl.value = 'General';
+    if (discEl) discEl.value = '';
     updateProdImagePreview('');
   }
 
@@ -875,6 +913,14 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     if (usdEl && merged.usd) {
       usdEl.value = merged.usd;
       usdEl.classList.remove('be-field-scanning');
+    }
+    if (catEl && (!catEl.value || catEl.value === 'General')) {
+      const detectedCat = autoDetectProductCategory(merged.title, merged.description, merged.finalUrl || urlStr);
+      if (detectedCat && detectedCat !== 'General') catEl.value = detectedCat;
+    }
+    if (discEl && !discEl.value.trim()) {
+      const detectedDisc = autoDetectDiscountTag(rawStr + ' ' + merged.title + ' ' + merged.description);
+      if (detectedDisc) discEl.value = detectedDisc;
     }
   }
 
@@ -1734,7 +1780,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
         '</div>'
       : '';
 
-    const shopSearchHtml = shopItems.length >= 2
+    const shopSearchHtml = shopItems.length >= 3
       ? '<div class="bio-shop-search-wrap"><i data-lucide="search" class="w-3.5 h-3.5 opacity-55"></i><input type="search" data-bio-shop-search="1" placeholder="Search ' + shopItems.length + ' products..." class="bio-shop-search-inp" /></div>'
       : '';
 
