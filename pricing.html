@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=54" />
+  <link rel="stylesheet" href="style.css?v=55" />
   <style>
     :root {
       --bg-main: #F4E9DA !important;
@@ -118,10 +118,14 @@
         Start free forever with unlimited links, 3D Clay themes &amp; <b style="color:#2D2118;">its bee 🐝 AI</b>. Upgrade anytime for all 8 Clay Worlds, unlimited shop items, and 0% sales fees.
       </p>
 
-      <!-- Sculpted Clay Currency Toggle -->
-      <div class="inline-flex items-center p-1.5 rounded-full mt-2" style="background:#EAE0D0;border:2px solid #DAC5A8;box-shadow:inset 0 2px 5px rgba(74,53,37,0.08);">
-        <button id="curInrBtn" type="button" class="clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer">🇮🇳 India (₹ INR)</button>
-        <button id="curUsdBtn" type="button" class="px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer" style="color:#67584C;">🌍 Global ($ USD)</button>
+      <!-- Auto Country Pricing Badge + Toggle -->
+      <div class="flex flex-col items-center gap-2 pt-1">
+        <span id="pricingGeoBadge" class="text-xs font-extrabold px-3.5 py-1 rounded-full" style="background:#F7E7C8;border:1.5px solid #E5C484;color:#7C4E12;">🌍 Detecting your country pricing...</span>
+        <div class="inline-flex items-center p-1.5 rounded-full" style="background:#EAE0D0;border:2px solid #DAC5A8;box-shadow:inset 0 2px 5px rgba(74,53,37,0.08);">
+          <button id="curLocalBtn" type="button" class="clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer">✨ Auto Local</button>
+          <button id="curInrBtn" type="button" class="px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer" style="color:#67584C;">🇮🇳 ₹ INR</button>
+          <button id="curUsdBtn" type="button" class="px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer" style="color:#67584C;">🌍 $ USD</button>
+        </div>
       </div>
     </div>
 
@@ -212,29 +216,67 @@
 
   <script>
     if (window.lucide) window.lucide.createIcons();
+    const localBtn = document.getElementById('curLocalBtn');
     const inrBtn = document.getElementById('curInrBtn');
     const usdBtn = document.getElementById('curUsdBtn');
     const proTxt = document.getElementById('proPriceText');
     const freeEl = document.querySelector('.price-free');
+    const geoBadge = document.getElementById('pricingGeoBadge');
+
+    let detected = (function () {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (/Kolkata|Calcutta|Asia\/India/i.test(tz)) return { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹199' };
+        if (/Europe\/London/i.test(tz)) return { flag: '🇬🇧', countryName: 'United Kingdom', currency: 'GBP', free: '£0', pro: '£4' };
+        if (/^Europe\//i.test(tz)) return { flag: '🇪🇺', countryName: 'Europe', currency: 'EUR', free: '€0', pro: '€5' };
+        if (/Dubai|Riyadh/i.test(tz)) return { flag: '🇦🇪', countryName: 'UAE', currency: 'AED', free: 'AED 0', pro: 'AED 19' };
+      } catch (e) {}
+      return { flag: '🌍', countryName: 'Global', currency: 'USD', free: '$0', pro: '$5' };
+    })();
 
     function setCurrency(mode) {
-      const isInr = mode === 'inr';
-      proTxt.textContent = isInr ? '₹199' : '$5';
-      freeEl.textContent = isInr ? '₹0' : '$0';
-      if (isInr) {
-        inrBtn.className = 'clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
-        inrBtn.style.color = '#FFFDF8';
-        usdBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
-        usdBtn.style.color = '#67584C';
-      } else {
-        usdBtn.className = 'clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
-        usdBtn.style.color = '#FFFDF8';
-        inrBtn.className = 'px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
-        inrBtn.style.color = '#67584C';
-      }
+      const p = mode === 'inr'
+        ? { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹199' }
+        : (mode === 'usd'
+          ? { flag: '🌍', countryName: 'Global', currency: 'USD', free: '$0', pro: '$5' }
+          : detected);
+
+      if (proTxt) proTxt.textContent = p.pro;
+      if (freeEl) freeEl.textContent = p.free;
+      if (geoBadge) geoBadge.textContent = p.flag + ' Auto-detected: ' + p.countryName + ' (' + p.currency + ')';
+
+      const btns = { local: localBtn, inr: inrBtn, usd: usdBtn };
+      Object.keys(btns).forEach(function (k) {
+        const b = btns[k];
+        if (!b) return;
+        const active = (k === mode);
+        b.className = active
+          ? 'clay-btn-terra px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer'
+          : 'px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer';
+        b.style.color = active ? '#FFFDF8' : '#67584C';
+      });
     }
-    inrBtn.addEventListener('click', function () { setCurrency('inr'); });
-    usdBtn.addEventListener('click', function () { setCurrency('usd'); });
+
+    setCurrency('local');
+    if (localBtn) localBtn.addEventListener('click', function () { setCurrency('local'); });
+    if (inrBtn) inrBtn.addEventListener('click', function () { setCurrency('inr'); });
+    if (usdBtn) usdBtn.addEventListener('click', function () { setCurrency('usd'); });
+
+    const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+      ? 'https://be-easy-bio.deepnavsingh63.workers.dev' : window.location.origin;
+    fetch(apiBase + '/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      if (g && g.pricing && g.pricing.pro) {
+        detected = {
+          flag: g.pricing.flag || '🌍',
+          countryName: (g.countryName && g.countryName !== 'Direct / Unknown') ? g.countryName : 'Global',
+          currency: g.pricing.currency || 'USD',
+          free: g.pricing.free || '$0',
+          pro: g.pricing.pro || '$5'
+        };
+        if (localBtn) localBtn.textContent = detected.flag + ' ' + detected.currency + ' (Auto)';
+        setCurrency('local');
+      }
+    }).catch(function () {});
   </script>
 </body>
 </html>

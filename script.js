@@ -3901,24 +3901,70 @@ function bindDashboardPlansModal() {
   const sideBtn = document.getElementById('openPlansSidebarBtn');
   if (sideBtn) sideBtn.addEventListener('click', openDashboardPlansModal);
 
+  const localBtn = document.getElementById('modalCurLocal');
   const inrBtn = document.getElementById('modalCurInr');
   const usdBtn = document.getElementById('modalCurUsd');
   const proEl = document.getElementById('modalProPrice');
   const freeEl = document.getElementById('modalFreePrice');
-  function setModalCurrency(isInr) {
-    if (proEl) proEl.textContent = isInr ? '₹199' : '$5';
-    if (freeEl) freeEl.textContent = isInr ? '₹0' : '$0';
-    if (inrBtn) {
-      inrBtn.style.background = isInr ? 'linear-gradient(180deg,#DA8265 0%,#C2674A 100%)' : 'transparent';
-      inrBtn.style.color = isInr ? '#FFFDF8' : '#65564A';
+  const geoBadge = document.getElementById('modalGeoBadge');
+
+  // Instant timezone fallback before /api/geo responds
+  let detectedPricing = (function () {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (/Kolkata|Calcutta|Asia\/India/i.test(tz)) return { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹199' };
+      if (/Europe\/London/i.test(tz)) return { flag: '🇬🇧', countryName: 'United Kingdom', currency: 'GBP', free: '£0', pro: '£4' };
+      if (/^Europe\//i.test(tz)) return { flag: '🇪🇺', countryName: 'Europe', currency: 'EUR', free: '€0', pro: '€5' };
+      if (/Dubai|Riyadh/i.test(tz)) return { flag: '🇦🇪', countryName: 'UAE', currency: 'AED', free: 'AED 0', pro: 'AED 19' };
+    } catch (e) {}
+    return { flag: '🌍', countryName: 'Global', currency: 'USD', free: '$0', pro: '$5' };
+  })();
+
+  function applyModalPricing(mode) {
+    const p = mode === 'inr'
+      ? { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹199' }
+      : (mode === 'usd'
+        ? { flag: '🌍', countryName: 'Global', currency: 'USD', free: '$0', pro: '$5' }
+        : detectedPricing);
+
+    if (proEl) proEl.textContent = p.pro;
+    if (freeEl) freeEl.textContent = p.free;
+    if (geoBadge) {
+      geoBadge.textContent = p.flag + ' Showing ' + p.countryName + ' pricing (' + p.currency + ')';
     }
-    if (usdBtn) {
-      usdBtn.style.background = !isInr ? 'linear-gradient(180deg,#DA8265 0%,#C2674A 100%)' : 'transparent';
-      usdBtn.style.color = !isInr ? '#FFFDF8' : '#65564A';
-    }
+    const btns = { local: localBtn, inr: inrBtn, usd: usdBtn };
+    Object.keys(btns).forEach(function (k) {
+      const b = btns[k];
+      if (!b) return;
+      const active = (k === mode);
+      b.style.background = active ? 'linear-gradient(180deg,#DA8265 0%,#C2674A 100%)' : 'transparent';
+      b.style.color = active ? '#FFFDF8' : '#65564A';
+    });
   }
-  if (inrBtn) inrBtn.addEventListener('click', function () { setModalCurrency(true); });
-  if (usdBtn) usdBtn.addEventListener('click', function () { setModalCurrency(false); });
+
+  applyModalPricing('local');
+  if (localBtn) localBtn.addEventListener('click', function () { applyModalPricing('local'); });
+  if (inrBtn) inrBtn.addEventListener('click', function () { applyModalPricing('inr'); });
+  if (usdBtn) usdBtn.addEventListener('click', function () { applyModalPricing('usd'); });
+
+  // Live Cloudflare Edge Country Detection (/api/geo)
+  (function fetchGeoPricing() {
+    const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+      ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+    fetch(apiBase + '/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      if (g && g.pricing && g.pricing.pro) {
+        detectedPricing = {
+          flag: g.pricing.flag || '🌍',
+          countryName: (g.countryName && g.countryName !== 'Direct / Unknown') ? g.countryName : 'Global',
+          currency: g.pricing.currency || 'USD',
+          free: g.pricing.free || '$0',
+          pro: g.pricing.pro || '$5'
+        };
+        if (localBtn) localBtn.textContent = detectedPricing.flag + ' ' + detectedPricing.currency + ' (Auto)';
+        applyModalPricing('local');
+      }
+    }).catch(function () {});
+  })();
 
   const claimFoundingBtn = document.getElementById('modalClaimFoundingBtn');
   if (claimFoundingBtn) {

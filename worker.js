@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v21 (its bee Advanced Creator Copilot + Live Audit) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v22 (Auto Geo-Pricing + its bee Advanced Copilot) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -1134,6 +1134,40 @@ function buildFallbackBioReply(payload) {
   return { reply: `🐝 its bee live growth checklist for ${name}:`, suggestions: tips.slice(0, 4) };
 }
 
+
+function pricingFromCountry(code) {
+  const cc = String(code || '').toUpperCase();
+  const TABLE = {
+    IN: { currency: 'INR', flag: '🇮🇳', free: '₹0', pro: '₹199' },
+    US: { currency: 'USD', flag: '🇺🇸', free: '$0', pro: '$5' },
+    GB: { currency: 'GBP', flag: '🇬🇧', free: '£0', pro: '£4' },
+    CA: { currency: 'CAD', flag: '🇨🇦', free: 'C$0', pro: 'C$7' },
+    AU: { currency: 'AUD', flag: '🇦🇺', free: 'A$0', pro: 'A$8' },
+    NZ: { currency: 'NZD', flag: '🇳🇿', free: 'NZ$0', pro: 'NZ$8' },
+    AE: { currency: 'AED', flag: '🇦🇪', free: 'AED 0', pro: 'AED 19' },
+    SA: { currency: 'SAR', flag: '🇸🇦', free: 'SAR 0', pro: 'SAR 19' },
+    SG: { currency: 'SGD', flag: '🇸🇬', free: 'S$0', pro: 'S$7' },
+    PK: { currency: 'PKR', flag: '🇵🇰', free: 'Rs 0', pro: 'Rs 599' },
+    BD: { currency: 'BDT', flag: '🇧🇩', free: '৳0', pro: '৳299' },
+    NP: { currency: 'NPR', flag: '🇳🇵', free: 'NPR 0', pro: 'NPR 299' },
+    BR: { currency: 'BRL', flag: '🇧🇷', free: 'R$0', pro: 'R$25' },
+    MX: { currency: 'MXN', flag: '🇲🇽', free: 'MX$0', pro: 'MX$99' },
+    ID: { currency: 'IDR', flag: '🇮🇩', free: 'Rp 0', pro: 'Rp 49,000' },
+    PH: { currency: 'PHP', flag: '🇵🇭', free: '₱0', pro: '₱199' },
+    MY: { currency: 'MYR', flag: '🇲🇾', free: 'RM 0', pro: 'RM 19' },
+    TH: { currency: 'THB', flag: '🇹🇭', free: '฿0', pro: '฿149' },
+    JP: { currency: 'JPY', flag: '🇯🇵', free: '¥0', pro: '¥750' },
+    RU: { currency: 'RUB', flag: '🇷🇺', free: '₽0', pro: '₽450' },
+    CN: { currency: 'CNY', flag: '🇨🇳', free: '¥0', pro: '¥35' },
+    ZA: { currency: 'ZAR', flag: '🇿🇦', free: 'R0', pro: 'R89' }
+  };
+  if (TABLE[cc]) return TABLE[cc];
+  if (['DE', 'FR', 'ES', 'IT', 'NL', 'PT', 'IE', 'BE', 'AT', 'FI', 'GR', 'SE', 'CH'].includes(cc)) {
+    return { currency: 'EUR', flag: '🇪🇺', free: '€0', pro: '€5' };
+  }
+  return { currency: 'USD', flag: '🌍', free: '$0', pro: '$5' };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1152,7 +1186,8 @@ export default {
       };
       const countryName = NAMES[code] || (code !== 'UNKNOWN' && code.length === 2 ? code : 'Direct / Unknown');
       const autoLang = langFromGeo(code, region);
-      return jsonRes({ ok: true, country: code, countryName, region, city: cf.city || '', autoLang });
+      const pricing = pricingFromCountry(code);
+      return jsonRes({ ok: true, country: code, countryName, region, city: cf.city || '', autoLang, pricing });
     }
 
     if (url.pathname === '/api/shop-ai') {

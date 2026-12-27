@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=54" />
+  <link rel="stylesheet" href="style.css?v=55" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -1237,7 +1237,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=54"></script>
+  <script src="script.js?v=55"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
@@ -1261,10 +1261,14 @@
           Upgrade anytime for all 8 Clay Worlds, unlimited shop products &amp; advanced <b>its bee 🐝 AI</b> — or tap <b>✕</b> to continue free!
         </p>
 
-        <!-- Currency Toggle -->
-        <div class="inline-flex items-center p-1 rounded-full mt-1" style="background:#E6D7C3;border:1.5px solid #D6C0A2;">
-          <button id="modalCurInr" type="button" class="px-3.5 py-1.5 rounded-full text-[11.5px] font-extrabold cursor-pointer" style="background:linear-gradient(180deg,#DA8265 0%,#C2674A 100%);color:#FFFDF8;">🇮🇳 India (₹ INR)</button>
-          <button id="modalCurUsd" type="button" class="px-3.5 py-1.5 rounded-full text-[11.5px] font-extrabold cursor-pointer" style="color:#65564A;">🌍 Global ($ USD)</button>
+        <!-- Auto Country Pricing Badge + Toggle -->
+        <div class="flex flex-col items-center gap-1.5 pt-1">
+          <span id="modalGeoBadge" class="text-[11px] font-extrabold px-3 py-1 rounded-full" style="background:#F7E7C8;border:1px solid #E5C484;color:#7C4E12;">🌍 Detecting your country pricing...</span>
+          <div class="inline-flex items-center p-1 rounded-full" style="background:#E6D7C3;border:1.5px solid #D6C0A2;">
+            <button id="modalCurLocal" type="button" class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold cursor-pointer" style="background:linear-gradient(180deg,#DA8265 0%,#C2674A 100%);color:#FFFDF8;">✨ Auto Local</button>
+            <button id="modalCurInr" type="button" class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold cursor-pointer" style="color:#65564A;">🇮🇳 ₹ INR</button>
+            <button id="modalCurUsd" type="button" class="px-3 py-1.5 rounded-full text-[11.5px] font-extrabold cursor-pointer" style="color:#65564A;">🌍 $ USD</button>
+          </div>
         </div>
       </div>
 
