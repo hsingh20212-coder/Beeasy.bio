@@ -218,7 +218,7 @@ const THEME_LABELS = {
 const ANIMATION_MODES = ['default', 'aurora-flow', 'floating-particles', 'sakura-fall', 'rain-glass', 'interactive-glow', 'gentle-gradient'];
 const BTN_SURFACES = ['glass', 'solid', 'outline'];
 const BG_EFFECTS = ['balanced', 'soft-blur', 'vivid', 'minimal'];
-const DASH_AMBIENCES = ['dusk', 'pine', 'alpine', 'ocean', 'sakura', 'lavender', 'autumn', 'mist', 'anime-tokyo', 'kawaii-sky', 'supercar-night', 'cyber-tech'];
+const DASH_AMBIENCES = ['clay3d', 'dusk', 'pine', 'alpine', 'ocean', 'sakura', 'lavender', 'autumn', 'mist', 'anime-tokyo', 'kawaii-sky', 'supercar-night', 'cyber-tech'];
 let appearanceDraft = null;
 
 function resolveNatureTheme(rawTheme) {
@@ -1599,10 +1599,10 @@ function bindInteractiveGlow(rootEl) {
 }
 
 function applyDashboardAmbience(mode) {
-  const clean = DASH_AMBIENCES.includes(mode) ? mode : 'dusk';
+  const clean = DASH_AMBIENCES.includes(mode) ? mode : 'clay3d';
   DASH_AMBIENCES.forEach(function (m) { document.body.classList.remove('dash-nature-' + m); });
   document.body.classList.add('dash-nature-' + clean);
-  try { localStorage.setItem('be_dash_ambience', clean); } catch (e) {}
+  try { localStorage.setItem('be_dash_ambience_v24', clean); } catch (e) {}
   document.querySelectorAll('.dash-amb-opt').forEach(function (btn) {
     btn.classList.toggle('active', btn.getAttribute('data-ambience') === clean);
   });
@@ -2262,7 +2262,7 @@ function renderAppearanceControls() {
   if (draftBadge) draftBadge.classList.toggle('hidden', !dirty);
   if (resetBtn) resetBtn.classList.toggle('hidden', !dirty);
 
-  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience') || 'dusk'); } catch (e) {}
+  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience_v24') || 'clay3d'); } catch (e) {}
 }
 
 function previewAppearance(patch) {
@@ -2414,7 +2414,7 @@ function waitForAuthSession() {
 
 async function initDashboard() {
   if (!document.getElementById('sec-overview')) return;
-  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience') || 'dusk'); } catch (e) {}
+  try { applyDashboardAmbience(localStorage.getItem('be_dash_ambience_v24') || 'clay3d'); } catch (e) {}
   const session = await waitForAuthSession();
   if (!session || !session.user) return window.location.replace('index.html');
   if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {

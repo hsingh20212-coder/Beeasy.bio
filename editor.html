@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=23" />
+  <link rel="stylesheet" href="style.css?v=24" />
 </head>
-<body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-dusk">
+<body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
 
   <!-- Full-screen Loading State -->
@@ -186,7 +186,7 @@
           </div>
 
           <!-- Real Stats Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="clay-kpi-grid grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="saas-card rounded-2xl p-5">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-[#94A3B8]">Profile Views</span>
@@ -857,10 +857,16 @@
                     <p class="text-xs text-[#94A3B8] mt-0.5">Personalize the live animated backdrop behind your Creator Dashboard.</p>
                   </div>
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-[11px] text-violet-300 font-semibold whitespace-nowrap shrink-0 self-start sm:self-auto">
-                    <i data-lucide="palette" class="w-3 h-3 shrink-0"></i> 12 Backdrops
+                    <i data-lucide="palette" class="w-3 h-3 shrink-0"></i> 13 Studio Themes
                   </span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                  <button type="button" data-ambience="clay3d" class="dash-amb-opt amb-poster-card text-left">
+                    <div class="amb-poster-bg amb-bg-clay3d"></div>
+                    <div class="amb-poster-scrim"></div>
+                    <span class="amb-poster-tag">3D Clay</span>
+                    <span class="amb-poster-label">3D Clay Studio</span>
+                  </button>
                   <button type="button" data-ambience="anime-tokyo" class="dash-amb-opt amb-poster-card text-left">
                     <div class="amb-poster-bg world-bg-anime-tokyo"></div>
                     <div class="amb-poster-scrim"></div>
@@ -1102,6 +1108,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=23"></script>
+  <script src="script.js?v=24"></script>
 </body>
 </html>
