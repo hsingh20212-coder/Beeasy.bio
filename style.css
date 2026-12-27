@@ -1772,13 +1772,13 @@ body.dash-nature-cyber-tech .saas-ambient {
   }
 }
 
-/* === V25 TRUE 3D CLAYMORPHISM STUDIO === */
+/* === V26 WARM COZY 3D CLAY SUITE === */
 
-/* Seamless Matte Ceramic-Clay Canvas (Zero Horizontal Banding on Scroll!) */
+/* 1) DASHBOARD: WARM CREAM + SAGE SIDEBAR + PEACH HERO (Matches image_a51179.png) */
 html:has(body.dash-nature-clay3d),
 body.dash-nature-clay3d {
-  background: #9DB0BF !important;
-  color: #122538 !important;
+  background: #EFE6D9 !important;
+  color: #362A22 !important;
 }
 body.dash-nature-clay3d .saas-ambient {
   position: fixed !important;
@@ -1786,48 +1786,49 @@ body.dash-nature-clay3d .saas-ambient {
   width: 100vw !important;
   height: 100vh !important;
   animation: none !important;
-  background-color: #9DB0BF !important;
+  background-color: #EFE6D9 !important;
   background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 20% 10%, rgba(228, 240, 248, 0.42) 0%, transparent 48%),
-    radial-gradient(circle at 85% 88%, rgba(86, 118, 144, 0.35) 0%, transparent 52%),
-    linear-gradient(155deg, #B1C2CF 0%, #9EB1C0 50%, #8FA5B6 100%) !important;
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 15% 10%, rgba(255, 250, 244, 0.72) 0%, transparent 48%),
+    radial-gradient(circle at 88% 85%, rgba(235, 214, 194, 0.55) 0%, transparent 50%),
+    linear-gradient(155deg, #F5EEE4 0%, #EFE6D9 52%, #E8DDD0 100%) !important;
 }
 body.dash-nature-clay3d #dashboardLoader {
-  background: #A2B5C4 !important;
+  background: #F3ECE2 !important;
 }
 body.dash-nature-clay3d #dashboardLoader p {
-  color: #1F374D !important;
+  color: #5C4B3E !important;
 }
 
-/* Floating Rounded 3D Navy Pillar Sidebar (Matches Reference Image) */
+/* Floating Soft Sage-Green 3D Clay Sidebar */
 body.dash-nature-clay3d #dashboardSidebar {
-  background: linear-gradient(170deg, #2B4258 0%, #1F3246 56%, #182839 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(175deg, #C7D5CB 0%, #B4C5B9 55%, #A5B8AB 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
   border-radius: 28px !important;
   margin: 14px 0 14px 14px !important;
   height: calc(100vh - 28px) !important;
   top: 14px !important;
   box-shadow:
-    12px 16px 32px rgba(15, 29, 44, 0.42),
-    -4px -4px 12px rgba(226, 238, 248, 0.25),
-    inset 2px 3px 6px rgba(255, 255, 255, 0.14),
-    inset -4px -5px 12px rgba(8, 17, 28, 0.48) !important;
-  color: #E6F0F6 !important;
+    10px 14px 28px rgba(105, 88, 70, 0.22),
+    -5px -5px 14px rgba(255, 252, 247, 0.72),
+    inset 2px 3px 6px rgba(255, 255, 255, 0.55),
+    inset -3px -4px 10px rgba(78, 98, 86, 0.22) !important;
+  color: #2E3D34 !important;
   overflow: hidden;
 }
 body.dash-nature-clay3d #dashboardSidebar .border-b,
 body.dash-nature-clay3d #dashboardSidebar .border-t {
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(58, 76, 65, 0.10) !important;
 }
 body.dash-nature-clay3d #dashboardSidebar .brand-text {
-  color: #F4F8FB !important;
+  color: #2A3830 !important;
+}
+body.dash-nature-clay3d #dashboardSidebar #toggleSidebarBtn {
+  color: #465B4F !important;
 }
 
-/* Sidebar 3D Creator Avatar Greeting Pod ("Hi, Navdeep!") */
-.clay-sidebar-profile {
-  display: none;
-}
+/* Sidebar 3D Avatar + "Hi, Name!" Greeting */
+.clay-sidebar-profile { display: none; }
 body.dash-nature-clay3d .clay-sidebar-profile {
   display: flex;
   flex-direction: column;
@@ -1835,291 +1836,290 @@ body.dash-nature-clay3d .clay-sidebar-profile {
   padding: 14px 14px 10px;
   gap: 8px;
 }
-body.dash-nature-clay3d #dashboardSidebar.collapsed .clay-sidebar-profile {
-  display: none !important;
-}
+body.dash-nature-clay3d #dashboardSidebar.collapsed .clay-sidebar-profile { display: none !important; }
 .clay-sidebar-avatar-ring {
   width: 68px;
   height: 68px;
   border-radius: 9999px;
-  padding: 3px;
-  background: linear-gradient(145deg, #5C8CA0, #253C52);
+  padding: 3.5px;
+  background: linear-gradient(145deg, #FBF6F0, #D9CEBF);
   box-shadow:
-    6px 8px 16px rgba(8, 18, 30, 0.55),
-    -3px -3px 10px rgba(116, 158, 186, 0.22),
-    inset 1px 1px 3px rgba(255, 255, 255, 0.35);
+    6px 8px 16px rgba(72, 90, 78, 0.28),
+    -3px -3px 10px rgba(255, 252, 247, 0.65),
+    inset 1px 1px 3px rgba(255, 255, 255, 0.85);
 }
 .clay-sidebar-avatar-ring img {
   width: 100%;
   height: 100%;
   border-radius: 9999px;
   object-fit: cover;
-  background: #33526B;
+  background: #F4E6D6;
 }
 .clay-sidebar-hi {
   font-size: 15px;
   font-weight: 800;
-  color: #F2F7FA;
+  color: #2B3931;
   letter-spacing: -0.01em;
-  text-shadow: 0 2px 6px rgba(8, 18, 30, 0.45);
 }
 
-/* Puffy 3D Clay Active Sidebar Pill */
+/* Puffy Warm Cream 3D Active Sidebar Pill */
 body.dash-nature-clay3d #dashboardSidebar .sidebar-link {
-  color: rgba(212, 228, 240, 0.84) !important;
+  color: #34463C !important;
+  font-weight: 600;
   border-radius: 18px !important;
   padding-top: 10px !important;
   padding-bottom: 10px !important;
   transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 body.dash-nature-clay3d #dashboardSidebar .sidebar-link:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #FFFFFF !important;
+  background: rgba(255, 250, 244, 0.36) !important;
+  color: #1F2D25 !important;
 }
 body.dash-nature-clay3d #dashboardSidebar .sidebar-link.active {
-  background: linear-gradient(180deg, #D5E6EC 0%, #ACC8D2 100%) !important;
-  color: #142A3E !important;
+  background: linear-gradient(180deg, #FBF6EF 0%, #EFE5D8 100%) !important;
+  color: #362A22 !important;
   font-weight: 800 !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
   box-shadow:
-    0 10px 20px -4px rgba(8, 18, 30, 0.60),
-    inset 2px 3px 5px rgba(255, 255, 255, 0.82),
-    inset -2px -4px 7px rgba(34, 62, 84, 0.26) !important;
+    0 9px 18px -4px rgba(74, 92, 80, 0.30),
+    -2px -2px 8px rgba(255, 252, 247, 0.55),
+    inset 2px 3px 5px rgba(255, 255, 255, 0.92),
+    inset -2px -3px 6px rgba(164, 146, 126, 0.22) !important;
 }
 body.dash-nature-clay3d #dashboardSidebar .sidebar-link.active i,
 body.dash-nature-clay3d #dashboardSidebar .sidebar-link.active svg {
-  color: #2A6E7B !important;
+  color: #558873 !important;
 }
 
-/* Sculpted 3D Footer Plan Pod */
+/* Warm Peach 3D Footer Plan Card */
 body.dash-nature-clay3d #dashboardSidebar .border-t > div {
-  background: linear-gradient(165deg, #2D465E 0%, #1E3245 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  background: linear-gradient(160deg, #F6D5C3 0%, #ECC0A9 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
   border-radius: 20px !important;
   box-shadow:
-    6px 8px 18px rgba(8, 18, 30, 0.55),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.14),
-    inset -2px -3px 6px rgba(8, 16, 26, 0.45) !important;
+    6px 8px 18px rgba(96, 86, 74, 0.24),
+    -3px -3px 8px rgba(255, 252, 247, 0.50),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.65),
+    inset -2px -3px 6px rgba(176, 114, 86, 0.22) !important;
 }
-body.dash-nature-clay3d #dashboardSidebar #sidebarPlanBadge { color: #FFFFFF !important; }
-body.dash-nature-clay3d #dashboardSidebar #sidebarHandleText { color: #9FB9CC !important; }
+body.dash-nature-clay3d #dashboardSidebar #sidebarPlanBadge { color: #3D2B22 !important; font-weight: 800; }
+body.dash-nature-clay3d #dashboardSidebar #sidebarHandleText { color: #755849 !important; }
 body.dash-nature-clay3d #dashboardSidebar .border-t a {
-  background: linear-gradient(180deg, #52A0AE 0%, #317482 100%) !important;
+  background: linear-gradient(180deg, #EE9370 0%, #DA7450 100%) !important;
   color: #FFFFFF !important;
   border-radius: 12px !important;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  box-shadow:
-    0 6px 12px rgba(8, 22, 34, 0.45),
-    inset 1px 2px 3px rgba(255, 255, 255, 0.42),
-    inset -1px -2px 4px rgba(14, 42, 52, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow: 0 5px 12px rgba(170, 86, 56, 0.34), inset 1px 2px 3px rgba(255, 255, 255, 0.45);
 }
 
-/* Seamless Matte-Clay Header (No Hard Dividing Line) */
+/* Seamless Warm Cream Header */
 body.dash-nature-clay3d header {
-  background: rgba(164, 183, 198, 0.72) !important;
+  background: rgba(242, 234, 223, 0.80) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 8px 22px -14px rgba(20, 38, 56, 0.28);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 6px 18px -12px rgba(118, 98, 78, 0.22);
 }
 body.dash-nature-clay3d header #headerSectionTitle,
 body.dash-nature-clay3d header .font-heading {
-  color: #13283D !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #362A22 !important;
 }
 body.dash-nature-clay3d header #headerWelcomeSub {
-  color: #3B556C !important;
+  color: #78675B !important;
 }
 body.dash-nature-clay3d #headerPublicProfileBtn {
-  background: linear-gradient(180deg, #53A1AF 0%, #317482 100%) !important;
+  background: linear-gradient(180deg, #EE9370 0%, #D9724E 100%) !important;
   color: #FFFFFF !important;
-  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
   border-radius: 9999px !important;
   box-shadow:
-    6px 7px 15px rgba(24, 44, 62, 0.30),
-    -3px -3px 9px rgba(232, 242, 250, 0.42),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.42),
-    inset -2px -3px 5px rgba(14, 44, 54, 0.32) !important;
+    5px 7px 15px rgba(176, 92, 62, 0.30),
+    -3px -3px 9px rgba(255, 252, 247, 0.72),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.48),
+    inset -2px -3px 5px rgba(154, 68, 42, 0.28) !important;
 }
 body.dash-nature-clay3d #notifBtn,
 body.dash-nature-clay3d #accountMenuBtn {
-  background: linear-gradient(145deg, #BDCDD9 0%, #9FB3C2 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.50) !important;
+  background: linear-gradient(148deg, #FAF5EE 0%, #ECE2D5 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
   border-radius: 9999px !important;
-  color: #1C374E !important;
+  color: #4D3D33 !important;
   box-shadow:
-    6px 6px 14px rgba(24, 42, 60, 0.28),
-    -4px -4px 10px rgba(232, 243, 250, 0.48),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.55),
-    inset -2px -3px 5px rgba(32, 52, 72, 0.18) !important;
+    5px 6px 13px rgba(128, 108, 88, 0.20),
+    -4px -4px 10px rgba(255, 253, 249, 0.82),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.82) !important;
 }
 body.dash-nature-clay3d #accountDropdown {
-  background: linear-gradient(155deg, #C1D0DC 0%, #A2B6C5 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  background: linear-gradient(155deg, #FBF6EF 0%, #EFE5D8 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
   border-radius: 22px !important;
-  color: #13263A !important;
-  box-shadow:
-    14px 18px 36px rgba(18, 34, 50, 0.38),
-    inset 2px 2px 5px rgba(255, 255, 255, 0.55),
-    inset -3px -4px 8px rgba(28, 48, 68, 0.20) !important;
+  color: #362A22 !important;
+  box-shadow: 12px 16px 34px rgba(108, 88, 68, 0.26) !important;
 }
-body.dash-nature-clay3d #accountDropdown #dropdownName { color: #13263A !important; }
-body.dash-nature-clay3d #accountDropdown #dropdownEmail { color: #3D566D !important; }
-body.dash-nature-clay3d #accountDropdown .dropdown-nav { color: #1C354C !important; }
-body.dash-nature-clay3d #accountDropdown .dropdown-nav:hover { background: rgba(255, 255, 255, 0.35) !important; }
+body.dash-nature-clay3d #accountDropdown #dropdownName { color: #362A22 !important; }
+body.dash-nature-clay3d #accountDropdown #dropdownEmail { color: #78675B !important; }
+body.dash-nature-clay3d #accountDropdown .dropdown-nav { color: #4A3B31 !important; }
+body.dash-nature-clay3d #accountDropdown .dropdown-nav:hover { background: rgba(235, 222, 206, 0.6) !important; }
 
-/* TRUE PILLOWY SCULPTURAL 3D CLAY CARDS (Deep Matte Blue-Slate + Double Bevel) */
+/* Puffy Warm Cream 3D Clay Cards */
 body.dash-nature-clay3d .saas-card,
 body.dash-nature-clay3d .glass-panel {
-  background: linear-gradient(148deg, #B7C7D4 0%, #9FB2C1 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  background: linear-gradient(150deg, #FBF6EF 0%, #EFE5D8 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
   border-radius: 26px !important;
   box-shadow:
-    12px 15px 28px rgba(22, 40, 58, 0.32),
-    -7px -7px 18px rgba(232, 243, 250, 0.40),
-    inset 3px 3px 6px rgba(255, 255, 255, 0.46),
-    inset -4px -5px 10px rgba(28, 48, 68, 0.20) !important;
-  color: #12263A !important;
+    11px 14px 26px rgba(124, 104, 84, 0.20),
+    -7px -7px 18px rgba(255, 253, 249, 0.84),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.88),
+    inset -4px -5px 10px rgba(176, 154, 130, 0.20) !important;
+  color: #362A22 !important;
 }
 
-/* Deep Slate-Navy Tactile 3D Hero Welcome Banner (Matches "Good Evening, Aryan!") */
+/* Warm Peach Hero Welcome Banner + Cute 3D Creator Character */
+.clay-hero-mascot { display: none; }
+body.dash-nature-clay3d .clay-hero-mascot {
+  display: block;
+  width: 148px;
+  height: 118px;
+  border-radius: 20px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 10px 22px -10px rgba(140, 84, 56, 0.32);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
 body.dash-nature-clay3d #sec-overview > .saas-card:first-child {
-  background: linear-gradient(135deg, #2A4056 0%, #415B71 58%, #2E455B 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  background: linear-gradient(135deg, #F8DAC8 0%, #F1C8B2 58%, #EBBDA4 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
   box-shadow:
-    14px 16px 32px rgba(18, 34, 52, 0.42),
-    -6px -6px 16px rgba(226, 238, 247, 0.35),
-    inset 2px 3px 6px rgba(255, 255, 255, 0.22),
-    inset -4px -5px 12px rgba(10, 22, 34, 0.42) !important;
-  color: #FFFFFF !important;
+    12px 15px 28px rgba(154, 102, 74, 0.24),
+    -7px -7px 18px rgba(255, 252, 247, 0.78),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.65),
+    inset -4px -5px 10px rgba(186, 118, 86, 0.24) !important;
+  color: #3A281E !important;
 }
 body.dash-nature-clay3d #sec-overview > .saas-card:first-child h1,
 body.dash-nature-clay3d #sec-overview > .saas-card:first-child .text-white {
-  color: #FFFFFF !important;
+  color: #3A281E !important;
 }
 body.dash-nature-clay3d #sec-overview > .saas-card:first-child p {
-  color: rgba(226, 238, 246, 0.86) !important;
+  color: #6B4D3D !important;
+}
+body.dash-nature-clay3d #sec-overview > .saas-card:first-child #overviewPublicUrlText {
+  color: #3A281E !important;
+}
+body.dash-nature-clay3d #sec-overview > .saas-card:first-child div.bg-\[\#080B14\] {
+  background: rgba(255, 250, 244, 0.76) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  color: #3A281E !important;
+  box-shadow: inset 2px 2px 5px rgba(160, 114, 88, 0.16);
+}
+body.dash-nature-clay3d #sec-overview > .saas-card:first-child #overviewOpenLiveBtn,
+body.dash-nature-clay3d #sec-overview > .saas-card:first-child #shareWaBtn,
+body.dash-nature-clay3d #sec-overview > .saas-card:first-child #downloadQrBtn {
+  background: linear-gradient(180deg, #FBF6EF 0%, #EFE4D6 100%) !important;
+  color: #3A281E !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  border-radius: 9999px !important;
+  box-shadow: 4px 5px 10px rgba(154, 102, 74, 0.20), inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.85) !important;
 }
 body.dash-nature-clay3d #sec-overview > .saas-card:first-child #copyUrlTopBtn {
-  background: linear-gradient(180deg, #54A3B1 0%, #327684 100%) !important;
+  background: linear-gradient(180deg, #EE9370 0%, #D9724E 100%) !important;
   color: #FFFFFF !important;
   border-radius: 9999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.36) !important;
-  box-shadow:
-    0 8px 18px -4px rgba(8, 22, 34, 0.50),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.45),
-    inset -2px -3px 5px rgba(14, 42, 52, 0.34) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 8px 16px -4px rgba(168, 82, 52, 0.36), inset 2px 2px 4px rgba(255, 255, 255, 0.45) !important;
 }
 
-/* 3 Pastel Tactile 3D KPI Stat Cards on Overview */
+/* 3 Warm Pastel 3D KPI Stat Cards (Sage, Peach, Buttercream) */
 body.dash-nature-clay3d .clay-kpi-grid > div:nth-child(1) {
-  background: linear-gradient(148deg, #98CED2 0%, #7BB6BC 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  background: linear-gradient(150deg, #E2EADC 0%, #D0DEC8 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
 }
 body.dash-nature-clay3d .clay-kpi-grid > div:nth-child(2) {
-  background: linear-gradient(148deg, #C7DFEE 0%, #AAC7DC 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  background: linear-gradient(150deg, #F8D9CB 0%, #EEC5B2 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
 }
 body.dash-nature-clay3d .clay-kpi-grid > div:nth-child(3) {
-  background: linear-gradient(148deg, #A4AAD0 0%, #878EB9 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  background: linear-gradient(150deg, #FAEBCA 0%, #F1DBAA 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.80) !important;
 }
-body.dash-nature-clay3d .clay-kpi-grid .text-white {
-  color: #0E2133 !important;
-}
-body.dash-nature-clay3d .clay-kpi-grid .text-\[\#94A3B8\] {
-  color: #213A52 !important;
-}
+body.dash-nature-clay3d .clay-kpi-grid .text-white { color: #362A22 !important; }
+body.dash-nature-clay3d .clay-kpi-grid .text-\[\#94A3B8\] { color: #6B584B !important; }
 
-/* Fix Washed-Out Section Badges ("8 Living Worlds", "12 Living Scenes", "13 Studio Themes") */
+/* Crisp Section Badges */
 body.dash-nature-clay3d .saas-card span.rounded-full[class*="bg-fuchsia-"],
 body.dash-nature-clay3d .saas-card span.rounded-full[class*="bg-emerald-"],
 body.dash-nature-clay3d .saas-card span.rounded-full[class*="bg-violet-"] {
-  background: linear-gradient(160deg, #C6D5E0 0%, #A9BCCB 100%) !important;
-  color: #173447 !important;
-  border: 1px solid rgba(255, 255, 255, 0.58) !important;
-  box-shadow:
-    4px 5px 10px rgba(24, 42, 60, 0.22),
-    -3px -3px 8px rgba(235, 245, 252, 0.48),
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.62),
-    inset -1.5px -2px 4px rgba(28, 48, 68, 0.16) !important;
+  background: linear-gradient(160deg, #F9F2E8 0%, #EADECF 100%) !important;
+  color: #4D3B2E !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 4px 5px 10px rgba(132, 110, 88, 0.18), -2px -2px 6px rgba(255, 253, 249, 0.80) !important;
 }
 
-/* Fix Recessed 3D Clay Mobile/Desktop Toggle Switcher */
+/* Recessed 3D Clay Mobile/Desktop Toggle */
 body.dash-nature-clay3d .preview-device-btn {
-  color: #365066 !important;
+  color: #6B5A4E !important;
   border-radius: 10px !important;
 }
 body.dash-nature-clay3d div:has(> .preview-device-btn) {
-  background: #92A7B7 !important;
-  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  background: #E4D9C9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
   border-radius: 14px !important;
-  box-shadow:
-    inset 3px 3px 7px rgba(22, 40, 58, 0.28),
-    inset -2px -2px 6px rgba(232, 243, 250, 0.45) !important;
+  box-shadow: inset 3px 3px 6px rgba(136, 114, 92, 0.24), inset -2px -2px 5px rgba(255, 252, 247, 0.72) !important;
 }
 body.dash-nature-clay3d .preview-device-btn.active {
-  background: linear-gradient(180deg, #D2E3EB 0%, #B0C9D4 100%) !important;
-  color: #13283C !important;
+  background: linear-gradient(180deg, #FBF7F1 0%, #EFE6D9 100%) !important;
+  color: #362A22 !important;
   font-weight: 800 !important;
-  border: 1px solid rgba(255, 255, 255, 0.70) !important;
-  box-shadow:
-    3px 4px 8px rgba(20, 38, 56, 0.24),
-    inset 1px 2px 3px rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.90) !important;
+  box-shadow: 3px 4px 8px rgba(128, 108, 88, 0.20) !important;
 }
 
-/* Fix ALL Primary CTA Buttons (Including Bottom "Apply Theme" — NO Clashing Neon Purple!) */
+/* Primary CTA Buttons = Warm Coral-Peach 3D Clay Pills */
 body.dash-nature-clay3d button.bg-\[\#8B5CF6\],
 body.dash-nature-clay3d #openAddLinkBtn,
 body.dash-nature-clay3d #applyAppearanceBtn,
 body.dash-nature-clay3d #applyAppearanceBtnBottom {
-  background: linear-gradient(180deg, #53A1AF 0%, #307381 100%) !important;
+  background: linear-gradient(180deg, #EE9370 0%, #D9724E 100%) !important;
   color: #FFFFFF !important;
-  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border: 1px solid rgba(255, 255, 255, 0.46) !important;
   border-radius: 9999px !important;
   box-shadow:
-    6px 8px 16px rgba(22, 42, 60, 0.30),
-    -3px -3px 9px rgba(230, 242, 250, 0.38),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.44),
-    inset -2px -3px 6px rgba(14, 42, 52, 0.34) !important;
+    6px 8px 16px rgba(176, 92, 62, 0.28),
+    -3px -3px 9px rgba(255, 252, 247, 0.72),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.45),
+    inset -2px -3px 5px rgba(154, 68, 42, 0.28) !important;
 }
 body.dash-nature-clay3d .jump-section-btn {
-  background: linear-gradient(148deg, #C2D2DE 0%, #A5B8C7 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.56) !important;
+  background: linear-gradient(148deg, #FAF5EE 0%, #ECE2D5 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
   border-radius: 9999px !important;
-  color: #1B364D !important;
-  box-shadow:
-    5px 6px 12px rgba(24, 42, 60, 0.24),
-    -3px -3px 8px rgba(232, 243, 250, 0.46),
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.62) !important;
+  color: #4D3B2E !important;
+  box-shadow: 4px 5px 10px rgba(128, 108, 88, 0.20), -3px -3px 8px rgba(255, 253, 249, 0.80) !important;
 }
 body.dash-nature-clay3d .jump-section-btn svg,
-body.dash-nature-clay3d .jump-section-btn i {
-  color: #1D4B5C !important;
-}
+body.dash-nature-clay3d .jump-section-btn i { color: #5C493C !important; }
 
-/* Crisp Dark-Navy Typography Across Clay Panels */
+/* Warm Espresso Typography */
 body.dash-nature-clay3d main h1,
 body.dash-nature-clay3d main h2,
 body.dash-nature-clay3d main h3,
 body.dash-nature-clay3d main h4,
 body.dash-nature-clay3d main .text-white {
-  color: #12263A;
+  color: #362A22;
 }
 body.dash-nature-clay3d main .text-\[\#94A3B8\],
 body.dash-nature-clay3d main .text-slate-400,
 body.dash-nature-clay3d main .text-slate-300 {
-  color: #364F66;
+  color: #77665A;
 }
-/* Protect Crisp White Text Inside Dark Surfaces (Live Bio Preview, Poster Cards, Hero Banner, Primary Buttons) */
-body.dash-nature-clay3d .bio-surface,
-body.dash-nature-clay3d .bio-surface *,
+/* Protect White Text Inside Dark Surfaces (Live Bio Preview, Poster Cards, Primary Buttons) */
+body.dash-nature-clay3d .bio-surface:not(.bio-theme-clay-craft),
+body.dash-nature-clay3d .bio-surface:not(.bio-theme-clay-craft) *,
 body.dash-nature-clay3d .theme-poster-card,
 body.dash-nature-clay3d .theme-poster-card *,
 body.dash-nature-clay3d .amb-poster-card,
 body.dash-nature-clay3d .amb-poster-card *,
-body.dash-nature-clay3d #sec-overview > .saas-card:first-child,
-body.dash-nature-clay3d #sec-overview > .saas-card:first-child .text-white,
 body.dash-nature-clay3d button.bg-\[\#8B5CF6\],
 body.dash-nature-clay3d a.bg-\[\#8B5CF6\],
 body.dash-nature-clay3d #applyAppearanceBtn,
@@ -2127,62 +2127,51 @@ body.dash-nature-clay3d #applyAppearanceBtnBottom {
   color: #FFFFFF;
 }
 
-/* Recessed Clay Inputs */
+/* Recessed Warm Cream Inputs */
 body.dash-nature-clay3d .saas-input,
 body.dash-nature-clay3d input[type="text"],
 body.dash-nature-clay3d input[type="url"],
 body.dash-nature-clay3d input[type="email"],
 body.dash-nature-clay3d textarea,
 body.dash-nature-clay3d select {
-  background: #BACAD6 !important;
-  color: #12263A !important;
-  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  background: #EFE7DC !important;
+  color: #362A22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
   border-radius: 16px !important;
-  box-shadow:
-    inset 4px 4px 8px rgba(24, 42, 60, 0.22),
-    inset -3px -3px 7px rgba(235, 245, 252, 0.56) !important;
+  box-shadow: inset 3px 4px 8px rgba(138, 118, 96, 0.18), inset -3px -3px 7px rgba(255, 253, 249, 0.80) !important;
 }
-body.dash-nature-clay3d .saas-input::placeholder {
-  color: #4A647B !important;
-}
+body.dash-nature-clay3d .saas-input::placeholder { color: #8C7B6E !important; }
 
-/* Tactile 3D Link Rows in Clay Mode */
+/* Tactile 3D Warm Cream Link Rows */
 body.dash-nature-clay3d .link-row-pro {
-  background: linear-gradient(148deg, #C0D0DC 0%, #A6B9C8 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  background: linear-gradient(150deg, #FCF8F2 0%, #F1E8DC 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
   border-radius: 20px !important;
   box-shadow:
-    8px 10px 20px rgba(24, 42, 60, 0.24),
-    -5px -5px 14px rgba(232, 243, 250, 0.46),
-    inset 2px 2px 5px rgba(255, 255, 255, 0.54),
-    inset -3px -4px 8px rgba(28, 48, 68, 0.18) !important;
+    8px 10px 20px rgba(128, 108, 88, 0.18),
+    -5px -5px 14px rgba(255, 253, 249, 0.82),
+    inset 2px 2px 5px rgba(255, 255, 255, 0.88),
+    inset -3px -4px 8px rgba(176, 154, 130, 0.16) !important;
 }
 body.dash-nature-clay3d .link-row-pro::before {
-  background: linear-gradient(180deg, #4FA0AE, #2D6E7B) !important;
+  background: linear-gradient(180deg, #EE9370, #77A68F) !important;
 }
-body.dash-nature-clay3d .link-row-pro p.text-white {
-  color: #112538 !important;
-}
-body.dash-nature-clay3d .link-row-pro span.text-slate-300\/80 {
-  color: #3A536A !important;
-}
+body.dash-nature-clay3d .link-row-pro p.text-white { color: #362A22 !important; }
+body.dash-nature-clay3d .link-row-pro span.text-slate-300\/80 { color: #78675B !important; }
 body.dash-nature-clay3d .link-clicks-pill {
-  background: rgba(255, 255, 255, 0.45) !important;
-  color: #163348 !important;
-  border-color: rgba(255, 255, 255, 0.65) !important;
+  background: #F4E9DC !important;
+  color: #5C493C !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
 }
 body.dash-nature-clay3d .link-action-btn {
-  background: linear-gradient(148deg, #C7D6E1 0%, #AABDC9 100%) !important;
-  color: #1F3A52 !important;
-  border-color: rgba(255, 255, 255, 0.60) !important;
+  background: linear-gradient(150deg, #FBF6EF 0%, #ECE1D3 100%) !important;
+  color: #5C493C !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
   border-radius: 9999px !important;
-  box-shadow:
-    4px 5px 10px rgba(24, 42, 60, 0.22),
-    -2px -2px 6px rgba(235, 245, 252, 0.55),
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.65);
+  box-shadow: 4px 5px 10px rgba(128, 108, 88, 0.18), -2px -2px 6px rgba(255, 253, 249, 0.80);
 }
 body.dash-nature-clay3d .link-action-btn:hover {
-  background: linear-gradient(180deg, #53A1AF 0%, #307381 100%) !important;
+  background: linear-gradient(180deg, #EE9370 0%, #D9724E 100%) !important;
   color: #FFFFFF !important;
 }
 body.dash-nature-clay3d .link-action-btn.is-danger:hover {
@@ -2190,23 +2179,91 @@ body.dash-nature-clay3d .link-action-btn.is-danger:hover {
   color: #FFFFFF !important;
 }
 body.dash-nature-clay3d .link-icon-badge {
-  background: linear-gradient(148deg, #CBD9E4 0%, #AEC0CE 100%) !important;
-  color: #246775 !important;
-  border-color: rgba(255, 255, 255, 0.66) !important;
+  background: linear-gradient(150deg, #F7E8D8 0%, #EAD6C2 100%) !important;
+  color: #C96A48 !important;
+  border-color: rgba(255, 255, 255, 0.88) !important;
   border-radius: 15px !important;
-  box-shadow:
-    5px 6px 12px rgba(24, 42, 60, 0.22),
-    -3px -3px 8px rgba(235, 245, 252, 0.58),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.68);
+  box-shadow: 4px 5px 10px rgba(138, 114, 90, 0.18), -2px -2px 6px rgba(255, 253, 249, 0.82);
 }
 
-/* Mobile Bottom Nav in Clay Mode */
+/* Mobile Bottom Nav in Warm Clay Mode */
 body.dash-nature-clay3d nav.lg\:hidden {
-  background: linear-gradient(180deg, #273D53 0%, #1C2E40 100%) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(180deg, #C7D5CB 0%, #B4C5B9 100%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.65) !important;
+}
+body.dash-nature-clay3d nav.lg\:hidden button { color: #36483E !important; }
+
+/* Warm Clay Ambience Thumbnail */
+.amb-bg-clay3d {
+  background: linear-gradient(135deg, #B8C8BD 0%, #B8C8BD 28%, #F6D4C1 28%, #F4ECE2 66%, #F7E5BE 100%) !important;
 }
 
-/* Clay 3D Ambience Picker Thumbnail */
-.amb-bg-clay3d {
-  background: linear-gradient(135deg, #273D53 0%, #273D53 28%, #B2C3D0 28%, #95CBD0 66%, #99A0C9 100%) !important;
+/* =========================================================
+   2) NEW PUBLIC PROFILE THEME: 3D CLAY CRAFT (Matches image_a50d1f.jpg)
+   ========================================================= */
+.world-bg-clay-craft {
+  background:
+    radial-gradient(circle at 78% 18%, #FACC15 0%, #FACC15 4%, transparent 5%),
+    radial-gradient(circle at 28% 14%, #C084FC 0%, #C084FC 3.5%, transparent 4.5%),
+    linear-gradient(180deg, #1E1B1A 0%, #262220 34%, #F4E9D9 34.5%, #EFE2CE 100%) !important;
+}
+.bio-theme-clay-craft {
+  background: #F4E9D9 !important;
+  color: #2E241E !important;
+  text-shadow: none !important;
+}
+.bio-theme-clay-craft .bio-nature-bg {
+  animation: none !important;
+  transform: none !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.055'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #1E1B1A 0%, #24201E 155px, #F4E9D9 156px, #EDE0CC 100%) !important;
+}
+.bio-theme-clay-craft .bio-nature-veil {
+  background:
+    radial-gradient(circle at 18% 55px, rgba(250, 204, 21, 0.25) 0%, transparent 18%),
+    radial-gradient(circle at 82% 72px, rgba(244, 114, 182, 0.22) 0%, transparent 22%),
+    linear-gradient(180deg, transparent 0%, transparent 152px, rgba(46, 36, 30, 0.14) 156px, transparent 168px) !important;
+}
+.bio-theme-clay-craft .bio-nature-particles span {
+  width: 8px; height: 8px; border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #FFFBEB, #F59E0B 65%, #D97706);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+  animation: fireflyDrift 9s ease-in-out infinite;
+}
+.bio-theme-clay-craft .bio-avatar-wrap {
+  padding: 5px !important;
+  background: linear-gradient(145deg, #FFFBF4, #E3D3BE) !important;
+  box-shadow: 0 12px 24px rgba(46, 36, 30, 0.28), inset 2px 2px 4px #FFFFFF !important;
+}
+.bio-theme-clay-craft .bio-display-name,
+.bio-theme-clay-craft h1,
+.bio-theme-clay-craft h2,
+.bio-theme-clay-craft h3,
+.bio-theme-clay-craft p {
+  color: #2E241E !important;
+  text-shadow: none !important;
+}
+.bio-theme-clay-craft .bio-card-link,
+.bio-theme-clay-craft .bio-tile-card {
+  background: linear-gradient(150deg, #FCF7EE 0%, #EFE3D2 100%) !important;
+  color: #2E241E !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    8px 10px 20px rgba(118, 96, 74, 0.20),
+    -4px -4px 12px rgba(255, 253, 249, 0.85),
+    inset 2px 2px 5px rgba(255, 255, 255, 0.92),
+    inset -3px -4px 8px rgba(168, 144, 118, 0.20) !important;
+}
+.bio-theme-clay-craft .bio-card-link *,
+.bio-theme-clay-craft .bio-tile-card * {
+  color: #2E241E !important;
+}
+.bio-theme-clay-craft #publicCopyLinkBtn,
+.bio-theme-clay-craft #publicShareBtn {
+  background: linear-gradient(180deg, #FBF5EC 0%, #EAE0D0 100%) !important;
+  color: #2E241E !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 1px 2px 3px #FFFFFF !important;
 }

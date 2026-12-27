@@ -191,7 +191,7 @@ function getSocialsObj(profile) {
 }
 
 const NATURE_THEMES = ['forest', 'sakura', 'alpine', 'ocean', 'sunset', 'sage', 'lavender', 'autumn', 'desert', 'mist', 'beach', 'woodland'];
-const PREMIUM_THEMES = ['anime-tokyo', 'kawaii-sky', 'kawaii-cat', 'rose-glam', 'celestial-butterfly', 'supercar-night', 'drift-neon', 'cyber-tech'];
+const PREMIUM_THEMES = ['clay-craft', 'anime-tokyo', 'kawaii-sky', 'kawaii-cat', 'rose-glam', 'celestial-butterfly', 'supercar-night', 'drift-neon', 'cyber-tech'];
 const ALL_THEMES = NATURE_THEMES.concat(PREMIUM_THEMES);
 const THEME_LABELS = {
   forest: 'Emerald Pine',
@@ -206,6 +206,7 @@ const THEME_LABELS = {
   mist: 'Misty Peaks',
   beach: 'Tropical Shore',
   woodland: 'Deep Rainforest',
+  'clay-craft': '3D Clay Craft',
   'anime-tokyo': 'Neon Anime Night',
   'kawaii-sky': 'Dreamy Anime Sky',
   'kawaii-cat': 'Kawaii Cozy Cat',
@@ -1744,7 +1745,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   }
 
   const verifiedHtml = isVerified ? '<span class="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-[#B59472] text-white ml-1.5 align-middle shadow-sm" title="Verified"><i data-lucide="check" class="w-2.5 h-2.5"></i></span>' : '';
-  const shareBtnHtml = isPreview ? '' : '<button type="button" id="publicShareBtn" aria-label="Share profile" class="relative z-10 w-10 h-10 rounded-full bg-black/25 hover:bg-black/45 text-white backdrop-blur-md flex items-center justify-center transition"><i data-lucide="share-2" class="w-4 h-4"></i></button>';
+  const shareBtnHtml = isPreview ? '' : '<div class="relative z-10 flex items-center gap-2"><button type="button" id="publicCopyLinkBtn" aria-label="Copy profile link" class="h-10 px-3.5 rounded-full bg-black/25 hover:bg-black/45 text-white backdrop-blur-md inline-flex items-center gap-1.5 text-xs font-bold transition"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Link</span></button><button type="button" id="publicShareBtn" aria-label="Share profile" class="w-10 h-10 rounded-full bg-black/25 hover:bg-black/45 text-white backdrop-blur-md flex items-center justify-center transition"><i data-lucide="share-2" class="w-4 h-4"></i></button></div>';
   const footerHtml = '<div class="pt-8 pb-6 flex flex-col items-center gap-3.5">' +
     '<div class="w-full flex items-center gap-3 opacity-65"><div class="flex-1 h-px bg-current"></div><span class="text-[11px] font-medium tracking-wide">' + escapeHtml(displayName) + ' ♥</span><div class="flex-1 h-px bg-current"></div></div>' +
     (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#8B5CF6]"></i><span>Create your free Beeasy.bio</span></a>') + '</div>';
@@ -1815,6 +1816,36 @@ async function initPublicBioPage() {
     });
   });
 
+  const copyBioBtn = document.getElementById('publicCopyLinkBtn');
+  if (copyBioBtn) {
+    copyBioBtn.addEventListener('click', function () {
+      const shareUrl = window.location.href;
+      const done = function () {
+        const sp = copyBioBtn.querySelector('span');
+        if (sp) sp.textContent = 'Copied!';
+        setTimeout(function () { if (sp) sp.textContent = 'Copy Link'; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(done).catch(function () {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+          done();
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        done();
+      }
+    });
+  }
   const shareBtn = document.getElementById('publicShareBtn');
   if (shareBtn) {
     shareBtn.addEventListener('click', function () {
