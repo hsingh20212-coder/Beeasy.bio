@@ -1707,11 +1707,63 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const surfaceHeight = isPreview ? 'min-h-[620px] rounded-2xl' : 'min-h-[100dvh]';
   const animOffCls = style.animationsEnabled === false ? 'bio-anim-off' : '';
   const gentleGradCls = (style.animationsEnabled !== false && style.animation === 'gentle-gradient') ? 'bio-anim-gentle-gradient' : '';
+  const growth = (socials && socials._growth && typeof socials._growth === 'object') ? socials._growth : {};
+  let announceHtml = '';
+  if (growth.bannerEnabled && growth.bannerText && String(growth.bannerText).trim()) {
+    const bEmoji = escapeHtml(growth.bannerEmoji || '🔥');
+    const bText = escapeHtml(String(growth.bannerText).trim());
+    const bUrl = growth.bannerUrl ? normalizeUrl(growth.bannerUrl) : '';
+    if (bUrl) {
+      announceHtml = '<a href="' + escapeHtml(bUrl) + '" target="_blank" rel="noopener noreferrer" class="bio-announce-pill"><span>' + bEmoji + '</span><span>' + bText + '</span><span style="opacity:0.6;">→</span></a>';
+    } else {
+      announceHtml = '<div class="bio-announce-pill"><span>' + bEmoji + '</span><span>' + bText + '</span></div>';
+    }
+  }
+
+  let waCtaHtml = '';
+  if (growth.whatsappEnabled && growth.whatsappNumber) {
+    const waDigits = String(growth.whatsappNumber).replace(/[^0-9]/g, '');
+    if (waDigits.length >= 7) {
+      const waMsg = encodeURIComponent(growth.whatsappMessage || 'Hi! I found you on Beeasy.bio');
+      waCtaHtml = '<a href="https://wa.me/' + waDigits + '?text=' + waMsg + '" target="_blank" rel="noopener noreferrer" class="bio-wa-cta"><i data-lucide="message-circle" class="w-4 h-4"></i><span>Chat on WhatsApp</span></a>';
+    }
+  }
+
+  let growthCardsHtml = '';
+  if (growth.newsletterEnabled) {
+    const nTitle = escapeHtml(growth.newsletterTitle || 'Join my VIP list');
+    const nSub = escapeHtml(growth.newsletterSubtitle || 'Get exclusive drops, updates & freebies.');
+    growthCardsHtml += '<div class="bio-growth-card">' +
+      '<h3>' + nTitle + '</h3><p>' + nSub + '</p>' +
+      '<form id="bioNewsletterForm" class="flex gap-2">' +
+      '<input id="bioNewsEmail" type="email" required placeholder="Enter your email..." class="bio-growth-input flex-1" />' +
+      '<button type="submit" class="bio-growth-btn shrink-0">Subscribe</button>' +
+      '</form>' +
+      '<p id="bioNewsStatus" class="text-[11px] font-bold mt-2 hidden" style="color:#059669 !important;"></p>' +
+      '</div>';
+  }
+  if (growth.contactEnabled) {
+    const cTitle = escapeHtml(growth.contactTitle || 'Work with me / Say Hi');
+    growthCardsHtml += '<div class="bio-growth-card">' +
+      '<h3>' + cTitle + '</h3><p>Send a message directly to ' + escapeHtml(displayName) + '.</p>' +
+      '<form id="bioContactForm" class="space-y-2">' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+      '<input id="bioContactName" type="text" required maxlength="60" placeholder="Your name" class="bio-growth-input" />' +
+      '<input id="bioContactEmail" type="email" required maxlength="80" placeholder="Your email" class="bio-growth-input" />' +
+      '</div>' +
+      '<textarea id="bioContactMsg" rows="2" required maxlength="400" placeholder="Write your message or collab idea..." class="bio-growth-input"></textarea>' +
+      '<button type="submit" class="bio-growth-btn w-full">Send Message</button>' +
+      '</form>' +
+      '<p id="bioContactStatus" class="text-[11px] font-bold mt-2 hidden" style="color:#059669 !important;"></p>' +
+      '</div>';
+  }
+
   const glowAttr = (style.animationsEnabled !== false && style.animation === 'interactive-glow') ? ' data-interactive-glow="1"' : '';
   return '<div class="bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' ' + getBtnSurfaceClass(style.btnSurface) + ' ' + getBgEffectClass(style.bgEffect) + ' ' + animOffCls + ' ' + gentleGradCls + ' ' + surfaceHeight + ' w-full flex flex-col justify-between relative overflow-hidden"' + glowAttr + ' style="--bio-accent:' + escapeHtml(style.accent) + '">' +
     natureSceneHtml +
     '<div class="relative z-10 w-full max-w-[540px] mx-auto px-4 sm:px-6 pt-5 pb-4 flex-1 flex flex-col justify-between">' +
     '<div class="w-full">' +
+    announceHtml +
     (shareBtnHtml ? '<div class="flex justify-end mb-2">' + shareBtnHtml + '</div>' : '<div class="h-4"></div>') +
     '<div class="flex flex-col items-center text-center mt-2">' +
     '<div class="bio-avatar-wrap mb-3.5"><div class="bio-avatar-inner"><img src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(displayName) + '" fetchpriority="high" decoding="async" class="w-full h-full object-cover rounded-full" /></div></div>' +
@@ -1719,7 +1771,8 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     '<p class="text-[10.5px] font-semibold tracking-[0.2em] uppercase opacity-75 mt-1">' + (handle ? '@' + escapeHtml(handle) : 'CREATOR') + '</p>' +
     (bioText ? '<p class="text-[13px] opacity-90 mt-2.5 max-w-[360px] leading-relaxed">' + escapeHtml(bioText) + '</p>' : '') +
     (socialsHtml ? '<div class="flex items-center justify-center flex-wrap gap-2.5 mt-4">' + socialsHtml + '</div>' : '') +
-    '</div><div class="mt-6">' + regularHtml + featuredHtml + shopHtml + galleryHtml + '</div></div>' +
+    waCtaHtml +
+    '</div><div class="mt-6">' + regularHtml + featuredHtml + shopHtml + galleryHtml + growthCardsHtml + '</div></div>' +
     '<div>' + footerHtml + '</div></div></div>';
 }
 
@@ -1756,9 +1809,75 @@ async function initPublicBioPage() {
   if (window.lucide) window.lucide.createIcons();
 
   const viewKey = 'be_viewed_' + profile.id;
-  if (!sessionStorage.getItem(viewKey)) {
-    sessionStorage.setItem(viewKey, '1');
-    sb.from('profiles').update({ views: (profile.views || 0) + 1 }).eq('id', profile.id).then(function () {});
+  const isQrVisit = (params.get('src') || '').toLowerCase() === 'qr';
+  const qrKey = 'be_qr_' + profile.id;
+  const shouldIncView = !sessionStorage.getItem(viewKey);
+  const shouldIncQr = isQrVisit && !sessionStorage.getItem(qrKey);
+  if (shouldIncView || shouldIncQr) {
+    if (shouldIncView) sessionStorage.setItem(viewKey, '1');
+    if (shouldIncQr) sessionStorage.setItem(qrKey, '1');
+    const patch = {};
+    if (shouldIncView) patch.views = (profile.views || 0) + 1;
+    if (shouldIncQr) {
+      const nextSoc = Object.assign({}, getSocialsObj(profile));
+      const curQr = Object.assign({ fg: '#2D2621', bg: '#FFFDF8', style: 'rounded', showLogo: true, label: '', scans: 0 }, nextSoc._qr || {});
+      curQr.scans = (Number(curQr.scans) || 0) + 1;
+      nextSoc._qr = curQr;
+      profile.socials = nextSoc;
+      patch.socials = nextSoc;
+    }
+    sb.from('profiles').update(patch).eq('id', profile.id).then(function () {});
+  }
+
+  async function savePublicLead(entry) {
+    const nextSoc = Object.assign({}, getSocialsObj(profile));
+    const curGr = Object.assign({}, nextSoc._growth || {});
+    const leads = Array.isArray(curGr.leads) ? curGr.leads.slice(0, 199) : [];
+    leads.unshift(Object.assign({ created_at: new Date().toISOString() }, entry));
+    curGr.leads = leads;
+    nextSoc._growth = curGr;
+    profile.socials = nextSoc;
+    return sb.from('profiles').update({ socials: nextSoc }).eq('id', profile.id);
+  }
+
+  const newsForm = document.getElementById('bioNewsletterForm');
+  if (newsForm) {
+    newsForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const inp = document.getElementById('bioNewsEmail');
+      const st = document.getElementById('bioNewsStatus');
+      const btn = newsForm.querySelector('button[type="submit"]');
+      const email = inp ? inp.value.trim() : '';
+      if (!email || !email.includes('@')) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      await savePublicLead({ type: 'newsletter', email: email, name: '', message: '' });
+      if (inp) inp.value = '';
+      if (btn) { btn.disabled = false; btn.textContent = 'Subscribed ✓'; }
+      if (st) { st.textContent = '✓ You are on the list! Thanks for joining.'; st.classList.remove('hidden'); }
+    });
+  }
+
+  const contactForm = document.getElementById('bioContactForm');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const nEl = document.getElementById('bioContactName');
+      const eEl = document.getElementById('bioContactEmail');
+      const mEl = document.getElementById('bioContactMsg');
+      const st = document.getElementById('bioContactStatus');
+      const btn = contactForm.querySelector('button[type="submit"]');
+      const name = nEl ? nEl.value.trim() : '';
+      const email = eEl ? eEl.value.trim() : '';
+      const message = mEl ? mEl.value.trim() : '';
+      if (!name || !email || !message) return;
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      await savePublicLead({ type: 'contact', name: name, email: email, message: message });
+      if (nEl) nEl.value = '';
+      if (eEl) eEl.value = '';
+      if (mEl) mEl.value = '';
+      if (btn) { btn.disabled = false; btn.textContent = 'Send Message'; }
+      if (st) { st.textContent = '✓ Message sent! Thank you for reaching out.'; st.classList.remove('hidden'); }
+    });
   }
 
   card.querySelectorAll('[data-track-link]').forEach(function (a) {
@@ -1816,7 +1935,9 @@ const SECTION_META = {
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
   shop: { title: 'My Mini-Shop', sub: 'Sell digital products, coaching & affiliate favorites — 0% fee' },
   profile: { title: 'My Profile', sub: 'Photo, bio, social icons & photo showcase' },
-  appearance: { title: 'Appearance', sub: '12 Living Nature themes, dashboard scenes & fonts' },
+  appearance: { title: 'Appearance', sub: '8 handcrafted 3D Clay profile worlds' },
+  qr: { title: 'Smart QR Studio', sub: 'Custom branded QR codes, PNG/SVG download & scan tracking' },
+  growth: { title: 'Growth Tools', sub: 'Announcement banner, WhatsApp button, newsletter & contact form' },
   preview: { title: 'Live Preview', sub: 'Full-screen responsive view for every device' },
   settings: { title: 'Settings', sub: 'Account details, plan & verification' }
 };
@@ -1829,6 +1950,8 @@ function switchSection(sectionKey) {
   if (t) t.textContent = SECTION_META[key].title;
   if (s) s.textContent = key === 'overview' && currentProfile && currentProfile.name ? 'Welcome back, ' + currentProfile.name : SECTION_META[key].sub;
   if (key === 'preview') renderLivePreview();
+  if (key === 'qr') renderQrStudio();
+  if (key === 'growth') renderGrowthTools();
 }
 
 function renderOverview() {
@@ -2789,9 +2912,467 @@ function bindDashboardEvents() {
   }
 }
 
+
+// ============================================================
+// 8. SMART QR STUDIO + AUDIENCE GROWTH TOOLS (v32)
+// ============================================================
+let qrDraft = null;
+
+function getQrConfig(profile) {
+  const socials = getSocialsObj(profile);
+  const saved = (socials._qr && typeof socials._qr === 'object') ? socials._qr : {};
+  const handle = (profile && profile.handle) ? '@' + profile.handle : 'Beeasy.bio';
+  return {
+    fg: saved.fg || '#2D2621',
+    bg: saved.bg || '#FFFDF8',
+    style: saved.style || 'rounded',
+    showLogo: saved.showLogo !== false,
+    customLogo: saved.customLogo || '',
+    label: saved.label != null ? saved.label : ('Scan to visit ' + handle),
+    scans: Number(saved.scans) || 0
+  };
+}
+
+function getTrackedQrUrl() {
+  const base = getPublicProfileUrl(currentProfile && currentProfile.handle);
+  return base + (base.includes('?') ? '&src=qr' : '?src=qr');
+}
+
+function buildQrMatrix(text) {
+  if (typeof window.qrcode !== 'function') return null;
+  const qr = window.qrcode(0, 'H');
+  qr.addData(text);
+  qr.make();
+  return qr;
+}
+
+function isFinderCell(r, c, n) {
+  return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function drawQrCanvas() {
+  const canvas = document.getElementById('qrPreviewCanvas');
+  if (!canvas || !currentProfile) return;
+  if (!qrDraft) qrDraft = getQrConfig(currentProfile);
+
+  const trackedUrl = getTrackedQrUrl();
+  const urlPreview = document.getElementById('qrTrackedUrlPreview');
+  if (urlPreview) urlPreview.textContent = trackedUrl;
+  const scanBadge = document.getElementById('qrScanCountBadge');
+  if (scanBadge) scanBadge.textContent = String(qrDraft.scans || 0);
+
+  const qr = buildQrMatrix(trackedUrl);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Card background
+  drawRoundedRect(ctx, 0, 0, W, H, 40);
+  ctx.fillStyle = qrDraft.bg;
+  ctx.fill();
+
+  if (!qr) {
+    ctx.fillStyle = qrDraft.fg;
+    ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Loading QR Studio...', W / 2, H / 2);
+    return;
+  }
+
+  const n = qr.getModuleCount();
+  const pad = 56;
+  const qrSize = W - pad * 2;
+  const cell = qrSize / n;
+  const offsetY = 52;
+
+  ctx.fillStyle = qrDraft.fg;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (!qr.isDark(r, c)) continue;
+      const x = pad + c * cell;
+      const y = offsetY + r * cell;
+      if (qrDraft.style === 'dots' && !isFinderCell(r, c, n)) {
+        ctx.beginPath();
+        ctx.arc(x + cell / 2, y + cell / 2, cell * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (qrDraft.style === 'rounded') {
+        drawRoundedRect(ctx, x + cell * 0.06, y + cell * 0.06, cell * 0.88, cell * 0.88, cell * 0.32);
+        ctx.fill();
+      } else {
+        ctx.fillRect(x, y, Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+  }
+
+  // Caption & Beeasy badge
+  const caption = (qrDraft.label || '').trim() || ('@' + (currentProfile.handle || 'creator'));
+  ctx.fillStyle = qrDraft.fg;
+  ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(caption.slice(0, 34), W / 2, offsetY + qrSize + 58);
+  ctx.globalAlpha = 0.65;
+  ctx.font = '600 18px system-ui, -apple-system, sans-serif';
+  ctx.fillText('beeasy.bio', W / 2, offsetY + qrSize + 92);
+  ctx.globalAlpha = 1;
+
+  // Center Logo / Profile Avatar
+  if (qrDraft.showLogo) {
+    const logoSrc = qrDraft.customLogo || currentProfile.avatar_url || '';
+    const cx = W / 2, cy = offsetY + qrSize / 2, rad = 54;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad + 10, 0, Math.PI * 2);
+    ctx.fillStyle = qrDraft.bg;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = qrDraft.fg;
+    ctx.stroke();
+
+    if (logoSrc) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, cx - rad, cy - rad, rad * 2, rad * 2);
+        ctx.restore();
+      };
+      img.src = logoSrc;
+    } else {
+      ctx.fillStyle = qrDraft.fg;
+      ctx.font = '800 34px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(((currentProfile.name || 'B')[0] || 'B').toUpperCase(), cx, cy + 2);
+      ctx.textBaseline = 'alphabetic';
+    }
+  }
+}
+
+function buildQrSvg() {
+  if (!qrDraft) qrDraft = getQrConfig(currentProfile);
+  const trackedUrl = getTrackedQrUrl();
+  const qr = buildQrMatrix(trackedUrl);
+  if (!qr) return '';
+  const n = qr.getModuleCount();
+  const W = 640, H = 760, pad = 56, qrSize = W - pad * 2, cell = qrSize / n, offsetY = 52;
+  let shapes = '';
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (!qr.isDark(r, c)) continue;
+      const x = (pad + c * cell).toFixed(2);
+      const y = (offsetY + r * cell).toFixed(2);
+      if (qrDraft.style === 'dots' && !isFinderCell(r, c, n)) {
+        shapes += '<circle cx="' + (pad + c * cell + cell / 2).toFixed(2) + '" cy="' + (offsetY + r * cell + cell / 2).toFixed(2) + '" r="' + (cell * 0.44).toFixed(2) + '" fill="' + qrDraft.fg + '"/>';
+      } else if (qrDraft.style === 'rounded') {
+        shapes += '<rect x="' + (pad + c * cell + cell * 0.06).toFixed(2) + '" y="' + (offsetY + r * cell + cell * 0.06).toFixed(2) + '" width="' + (cell * 0.88).toFixed(2) + '" height="' + (cell * 0.88).toFixed(2) + '" rx="' + (cell * 0.32).toFixed(2) + '" fill="' + qrDraft.fg + '"/>';
+      } else {
+        shapes += '<rect x="' + x + '" y="' + y + '" width="' + (cell + 0.4).toFixed(2) + '" height="' + (cell + 0.4).toFixed(2) + '" fill="' + qrDraft.fg + '"/>';
+      }
+    }
+  }
+  const caption = escapeHtml(((qrDraft.label || '').trim() || ('@' + (currentProfile.handle || 'creator'))).slice(0, 34));
+  const cx = W / 2, cy = offsetY + qrSize / 2;
+  let centerBadge = '';
+  if (qrDraft.showLogo) {
+    const initial = escapeHtml(((currentProfile.name || 'B')[0] || 'B').toUpperCase());
+    centerBadge = '<circle cx="' + cx + '" cy="' + cy + '" r="60" fill="' + qrDraft.bg + '" stroke="' + qrDraft.fg + '" stroke-width="4"/>' +
+      '<text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="36" font-weight="800" fill="' + qrDraft.fg + '">' + initial + '</text>';
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+    '<rect width="' + W + '" height="' + H + '" rx="40" fill="' + qrDraft.bg + '"/>' +
+    shapes + centerBadge +
+    '<text x="' + cx + '" y="' + (offsetY + qrSize + 58) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="' + qrDraft.fg + '">' + caption + '</text>' +
+    '<text x="' + cx + '" y="' + (offsetY + qrSize + 92) + '" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="' + qrDraft.fg + '" opacity="0.65">beeasy.bio</text>' +
+    '</svg>';
+}
+
+function renderQrStudio() {
+  if (!currentProfile) return;
+  qrDraft = getQrConfig(currentProfile);
+  const fgEl = document.getElementById('qrFgColor');
+  const bgEl = document.getElementById('qrBgColor');
+  const logoEl = document.getElementById('qrShowLogo');
+  const capEl = document.getElementById('qrCaptionInput');
+  if (fgEl) fgEl.value = qrDraft.fg;
+  if (bgEl) bgEl.value = qrDraft.bg;
+  if (logoEl) logoEl.checked = qrDraft.showLogo;
+  if (capEl) capEl.value = qrDraft.label;
+  document.querySelectorAll('.qr-style-btn').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-qr-style') === qrDraft.style);
+  });
+  drawQrCanvas();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function getGrowthConfig(profile) {
+  const socials = getSocialsObj(profile);
+  const g = (socials._growth && typeof socials._growth === 'object') ? socials._growth : {};
+  return {
+    bannerEnabled: Boolean(g.bannerEnabled),
+    bannerEmoji: g.bannerEmoji || '🔥',
+    bannerText: g.bannerText || '',
+    bannerUrl: g.bannerUrl || '',
+    whatsappEnabled: Boolean(g.whatsappEnabled),
+    whatsappNumber: g.whatsappNumber || socials.whatsapp || '',
+    whatsappMessage: g.whatsappMessage || 'Hi! I found you on Beeasy.bio',
+    newsletterEnabled: Boolean(g.newsletterEnabled),
+    newsletterTitle: g.newsletterTitle || 'Join my VIP list',
+    newsletterSubtitle: g.newsletterSubtitle || 'Get exclusive drops, updates & freebies.',
+    contactEnabled: Boolean(g.contactEnabled),
+    contactTitle: g.contactTitle || 'Work with me / Say Hi',
+    leads: Array.isArray(g.leads) ? g.leads : []
+  };
+}
+
+function renderGrowthTools() {
+  if (!currentProfile) return;
+  const g = getGrowthConfig(currentProfile);
+  const setChk = function (id, v) { const e = document.getElementById(id); if (e) e.checked = Boolean(v); };
+  const setV = function (id, v) { const e = document.getElementById(id); if (e) e.value = v || ''; };
+  setChk('grBannerEnabled', g.bannerEnabled);
+  setV('grBannerEmoji', g.bannerEmoji);
+  setV('grBannerText', g.bannerText);
+  setV('grBannerUrl', g.bannerUrl);
+  setChk('grWaEnabled', g.whatsappEnabled);
+  setV('grWaNumber', g.whatsappNumber);
+  setV('grWaMessage', g.whatsappMessage);
+  setChk('grNewsEnabled', g.newsletterEnabled);
+  setV('grNewsTitle', g.newsletterTitle);
+  setV('grNewsSub', g.newsletterSubtitle);
+  setChk('grContactEnabled', g.contactEnabled);
+  setV('grContactTitle', g.contactTitle);
+  renderGrowthLeads(g.leads);
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function renderGrowthLeads(leads) {
+  const listEl = document.getElementById('growthLeadsList');
+  const sumEl = document.getElementById('growthLeadsSummary');
+  if (!listEl) return;
+  const items = Array.isArray(leads) ? leads : [];
+  const subs = items.filter(function (x) { return x.type === 'newsletter'; }).length;
+  const msgs = items.filter(function (x) { return x.type === 'contact'; }).length;
+  if (sumEl) sumEl.textContent = subs + ' subscriber' + (subs === 1 ? '' : 's') + ' • ' + msgs + ' message' + (msgs === 1 ? '' : 's');
+
+  if (!items.length) {
+    listEl.innerHTML = '<div class="p-4 rounded-xl border border-white/10 text-xs text-[#94A3B8] text-center">No leads or messages yet. Turn on Newsletter or Contact Form above to start collecting!</div>';
+    return;
+  }
+
+  listEl.innerHTML = items.map(function (it, idx) {
+    const isNews = it.type === 'newsletter';
+    const badge = isNews
+      ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-500">Newsletter</span>'
+      : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-500">Message</span>';
+    const dt = it.created_at ? new Date(it.created_at).toLocaleDateString() : '';
+    return '<div class="p-3.5 rounded-xl border border-white/10 bg-[#080B14] flex items-start justify-between gap-3">' +
+      '<div class="min-w-0 flex-1 space-y-1">' +
+      '<div class="flex flex-wrap items-center gap-2">' + badge +
+      '<span class="text-xs font-bold text-white truncate">' + escapeHtml(it.name || it.email || 'Visitor') + '</span>' +
+      (it.name && it.email ? '<span class="text-[11px] text-[#94A3B8] truncate">(' + escapeHtml(it.email) + ')</span>' : '') +
+      '<span class="text-[10px] text-[#94A3B8]">' + escapeHtml(dt) + '</span>' +
+      '</div>' +
+      (it.message ? '<p class="text-xs text-[#CBD5E1] leading-relaxed">' + escapeHtml(it.message) + '</p>' : '') +
+      '</div>' +
+      '<button type="button" data-del-lead="' + idx + '" class="p-1.5 rounded-lg text-[#94A3B8] hover:text-red-400 transition shrink-0" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
+      '</div>';
+  }).join('');
+
+  listEl.querySelectorAll('[data-del-lead]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      const idx = parseInt(btn.getAttribute('data-del-lead'), 10);
+      const socials = Object.assign({}, getSocialsObj(currentProfile));
+      const g = getGrowthConfig(currentProfile);
+      g.leads = g.leads.filter(function (_, i) { return i !== idx; });
+      socials._growth = g;
+      currentProfile.socials = socials;
+      await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+      renderGrowthLeads(g.leads);
+      if (window.lucide) window.lucide.createIcons();
+      showToast('Lead removed');
+    });
+  });
+}
+
+function bindStep1StudioEvents() {
+  // QR Studio events
+  document.querySelectorAll('.qr-style-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!qrDraft && currentProfile) qrDraft = getQrConfig(currentProfile);
+      if (!qrDraft) return;
+      qrDraft.style = btn.getAttribute('data-qr-style') || 'rounded';
+      document.querySelectorAll('.qr-style-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      drawQrCanvas();
+    });
+  });
+  document.querySelectorAll('.qr-preset-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!qrDraft && currentProfile) qrDraft = getQrConfig(currentProfile);
+      if (!qrDraft) return;
+      qrDraft.fg = btn.getAttribute('data-fg') || '#2D2621';
+      qrDraft.bg = btn.getAttribute('data-bg') || '#FFFDF8';
+      const fgEl = document.getElementById('qrFgColor'), bgEl = document.getElementById('qrBgColor');
+      if (fgEl) fgEl.value = qrDraft.fg;
+      if (bgEl) bgEl.value = qrDraft.bg;
+      drawQrCanvas();
+    });
+  });
+  const fgEl = document.getElementById('qrFgColor');
+  if (fgEl) fgEl.addEventListener('input', function () { if (qrDraft) { qrDraft.fg = fgEl.value; drawQrCanvas(); } });
+  const bgEl = document.getElementById('qrBgColor');
+  if (bgEl) bgEl.addEventListener('input', function () { if (qrDraft) { qrDraft.bg = bgEl.value; drawQrCanvas(); } });
+  const logoEl = document.getElementById('qrShowLogo');
+  if (logoEl) logoEl.addEventListener('change', function () { if (qrDraft) { qrDraft.showLogo = logoEl.checked; drawQrCanvas(); } });
+  const capEl = document.getElementById('qrCaptionInput');
+  if (capEl) capEl.addEventListener('input', function () { if (qrDraft) { qrDraft.label = capEl.value; drawQrCanvas(); } });
+
+  const logoUp = document.getElementById('qrCustomLogoInput');
+  if (logoUp) {
+    logoUp.addEventListener('change', async function () {
+      const f = logoUp.files && logoUp.files[0];
+      if (!f || !qrDraft) return;
+      try {
+        const dataUrl = await compressImageFile(f, 200, 0.85);
+        qrDraft.customLogo = dataUrl;
+        qrDraft.showLogo = true;
+        if (logoEl) logoEl.checked = true;
+        drawQrCanvas();
+        showToast('Custom logo added to QR!');
+      } catch (e) { showToast('Could not load logo'); }
+      logoUp.value = '';
+    });
+  }
+  const resetLogo = document.getElementById('qrResetLogoBtn');
+  if (resetLogo) {
+    resetLogo.addEventListener('click', function () {
+      if (!qrDraft) return;
+      qrDraft.customLogo = '';
+      qrDraft.showLogo = true;
+      if (logoEl) logoEl.checked = true;
+      drawQrCanvas();
+      showToast('Using your profile photo');
+    });
+  }
+  const saveQrBtn = document.getElementById('saveQrSettingsBtn');
+  if (saveQrBtn) {
+    saveQrBtn.addEventListener('click', async function () {
+      if (!currentProfile || !qrDraft) return;
+      saveQrBtn.disabled = true;
+      const socials = Object.assign({}, getSocialsObj(currentProfile), { _qr: qrDraft });
+      currentProfile.socials = socials;
+      await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+      saveQrBtn.disabled = false;
+      showToast('QR style saved!');
+    });
+  }
+  const copyQrBtn = document.getElementById('copyQrLinkBtn');
+  if (copyQrBtn) copyQrBtn.addEventListener('click', function () { copyText(getTrackedQrUrl()); });
+
+  const dlPng = document.getElementById('downloadQrPngBtn');
+  if (dlPng) {
+    dlPng.addEventListener('click', function () {
+      const canvas = document.getElementById('qrPreviewCanvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.download = 'beeasy-qr-' + ((currentProfile && currentProfile.handle) || 'profile') + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('PNG QR downloaded!');
+    });
+  }
+  const dlSvg = document.getElementById('downloadQrSvgBtn');
+  if (dlSvg) {
+    dlSvg.addEventListener('click', function () {
+      const svgStr = buildQrSvg();
+      if (!svgStr) return;
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = 'beeasy-qr-' + ((currentProfile && currentProfile.handle) || 'profile') + '.svg';
+      a.href = url;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('SVG QR downloaded!');
+    });
+  }
+
+  // Growth Tools events
+  const saveGrBtn = document.getElementById('saveGrowthToolsBtn');
+  if (saveGrBtn) {
+    saveGrBtn.addEventListener('click', async function () {
+      if (!currentProfile) return;
+      saveGrBtn.disabled = true;
+      const existing = getGrowthConfig(currentProfile);
+      const val = function (id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+      const chk = function (id) { const e = document.getElementById(id); return Boolean(e && e.checked); };
+      const nextGrowth = {
+        bannerEnabled: chk('grBannerEnabled'),
+        bannerEmoji: val('grBannerEmoji') || '🔥',
+        bannerText: val('grBannerText'),
+        bannerUrl: val('grBannerUrl'),
+        whatsappEnabled: chk('grWaEnabled'),
+        whatsappNumber: val('grWaNumber'),
+        whatsappMessage: val('grWaMessage') || 'Hi! I found you on Beeasy.bio',
+        newsletterEnabled: chk('grNewsEnabled'),
+        newsletterTitle: val('grNewsTitle') || 'Join my VIP list',
+        newsletterSubtitle: val('grNewsSub') || 'Get exclusive drops, updates & freebies.',
+        contactEnabled: chk('grContactEnabled'),
+        contactTitle: val('grContactTitle') || 'Work with me / Say Hi',
+        leads: existing.leads
+      };
+      const socials = Object.assign({}, getSocialsObj(currentProfile), { _growth: nextGrowth });
+      currentProfile.socials = socials;
+      const { error } = await sb.from('profiles').update({ socials: socials, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+      saveGrBtn.disabled = false;
+      if (error) return showToast('Save failed: ' + error.message);
+      renderLivePreview();
+      showToast('Growth Tools saved & live on your bio!');
+    });
+  }
+
+  const exportCsvBtn = document.getElementById('exportLeadsCsvBtn');
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', function () {
+      const g = getGrowthConfig(currentProfile);
+      if (!g.leads.length) return showToast('No leads to export yet');
+      const rows = [['Type', 'Name', 'Email', 'Message', 'Date']];
+      g.leads.forEach(function (it) {
+        rows.push([it.type || '', it.name || '', it.email || '', it.message || '', it.created_at || ''].map(function (v) {
+          return '"' + String(v).replace(/"/g, '""') + '"';
+        }));
+      });
+      const blob = new Blob([rows.map(function (r) { return r.join(','); }).join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = 'beeasy-leads-' + ((currentProfile && currentProfile.handle) || 'creator') + '.csv';
+      a.href = url;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Leads exported as CSV!');
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   if (window.lucide) window.lucide.createIcons();
   bindLoginButtons();
-  if (document.getElementById('sec-overview')) initDashboard();
-  else if (document.getElementById('publicBioCard')) initPublicBioPage();
+  if (document.getElementById('sec-overview')) {
+    initDashboard();
+    bindStep1StudioEvents();
+  } else if (document.getElementById('publicBioCard')) {
+    initPublicBioPage();
+  }
 });

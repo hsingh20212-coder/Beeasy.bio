@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=31" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <link rel="stylesheet" href="style.css?v=32" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -61,6 +62,14 @@
         <button type="button" data-section="appearance" class="sidebar-link">
           <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Appearance</span>
+        </button>
+        <button type="button" data-section="qr" class="sidebar-link">
+          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">QR Studio</span>
+        </button>
+        <button type="button" data-section="growth" class="sidebar-link">
+          <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Growth Tools</span>
         </button>
         <button type="button" data-section="preview" class="sidebar-link">
           <i data-lucide="eye" class="w-4 h-4 shrink-0"></i>
@@ -687,6 +696,207 @@
         </section>
 
         <!-- ===================== 6. SETTINGS ===================== -->
+
+        <!-- SECTION: SMART QR STUDIO -->
+        <section id="sec-qr" class="dash-section hidden space-y-6 anim-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-2xl font-extrabold text-white">Smart QR Studio</h2>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Design a branded QR code with your photo, download PNG/SVG &amp; track every scan.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl saas-card">
+              <i data-lucide="scan-line" class="w-4 h-4 text-[#10B981]"></i>
+              <span class="text-xs font-semibold text-[#94A3B8]">QR Scans:</span>
+              <span id="qrScanCountBadge" class="text-sm font-extrabold text-white">0</span>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: QR Controls -->
+            <div class="lg:col-span-7 saas-card rounded-2xl p-5 sm:p-6 space-y-5">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2.5">1. QR Pattern Style</label>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <button type="button" data-qr-style="rounded" class="qr-style-btn active py-2.5 px-3 rounded-xl border text-xs font-bold transition">Rounded Clay</button>
+                  <button type="button" data-qr-style="dots" class="qr-style-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition">Playful Dots</button>
+                  <button type="button" data-qr-style="classic" class="qr-style-btn py-2.5 px-3 rounded-xl border text-xs font-bold transition">Classic Crisp</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2.5">2. Brand Color Palette</label>
+                <div class="flex flex-wrap items-center gap-2.5 mb-3">
+                  <button type="button" class="qr-preset-btn" data-fg="#2D2621" data-bg="#FFFDF8" title="Warm Espresso" style="background:#2D2621;"></button>
+                  <button type="button" class="qr-preset-btn" data-fg="#2F5E4E" data-bg="#F4FAF6" title="Matcha Sage" style="background:#2F5E4E;"></button>
+                  <button type="button" class="qr-preset-btn" data-fg="#5B3FA8" data-bg="#F7F4FF" title="Lavender Dream" style="background:#5B3FA8;"></button>
+                  <button type="button" class="qr-preset-btn" data-fg="#C2410C" data-bg="#FFF7ED" title="Peach Coral" style="background:#C2410C;"></button>
+                  <button type="button" class="qr-preset-btn" data-fg="#0F4C5C" data-bg="#F0FAFC" title="Ocean Teal" style="background:#0F4C5C;"></button>
+                  <button type="button" class="qr-preset-btn" data-fg="#111827" data-bg="#FFFFFF" title="Pure Black" style="background:#111827;"></button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-white/10 bg-[#080B14] text-xs font-semibold">
+                    <span>QR Color</span>
+                    <input id="qrFgColor" type="color" value="#2D2621" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                  </label>
+                  <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-white/10 bg-[#080B14] text-xs font-semibold">
+                    <span>Card Color</span>
+                    <input id="qrBgColor" type="color" value="#FFFDF8" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <label class="block text-xs font-bold uppercase tracking-wider text-[#94A3B8]">3. Center Logo &amp; Caption</label>
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-white/10 bg-[#080B14]">
+                  <div>
+                    <p class="text-xs font-bold text-white">Show Logo / Avatar inside QR</p>
+                    <p class="text-[11px] text-[#94A3B8]">Uses High Error Correction so it scans reliably everywhere.</p>
+                  </div>
+                  <input id="qrShowLogo" type="checkbox" checked class="w-4 h-4 accent-[#10B981] cursor-pointer" />
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <label class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Upload Custom Logo
+                    <input id="qrCustomLogoInput" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="qrResetLogoBtn" type="button" class="px-3 py-2 rounded-xl border border-white/10 text-xs font-semibold text-[#94A3B8] hover:text-white transition">Use Profile Photo</button>
+                </div>
+                <div>
+                  <input id="qrCaptionInput" type="text" maxlength="44" placeholder="Scan to visit my Beeasy.bio" class="w-full px-3.5 py-2.5 rounded-xl bg-[#080B14] border border-white/10 text-sm text-white focus:outline-none focus:border-[#8B5CF6]" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <button id="saveQrSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold inline-flex items-center gap-2 transition">
+                  <i data-lucide="save" class="w-4 h-4"></i> Save QR Style
+                </button>
+                <button id="copyQrLinkBtn" type="button" class="px-4 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold inline-flex items-center gap-2 transition">
+                  <i data-lucide="link" class="w-4 h-4"></i> Copy Tracked QR Link
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Live Branded QR Card -->
+            <div class="lg:col-span-5 saas-card rounded-2xl p-5 sm:p-6 flex flex-col items-center text-center space-y-4">
+              <div class="w-full max-w-[300px] rounded-[24px] p-3 shadow-lg border border-black/10" style="background: rgba(255,255,255,0.65);">
+                <canvas id="qrPreviewCanvas" width="640" height="760" class="w-full h-auto rounded-2xl block"></canvas>
+              </div>
+              <p id="qrTrackedUrlPreview" class="text-[11px] font-mono text-[#94A3B8] break-all px-2"></p>
+              <div class="grid grid-cols-2 gap-2.5 w-full">
+                <button id="downloadQrPngBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="download" class="w-4 h-4"></i> Download PNG
+                </button>
+                <button id="downloadQrSvgBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="file-code-2" class="w-4 h-4"></i> Download SVG
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: AUDIENCE GROWTH TOOLS -->
+        <section id="sec-growth" class="dash-section hidden space-y-6 anim-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading text-2xl font-extrabold text-white">Audience Growth Tools</h2>
+              <p class="text-sm text-[#94A3B8] mt-0.5">Add an Announcement Banner, WhatsApp button, Email Newsletter &amp; Contact Form to your bio.</p>
+            </div>
+            <button id="saveGrowthToolsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition shrink-0">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Save Growth Tools
+            </button>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-5">
+            <!-- 1. Custom Announcement Banner -->
+            <div class="saas-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="megaphone" class="w-4 h-4"></i></div>
+                  <div>
+                    <h3 class="font-heading text-sm font-bold text-white">Announcement Banner</h3>
+                    <p class="text-[11px] text-[#94A3B8]">Pinned highlight bar at the top of your bio</p>
+                  </div>
+                </div>
+                <input id="grBannerEnabled" type="checkbox" class="w-4 h-4 accent-[#10B981] cursor-pointer" />
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="grBannerEmoji" class="px-2.5 py-2 rounded-xl bg-[#080B14] border border-white/10 text-sm">
+                  <option value="🔥">🔥</option>
+                  <option value="✨">✨</option>
+                  <option value="🎉">🎉</option>
+                  <option value="🚀">🚀</option>
+                  <option value="📢">📢</option>
+                  <option value="⚡">⚡</option>
+                </select>
+                <input id="grBannerText" type="text" maxlength="80" placeholder="New YouTube video is live! Watch now" class="flex-1 px-3 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs text-white" />
+              </div>
+              <input id="grBannerUrl" type="url" placeholder="Optional link URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs text-white" />
+            </div>
+
+            <!-- 2. WhatsApp Direct Contact -->
+            <div class="saas-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i data-lucide="message-circle" class="w-4 h-4"></i></div>
+                  <div>
+                    <h3 class="font-heading text-sm font-bold text-white">WhatsApp Direct Button</h3>
+                    <p class="text-[11px] text-[#94A3B8]">1-tap WhatsApp chat button on your bio</p>
+                  </div>
+                </div>
+                <input id="grWaEnabled" type="checkbox" class="w-4 h-4 accent-[#10B981] cursor-pointer" />
+              </div>
+              <input id="grWaNumber" type="text" maxlength="24" placeholder="Phone with country code (e.g. +91 9876543210)" class="w-full px-3 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs text-white" />
+              <input id="grWaMessage" type="text" maxlength="120" placeholder="Pre-filled message (e.g. Hi! Found you on Beeasy.bio)" class="w-full px-3 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs text-white" />
+            </div>
+
+            <!-- 3. Email Newsletter Signup -->
+            <div class="saas-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center"><i data-lucide="mail-plus" class="w-4 h-4"></i></div>
+                  <div>
+                    <h3 class="font-heading text-sm font-bold text-white">Email Newsletter Signup</h3>
+                    <p class="text-[11px] text-[#94A3B8]">Collect fan emails right on your public bio</p>
+                  </div>
+                </div>
+                <input id="grNewsEnabled" type="checkbox" class="w-4 h-4 accent-[#10B981] cursor-pointer" />
+              </div>
+              <input id="grNewsTitle" type="text" maxlength="60" placeholder="Join my VIP list" class="w-full px-3 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs text-white" />
+              <input id="grNewsSub" type="text" maxlength="100" placeholder="Get exclusive drops, updates & freebies." class="w-full px-3 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs text-white" />
+            </div>
+
+            <!-- 4. Brand Collab / Contact Form -->
+            <div class="saas-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center"><i data-lucide="inbox" class="w-4 h-4"></i></div>
+                  <div>
+                    <h3 class="font-heading text-sm font-bold text-white">Contact / Collab Form</h3>
+                    <p class="text-[11px] text-[#94A3B8]">Let brands &amp; fans send messages directly</p>
+                  </div>
+                </div>
+                <input id="grContactEnabled" type="checkbox" class="w-4 h-4 accent-[#10B981] cursor-pointer" />
+              </div>
+              <input id="grContactTitle" type="text" maxlength="60" placeholder="Work with me / Say Hi" class="w-full px-3 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs text-white" />
+              <p class="text-[11px] text-[#94A3B8]">Messages &amp; newsletter emails appear instantly in your inbox below.</p>
+            </div>
+          </div>
+
+          <!-- 5. Collected Leads & Messages Inbox -->
+          <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-heading text-base font-bold text-white">Audience Leads &amp; Messages</h3>
+                <p id="growthLeadsSummary" class="text-xs text-[#94A3B8] mt-0.5">0 subscribers • 0 messages</p>
+              </div>
+              <button id="exportLeadsCsvBtn" type="button" class="px-3.5 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+              </button>
+            </div>
+            <div id="growthLeadsList" class="space-y-2.5"></div>
+          </div>
+        </section>
+
         <section id="sec-settings" class="dash-section hidden space-y-6 anim-fade-up">
           <div>
             <h2 class="font-heading text-2xl font-extrabold text-white">Settings</h2>
@@ -743,17 +953,17 @@
     <button type="button" data-section="links" class="mobile-nav-btn">
       <i data-lucide="link" class="w-4 h-4"></i><span>Links</span>
     </button>
-    <button type="button" data-section="profile" class="mobile-nav-btn">
-      <i data-lucide="user-circle" class="w-4 h-4"></i><span>Profile</span>
+    <button type="button" data-section="shop" class="mobile-nav-btn">
+      <i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Shop</span>
     </button>
     <button type="button" data-section="appearance" class="mobile-nav-btn">
       <i data-lucide="palette" class="w-4 h-4"></i><span>Theme</span>
     </button>
-    <button type="button" data-section="shop" class="mobile-nav-btn">
-      <i data-lucide="shopping-bag" class="w-4 h-4"></i><span>Shop</span>
+    <button type="button" data-section="qr" class="mobile-nav-btn">
+      <i data-lucide="qr-code" class="w-4 h-4"></i><span>QR</span>
     </button>
-    <button type="button" data-section="settings" class="mobile-nav-btn">
-      <i data-lucide="settings" class="w-4 h-4"></i><span>More</span>
+    <button type="button" data-section="growth" class="mobile-nav-btn">
+      <i data-lucide="megaphone" class="w-4 h-4"></i><span>Growth</span>
     </button>
   </nav>
 
@@ -794,6 +1004,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=31"></script>
+  <script src="script.js?v=32"></script>
 </body>
 </html>

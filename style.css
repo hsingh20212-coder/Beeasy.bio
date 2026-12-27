@@ -2905,3 +2905,118 @@ body.dash-nature-clay3d #sec-shop kbd {
   color: #2E231C !important;
   text-shadow: none !important;
 }
+
+
+/* ============================================================
+   SMART QR STUDIO + AUDIENCE GROWTH TOOLS (v32)
+   ============================================================ */
+.qr-style-btn {
+  background: rgba(255, 253, 248, 0.85);
+  color: #3D332B;
+  border-color: rgba(139, 118, 98, 0.25);
+  box-shadow: 0 3px 8px rgba(92, 74, 56, 0.08), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+}
+.qr-style-btn.active {
+  background: linear-gradient(135deg, #2F5E4E, #10B981) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+}
+.qr-preset-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 2.5px solid #FFFDF8;
+  box-shadow: 0 4px 10px rgba(45, 38, 33, 0.22);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+.qr-preset-btn:hover { transform: scale(1.12); }
+
+/* Public Bio: Announcement Banner */
+.bio-announce-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  border-radius: 9999px;
+  background: rgba(255, 251, 244, 0.94);
+  color: #2D2621 !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(45, 38, 33, 0.14), inset 0 2px 4px rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  transition: transform 160ms ease;
+}
+.bio-announce-pill:hover { transform: translateY(-1px); }
+
+/* Public Bio: WhatsApp Direct CTA */
+.bio-wa-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #22C55E, #16A34A);
+  color: #FFFFFF !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.30), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  transition: transform 160ms ease, filter 160ms ease;
+}
+.bio-wa-cta:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+/* Public Bio: Growth Cards (Newsletter + Contact Form) */
+.bio-growth-card {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 252, 247, 0.92);
+  color: #2D2621 !important;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(45, 38, 33, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.95);
+  text-align: left;
+}
+.bio-growth-card h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: #2D2621 !important;
+  margin: 0 0 3px;
+}
+.bio-growth-card p {
+  font-size: 12px;
+  color: #5C4F44 !important;
+  margin: 0 0 10px;
+}
+.bio-growth-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #F4EDE2;
+  color: #2D2621 !important;
+  border: 1px solid rgba(139, 118, 98, 0.25);
+  font-size: 12.5px;
+  outline: none;
+}
+.bio-growth-input::placeholder { color: #7C6E62; }
+.bio-growth-input:focus { border-color: #2F5E4E; background: #FFFDF8; }
+.bio-growth-btn {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2F5E4E, #10B981);
+  color: #FFFFFF !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);
+  transition: transform 150ms ease;
+}
+.bio-growth-btn:hover { transform: translateY(-1px); }
