@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v13 + /api/geo — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v14 + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -575,6 +575,165 @@ function mergeByQuality(sources, initialUrl) {
     if (src.finalUrl && src.finalUrl.length > dst.finalUrl.length && !isShortUrl(src.finalUrl)) dst.finalUrl = src.finalUrl;
   }
   return dst;
+}
+
+
+// ==================== BEEASY AI HELPERS (env.AI + Smart Strict Fallback) ====================
+const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8';
+
+function jsonRes(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+function isClearlyOffTopic(query) {
+  const q = String(query || '').toLowerCase().trim();
+  if (!q) return false;
+  if (/product|item|shop|store|buy|price|cost|inr|rs|₹|\$|usd|under|below|budget|cheap|best|deal|discount|offer|sale|off|featured|category|link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|collab|bio|profile|creator|who|all|list|full|dikha|saare|sara|sare|kehre|kede|kya|kitne|kinne|paise|sasta|mehenga|recommend|suggest/.test(q)) {
+    return false;
+  }
+  return /(weather|mausam|joke|chutkula|recipe|cook|biryani|python|javascript|code|coding|html|css|homework|math|algebra|equation|solve|capital of|president|prime minister|election|politics|cricket score|ipl|movie review|song lyrics|translate|essay|poem|story|news|bitcoin|crypto|stock market|medical|medicine|doctor|fever|symptom)/.test(q);
+}
+
+function matchProductsForQuery(products, query) {
+  const list = Array.isArray(products) ? products : [];
+  if (list.length === 0) return [];
+  const q = String(query || '').toLowerCase();
+
+  const wantsAll = /\b(all|list|full|everything|catalog|catalogue|show all|saare|sare|sara|puri|pure|poore)\b/.test(q);
+  const wantsDiscount = /\b(discount|offer|sale|deal|off|sasta|cheap|saving)\b/.test(q);
+  const wantsFeatured = /\b(featured|top|best|pick|favorite|favourite|recommend|suggest)\b/.test(q);
+
+  let maxPrice = null;
+  const bm = q.match(/(?:under|below|less than|within|upto|up to|max|budget)\s*(?:₹|rs\.?|inr|\$)?\s*([0-9][0-9,]*)/i) ||
+             q.match(/([0-9][0-9,]*)\s*(?:ton thalle|se kam|ke neeche|tak|or less|under)/i);
+  if (bm && bm[1]) {
+    const n = parseInt(bm[1].replace(/,/g, ''), 10);
+    if (n > 0) maxPrice = n;
+  }
+
+  let filtered = list.slice();
+  if (maxPrice !== null) {
+    filtered = filtered.filter((p) => {
+      const price = Number(p.price_inr || p.price_usd || 0);
+      return price > 0 && price <= maxPrice;
+    });
+  }
+  if (wantsDiscount) {
+    const disc = filtered.filter((p) => p.discount && String(p.discount).trim().length > 0);
+    if (disc.length > 0) filtered = disc;
+  }
+  if (wantsFeatured && !wantsAll) {
+    const feat = filtered.filter((p) => p.featured);
+    if (feat.length > 0) filtered = feat;
+  }
+
+  if (wantsAll && maxPrice === null && !wantsDiscount) {
+    return filtered.slice(0, 12);
+  }
+
+  const tokens = q.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((t) =>
+    t.length >= 2 && !/^(the|and|for|with|are|you|your|can|show|me|my|find|give|have|any|hai|ka|ki|ke|ko|de|di|da|nu|te|ch|vich|menu|mainu|plz|please|want|need|buy|get|list|all|under|below|from|this|that|what|which|is|in|on|of|to)$/.test(t)
+  );
+
+  if (tokens.length > 0) {
+    const scored = filtered.map((p) => {
+      const hay = [p.title, p.category, p.description, p.discount].filter(Boolean).join(' ').toLowerCase();
+      let sc = p.featured ? 0.5 : 0;
+      for (const tok of tokens) {
+        if (hay.includes(tok)) sc += 2;
+      }
+      return { p, sc };
+    }).sort((a, b) => b.sc - a.sc);
+    const hits = scored.filter((x) => x.sc >= 2).map((x) => x.p);
+    if (hits.length > 0) return hits.slice(0, 6);
+  }
+
+  return filtered.slice(0, 6);
+}
+
+function buildFallbackShopReply(creatorName, handle, query, links, products, matchedProducts) {
+  const cName = creatorName || ('@' + (handle || 'creator'));
+  if (isClearlyOffTopic(query)) {
+    return `Main sirf ${cName} de Beeasy.bio profile, links te uploaded shop products baare hi jawab de sakda haan. Koi product, price, discount ya link baare puchho!`;
+  }
+  const q = String(query || '').toLowerCase();
+  if (/link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|social/.test(q) && Array.isArray(links) && links.length > 0) {
+    const topL = links.slice(0, 5).map((l) => `• ${l.title}`).join('\n');
+    return `${cName} de live links eh ne:\n${topL}\nThalle tap karke seedha khol sakde ho!`;
+  }
+  if (!Array.isArray(products) || products.length === 0) {
+    return `${cName} ne aje koi shop product upload nahi kita hai. Tusi upar Links tab check kar sakde ho!`;
+  }
+  if (matchedProducts.length === 0) {
+    return `Is search/budget de hisaab naal koi exact product nahi milya, par ${cName} kol total ${products.length} products available ne. "Show all products" likh ke puri list dekho!`;
+  }
+  const isAll = /\b(all|list|full|saare|sare|sara|puri|poore)\b/.test(q);
+  if (isAll) {
+    return `${cName} de shop vich total ${products.length} products uploaded ne — main saare ready cards thalle rakh ditte ne!`;
+  }
+  return `Tere sawal de hisaab naal ${cName} de shop vichon ${matchedProducts.length} best matching item(s) mil gaye ne — thalle direct Buy button te tap kar!`;
+}
+
+function buildFallbackBioReply(payload) {
+  const name = (payload.name || 'Creator').trim();
+  const handle = (payload.handle || 'creator').trim();
+  const bio = (payload.bio || '').trim();
+  const niche = (payload.niche || bio || 'Digital Creator').trim();
+  const mode = payload.mode || 'bio';
+  const linksCount = Number(payload.linksCount) || 0;
+  const prodCount = Number(payload.productsCount) || 0;
+  const views = Number(payload.views) || 0;
+  const theme = payload.theme || 'clay-peach';
+
+  if (mode === 'bio') {
+    return {
+      reply: `Eh 3 ready-to-use bios ${name} (@${handle}) layi design kitte ne — kisi te vi click karke sidha save kar:`,
+      suggestions: [
+        `${niche} • Sharing daily tips, honest picks & curated links ↓`,
+        `Hey, I'm ${name} ✨ Explore my favorite finds, resources & shop below`,
+        `${niche} creator helping you level up — links, deals & direct contact inside`
+      ]
+    };
+  }
+  if (mode === 'cta') {
+    return {
+      reply: `High-click banner & CTA hooks ${name} de profile layi:`,
+      suggestions: [
+        `🔥 Top picks & limited deals live in my Shop — tap now!`,
+        `✨ New drop just added! Check my latest link below`,
+        `💌 Want to collab or need help? Message me directly on WhatsApp`
+      ]
+    };
+  }
+  if (mode === 'titles') {
+    return {
+      reply: `Scroll-stopping link & product title ideas (better CTR):`,
+      suggestions: [
+        `⚡ Watch My Latest Video (Must-See)`,
+        `🛍️ My #1 Favorite Pick — Best Value Deal`,
+        `📩 Work With Me / Brand Collaborations`
+      ]
+    };
+  }
+  const tips = [];
+  if (!bio) tips.push(`Bio add kar — visitors 3 second vich decide karde ne ki click karna hai ya nahi.`);
+  if (linksCount < 3) tips.push(`Ghatto-ghat 3 active links add kar (e.g. YouTube, Instagram, Top Resource) taaki profile full lage.`);
+  if (prodCount === 0) tips.push(`Mini-Shop vich 1–3 affiliate ya digital products add kar — Category & Discount tag apne-aap detect ho jaange.`);
+  if (prodCount > 0) tips.push(`Apne sab ton zyada click hone wale product nu ★ Featured Product mark kar taaki oh Shop de top te chamke.`);
+  tips.push(`Current theme (${theme}) vdia aa — Smart QR code nu apni Reels/YouTube banner te lagaa ke free traffic lao (${views} total visits so far).`);
+  return {
+    reply: `${name} de Beeasy.bio page layi live improvement checklist:`,
+    suggestions: tips.slice(0, 4)
+  };
 }
 
 export default {
