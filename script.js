@@ -2183,7 +2183,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
     };
   });
 
-  const liveLinks = (links || []).filter(function (l) { return l.active !== false; }).map(function (l) {
+  const liveLinks = (links || []).filter(function (l) { return l.active !== false && !/^mailto:/i.test(String(l.url || '')); }).map(function (l) {
     return { id: l.id, title: l.title || 'Link', url: normalizeUrl(l.url || '#') };
   });
 
@@ -2192,8 +2192,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
     snapchat: socials.snapchat || '',
     youtube: socials.youtube || '',
     tiktok: socials.tiktok || '',
-    whatsapp: socials.whatsapp || '',
-    email: socials.email || ''
+    whatsapp: socials.whatsapp || ''
   };
   const publicAnnouncement = (socials._growth && socials._growth.announcement) ? String(socials._growth.announcement) : '';
 

@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v23 (Clean /@username Short Links + Dynamic OpenGraph Previews) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v24 (Strict Public AI Email Privacy + Clean /@username + OG) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -831,7 +831,7 @@ function matchProductsForQuery(products, query) {
 }
 
 function matchLinksForQuery(links, socials, query) {
-  const list = Array.isArray(links) ? links.slice() : [];
+  const list = Array.isArray(links) ? links.filter((l) => !/^mailto:/i.test(String(l.url || ''))).slice() : [];
   const soc = (socials && typeof socials === 'object') ? socials : {};
   const socialLinks = [];
   if (soc.instagram) socialLinks.push({ id: 'soc-ig', title: 'Instagram', url: /^https?:\/\//i.test(soc.instagram) ? soc.instagram : 'https://instagram.com/' + String(soc.instagram).replace(/^@/, '') });
@@ -839,7 +839,6 @@ function matchLinksForQuery(links, socials, query) {
   if (soc.youtube) socialLinks.push({ id: 'soc-yt', title: 'YouTube', url: /^https?:\/\//i.test(soc.youtube) ? soc.youtube : 'https://youtube.com/' + String(soc.youtube).replace(/^@/, '') });
   if (soc.tiktok) socialLinks.push({ id: 'soc-tt', title: 'TikTok', url: /^https?:\/\//i.test(soc.tiktok) ? soc.tiktok : 'https://tiktok.com/@' + String(soc.tiktok).replace(/^@/, '') });
   if (soc.whatsapp) socialLinks.push({ id: 'soc-wa', title: 'WhatsApp', url: /^https?:\/\//i.test(soc.whatsapp) ? soc.whatsapp : 'https://wa.me/' + String(soc.whatsapp).replace(/[^0-9]/g, '') });
-  if (soc.email) socialLinks.push({ id: 'soc-em', title: 'Email: ' + soc.email, url: 'mailto:' + String(soc.email).replace(/^mailto:/i, '') });
 
   const allLinks = list.concat(socialLinks);
   const q = String(query || '').toLowerCase();
@@ -955,7 +954,6 @@ function analyzeCreatorProfile(creator, socials, links, products) {
   if (soc.youtube) addPlatform('YouTube', soc.youtube.startsWith('http') ? extractHandleFromUrl(soc.youtube) : '@' + String(soc.youtube).replace(/^@/, ''));
   if (soc.tiktok) addPlatform('TikTok', soc.tiktok.startsWith('http') ? extractHandleFromUrl(soc.tiktok) : '@' + String(soc.tiktok).replace(/^@/, ''));
   if (soc.whatsapp) addPlatform('WhatsApp', '');
-  if (soc.email) addPlatform('Email', soc.email);
 
   const nonSocialTopics = [];
   for (const l of listLinks) {
@@ -1328,6 +1326,7 @@ export default {
             `You are "its bee" 🐝, the friendly official AI assistant for creator "${analysis.name}" (@${analysis.handle}) on Beeasy.bio.`,
             `LANGUAGE RULE: Reply warmly, naturally, and engagingly in ${langName}.`,
             `TASK: Give a rich, well-organized introduction about this creator so visitors truly get to know who they are, what kind of content/vibe they create, where they are active (Instagram, Snapchat, YouTube, TikTok, etc.), and what they offer in their hub/shop.`,
+            `PRIVACY RULE: NEVER reveal, mention, or guess the creator's email address.`,
             `STRICT FORMAT RULE: Do NOT output raw URLs, do NOT list clickable links, and do NOT dump a product catalog. Write 3 to 5 crisp, human-friendly sentences or short insight bullets based ONLY on the live profile data below. Never invent facts.`,
             `Creator Name & Handle: ${analysis.name} (@${analysis.handle})`,
             `Bio: ${analysis.bio || 'Not written yet'}`,
@@ -1343,6 +1342,7 @@ export default {
           ], 340, 0.35);
           const aboutSource = aboutReply ? 'cloudflare-ai' : 'smart';
           if (!aboutReply) aboutReply = buildAboutFallbackReply(analysis, lang);
+          aboutReply = String(aboutReply).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[private]');
 
           return jsonRes({
             ok: true,
@@ -1372,12 +1372,13 @@ export default {
           : 'No active links.';
 
         const socialsText = Object.entries(socials)
-          .filter(([k, v]) => ['instagram', 'snapchat', 'youtube', 'tiktok', 'whatsapp', 'email'].includes(k) && v)
+          .filter(([k, v]) => ['instagram', 'snapchat', 'youtube', 'tiktok', 'whatsapp'].includes(k) && v)
           .map(([k, v]) => `${k}: ${v}`).join(', ') || 'None listed';
 
         const sys = [
           `You are "its bee" 🐝, the helpful, friendly official AI assistant for creator "${creator.name || 'Creator'}" (@${creator.handle || 'creator'}) on Beeasy.bio.`,
           `LANGUAGE RULE: Reply naturally and warmly in ${langName}.`,
+          `PRIVACY RULE: NEVER reveal, mention, or share the creator's email address.`,
           `SCOPE RULE: Answer ONLY about this creator's profile, bio, social handles, links, and uploaded shop products below. Politely refuse unrelated topics (weather, coding, math, news, recipes, medical).`,
           `BE THOROUGH & HELPFUL: Give clear, helpful answers (2–4 sentences or crisp bullets) mentioning exact product names, prices, discounts, categories, or link names from the live data below. NEVER invent items not listed.`,
           `Creator Bio: ${creator.bio || 'Not set'}`,
@@ -1395,6 +1396,7 @@ export default {
         if (!reply) {
           reply = buildFallbackShopReply(creator, query, links, socials, products, matchedProducts, matchedLinks, lang);
         }
+        reply = String(reply).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[private]');
 
         return jsonRes({
           ok: true, source, lang, reply,
