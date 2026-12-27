@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v20 (its bee Smart Greeting + Word-Boundary + Deep About) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v21 (its bee Advanced Creator Copilot + Live Audit) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -1285,9 +1285,20 @@ export default {
         const name = String(body.name || 'Creator').trim().slice(0, 60);
         const handle = String(body.handle || 'creator').trim().slice(0, 40);
         const niche = String(body.niche || body.bio || '').trim().slice(0, 200);
-        const prompt = String(body.prompt || '').trim().slice(0, 250);
-        const lang = detectLanguage(prompt || niche, body.lang);
+        const prompt = String(body.prompt || '').trim().slice(0, 300);
+        const cf = request.cf || {};
+        const geoLang = body.geoLang || langFromGeo(cf.country, cf.region);
+        const lang = detectLanguage(prompt || niche, body.lang, geoLang);
         const langName = LANG_NAMES[lang] || 'English';
+
+        if (mode === 'chat' && prompt && isGreetingOrSmallTalk(prompt)) {
+          const gMap = {
+            pa: `Sat Sri Akal ${name}! 🐝 Main tuhada Beeasy.bio Creator Copilot haan. Tusi apni audience, visitors, countries, CTR, links, shop products, ya Page Audit score baare kujh vi puchh sakde ho!`,
+            hi: `नमस्ते ${name}! 🐝 मैं आपका Beeasy.bio क्रिएटर कोपायलट हूँ। अपनी ऑडियंस, विज़िटर्स, लिंक, शॉप या पेज ऑडिट के बारे में कुछ भी पूछें!`,
+            en: `Hey ${name}! 👋 I'm its bee 🐝, your Beeasy.bio Creator Copilot. Ask me about your audience, traffic, CTR, best/weak links, shop products, or run a full Page Audit!`
+          };
+          return jsonRes({ ok: true, source: 'greeting', lang, reply: gMap[lang] || gMap.en, suggestions: [] });
+        }
 
         if (prompt && isClearlyOffTopic(prompt)) {
           return jsonRes({
@@ -1304,94 +1315,112 @@ export default {
           const qText = prompt || niche || 'Give me a full summary of my audience, links, and shop products.';
           const linksList = Array.isArray(body.links) ? body.links : [];
           const prodsList = Array.isArray(body.products) ? body.products : [];
+          const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
           const countriesStr = body.countriesSummary || body.topCountry || 'No visits yet';
           const devicesStr = body.devicesSummary || body.topDevice || 'No visits yet';
           const refsStr = body.referrersSummary || body.topReferrer || 'Direct';
+          const socialsStr = body.socialsSummary || 'None linked yet';
+          const trendStr = body.recentTrend || 'Not enough daily data yet';
+
+          const vTot = Number(body.views) || 0;
+          const lClk = Number(body.linkClicks) || 0;
+          const sClk = Number(body.shopClicks) || 0;
+          const totClk = lClk + sClk;
+          const ctr = vTot > 0 ? Math.min(100, Math.round((totClk / vTot) * 1000) / 10) : 0;
+
+          // Compute real Page Health Score (0-100)
+          let score = 15;
+          const auditGaps = [];
+          if (body.bio && String(body.bio).trim().length >= 12) score += 15; else auditGaps.push('Add a clear 1-line bio explaining what you share');
+          if (body.hasAvatar) score += 10; else auditGaps.push('Upload a clear profile photo');
+          if (socialsStr !== 'None linked yet') score += 15; else auditGaps.push('Connect Instagram, YouTube, or Snapchat in My Profile');
+          if (linksList.length >= 2) score += 15; else auditGaps.push('Add at least 2–3 high-value links');
+          if (prodsList.length >= 1) score += 15; else auditGaps.push('Add 1–3 curated products in My Shop');
+          if (prodsList.some((p) => p.featured)) score += 5; else if (prodsList.length > 0) auditGaps.push('Mark your #1 product as ★ Featured');
+          if (body.announcement) score += 5; else auditGaps.push('Set an Announcement Banner CTA in Growth Tools');
+          if (Number(body.qrScans) > 0 || vTot >= 10) score += 5; else auditGaps.push('Share your Smart QR & link in bio to grow traffic');
+
+          const zeroLinks = linksList.filter((l) => !(Number(l.clicks) > 0)).map((l) => l.title);
+          const zeroProds = prodsList.filter((p) => !(Number(p.clicks) > 0)).map((p) => p.title);
+
           const linksSummary = linksList.length
             ? linksList.map((l, i) => `${i + 1}. ${l.title} (${l.clicks || 0} clicks)`).join('\n')
             : 'No links added yet.';
           const prodsSummary = prodsList.length
-            ? prodsList.map((p, i) => `${i + 1}. ${p.title} — ${p.price_inr ? '₹' + p.price_inr : (p.price_usd ? '$' + p.price_usd : 'Link')} [${p.category || 'General'}${p.discount ? ', ' + p.discount : ''}] (${p.clicks || 0} clicks)`).join('\n')
+            ? prodsList.map((p, i) => `${i + 1}. ${p.title} — ${p.price_inr ? '₹' + p.price_inr : (p.price_usd ? '$' + p.price_usd : 'Link')} [${p.category || 'General'}${p.discount ? ', ' + p.discount : ''}${p.featured ? ', FEATURED' : ''}] (${p.clicks || 0} clicks)`).join('\n')
             : 'No shop products added yet.';
 
-          let chatReply = '';
-          if (env && env.AI && typeof env.AI.run === 'function') {
-            try {
-              const sysChat = [
-                `You are "its bee" 🐝, the personal AI copilot for creator "${name}" (@${handle}) inside their Beeasy.bio dashboard.`,
-                `STRICT LANGUAGE RULE: Reply naturally in ${langName} (matching the creator's language: English, French, Spanish, Portuguese, Russian, Thai, Chinese, Urdu, Hindi, or Punjabi).`,
-                `STRICT SCOPE RULE: Answer ONLY using this creator's Beeasy.bio data below (audience, visitors, countries, devices, CTR, links, shop products, categories, discounts, bio, growth). Politely refuse unrelated topics.`,
-                `Be helpful, warm, concise (max 5 short lines), and give exact numbers from the live data below.`,
-                `LIVE STATS: Visitors=${body.views || 0}, LinkClicks=${body.linkClicks || 0}, ShopClicks=${body.shopClicks || 0}, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}`,
-                `COUNTRIES: ${countriesStr}`,
-                `DEVICES: ${devicesStr}`,
-                `TRAFFIC SOURCES: ${refsStr}`,
-                `CREATOR BIO: ${body.bio || 'Not set'}`,
-                `ACTIVE LINKS (${linksList.length}):\n${linksSummary}`,
-                `SHOP PRODUCTS (${prodsList.length}):\n${prodsSummary}`
-              ].join('\n');
+          const sysChat = [
+            `You are "its bee" 🐝, an elite, warm, data-driven Creator Growth Copilot for "${name}" (@${handle}) inside their Beeasy.bio dashboard.`,
+            `STRICT LANGUAGE RULE: Reply naturally in ${langName} (matching the creator's language).`,
+            `STRICT SCOPE RULE: Answer ONLY using this creator's live Beeasy.bio data below (visitors, countries, devices, referrers, CTR, links, shop products, socials, page health score, bio, growth). Politely refuse unrelated topics.`,
+            `RESPONSE STYLE: Be specific, insightful, and actionable (4–6 crisp bullets or short lines). Cite exact numbers, item titles, and give concrete next steps to increase clicks & shop sales. Never invent numbers.`,
+            `PAGE HEALTH SCORE: ${score}/100 | Missing items: ${auditGaps.length ? auditGaps.join('; ') : 'All key items complete!'}`,
+            `LIVE STATS: Visitors=${vTot}, TotalClicks=${totClk} (Links=${lClk}, Shop=${sClk}), CTR=${ctr}%, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}`,
+            `RECENT 7-DAY TREND: ${trendStr}`,
+            `AUDIENCE: Countries=[${countriesStr}] | Devices=[${devicesStr}] | Sources=[${refsStr}]`,
+            `PROFILE: Bio="${body.bio || 'Not set'}" | Socials=[${socialsStr}] | Banner="${body.announcement || 'Not set'}" | Theme="${body.theme || 'clay-peach'}"`,
+            `ACTIVE LINKS (${linksList.length}) | Zero-click links: ${zeroLinks.length ? zeroLinks.slice(0, 4).join(', ') : 'None'}:\n${linksSummary}`,
+            `SHOP PRODUCTS (${prodsList.length}) | Zero-click items: ${zeroProds.length ? zeroProds.slice(0, 4).join(', ') : 'None'}:\n${prodsSummary}`
+          ].join('\n');
 
-              const aiOut = await env.AI.run(AI_MODEL, {
-                messages: [
-                  { role: 'system', content: sysChat },
-                  { role: 'user', content: qText }
-                ],
-                max_tokens: 260,
-                temperature: 0.3
-              });
-              const txt = aiOut && (aiOut.response || (aiOut.result && aiOut.result.response) || '');
-              if (txt && String(txt).trim().length > 4) {
-                chatReply = String(txt).trim();
-                source = 'cloudflare-ai';
-              }
-            } catch (e) { chatReply = ''; }
+          const msgs = [{ role: 'system', content: sysChat }];
+          for (const h of history) {
+            if (h && (h.role === 'user' || h.role === 'assistant') && h.content) {
+              msgs.push({ role: h.role, content: String(h.content).slice(0, 300) });
+            }
           }
+          msgs.push({ role: 'user', content: qText });
+
+          let chatReply = await runCloudflareAi(env, msgs, 380, 0.35);
+          if (chatReply) source = 'cloudflare-ai';
 
           if (!chatReply) {
             const ql = qText.toLowerCase();
-            const lClk = Number(body.linkClicks) || 0;
-            const sClk = Number(body.shopClicks) || 0;
-            const vTot = Number(body.views) || 0;
-            const ctr = vTot > 0 ? Math.min(100, Math.round(((lClk + sClk) / vTot) * 1000) / 10) : 0;
-            if (/product|shop|store|item|price|discount|category|sale/.test(ql)) {
+            if (/audit|score|health|check|improve|fix|missing|weak/.test(ql)) {
+              chatReply = `🩺 Page Health Audit for ${name}: ${score}/100\n` +
+                `• Live Performance: ${vTot} visitors · ${totClk} clicks · ${ctr}% CTR\n` +
+                (auditGaps.length ? `• Top Fixes:\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• Everything core is set! Focus on driving Reel/YouTube traffic to your link.`) +
+                (zeroLinks.length ? `\n• Low-click links to rename: ${zeroLinks.slice(0, 3).join(', ')}` : '');
+            } else if (/grow|boost|strategy|plan|money|earn|tips/.test(ql)) {
+              chatReply = `🚀 Growth Plan for ${name} (Score: ${score}/100 · CTR: ${ctr}%):\n` +
+                `• Top Audience: ${countriesStr} (${devicesStr}) — tailor your bio & deals for them.\n` +
+                `• Quick Wins: ${auditGaps.slice(0, 3).join(' · ') || 'Pin your best deal as ★ Featured & share your Smart QR on Reels/Shorts.'}\n` +
+                `• Next Move: Mention "Link in bio + ask its bee 🐝" in your next video to double clicks.`;
+            } else if (/product|shop|store|item|price|discount|category|sale/.test(ql)) {
               chatReply = prodsList.length
-                ? `🐝 You have ${prodsList.length} live shop product(s) (${sClk} total shop clicks):\n` + prodsSummary
-                : `🐝 Your Mini-Shop has 0 products right now. Go to My Shop → + Add Product and paste any link to auto-detect Title, Photo, Price, Category & Discount!`;
-            } else if (/link|url|click|youtube|insta/.test(ql)) {
+                ? `🛍️ Shop Performance (${prodsList.length} items · ${sClk} clicks):\n` + prodsSummary + (zeroProds.length ? `\n💡 Tip: Mark your top item ★ Featured and highlight discounts to boost clicks.` : '')
+                : `🛍️ Your Mini-Shop has 0 items right now. Go to My Shop → + Add Product and paste any link to auto-detect Title, Photo, Price, Category & Discount!`;
+            } else if (/link|url|click|youtube|insta|snap/.test(ql)) {
               chatReply = linksList.length
-                ? `🐝 You have ${linksList.length} active link(s) (${lClk} total link clicks):\n` + linksSummary
-                : `🐝 You don't have any active links yet. Add your YouTube, Instagram or website in My Links!`;
+                ? `🔗 Link Performance (${linksList.length} active · ${lClk} clicks):\n` + linksSummary + (zeroLinks.length ? `\n💡 Tip: Try punchier action titles for: ${zeroLinks.slice(0, 2).join(', ')}` : '')
+                : `🔗 You don't have any active links yet. Add your YouTube, Instagram or Snapchat in My Links!`;
             } else {
-              chatReply = `🐝 Live Beeasy.bio Snapshot for ${name}:\n• Visitors: ${vTot} | Clicks: ${lClk + sClk} (${lClk} Links, ${sClk} Shop) | CTR: ${ctr}%\n• Audience: ${countriesStr} | Devices: ${devicesStr}\n• Traffic: ${refsStr} | QR Scans: ${body.qrScans || 0} | Leads: ${body.leadsCount || 0}\n• Hub: ${linksList.length} Links & ${prodsList.length} Shop Products live.`;
+              chatReply = `📊 Live Beeasy.bio Report for ${name} (Health: ${score}/100):\n• Traffic: ${vTot} visitors · ${totClk} clicks (${lClk} Links, ${sClk} Shop) · ${ctr}% CTR\n• Audience: ${countriesStr} · Devices: ${devicesStr}\n• Sources: ${refsStr} · QR Scans: ${body.qrScans || 0} · Leads: ${body.leadsCount || 0}\n• Hub: ${linksList.length} Links & ${prodsList.length} Shop Products live.`;
             }
           }
           return jsonRes({ ok: true, source, lang, reply: chatReply, suggestions: [] });
         }
 
-        if (env && env.AI && typeof env.AI.run === 'function') {
-          try {
-            const taskMap = {
-              bio: `Write in ${langName} exactly 3 short, catchy Link-in-Bio taglines (each under 100 chars, no numbering, 1 per line) for "${name}" (@${handle}), niche: "${niche || 'Creator'}". ${prompt ? 'Direction: ' + prompt : ''}`,
-              cta: `Write in ${langName} exactly 3 high-converting announcement banner CTAs (each under 80 chars, no numbering, 1 per line) for "${name}"'s Beeasy.bio page (Links: ${body.linksCount || 0}, Shop products: ${body.productsCount || 0}). ${prompt ? 'Context: ' + prompt : ''}`,
-              titles: `Write in ${langName} exactly 3 clickable link/product button titles (each under 60 chars, no numbering, 1 per line) for "${name}" (@${handle}), niche: "${niche || 'Creator'}". ${prompt ? 'Topic: ' + prompt : ''}`,
-              stats: `Write in ${langName} a crisp 4-line summary (no numbering, 1 line each) of "${name}"'s live Beeasy.bio analytics: Visitors=${body.views || 0}, LinkClicks=${body.linkClicks || 0}, ShopClicks=${body.shopClicks || 0}, TopCountry=${body.topCountry || 'None'}, TopDevice=${body.topDevice || 'None'}, TopSource=${body.topReferrer || 'Direct'}, TopLink=${body.topLink || 'None'}, TopProduct=${body.topProduct || 'None'}, Links=${body.linksCount || 0}, Products=${body.productsCount || 0}, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}.`,
-              tips: `Give in ${langName} exactly 4 short, practical suggestions (each 1 sentence, no numbering, 1 per line) to boost clicks and sales on "${name}"'s Beeasy.bio page (Bio set: ${body.bio ? 'Yes' : 'No'}, Links: ${body.linksCount || 0}, Shop products: ${body.productsCount || 0}, Views: ${body.views || 0}, Theme: ${body.theme || 'clay-peach'}).`
-            };
-            const aiOut = await env.AI.run(AI_MODEL, {
-              messages: [
-                { role: 'system', content: `You are "its bee", the Beeasy.bio Creator Copilot. Reply strictly in ${langName}. Help ONLY with this creator's Beeasy.bio profile, bio, links, shop, stats, and theme. Output ONLY the requested lines separated by newlines, with NO intro text, NO numbering, and NO markdown bullets.` },
-                { role: 'user', content: taskMap[mode] || taskMap.bio }
-              ],
-              max_tokens: 240,
-              temperature: 0.5
-            });
-            const raw = aiOut && (aiOut.response || (aiOut.result && aiOut.result.response) || '');
-            const lines = String(raw || '').split(/\r?\n/).map((l) => l.replace(/^[-*•\d.)\s]+/, '').trim()).filter((l) => l.length >= 8 && l.length <= 180).slice(0, 4);
-            if (lines.length >= 2) {
-              aiData = { reply: `🐝 its bee (${langName}):`, suggestions: lines };
-              source = 'cloudflare-ai';
-            }
-          } catch (e) { aiData = null; }
+        const taskMap = {
+          bio: `Write in ${langName} exactly 3 short, catchy Link-in-Bio taglines (each under 100 chars, no numbering, 1 per line) for "${name}" (@${handle}), niche: "${niche || 'Creator'}". ${prompt ? 'Direction: ' + prompt : ''}`,
+          cta: `Write in ${langName} exactly 3 high-converting announcement banner CTAs (each under 80 chars, no numbering, 1 per line) for "${name}"'s Beeasy.bio page (Links: ${body.linksCount || 0}, Shop products: ${body.productsCount || 0}). ${prompt ? 'Context: ' + prompt : ''}`,
+          titles: `Write in ${langName} exactly 3 clickable link/product button titles (each under 60 chars, no numbering, 1 per line) for "${name}" (@${handle}), niche: "${niche || 'Creator'}". ${prompt ? 'Topic: ' + prompt : ''}`,
+          stats: `Write in ${langName} a crisp 4-line summary (no numbering, 1 line each) of "${name}"'s live Beeasy.bio analytics: Visitors=${body.views || 0}, LinkClicks=${body.linkClicks || 0}, ShopClicks=${body.shopClicks || 0}, TopCountry=${body.topCountry || 'None'}, TopDevice=${body.topDevice || 'None'}, TopSource=${body.topReferrer || 'Direct'}, TopLink=${body.topLink || 'None'}, TopProduct=${body.topProduct || 'None'}, Links=${body.linksCount || 0}, Products=${body.productsCount || 0}, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}.`,
+          tips: `Give in ${langName} exactly 4 short, practical suggestions (each 1 sentence, no numbering, 1 per line) to boost clicks and sales on "${name}"'s Beeasy.bio page (Bio set: ${body.bio ? 'Yes' : 'No'}, Links: ${body.linksCount || 0}, Shop products: ${body.productsCount || 0}, Views: ${body.views || 0}, Theme: ${body.theme || 'clay-peach'}).`
+        };
+
+        const rawGen = await runCloudflareAi(env, [
+          { role: 'system', content: `You are "its bee", the Beeasy.bio Creator Copilot. Reply strictly in ${langName}. Help ONLY with this creator's Beeasy.bio profile, bio, links, shop, stats, and theme. Output ONLY the requested lines separated by newlines, with NO intro text, NO numbering, and NO markdown bullets.` },
+          { role: 'user', content: taskMap[mode] || taskMap.bio }
+        ], 260, 0.5);
+
+        if (rawGen) {
+          const lines = String(rawGen).split(/\r?\n/).map((l) => l.replace(/^[-*•\d.)\s]+/, '').trim()).filter((l) => l.length >= 8 && l.length <= 180).slice(0, 4);
+          if (lines.length >= 2) {
+            aiData = { reply: `🐝 its bee (${langName}):`, suggestions: lines };
+            source = 'cloudflare-ai';
+          }
         }
 
         if (!aiData) aiData = buildFallbackBioReply(body);

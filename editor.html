@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=50" />
+  <link rel="stylesheet" href="style.css?v=51" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -857,7 +857,8 @@
                 <option value="th">ไทย</option>
                 <option value="zh">中文</option>
                 <option value="ur">اردو</option>
-                <option value="hi">Hindi / Punjabi</option>
+                <option value="pa">Punjabi</option>
+                <option value="hi">Hindi</option>
               </select>
               <span id="aiSourceBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-700 text-[11px] font-bold">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Live Sync · ₹0
@@ -882,9 +883,10 @@
 
               <div class="px-4 pb-2 flex flex-wrap gap-1.5">
                 <button type="button" class="bio-ai-chip" data-dash-chat="How is my audience & traffic doing?">📊 Audience &amp; Stats</button>
+                <button type="button" class="bio-ai-chip" data-dash-chat="Run a full Page Health Audit with my score and top fixes">🩺 Page Audit</button>
                 <button type="button" class="bio-ai-chip" data-dash-chat="Show all my shop products & clicks">🛍️ My Shop</button>
-                <button type="button" class="bio-ai-chip" data-dash-chat="Which of my links perform best?">🔗 My Links</button>
-                <button type="button" class="bio-ai-chip" data-dash-chat="How can I get more clicks and shop sales?">💡 Grow Sales</button>
+                <button type="button" class="bio-ai-chip" data-dash-chat="Which of my links perform best and which have 0 clicks?">🔗 Best &amp; Weak Links</button>
+                <button type="button" class="bio-ai-chip" data-dash-chat="Give me a step-by-step growth plan to get more clicks and shop sales">🚀 Grow Sales</button>
               </div>
 
               <form id="aiDashChatForm" class="p-3 flex gap-2" style="background:#F5EBDD;border-top:1.5px solid rgba(164,134,101,0.22);">
@@ -1231,6 +1233,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=50"></script>
+  <script src="script.js?v=51"></script>
 </body>
 </html>

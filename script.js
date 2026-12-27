@@ -2067,6 +2067,12 @@ function getChatClearCopy(langCode) {
   return map[langCode] || map.en;
 }
 
+
+function buildSearchingBubbleHtml(labelText) {
+  return '<span class="bio-ai-search-bee">🐝</span><span>' + escapeHtml(labelText || 'Searching...') + '</span>' +
+    '<span class="bio-ai-search-dots"><span></span><span></span><span></span></span>';
+}
+
 function createChatAutoClearController(opts) {
   let timerId = null;
   let hasMessages = false;
@@ -2366,10 +2372,12 @@ function bindPublicShopAi(rootEl, profile, links, products) {
     msgsEl.appendChild(uDiv);
 
     const tDiv = document.createElement('div');
-    tDiv.className = 'bio-ai-bubble is-bot';
-    tDiv.textContent = '🐝 ...';
+    tDiv.className = 'bio-ai-searching';
+    tDiv.innerHTML = buildSearchingBubbleHtml('Searching...');
     msgsEl.appendChild(tDiv);
     msgsEl.scrollTop = msgsEl.scrollHeight;
+    const pubSendBtn = formEl ? formEl.querySelector('.bio-ai-send') : null;
+    if (pubSendBtn) pubSendBtn.classList.add('is-busy');
 
     try {
       const selLang = (document.getElementById('bioAiLangSelect') || {}).value || 'auto';
@@ -2393,9 +2401,11 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data || !data.reply) throw new Error('Empty reply');
+      tDiv.className = 'bio-ai-bubble is-bot';
       tDiv.textContent = data.reply;
       appendBotCards(data);
     } catch (e) {
+      tDiv.className = 'bio-ai-bubble is-bot';
       const ql = cleanQ.toLowerCase().replace(/[!?.।,]+/g, '').trim();
       const isGreet = /^(hi+|hii+|hey+|hello+|hlo|yo|hola|bonjour|namaste|sat sri akal|ssa|salam|thanks|thank you|ok|bye)$/.test(ql);
       const isAbout = /(\babout\b|who is|tell me about|\bbio\b|\bintro\b|\bprofile\b|baare|bare|kon aa|kaun hai|dasso|batao)/.test(ql);
@@ -2433,6 +2443,8 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       } else {
         tDiv.textContent = creatorName + ' (@' + (profile.handle || 'creator') + '): ' + (profile.bio || 'Explore the links above!');
       }
+    } finally {
+      if (pubSendBtn) pubSendBtn.classList.remove('is-busy');
     }
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
@@ -3007,6 +3019,20 @@ function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
     productsCount: prodsArr.length,
     links: linksArr,
     products: prodsArr,
+    hasAvatar: Boolean(currentProfile.avatar_url),
+    announcement: (gr && gr.announcement) ? String(gr.announcement) : '',
+    socialsSummary: ['instagram', 'snapchat', 'youtube', 'tiktok', 'whatsapp', 'email']
+      .filter(function (k) { return soc && soc[k]; })
+      .map(function (k) { return k + ':' + soc[k]; }).join(', ') || 'None linked yet',
+    recentTrend: (function () {
+      const dMap = (ana && ana.daily && typeof ana.daily === 'object') ? ana.daily : {};
+      const keys = Object.keys(dMap).sort().slice(-7);
+      if (!keys.length) return 'No daily history yet';
+      return keys.map(function (k) {
+        const d = dMap[k] || {};
+        return k.slice(5) + ': ' + (d.views || 0) + 'v/' + ((d.linkClicks || 0) + (d.shopClicks || 0)) + 'c';
+      }).join(', ');
+    })(),
     theme: style.theme || 'clay-peach'
   };
 }
@@ -3034,6 +3060,7 @@ function renderAiAssistantSection() {
       onClear: function () {
         const box = document.getElementById('aiDashChatMessages');
         if (box) {
+          window._dashChatHistory = [];
           box.innerHTML = '<div class="bio-ai-bubble is-bot">Chat cleared! Ask <b>its bee</b> 🐝 anything about your audience, links, or shop products.</div>';
         }
       }
@@ -3041,6 +3068,8 @@ function renderAiAssistantSection() {
   } else {
     window._dashChatAutoClear.checkIdleNow();
   }
+
+  if (!Array.isArray(window._dashChatHistory)) window._dashChatHistory = [];
 
   async function sendCreatorChat(question) {
     const q = String(question || '').trim();
@@ -3052,17 +3081,22 @@ function renderAiAssistantSection() {
     chatMsgs.appendChild(uBubble);
 
     const bBubble = document.createElement('div');
-    bBubble.className = 'bio-ai-bubble is-bot';
-    bBubble.textContent = '🐝 its bee is checking your live stats, links & shop...';
+    bBubble.className = 'bio-ai-searching';
+    bBubble.innerHTML = buildSearchingBubbleHtml('Analyzing your live stats, links & shop...');
     chatMsgs.appendChild(bBubble);
     chatMsgs.scrollTop = chatMsgs.scrollHeight;
 
+    const dashSendBtn = document.getElementById('aiDashChatSendBtn');
+    if (dashSendBtn) dashSendBtn.classList.add('is-busy');
+
     const payload = buildCreatorLiveAiPayload('chat', q, nicheEl ? nicheEl.value : '');
+    payload.history = window._dashChatHistory.slice(-4);
+
     try {
       const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
         ? LIVE_PUBLIC_ORIGIN : window.location.origin;
       const ctrl = new AbortController();
-      const timer = setTimeout(function () { ctrl.abort(); }, 5000);
+      const timer = setTimeout(function () { ctrl.abort(); }, 6500);
       const res = await fetch(apiBase + '/api/bio-ai', {
         method: 'POST',
         signal: ctrl.signal,
@@ -3073,8 +3107,12 @@ function renderAiAssistantSection() {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data || !data.reply) throw new Error('Empty');
+      bBubble.className = 'bio-ai-bubble is-bot';
       bBubble.textContent = data.reply;
+      window._dashChatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: data.reply });
+      if (window._dashChatHistory.length > 8) window._dashChatHistory = window._dashChatHistory.slice(-8);
     } catch (e) {
+      bBubble.className = 'bio-ai-bubble is-bot';
       const totClk = payload.linkClicks + payload.shopClicks;
       const ctr = payload.views > 0 ? Math.min(100, Math.round((totClk / payload.views) * 1000) / 10) : 0;
       const ql = q.toLowerCase();
@@ -3089,6 +3127,8 @@ function renderAiAssistantSection() {
       } else {
         bBubble.textContent = '🐝 Live Summary for ' + payload.name + ':\n• Visitors: ' + payload.views + ' | Clicks: ' + totClk + ' | CTR: ' + ctr + '%\n• Countries: ' + payload.countriesSummary + '\n• Devices: ' + payload.devicesSummary + '\n• Hub: ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans';
       }
+    } finally {
+      if (dashSendBtn) dashSendBtn.classList.remove('is-busy');
     }
     chatMsgs.scrollTop = chatMsgs.scrollHeight;
   }
@@ -3107,6 +3147,7 @@ function renderAiAssistantSection() {
     clearBtn.dataset.bound = '1';
     clearBtn.addEventListener('click', function () {
       if (window._dashChatAutoClear) window._dashChatAutoClear.reset();
+      window._dashChatHistory = [];
       if (chatMsgs) {
         chatMsgs.innerHTML = '<div class="bio-ai-bubble is-bot">Chat cleared! Ask <b>its bee</b> 🐝 anything about your audience, links, or shop products.</div>';
       }
