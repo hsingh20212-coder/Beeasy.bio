@@ -1,4 +1,4 @@
-// Beeasy.bio — Cloudflare Worker (/api/scrape v18 (its bee Auto-Geo Multilingual) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
+// Beeasy.bio — Cloudflare Worker (/api/scrape v19 (its bee Deep Creator About + Auto-Geo Multilingual) (its bee Multilingual Clay AI) + /api/geo + /api/shop-ai + /api/bio-ai — Zero-Random Strict Product Extractor)
 // Extracts ONLY verified Title, Photo & Price from the actual product URL (never guesses from random search results).
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -752,7 +752,7 @@ function localizedText(lang, key, vars) {
 function isClearlyOffTopic(query) {
   const q = String(query || '').toLowerCase().trim();
   if (!q) return false;
-  if (/product|item|shop|store|buy|price|cost|inr|rs|₹|\$|usd|under|below|budget|cheap|best|deal|discount|offer|sale|off|featured|category|link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|collab|bio|profile|creator|who|about|all|list|full|dikha|saare|sara|sare|kehre|kede|kya|kitne|kinne|paise|sasta|produit|precio|producto|produto|товар|สินค้า|商品|پروڈکٹ|social|handle|video|website/.test(q)) {
+  if (/product|item|shop|store|buy|price|cost|inr|rs|₹|\$|usd|under|below|budget|cheap|best|deal|discount|offer|sale|off|featured|category|link|channel|youtube|insta|instagram|snap|snapchat|tiktok|whatsapp|email|contact|collab|bio|profile|creator|who|about|all|list|full|dikha|saare|sara|sare|kehre|kede|kya|kitne|kinne|paise|sasta|produit|precio|producto|produto|товар|สินค้า|商品|پروڈکٹ|social|handle|video|website/.test(q)) {
     return false;
   }
   return /(weather|mausam|joke|chutkula|recipe|cook|biryani|python|javascript|code|coding|html|css|homework|math|algebra|equation|solve|capital of|president|prime minister|election|politics|cricket score|ipl|movie review|song lyrics|essay|poem|story|news|bitcoin|crypto|stock market|medical|medicine|doctor|fever|symptom)/.test(q);
@@ -827,6 +827,7 @@ function matchLinksForQuery(links, socials, query) {
   const soc = (socials && typeof socials === 'object') ? socials : {};
   const socialLinks = [];
   if (soc.instagram) socialLinks.push({ id: 'soc-ig', title: 'Instagram', url: /^https?:\/\//i.test(soc.instagram) ? soc.instagram : 'https://instagram.com/' + String(soc.instagram).replace(/^@/, '') });
+  if (soc.snapchat) socialLinks.push({ id: 'soc-sc', title: 'Snapchat', url: /^https?:\/\//i.test(soc.snapchat) ? soc.snapchat : 'https://snapchat.com/add/' + String(soc.snapchat).replace(/^@/, '') });
   if (soc.youtube) socialLinks.push({ id: 'soc-yt', title: 'YouTube', url: /^https?:\/\//i.test(soc.youtube) ? soc.youtube : 'https://youtube.com/' + String(soc.youtube).replace(/^@/, '') });
   if (soc.tiktok) socialLinks.push({ id: 'soc-tt', title: 'TikTok', url: /^https?:\/\//i.test(soc.tiktok) ? soc.tiktok : 'https://tiktok.com/@' + String(soc.tiktok).replace(/^@/, '') });
   if (soc.whatsapp) socialLinks.push({ id: 'soc-wa', title: 'WhatsApp', url: /^https?:\/\//i.test(soc.whatsapp) ? soc.whatsapp : 'https://wa.me/' + String(soc.whatsapp).replace(/[^0-9]/g, '') });
@@ -834,7 +835,7 @@ function matchLinksForQuery(links, socials, query) {
 
   const allLinks = list.concat(socialLinks);
   const q = String(query || '').toLowerCase();
-  const wantsLinks = /link|channel|youtube|insta|instagram|tiktok|whatsapp|email|contact|social|website|video|lien|enlace|ссылк|ลิงก์|链接|لنک|collab|dm|message/.test(q);
+  const wantsLinks = /link|channel|youtube|insta|instagram|snap|snapchat|tiktok|whatsapp|email|contact|social|website|video|lien|enlace|ссылк|ลิงก์|链接|لنک|collab|dm|message/.test(q);
   if (!wantsLinks) {
     // Still check if any specific link title matches query directly
     const direct = allLinks.filter((l) => l.title && q.includes(String(l.title).toLowerCase()));
@@ -847,9 +848,134 @@ function matchLinksForQuery(links, socials, query) {
            (q.includes('youtube') && (t.includes('youtube') || u.includes('youtu'))) ||
            (q.includes('whatsapp') && (t.includes('whatsapp') || u.includes('wa.me'))) ||
            (q.includes('email') && (t.includes('email') || u.includes('mailto'))) ||
+           (q.includes('snap') && (t.includes('snap') || u.includes('snapchat'))) ||
            (q.includes('tiktok') && (t.includes('tiktok') || u.includes('tiktok')));
   });
   return (specific.length > 0 ? specific : allLinks).slice(0, 8);
+}
+
+
+function isAboutCreatorQuery(query) {
+  const q = String(query || '').toLowerCase().trim();
+  if (!q) return false;
+  const asksAbout = /(\babout\b|who is|who's|tell me about|\bbio\b|\bintro\b|introduction|\bprofile\b|baare|bare|kon aa|kaun hai|ke baare|dasso|batao|qui est|à propos|quién es|\bsobre\b|quem é|кто|о авторе|เกี่ยวกับ|关于|کون ہے|تعارف)/.test(q);
+  if (!asksAbout) return false;
+  // If visitor explicitly asks to buy/list links or products in the same sentence, let cards show
+  const explicitlyWantsCards = /(\bshow all\b|\ball links\b|\ball products\b|\bbuy\b|\bprice\b|\bdiscount\b|\bunder\b|\bcategory:\b|link de|link do|link bhej|product list)/.test(q);
+  return !explicitlyWantsCards;
+}
+
+function extractHandleFromUrl(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (!parts.length) return '';
+    const first = parts[0].toLowerCase();
+    if (['add', 'u', 'in', 'c', 'channel', 'user'].includes(first) && parts[1]) {
+      return '@' + parts[1].replace(/^@/, '');
+    }
+    return '@' + parts[0].replace(/^@/, '');
+  } catch (e) {
+    return '';
+  }
+}
+
+function analyzeCreatorProfile(creator, socials, links, products) {
+  const name = (creator && creator.name) || ('@' + ((creator && creator.handle) || 'creator'));
+  const handle = (creator && creator.handle) || 'creator';
+  const bio = String((creator && creator.bio) || '').trim();
+  const announcement = String((creator && creator.announcement) || '').trim();
+  const soc = (socials && typeof socials === 'object') ? socials : {};
+  const listLinks = Array.isArray(links) ? links : [];
+  const listProds = Array.isArray(products) ? products : [];
+
+  const platforms = new Map();
+  const addPlatform = (plat, h) => {
+    const cleanH = String(h || '').trim();
+    if (!platforms.has(plat) || (cleanH && !platforms.get(plat))) {
+      platforms.set(plat, cleanH);
+    }
+  };
+
+  if (soc.instagram) addPlatform('Instagram', soc.instagram.startsWith('http') ? extractHandleFromUrl(soc.instagram) : '@' + String(soc.instagram).replace(/^@/, ''));
+  if (soc.snapchat) addPlatform('Snapchat', soc.snapchat.startsWith('http') ? extractHandleFromUrl(soc.snapchat) : '@' + String(soc.snapchat).replace(/^@/, ''));
+  if (soc.youtube) addPlatform('YouTube', soc.youtube.startsWith('http') ? extractHandleFromUrl(soc.youtube) : '@' + String(soc.youtube).replace(/^@/, ''));
+  if (soc.tiktok) addPlatform('TikTok', soc.tiktok.startsWith('http') ? extractHandleFromUrl(soc.tiktok) : '@' + String(soc.tiktok).replace(/^@/, ''));
+  if (soc.whatsapp) addPlatform('WhatsApp', '');
+  if (soc.email) addPlatform('Email', soc.email);
+
+  const nonSocialTopics = [];
+  for (const l of listLinks) {
+    const title = String(l.title || '').trim();
+    const u = String(l.url || '').toLowerCase();
+    const t = title.toLowerCase();
+    if (u.includes('instagram.com') || t.includes('instagram') || t.includes('insta')) addPlatform('Instagram', extractHandleFromUrl(l.url));
+    else if (u.includes('snapchat.com') || t.includes('snapchat') || t.includes('snap')) addPlatform('Snapchat', extractHandleFromUrl(l.url));
+    else if (u.includes('youtube.com') || u.includes('youtu.be') || t.includes('youtube')) addPlatform('YouTube', extractHandleFromUrl(l.url));
+    else if (u.includes('tiktok.com') || t.includes('tiktok')) addPlatform('TikTok', extractHandleFromUrl(l.url));
+    else if (u.includes('x.com') || u.includes('twitter.com') || t.includes('twitter')) addPlatform('X (Twitter)', extractHandleFromUrl(l.url));
+    else if (u.includes('facebook.com') || t.includes('facebook')) addPlatform('Facebook', extractHandleFromUrl(l.url));
+    else if (u.includes('linkedin.com') || t.includes('linkedin')) addPlatform('LinkedIn', extractHandleFromUrl(l.url));
+    else if (u.includes('t.me') || t.includes('telegram')) addPlatform('Telegram', extractHandleFromUrl(l.url));
+    else if (u.includes('threads.net') || t.includes('threads')) addPlatform('Threads', extractHandleFromUrl(l.url));
+    else if (u.includes('wa.me') || t.includes('whatsapp')) addPlatform('WhatsApp', '');
+    else if (title) nonSocialTopics.push(title);
+  }
+
+  const platformList = Array.from(platforms.entries()).map(([p, h]) => h ? `${p} (${h})` : p);
+  const categories = Array.from(new Set(listProds.map((p) => String(p.category || '').trim()).filter((c) => c && c !== 'General')));
+  const hasDeals = listProds.some((p) => p.discount && String(p.discount).trim());
+
+  return {
+    name, handle, bio, announcement,
+    platformList,
+    nonSocialTopics: nonSocialTopics.slice(0, 5),
+    categories,
+    hasDeals,
+    linksCount: listLinks.length,
+    productsCount: listProds.length
+  };
+}
+
+function buildAboutFallbackReply(analysis, lang) {
+  const l = lang || 'en';
+  const a = analysis;
+  const platText = a.platformList.length ? a.platformList.join(', ') : '';
+  const catText = a.categories.length ? a.categories.join(', ') : '';
+  const topicText = a.nonSocialTopics.length ? a.nonSocialTopics.slice(0, 3).join(', ') : '';
+
+  if (l === 'pa') {
+    const lines = [
+      `✨ ${a.name} (@${a.handle}) ek Beeasy.bio creator ne.${a.bio ? ' ' + a.bio : ''}`
+    ];
+    if (platText) lines.push(`📱 Active Platforms: ${platText}.`);
+    if (topicText) lines.push(`🎯 Content & Focus: ${topicText}.`);
+    if (a.productsCount > 0) {
+      lines.push(`🛍️ Shop Vibe: ${a.productsCount} curated items${catText ? ' (' + catText + ')' : ''}${a.hasDeals ? ' special deals de naal' : ''}.`);
+    }
+    return lines.join('\n');
+  }
+  if (l === 'hi') {
+    const lines = [
+      `✨ ${a.name} (@${a.handle}) एक Beeasy.bio क्रिएटर हैं।${a.bio ? ' ' + a.bio : ''}`
+    ];
+    if (platText) lines.push(`📱 सोशल प्लेटफॉर्म: ${platText}।`);
+    if (topicText) lines.push(`🎯 कंटेंट और हाइलाइट्स: ${topicText}।`);
+    if (a.productsCount > 0) {
+      lines.push(`🛍️ शॉप कलेक्शन: ${a.productsCount} क्यूरेटेड प्रोडक्ट्स${catText ? ' (' + catText + ')' : ''}।`);
+    }
+    return lines.join('\n');
+  }
+  const lines = [
+    `✨ ${a.name} (@${a.handle}) is a creator on Beeasy.bio.${a.bio ? ' ' + a.bio : ''}`
+  ];
+  if (platText) lines.push(`📱 Active on: ${platText}.`);
+  if (topicText) lines.push(`🎯 Highlights & Focus: ${topicText}.`);
+  if (a.productsCount > 0) {
+    lines.push(`🛍️ Curated Shop: ${a.productsCount} handpicked item(s)${catText ? ' across ' + catText : ''}${a.hasDeals ? ' with special deals' : ''}.`);
+  }
+  if (a.announcement) lines.push(`📣 Latest update: ${a.announcement}`);
+  return lines.join('\n');
 }
 
 async function runCloudflareAi(env, messages, maxTokens, temp) {
@@ -1000,6 +1126,40 @@ export default {
           });
         }
 
+        const aboutQuery = isAboutCreatorQuery(query);
+        if (aboutQuery) {
+          const analysis = analyzeCreatorProfile(creator, socials, links, products);
+          const aboutSys = [
+            `You are "its bee" 🐝, the friendly official AI assistant for creator "${analysis.name}" (@${analysis.handle}) on Beeasy.bio.`,
+            `LANGUAGE RULE: Reply warmly, naturally, and engagingly in ${langName}.`,
+            `TASK: Give a rich, well-organized introduction about this creator so visitors truly get to know who they are, what kind of content/vibe they create, where they are active (Instagram, Snapchat, YouTube, TikTok, etc.), and what they offer in their hub/shop.`,
+            `STRICT FORMAT RULE: Do NOT output raw URLs, do NOT list clickable links, and do NOT dump a product catalog. Write 3 to 5 crisp, human-friendly sentences or short insight bullets based ONLY on the live profile data below. Never invent facts.`,
+            `Creator Name & Handle: ${analysis.name} (@${analysis.handle})`,
+            `Bio: ${analysis.bio || 'Not written yet'}`,
+            `Announcement / Highlight: ${analysis.announcement || 'None'}`,
+            `Active Social Platforms Detected (from profile & links): ${analysis.platformList.length ? analysis.platformList.join(', ') : 'Not listed yet'}`,
+            `Other Link Topics / Content Themes: ${analysis.nonSocialTopics.length ? analysis.nonSocialTopics.join(', ') : 'None'}`,
+            `Shop Summary: ${analysis.productsCount} curated items${analysis.categories.length ? ' in ' + analysis.categories.join(', ') : ''}${analysis.hasDeals ? ' (includes active discounts)' : ''}`
+          ].join('\n');
+
+          let aboutReply = await runCloudflareAi(env, [
+            { role: 'system', content: aboutSys },
+            { role: 'user', content: query }
+          ], 340, 0.35);
+          const aboutSource = aboutReply ? 'cloudflare-ai' : 'smart';
+          if (!aboutReply) aboutReply = buildAboutFallbackReply(analysis, lang);
+
+          return jsonRes({
+            ok: true,
+            source: aboutSource,
+            lang,
+            isAbout: true,
+            reply: aboutReply,
+            products: [],
+            links: []
+          });
+        }
+
         const matchedLinks = matchLinksForQuery(links, socials, query);
         const wantsOnlyLinks = matchedLinks.length > 0 && !/product|shop|store|buy|price|discount|category|item|all products/.test(query.toLowerCase());
         const matchedProducts = wantsOnlyLinks ? [] : matchProductsForQuery(products, query);
@@ -1017,7 +1177,7 @@ export default {
           : 'No active links.';
 
         const socialsText = Object.entries(socials)
-          .filter(([k, v]) => ['instagram', 'youtube', 'tiktok', 'whatsapp', 'email'].includes(k) && v)
+          .filter(([k, v]) => ['instagram', 'snapchat', 'youtube', 'tiktok', 'whatsapp', 'email'].includes(k) && v)
           .map(([k, v]) => `${k}: ${v}`).join(', ') || 'None listed';
 
         const sys = [

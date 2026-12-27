@@ -2008,6 +2008,145 @@ function bindBioTabs(rootEl) {
 }
 
 
+
+const CHAT_IDLE_PROMPT_MS = 5 * 60 * 1000; // 5 minutes
+
+function getChatClearCopy(langCode) {
+  const map = {
+    en: {
+      ask: '🐝 5 minutes passed — would you like to delete this chat so you get a fresh start?',
+      yes: '🗑️ Yes, Delete',
+      no: '✋ No, Keep'
+    },
+    pa: {
+      ask: '🐝 5 minute ho gaye — ki main eh purani chat delete kar devaan taan jo fresh start hove?',
+      yes: '🗑️ Haan, Delete karo',
+      no: '✋ Nahi, Rakh lao'
+    },
+    hi: {
+      ask: '🐝 5 मिनट हो गए — क्या मैं यह पुरानी चैट डिलीट कर दूँ ताकि फ्रेश स्टार्ट हो?',
+      yes: '🗑️ हाँ, डिलीट करें',
+      no: '✋ नहीं, रहने दें'
+    },
+    fr: {
+      ask: '🐝 5 minutes se sont écoulées — voulez-vous effacer cette discussion ?',
+      yes: '🗑️ Oui, effacer',
+      no: '✋ Non, garder'
+    },
+    es: {
+      ask: '🐝 Pasaron 5 minutos — ¿quieres borrar este chat para empezar de nuevo?',
+      yes: '🗑️ Sí, borrar',
+      no: '✋ No, mantener'
+    },
+    pt: {
+      ask: '🐝 Passaram 5 minutos — deseja apagar este chat para recomeçar?',
+      yes: '🗑️ Sim, apagar',
+      no: '✋ Não, manter'
+    },
+    ru: {
+      ask: '🐝 Прошло 5 минут — очистить этот чат для нового начала?',
+      yes: '🗑️ Да, очистить',
+      no: '✋ Нет, оставить'
+    },
+    th: {
+      ask: '🐝 ผ่านไป 5 นาทีแล้ว — ต้องการลบแชทนี้เพื่อเริ่มใหม่ไหม?',
+      yes: '🗑️ ใช่ ลบเลย',
+      no: '✋ ไม่ เก็บไว้'
+    },
+    zh: {
+      ask: '🐝 已过去 5 分钟 — 要清空当前聊天记录重新开始吗？',
+      yes: '🗑️ 是的，清空',
+      no: '✋ 不，保留'
+    },
+    ur: {
+      ask: '🐝 5 منٹ گزر گئے — کیا میں یہ پرانی چیٹ ڈیلیٹ کر دوں؟',
+      yes: '🗑️ جی ہاں، ڈیلیٹ کریں',
+      no: '✋ نہیں، رکھیں'
+    }
+  };
+  return map[langCode] || map.en;
+}
+
+function createChatAutoClearController(opts) {
+  let timerId = null;
+  let hasMessages = false;
+  let lastActivityAt = 0;
+  let promptEl = null;
+  let declinedForCurrentChat = false;
+
+  function removePrompt() {
+    if (promptEl && promptEl.parentNode) promptEl.parentNode.removeChild(promptEl);
+    promptEl = null;
+  }
+
+  function showPrompt() {
+    if (!hasMessages || declinedForCurrentChat || promptEl) return;
+    const container = opts.getContainer && opts.getContainer();
+    if (!container) return;
+    const lang = (opts.getLang && opts.getLang()) || 'en';
+    const copy = getChatClearCopy(lang);
+    const card = document.createElement('div');
+    card.className = 'bio-ai-clear-card';
+    card.innerHTML =
+      '<div>' + escapeHtml(copy.ask) + '</div>' +
+      '<div class="bio-ai-clear-actions">' +
+      '<button type="button" class="bio-ai-clear-yes">' + escapeHtml(copy.yes) + '</button>' +
+      '<button type="button" class="bio-ai-clear-no">' + escapeHtml(copy.no) + '</button>' +
+      '</div>';
+    const yesBtn = card.querySelector('.bio-ai-clear-yes');
+    const noBtn = card.querySelector('.bio-ai-clear-no');
+    if (yesBtn) {
+      yesBtn.onclick = function () {
+        reset();
+        if (opts.onClear) opts.onClear();
+      };
+    }
+    if (noBtn) {
+      noBtn.onclick = function () {
+        declinedForCurrentChat = true;
+        removePrompt();
+        if (timerId) { clearTimeout(timerId); timerId = null; }
+      };
+    }
+    promptEl = card;
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function schedule() {
+    if (timerId) clearTimeout(timerId);
+    if (!hasMessages || declinedForCurrentChat) return;
+    timerId = setTimeout(function () {
+      showPrompt();
+    }, CHAT_IDLE_PROMPT_MS);
+  }
+
+  function recordMessage() {
+    hasMessages = true;
+    lastActivityAt = Date.now();
+    declinedForCurrentChat = false;
+    removePrompt();
+    schedule();
+  }
+
+  function checkIdleNow() {
+    if (!hasMessages || declinedForCurrentChat || promptEl) return;
+    if (lastActivityAt && (Date.now() - lastActivityAt) >= CHAT_IDLE_PROMPT_MS) {
+      showPrompt();
+    }
+  }
+
+  function reset() {
+    hasMessages = false;
+    lastActivityAt = 0;
+    declinedForCurrentChat = false;
+    removePrompt();
+    if (timerId) { clearTimeout(timerId); timerId = null; }
+  }
+
+  return { recordMessage, checkIdleNow, reset };
+}
+
 function bindPublicShopAi(rootEl, profile, links, products) {
   if (!rootEl || !profile) return;
   const openBtns = rootEl.querySelectorAll('[data-open-shop-ai]');
@@ -2040,11 +2179,13 @@ function bindPublicShopAi(rootEl, profile, links, products) {
 
   const publicSocials = {
     instagram: socials.instagram || '',
+    snapchat: socials.snapchat || '',
     youtube: socials.youtube || '',
     tiktok: socials.tiktok || '',
     whatsapp: socials.whatsapp || '',
     email: socials.email || ''
   };
+  const publicAnnouncement = (socials._growth && socials._growth.announcement) ? String(socials._growth.announcement) : '';
 
   let detectedGeoLang = 'en';
   let detectedCountryLabel = '';
@@ -2132,7 +2273,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
         chips.push({ label: '🔥 Discount Deals', q: 'Show discount deals' });
       }
     }
-    chips.push({ label: '✨ About ' + creatorName.split(' ')[0], q: 'Tell me about ' + creatorName });
+    chips.push({ label: '✨ About ' + creatorName.split(' ')[0], q: 'About ' + creatorName });
 
     chipsWrap.innerHTML = chips.map(function (ch) {
       return '<button type="button" class="bio-ai-chip" data-ai-chip="' + escapeHtml(ch.q) + '">' + escapeHtml(ch.label) + '</button>';
@@ -2142,12 +2283,26 @@ function bindPublicShopAi(rootEl, profile, links, products) {
     });
   }
 
+  function getActivePublicLang() {
+    const selEl = document.getElementById('bioAiLangSelect');
+    return (selEl && selEl.value && selEl.value !== 'auto') ? selEl.value : detectedGeoLang;
+  }
+
+  const publicChatAutoClear = createChatAutoClearController({
+    getContainer: function () { return msgsEl; },
+    getLang: getActivePublicLang,
+    onClear: function () {
+      if (msgsEl) {
+        msgsEl.innerHTML = '<div id="bioAiWelcomeMsg" class="bio-ai-bubble is-bot">' + getGreetingHtml(getActivePublicLang()) + '</div>';
+      }
+    }
+  });
+
   function openDrawer() {
     renderLiveCategoryChips();
     const welEl = document.getElementById('bioAiWelcomeMsg');
     const subEl = document.getElementById('bioAiSubLabel');
-    const selEl = document.getElementById('bioAiLangSelect');
-    const activeLang = (selEl && selEl.value && selEl.value !== 'auto') ? selEl.value : detectedGeoLang;
+    const activeLang = getActivePublicLang();
     if (welEl && msgsEl && msgsEl.children.length === 1) {
       welEl.innerHTML = getGreetingHtml(activeLang);
     }
@@ -2155,6 +2310,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       subEl.textContent = 'Auto-detected: ' + detectedCountryLabel + ' · Links & Shop';
     }
     backdrop.classList.remove('hidden');
+    publicChatAutoClear.checkIdleNow();
     if (inpEl) setTimeout(function () { inpEl.focus(); }, 60);
   }
   function closeDrawer() { backdrop.classList.add('hidden'); }
@@ -2203,6 +2359,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
   async function askAi(q) {
     const cleanQ = String(q || '').trim();
     if (!cleanQ || !msgsEl) return;
+    publicChatAutoClear.recordMessage();
     const uDiv = document.createElement('div');
     uDiv.className = 'bio-ai-bubble is-user';
     uDiv.textContent = cleanQ;
@@ -2226,7 +2383,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
           query: cleanQ,
           lang: selLang,
           geoLang: detectedGeoLang,
-          creator: { name: creatorName, handle: profile.handle || '', bio: profile.bio || '' },
+          creator: { name: creatorName, handle: profile.handle || '', bio: profile.bio || '', announcement: publicAnnouncement },
           socials: publicSocials,
           links: liveLinks,
           products: liveProducts
@@ -2240,12 +2397,30 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       appendBotCards(data);
     } catch (e) {
       const ql = cleanQ.toLowerCase();
-      const wantsLinks = /link|channel|youtube|insta|tiktok|whatsapp|email|social|contact/.test(ql);
+      const isAbout = /(\babout\b|who is|tell me about|\bbio\b|\bintro\b|\bprofile\b|baare|bare|kon aa|kaun hai|dasso|batao)/.test(ql);
+      const wantsLinks = /link|channel|youtube|insta|snap|tiktok|whatsapp|email|social|contact/.test(ql);
       const catHits = liveProducts.filter(function (p) {
         const c = (p.category || '').toLowerCase();
         return c && c !== 'general' && (ql === c || ql === ('category: ' + c) || ql.includes(c));
       });
-      if (wantsLinks && liveLinks.length) {
+      if (isAbout) {
+        const plats = [];
+        if (publicSocials.instagram) plats.push('Instagram');
+        if (publicSocials.snapchat) plats.push('Snapchat');
+        if (publicSocials.youtube) plats.push('YouTube');
+        if (publicSocials.tiktok) plats.push('TikTok');
+        liveLinks.forEach(function (l) {
+          const u = (l.url || '').toLowerCase();
+          if (u.includes('instagram.com') && !plats.includes('Instagram')) plats.push('Instagram');
+          if (u.includes('snapchat.com') && !plats.includes('Snapchat')) plats.push('Snapchat');
+          if ((u.includes('youtube.com') || u.includes('youtu.be')) && !plats.includes('YouTube')) plats.push('YouTube');
+          if (u.includes('tiktok.com') && !plats.includes('TikTok')) plats.push('TikTok');
+        });
+        const cats = Array.from(new Set(liveProducts.map(function (p) { return p.category; }).filter(function (c) { return c && c !== 'General'; })));
+        tDiv.textContent = '✨ ' + creatorName + ' (@' + (profile.handle || 'creator') + '): ' + (profile.bio || 'Beeasy.bio Creator') +
+          (plats.length ? '\n📱 Active on: ' + plats.join(', ') : '') +
+          (cats.length ? '\n🛍️ Shop focus: ' + cats.join(', ') : '');
+      } else if (wantsLinks && liveLinks.length) {
         tDiv.textContent = 'Here are ' + creatorName + '’s ' + liveLinks.length + ' live link(s) — tap any below to open:';
         appendBotCards({ products: [], links: liveLinks.slice(0, 8) });
       } else if (catHits.length || liveProducts.length) {
@@ -2840,15 +3015,34 @@ function renderAiAssistantSection() {
     nicheEl.value = String(currentProfile.bio).slice(0, 60);
   }
 
-  // 1. Bind Creator Free-Text Chat
+  // 1. Bind Creator Free-Text Chat + 5-min Auto-Clear Confirmation
   const chatForm = document.getElementById('aiDashChatForm');
   const chatInp = document.getElementById('aiDashChatInput');
   const chatMsgs = document.getElementById('aiDashChatMessages');
   const clearBtn = document.getElementById('aiClearChatBtn');
 
+  if (!window._dashChatAutoClear) {
+    window._dashChatAutoClear = createChatAutoClearController({
+      getContainer: function () { return document.getElementById('aiDashChatMessages'); },
+      getLang: function () {
+        const s = document.getElementById('aiDashLangSelect');
+        return (s && s.value && s.value !== 'auto') ? s.value : 'en';
+      },
+      onClear: function () {
+        const box = document.getElementById('aiDashChatMessages');
+        if (box) {
+          box.innerHTML = '<div class="bio-ai-bubble is-bot">Chat cleared! Ask <b>its bee</b> 🐝 anything about your audience, links, or shop products.</div>';
+        }
+      }
+    });
+  } else {
+    window._dashChatAutoClear.checkIdleNow();
+  }
+
   async function sendCreatorChat(question) {
     const q = String(question || '').trim();
     if (!q || !chatMsgs) return;
+    if (window._dashChatAutoClear) window._dashChatAutoClear.recordMessage();
     const uBubble = document.createElement('div');
     uBubble.className = 'bio-ai-bubble is-user';
     uBubble.textContent = q;
@@ -2909,6 +3103,7 @@ function renderAiAssistantSection() {
   if (clearBtn && clearBtn.dataset.bound !== '1') {
     clearBtn.dataset.bound = '1';
     clearBtn.addEventListener('click', function () {
+      if (window._dashChatAutoClear) window._dashChatAutoClear.reset();
       if (chatMsgs) {
         chatMsgs.innerHTML = '<div class="bio-ai-bubble is-bot">Chat cleared! Ask <b>its bee</b> 🐝 anything about your audience, links, or shop products.</div>';
       }
