@@ -5577,7 +5577,7 @@ function openPublicOrderUnlockModal(profile) {
 
   document.body.appendChild(backdrop);
   backdrop.addEventListener('click', function (e) { if (e.target === backdrop) backdrop.remove(); });
-  backdrop.querySelector('#closeUnlockModal').addEventListener('click', function () { backdrop.remove(); });
+  backdrop.querySelector('#closeUnlockModal').addEventListener('click', function () { if (backdrop._autoPollTimer) clearInterval(backdrop._autoPollTimer); backdrop.remove(); });
 
   backdrop.querySelectorAll('[data-ord-tab]').forEach(function (tabBtn) {
     tabBtn.addEventListener('click', function () {
@@ -5677,7 +5677,27 @@ function openPublicOrderUnlockModal(profile) {
     } else if (data.status === 'pending') {
       resBox.style.background = '#FEF3C7';
       resBox.style.borderColor = '#FCD34D';
-      resBox.textContent = '⏳ Order ' + data.order_code + ' is PENDING payment confirmation. Access stays locked until the creator confirms payment.';
+      resBox.innerHTML = '⏳ Order <b>' + escapeHtml(data.order_code) + '</b> is waiting for payment verification... <span style="opacity:0.75">(Auto-checking every 4s — will unlock automatically as soon as payment is confirmed!)</span>';
+      if (!backdrop._autoPollTimer) {
+        let polls = 0;
+        backdrop._autoPollTimer = setInterval(async function () {
+          polls++;
+          if (polls > 30 || !document.body.contains(backdrop)) {
+            clearInterval(backdrop._autoPollTimer);
+            backdrop._autoPollTimer = null;
+            return;
+          }
+          const chk = await sb.rpc('unlock_store_order', { p_creator_id: profile.id, p_order_code: code, p_buyer_email: email });
+          if (chk && chk.data && chk.data.ok && chk.data.status === 'paid' && chk.data.delivery_url) {
+            clearInterval(backdrop._autoPollTimer);
+            backdrop._autoPollTimer = null;
+            resBox.style.background = '#DCFCE7';
+            resBox.style.borderColor = '#86EFAC';
+            resBox.innerHTML = '✅ <b>Payment Verified Automatically!</b><br>' + escapeHtml(chk.data.delivery_note || 'Your download is ready below.') +
+              '<br><a href="' + escapeHtml(normalizeUrl(chk.data.delivery_url)) + '" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold">Open / Download Now →</a>';
+          }
+        }, 4000);
+      }
     } else {
       resBox.style.background = '#FEE2E2';
       resBox.style.borderColor = '#FCA5A5';

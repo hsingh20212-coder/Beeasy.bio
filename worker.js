@@ -1415,15 +1415,197 @@ export default {
     if (url.pathname === '/api/payment-webhook') {
       if (request.method === 'OPTIONS') return jsonRes({}, 204);
       if (request.method !== 'POST') return jsonRes({ ok: false, error: 'POST required' }, 405);
-      // Strict security rule: NEVER mark an order paid without verifying HMAC signature using server secrets.
-      if (!env.RAZORPAY_WEBHOOK_SECRET && !env.LEMON_WEBHOOK_SECRET) {
-        return jsonRes({
-          ok: false,
-          verified: false,
-          error: 'Payment webhook secret is not configured yet. Orders stay locked until creator confirms payment manually or webhook secret is added.'
-        }, 501);
+
+      const rawBody = await request.text();
+      const rzpSig = request.headers.get('x-razorpay-signature') || '';
+      const lemonSig = request.headers.get('x-signature') || '';
+
+      async function verifyHmacSha256Hex(secret, payloadText, expectedHex) {
+        if (!secret || !expectedHex) return false;
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(secret),
+          { name: 'HMAC', hash: 'SHA-256' },
+          false,
+          ['sign']
+        );
+        const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(payloadText));
+        const computedHex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        const a = computedHex.toLowerCase();
+        const b = String(expectedHex).trim().toLowerCase();
+        if (a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        return diff === 0;
       }
-      return jsonRes({ ok: false, verified: false, error: 'Signature verification handler ready for provider secret.' }, 400);
+
+      let provider = '';
+      let verified = false;
+
+      if (rzpSig) {
+        provider = 'razorpay';
+        if (!env.RAZORPAY_WEBHOOK_SECRET) {
+          return jsonRes({ ok: false, verified: false, error: 'RAZORPAY_WEBHOOK_SECRET not configured in Cloudflare Workers.' }, 501);
+        }
+        verified = await verifyHmacSha256Hex(env.RAZORPAY_WEBHOOK_SECRET, rawBody, rzpSig);
+      } else if (lemonSig) {
+        provider = 'lemonsqueezy';
+        if (!env.LEMON_WEBHOOK_SECRET) {
+          return jsonRes({ ok: false, verified: false, error: 'LEMON_WEBHOOK_SECRET not configured in Cloudflare Workers.' }, 501);
+        }
+        verified = await verifyHmacSha256Hex(env.LEMON_WEBHOOK_SECRET, rawBody, lemonSig);
+      } else {
+        if (!env.RAZORPAY_WEBHOOK_SECRET && !env.LEMON_WEBHOOK_SECRET) {
+          return jsonRes({
+            ok: false,
+            verified: false,
+            error: 'No payment webhook secret configured yet. Add RAZORPAY_WEBHOOK_SECRET or LEMON_WEBHOOK_SECRET + SUPABASE_SERVICE_ROLE_KEY in Cloudflare Workers to enable 100% automatic unlock.'
+          }, 501);
+        }
+        return jsonRes({ ok: false, verified: false, error: 'Missing payment signature header.' }, 401);
+      }
+
+      if (!verified) {
+        return jsonRes({ ok: false, verified: false, provider, error: 'Invalid webhook signature — rejected.' }, 401);
+      }
+
+      let evt = {};
+      try { evt = JSON.parse(rawBody); } catch (_) {
+        return jsonRes({ ok: false, verified: true, error: 'Malformed JSON body' }, 400);
+      }
+
+      // Extract verified order details from Razorpay or Lemon Squeezy payload
+      let isPaidEvent = false;
+      let orderCode = '';
+      let buyerEmail = '';
+      let buyerName = '';
+      let paymentRef = '';
+      let creatorId = '';
+      let productId = '';
+      let productTitle = '';
+      let amountDisplay = '';
+
+      if (provider === 'razorpay') {
+        const eventName = String(evt.event || '');
+        isPaidEvent = eventName === 'payment.captured' || eventName === 'payment_link.paid' || eventName === 'order.paid';
+        const payObj = (evt.payload && evt.payload.payment && evt.payload.payment.entity) || {};
+        const plObj = (evt.payload && evt.payload.payment_link && evt.payload.payment_link.entity) || {};
+        const notes = Object.assign({}, plObj.notes || {}, payObj.notes || {});
+        orderCode = String(notes.order_code || notes.orderCode || '').trim().toUpperCase();
+        creatorId = String(notes.creator_id || notes.creatorId || '').trim();
+        productId = String(notes.product_id || notes.productId || '').trim();
+        productTitle = String(notes.product_title || plObj.description || 'Digital Product').trim();
+        buyerEmail = String(payObj.email || (plObj.customer && plObj.customer.email) || notes.buyer_email || '').trim().toLowerCase();
+        buyerName = String((plObj.customer && plObj.customer.name) || notes.buyer_name || 'Verified Buyer').trim();
+        paymentRef = String(payObj.id || plObj.id || '').trim();
+        if (payObj.amount) amountDisplay = (payObj.currency === 'USD' ? '$' : '₹') + (Number(payObj.amount) / 100);
+      } else if (provider === 'lemonsqueezy') {
+        const eventName = String((evt.meta && evt.meta.event_name) || '');
+        const attrs = (evt.data && evt.data.attributes) || {};
+        const custom = (evt.meta && evt.meta.custom_data) || {};
+        isPaidEvent = eventName === 'order_created' && String(attrs.status || '').toLowerCase() === 'paid';
+        orderCode = String(custom.order_code || custom.orderCode || '').trim().toUpperCase();
+        creatorId = String(custom.creator_id || custom.creatorId || '').trim();
+        productId = String(custom.product_id || custom.productId || '').trim();
+        productTitle = String(custom.product_title || (attrs.first_order_item && attrs.first_order_item.product_name) || 'Digital Product').trim();
+        buyerEmail = String(attrs.user_email || custom.buyer_email || '').trim().toLowerCase();
+        buyerName = String(attrs.user_name || custom.buyer_name || 'Verified Buyer').trim();
+        paymentRef = String((evt.data && evt.data.id) || attrs.order_number || '').trim();
+        amountDisplay = String(attrs.total_formatted || '');
+      }
+
+      if (!isPaidEvent) {
+        return jsonRes({ ok: true, verified: true, provider, ignored: true, reason: 'Non-paid event ignored' }, 200);
+      }
+
+      const sbServiceKey = env.SUPABASE_SERVICE_ROLE_KEY || '';
+      if (!sbServiceKey) {
+        return jsonRes({ ok: false, verified: true, provider, error: 'SUPABASE_SERVICE_ROLE_KEY missing in Cloudflare Workers — cannot auto-unlock in DB.' }, 501);
+      }
+
+      const sbHeaders = {
+        'apikey': sbServiceKey,
+        'Authorization': 'Bearer ' + sbServiceKey,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      };
+
+      try {
+        // 1. Find existing pending order by order_code or buyer_email
+        let existingOrder = null;
+        if (orderCode) {
+          const r = await fetch(`${SUPABASE_URL_PUBLIC}/rest/v1/store_orders?order_code=eq.${encodeURIComponent(orderCode)}&limit=1`, { headers: sbHeaders });
+          const arr = r.ok ? await r.json() : [];
+          if (Array.isArray(arr) && arr[0]) existingOrder = arr[0];
+        }
+        if (!existingOrder && buyerEmail && creatorId) {
+          const r = await fetch(`${SUPABASE_URL_PUBLIC}/rest/v1/store_orders?creator_id=eq.${encodeURIComponent(creatorId)}&buyer_email=eq.${encodeURIComponent(buyerEmail)}&status=eq.pending&order=created_at.desc&limit=1`, { headers: sbHeaders });
+          const arr = r.ok ? await r.json() : [];
+          if (Array.isArray(arr) && arr[0]) existingOrder = arr[0];
+        }
+
+        const targetCreatorId = (existingOrder && existingOrder.creator_id) || creatorId;
+        const targetProductId = (existingOrder && existingOrder.product_id) || productId;
+
+        // 2. Look up locked delivery_url from creator's profile._productMeta
+        let deliveryUrl = '';
+        let deliveryNote = '';
+        if (targetCreatorId && targetProductId) {
+          const pr = await fetch(`${SUPABASE_URL_PUBLIC}/rest/v1/profiles?id=eq.${encodeURIComponent(targetCreatorId)}&select=socials&limit=1`, { headers: sbHeaders });
+          const parr = pr.ok ? await pr.json() : [];
+          const pMeta = (parr[0] && parr[0].socials && parr[0].socials._productMeta) || {};
+          const itemMeta = pMeta[targetProductId] || {};
+          deliveryUrl = String(itemMeta.deliveryUrl || '');
+          deliveryNote = String(itemMeta.deliveryNote || '');
+        }
+
+        const nowIso = new Date().toISOString();
+        if (existingOrder) {
+          await fetch(`${SUPABASE_URL_PUBLIC}/rest/v1/store_orders?id=eq.${encodeURIComponent(existingOrder.id)}`, {
+            method: 'PATCH',
+            headers: sbHeaders,
+            body: JSON.stringify({
+              status: 'paid',
+              payment_ref: paymentRef || existingOrder.payment_ref,
+              delivery_url: deliveryUrl || existingOrder.delivery_url,
+              delivery_note: deliveryNote || existingOrder.delivery_note,
+              verified_at: nowIso,
+              verified_by: provider + '-webhook'
+            })
+          });
+          return jsonRes({ ok: true, verified: true, unlocked: true, provider, order_code: existingOrder.order_code }, 200);
+        }
+
+        if (targetCreatorId && buyerEmail) {
+          const genCode = orderCode || ('BEE-' + Math.random().toString(36).slice(2, 8).toUpperCase());
+          await fetch(`${SUPABASE_URL_PUBLIC}/rest/v1/store_orders`, {
+            method: 'POST',
+            headers: sbHeaders,
+            body: JSON.stringify({
+              creator_id: targetCreatorId,
+              product_id: targetProductId || 'webhook',
+              product_title: productTitle,
+              product_type: 'digital',
+              amount_display: amountDisplay,
+              buyer_name: buyerName,
+              buyer_email: buyerEmail,
+              payment_ref: paymentRef,
+              order_code: genCode,
+              status: 'paid',
+              delivery_url: deliveryUrl,
+              delivery_note: deliveryNote,
+              verified_at: nowIso,
+              verified_by: provider + '-webhook'
+            })
+          });
+          return jsonRes({ ok: true, verified: true, unlocked: true, provider, order_code: genCode }, 200);
+        }
+
+        return jsonRes({ ok: true, verified: true, unlocked: false, provider, note: 'Verified payment received; attach creator_id & product_id in payment notes for instant auto-unlock.' }, 200);
+      } catch (dbErr) {
+        return jsonRes({ ok: false, verified: true, provider, error: 'DB unlock error: ' + String(dbErr && dbErr.message || dbErr) }, 500);
+      }
     }
 
     if (url.pathname === '/api/bio-ai') {
