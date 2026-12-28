@@ -99,6 +99,7 @@
       box-shadow: 0 6px 14px rgba(74, 53, 37, 0.08);
     }
   </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="clay-login min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden">
 
@@ -172,7 +173,9 @@
         <!-- Status / Error Message -->
         <div id="authStatusMsg" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-bold border"></div>
 
-        <!-- Google Sign-In Button -->
+        <!-- Google Sign-In (Direct Beeasy.bio Branded — No supabase.co redirect) -->
+        <div id="googleGisBtnWrap" class="hidden w-full flex justify-center min-h-[44px]"></div>
+        <!-- Google Sign-In Button (Fallback if GIS script is blocked) -->
         <button id="googleLoginBtn" type="button"
           class="clay-google-btn w-full py-3.5 px-5 rounded-full font-extrabold text-sm sm:text-base flex items-center justify-center gap-3 active:scale-[0.98] cursor-pointer">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -257,8 +260,83 @@
         });
       }
 
-      // 2. Google Login Button
+      // 2. Direct Google Sign-In via Google Identity Services (No supabase.co on consent screen)
+      const GOOGLE_CLIENT_ID = '711752058428-otg9u49dgvefiajnnqm9kfseokddcd4t.apps.googleusercontent.com';
       const googleBtn = document.getElementById('googleLoginBtn');
+      const gisWrap = document.getElementById('googleGisBtnWrap');
+
+      function createNoncePair() {
+        const arr = new Uint8Array(24);
+        window.crypto.getRandomValues(arr);
+        const raw = Array.from(arr).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        const enc = new TextEncoder().encode(raw);
+        return window.crypto.subtle.digest('SHA-256', enc).then(function (hashBuf) {
+          const hashed = Array.from(new Uint8Array(hashBuf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+          return { raw: raw, hashed: hashed };
+        });
+      }
+
+      async function handleGoogleCredential(response, rawNonce) {
+        if (!response || !response.credential) {
+          showStatus('Google sign-in did not return a credential. Please try again.', true);
+          return;
+        }
+        showStatus('Signing you in to Beeasy.bio...', false);
+        try {
+          const payload = { provider: 'google', token: response.credential };
+          if (rawNonce) payload.nonce = rawNonce;
+          const { error } = await sb.auth.signInWithIdToken(payload);
+          if (error) {
+            showStatus('Google login failed: ' + error.message, true);
+            return;
+          }
+          const ov = document.getElementById('authCheckOverlay');
+          if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+          window.location.replace('editor.html');
+        } catch (err) {
+          showStatus('Google login error: ' + (err && err.message ? err.message : 'Please try again.'), true);
+        }
+      }
+
+      async function initGoogleDirectSignIn() {
+        if (!gisWrap || !window.google || !window.google.accounts || !window.google.accounts.id) return false;
+        let noncePair = null;
+        try {
+          if (window.crypto && window.crypto.subtle) noncePair = await createNoncePair();
+        } catch (_) {}
+        const initOpts = {
+          client_id: GOOGLE_CLIENT_ID,
+          callback: function (resp) { handleGoogleCredential(resp, noncePair ? noncePair.raw : null); },
+          ux_mode: 'popup',
+          auto_select: false,
+          cancel_on_tap_outside: true
+        };
+        if (noncePair && noncePair.hashed) initOpts.nonce = noncePair.hashed;
+        window.google.accounts.id.initialize(initOpts);
+        const targetWidth = Math.max(240, Math.min(380, (gisWrap.parentElement ? gisWrap.parentElement.clientWidth : 340) - 4));
+        gisWrap.innerHTML = '';
+        window.google.accounts.id.renderButton(gisWrap, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'continue_with',
+          logo_alignment: 'left',
+          width: targetWidth
+        });
+        gisWrap.classList.remove('hidden');
+        if (googleBtn) googleBtn.classList.add('hidden');
+        return true;
+      }
+
+      let gisAttempts = 0;
+      const gisTimer = setInterval(async function () {
+        gisAttempts++;
+        const ok = await initGoogleDirectSignIn();
+        if (ok || gisAttempts >= 25) clearInterval(gisTimer);
+      }, 200);
+
+      // Fallback OAuth button (only shown if GIS script fails to load)
       googleBtn.addEventListener('click', async function () {
         googleBtn.disabled = true;
         googleBtn.style.opacity = '0.75';
