@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=67" />
+  <link rel="stylesheet" href="style.css?v=68" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -62,6 +62,10 @@
         <button type="button" data-section="shop" class="sidebar-link">
           <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">My Shop</span>
+        </button>
+        <button type="button" data-section="drops" class="sidebar-link sidebar-link-drops">
+          <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Digital Drops</span>
         </button>
         <button type="button" data-section="profile" class="sidebar-link">
           <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i>
@@ -322,61 +326,24 @@
         </section>
 
 
-        <!-- ===================== 2B. CREATOR STORE PRO (PHASE 2 · WARM 3D CLAY) ===================== -->
+        <!-- ===================== 2B. MY SHOP (PURE AFFILIATE PICKS — CLEAN & UNCLUTTERED v68) ===================== -->
         <section id="sec-shop" class="dash-section hidden space-y-5 anim-fade-up">
-          <!-- Warm 3D Clay Store Hero -->
           <div class="store-clay-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
-              <span class="store-clay-badge">🛍️ Creator Store Pro · Verified Unlock</span>
-              <h2 class="font-heading text-2xl font-extrabold" style="color:#2D2118;">My Creator Store</h2>
-              <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Sell E-books, digital downloads, templates, 1:1 coaching &amp; affiliate picks. Files stay strictly <b>locked until payment is confirmed</b>.</p>
+              <span class="store-clay-badge">🛍️ Affiliate &amp; External Picks</span>
+              <h2 class="font-heading text-2xl font-extrabold" style="color:#2D2118;">My Shop</h2>
+              <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Add Amazon, Flipkart, Myntra, Meesho or favorite product links — zero lock, opens directly. Want to sell your own E-books or Coaching? Open <b>Digital Drops</b> →</p>
             </div>
-            <button id="openAddProductBtn" type="button" class="store-clay-add-btn shrink-0 inline-flex items-center justify-center gap-2">
-              <i data-lucide="plus" class="w-4 h-4"></i> Add Product
-            </button>
-          </div>
-
-          <!-- Store KPI Strip -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="store-kpi-card">
-              <span class="store-kpi-label">Total Products</span>
-              <span id="storeKpiTotal" class="store-kpi-val">0</span>
-            </div>
-            <div class="store-kpi-card">
-              <span class="store-kpi-label">Digital / Coaching</span>
-              <span id="storeKpiDigital" class="store-kpi-val" style="color:#C96F53;">0</span>
-            </div>
-            <div class="store-kpi-card">
-              <span class="store-kpi-label">Pending Orders</span>
-              <span id="storeKpiPending" class="store-kpi-val" style="color:#B45309;">0</span>
-            </div>
-            <div class="store-kpi-card">
-              <span class="store-kpi-label">Verified / Unlocked</span>
-              <span id="storeKpiPaid" class="store-kpi-val" style="color:#2E6A44;">0</span>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" data-go-section="drops" class="ai-clear-pill py-2.5 px-3.5">💎 Open Digital Drops</button>
+              <button id="openAddProductBtn" type="button" class="store-clay-add-btn inline-flex items-center justify-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add Pick
+              </button>
             </div>
           </div>
 
-          <!-- Store Sub-Tabs (Cleanly Separated Sections v67) -->
-          <div class="store-subtabs flex flex-wrap gap-2">
-            <button type="button" data-store-tab="affiliate" class="store-subtab-btn active">🛍️ Affiliate Picks <span id="storeAffCntBadge" class="store-tab-badge">0</span></button>
-            <button type="button" data-store-tab="digital" class="store-subtab-btn">📘 My Digital Products <span id="storeDigCntBadge" class="store-tab-badge">0</span></button>
-            <button type="button" data-store-tab="orders" class="store-subtab-btn">🧾 Orders &amp; Unlocks <span id="storePendingTabBadge" class="store-tab-badge hidden">0</span></button>
-            <button type="button" data-store-tab="payments" class="store-subtab-btn">🔐 Payment Verification</button>
-          </div>
-
-          <!-- SUB-PANEL 1: PRODUCTS -->
-          <div data-store-panel="products" class="space-y-5">
-            <!-- Quick Create by Product Type (Obvious at First Glance) -->
-            <div class="store-quick-strip flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider mr-1" style="color:#7A6A5B;">Quick Create:</span>
-              <button type="button" data-quick-prod="affiliate" class="ai-wiz-chip">🔗 Affiliate Link (No Lock)</button>
-              <button type="button" data-quick-prod="ebook" class="ai-wiz-chip">📘 Sell E-Book / PDF 🔒</button>
-              <button type="button" data-quick-prod="digital" class="ai-wiz-chip">📦 Digital Download 🔒</button>
-              <button type="button" data-quick-prod="template" class="ai-wiz-chip">🎨 Template / Preset 🔒</button>
-              <button type="button" data-quick-prod="coaching" class="ai-wiz-chip">🎯 1:1 Coaching 🔒</button>
-              <button type="button" data-quick-prod="service" class="ai-wiz-chip">🛠️ Service 🔒</button>
-            </div>
-            <!-- Add / Edit Product Form Card -->
+          <div id="shopFormMount">
+            <!-- Shared Add / Edit Product Form Card (dynamically mounted in My Shop or Digital Drops) -->
             <div id="productFormCard" class="hidden saas-card rounded-2xl p-5 sm:p-6">
               <div class="flex items-center justify-between mb-4">
                 <h3 id="productFormTitle" class="font-heading text-base font-bold text-white">Add New Product</h3>
@@ -391,14 +358,15 @@
                   <div class="grid sm:grid-cols-2 gap-2.5">
                     <button type="button" data-sell-choice="no" class="sell-choice-btn active text-left p-3 rounded-xl border-2 transition cursor-pointer">
                       <span class="block text-xs font-extrabold" style="color:#2D2118;">🔓 No — Affiliate / Free Link</span>
-                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">No lock. Visitors go straight to Amazon, Flipkart, or free link.</span>
+                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">No lock. Shows in <b>My Shop</b> and opens Amazon / external link directly.</span>
                     </button>
                     <button type="button" data-sell-choice="yes" class="sell-choice-btn text-left p-3 rounded-xl border-2 transition cursor-pointer">
                       <span class="block text-xs font-extrabold" style="color:#2D2118;">🔒 Yes — Sell My Own Product</span>
-                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">Lock ON. Unlocks <b>automatically</b> when payment succeeds — zero headache!</span>
+                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">Shows in <b>Digital Drops</b>. Unlocks automatically when paid!</span>
                     </button>
                   </div>
                 </div>
+
                 <div class="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label for="prodType" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Type</label>
@@ -416,6 +384,7 @@
                     <input id="prodCollection" type="text" maxlength="40" placeholder="e.g. Starter Guides, My LUTs" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                   </div>
                 </div>
+
                 <div class="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label for="prodTitle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Title</label>
@@ -428,10 +397,9 @@
                 </div>
                 <div>
                   <label for="prodDesc" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Short Description (Optional)</label>
-                  <input id="prodDesc" type="text" maxlength="160" placeholder="Instant PDF guide • Verified unlock after payment" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  <input id="prodDesc" type="text" maxlength="160" placeholder="Instant PDF guide • Verified auto-unlock after payment" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                 </div>
 
-                <!-- Creator-Controlled Payment Lock Toggle -->
                 <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl cursor-pointer select-none" style="background:#FFF6E5;border:1.5px solid #E9CE9A;">
                   <div class="min-w-0">
                     <span class="block text-xs font-extrabold" style="color:#2D2118;">🔒 Lock This Product Until Payment Is Confirmed</span>
@@ -440,7 +408,6 @@
                   <input id="prodRequireLock" type="checkbox" class="w-5 h-5 accent-[#C96F53] shrink-0 cursor-pointer" />
                 </label>
 
-                <!-- Locked Delivery Fields (Shown ONLY when creator turns Lock ON) -->
                 <div id="prodDeliveryFields" class="hidden store-lock-box space-y-3">
                   <div class="flex items-start gap-2">
                     <span class="text-base">🔒</span>
@@ -509,26 +476,111 @@
                 </div>
               </form>
             </div>
+          </div>
 
-            <div id="affiliateSectionWrap" class="space-y-2.5">
-              <div class="flex items-center justify-between text-xs px-1" style="color:#6B5D52;">
-                <span class="font-bold">🛍️ Affiliate Picks &amp; External Links (Direct · No Lock)</span>
-                <span id="productsCountLabel" class="font-semibold">0 products</span>
-              </div>
-              <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs px-1" style="color:#6B5D52;">
+              <span class="font-bold">🛍️ Your Affiliate Picks (Direct Links · Zero Lock)</span>
+              <span id="productsCountLabel" class="font-semibold">0 picks</span>
             </div>
+            <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
+          </div>
+        </section>
 
-            <div id="digitalSectionWrap" class="hidden space-y-2.5">
-              <div class="flex items-center justify-between text-xs px-1" style="color:#6B5D52;">
-                <span class="font-bold">📘 My Own Digital Products, E-Books, Templates &amp; Coaching (Payment Lock ON)</span>
-                <span id="digitalCountLabel" class="font-semibold">0 items</span>
+        <!-- ===================== 2C. DIGITAL DROPS STUDIO (DEDICATED ANIMATED SECTION v68) ===================== -->
+        <section id="sec-drops" class="dash-section hidden space-y-5 anim-fade-up">
+          <!-- Gorgeous Lavender-Peach-Honey 3D Clay Animated Hero -->
+          <div class="drops-hero relative overflow-hidden">
+            <div class="drops-orb drops-orb-1" aria-hidden="true"></div>
+            <div class="drops-orb drops-orb-2" aria-hidden="true"></div>
+            <div class="drops-orb drops-orb-3" aria-hidden="true"></div>
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <span class="drops-badge">💎 Digital Drops · Auto-Lock &amp; Auto-Unlock</span>
+                <h2 class="font-heading text-2xl sm:text-3xl font-extrabold" style="color:#2D1F3D;">Digital Drops Studio</h2>
+                <p class="text-xs sm:text-sm font-semibold max-w-xl" style="color:#5B4B6B;">Sell your own <b>E-Books, PDFs, Templates, Presets, Services &amp; 1:1 Coaching</b> in their own clean space. Every drop stays <b>strictly locked</b> until payment succeeds — zero manual headache!</p>
               </div>
-              <div id="editorDigitalList" class="grid sm:grid-cols-2 gap-3.5"></div>
+              <button type="button" data-quick-prod="ebook" class="drops-cta-btn shrink-0 inline-flex items-center justify-center gap-2">
+                <span>✨</span> <span>New Digital Drop</span>
+              </button>
             </div>
           </div>
 
+          <!-- 5 Animated Product-Type Launch Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <button type="button" data-quick-prod="ebook" class="drop-type-card drop-tint-violet" style="animation-delay:0.04s">
+              <span class="drop-lock-chip">🔒 Locked</span>
+              <span class="drop-card-emoji">📘</span>
+              <span class="drop-card-title">Sell E-Book / PDF</span>
+              <span class="drop-card-sub">Guides &amp; playbooks</span>
+            </button>
+            <button type="button" data-quick-prod="digital" class="drop-type-card drop-tint-peach" style="animation-delay:0.09s">
+              <span class="drop-lock-chip">🔒 Locked</span>
+              <span class="drop-card-emoji">📦</span>
+              <span class="drop-card-title">Digital Download</span>
+              <span class="drop-card-sub">Files, ZIPs &amp; packs</span>
+            </button>
+            <button type="button" data-quick-prod="template" class="drop-type-card drop-tint-rose" style="animation-delay:0.14s">
+              <span class="drop-lock-chip">🔒 Locked</span>
+              <span class="drop-card-emoji">🎨</span>
+              <span class="drop-card-title">Template / Preset</span>
+              <span class="drop-card-sub">Notion, Canva, LUTs</span>
+            </button>
+            <button type="button" data-quick-prod="coaching" class="drop-type-card drop-tint-mint" style="animation-delay:0.19s">
+              <span class="drop-lock-chip">🔒 Locked</span>
+              <span class="drop-card-emoji">🎯</span>
+              <span class="drop-card-title">1:1 Coaching</span>
+              <span class="drop-card-sub">Calls &amp; mentoring</span>
+            </button>
+            <button type="button" data-quick-prod="service" class="drop-type-card drop-tint-honey col-span-2 sm:col-span-1" style="animation-delay:0.24s">
+              <span class="drop-lock-chip">🔒 Locked</span>
+              <span class="drop-card-emoji">🛠️</span>
+              <span class="drop-card-title">Service</span>
+              <span class="drop-card-sub">Edits, design &amp; work</span>
+            </button>
+          </div>
+
+          <!-- KPI Strip for Digital Drops -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="drops-kpi-card">
+              <span class="store-kpi-label">Affiliate Picks</span>
+              <span id="storeKpiTotal" class="store-kpi-val">0</span>
+            </div>
+            <div class="drops-kpi-card">
+              <span class="store-kpi-label">Live Digital Drops</span>
+              <span id="storeKpiDigital" class="store-kpi-val" style="color:#6E4FA3;">0</span>
+            </div>
+            <div class="drops-kpi-card">
+              <span class="store-kpi-label">Pending Orders</span>
+              <span id="storeKpiPending" class="store-kpi-val" style="color:#B45309;">0</span>
+            </div>
+            <div class="drops-kpi-card">
+              <span class="store-kpi-label">Verified / Unlocked</span>
+              <span id="storeKpiPaid" class="store-kpi-val" style="color:#256A46;">0</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Form Mount for Digital Drops -->
+          <div id="dropsFormMount"></div>
+
+          <!-- Clean Digital Drops Sub-Tabs -->
+          <div class="store-subtabs flex flex-wrap gap-2">
+            <button type="button" data-drop-tab="items" class="drop-subtab-btn active">💎 My Drops <span id="storeDigCntBadge" class="store-tab-badge">0</span></button>
+            <button type="button" data-drop-tab="orders" class="drop-subtab-btn">🧾 Orders &amp; Unlocks <span id="storePendingTabBadge" class="store-tab-badge hidden">0</span></button>
+            <button type="button" data-drop-tab="payments" class="drop-subtab-btn">🔐 Auto-Unlock Setup</button>
+          </div>
+
+          <!-- SUB-PANEL 1: MY DIGITAL DROPS -->
+          <div data-drop-panel="items" class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs px-1" style="color:#5B4B6B;">
+              <span class="font-bold">🔒 Your Locked Digital Products (Visible in Public "Digital" Tab)</span>
+              <span id="digitalCountLabel" class="font-semibold">0 drops</span>
+            </div>
+            <div id="editorDigitalList" class="grid sm:grid-cols-2 gap-3.5"></div>
+          </div>
+
           <!-- SUB-PANEL 2: ORDERS & UNLOCKS -->
-          <div data-store-panel="orders" class="hidden space-y-4">
+          <div data-drop-panel="orders" class="hidden space-y-4">
             <div class="saas-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-order-filter="all" class="ai-wiz-chip active">All Orders</button>
@@ -550,22 +602,22 @@
             <div id="storeOrdersList" class="space-y-3"></div>
           </div>
 
-          <!-- SUB-PANEL 3: PAYMENT VERIFICATION -->
-          <div data-store-panel="payments" class="hidden grid sm:grid-cols-3 gap-4">
+          <!-- SUB-PANEL 3: AUTO-UNLOCK SETUP -->
+          <div data-drop-panel="payments" class="hidden grid sm:grid-cols-3 gap-4">
             <div class="saas-card rounded-2xl p-5 space-y-2">
-              <span class="store-kpi-label" style="color:#2E6A44;">● Active Now</span>
-              <h3 class="font-heading text-base font-bold">Manual Payment Verification</h3>
-              <p class="text-xs text-[#6B5D52]">Buyers pay using your Razorpay/UPI/Gumroad link and submit their Payment Ref/UTR. Access stays <b>100% locked</b> until you tap <b>Confirm &amp; Unlock</b>.</p>
+              <span class="store-kpi-label" style="color:#256A46;">● Active Now</span>
+              <h3 class="font-heading text-base font-bold">Automatic Webhook Unlock</h3>
+              <p class="text-xs text-[#5B4B6B]"><code>/api/payment-webhook</code> is live with real HMAC-SHA256 verification. Add <code>RAZORPAY_WEBHOOK_SECRET</code> or <code>LEMON_WEBHOOK_SECRET</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code> in Cloudflare to unlock every buyer automatically in seconds.</p>
             </div>
             <div class="saas-card rounded-2xl p-5 space-y-2">
-              <span class="store-kpi-label" style="color:#B45309;">○ Ready for Key</span>
-              <h3 class="font-heading text-base font-bold">Razorpay Webhook (India)</h3>
-              <p class="text-xs text-[#6B5D52]"><b>100% Auto-Unlock Ready!</b> Add <code>RAZORPAY_WEBHOOK_SECRET</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code> in Cloudflare Workers &amp; point Razorpay Webhook to <code>/api/payment-webhook</code>.</p>
+              <span class="store-kpi-label" style="color:#6E4FA3;">● Strict Isolation</span>
+              <h3 class="font-heading text-base font-bold">1 Buyer = 1 Private Lock</h3>
+              <p class="text-xs text-[#5B4B6B]">Every buyer gets their own unique <code>BEE-XXXXXX</code> Order Code matched with their email. One buyer paying <b>never</b> unlocks the product for anyone else.</p>
             </div>
             <div class="saas-card rounded-2xl p-5 space-y-2">
-              <span class="store-kpi-label" style="color:#B45309;">○ Ready for Key</span>
-              <h3 class="font-heading text-base font-bold">Lemon Squeezy (Global)</h3>
-              <p class="text-xs text-[#6B5D52]">For USD/EUR/GBP tax-handled SaaS &amp; digital sales directly to Indian banks. Never marks an order paid without HMAC-verified webhook signature.</p>
+              <span class="store-kpi-label" style="color:#B45309;">○ Optional Backup</span>
+              <h3 class="font-heading text-base font-bold">Manual Confirm Backup</h3>
+              <p class="text-xs text-[#5B4B6B]">If a creator accepts direct GPay/PhonePe/UPI without a payment gateway, they can confirm orders inside <b>Orders &amp; Unlocks</b> anytime.</p>
             </div>
           </div>
         </section>
@@ -1550,7 +1602,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=67"></script>
+  <script src="script.js?v=68"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

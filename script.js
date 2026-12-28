@@ -3574,7 +3574,8 @@ const SECTION_META = {
   analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
   ai: { title: 'Beeasy AI · Creator Studio', sub: 'Cute robot copilot — channel wizard, live stats, bio & growth' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
-  shop: { title: 'My Mini-Shop', sub: 'Sell digital products, coaching & affiliate favorites — 0% fee' },
+  shop: { title: 'My Shop', sub: 'Curated affiliate & external product picks — zero lock' },
+  drops: { title: 'Digital Drops 💎', sub: 'Sell your own E-books, PDFs, Templates, Coaching & Services — Auto-Lock & Auto-Unlock' },
   profile: { title: 'My Profile', sub: 'Photo, bio, social icons & photo showcase' },
   appearance: { title: 'Appearance', sub: '8 handcrafted 3D Clay profile worlds' },
   qr: { title: 'Smart QR Studio', sub: 'Custom branded QR codes, PNG/SVG download & scan tracking' },
@@ -4040,9 +4041,20 @@ function renderProductsList() {
   if (window.lucide) window.lucide.createIcons();
 }
 
+function mountProductFormIn(targetSection) {
+  const card = document.getElementById('productFormCard');
+  const mountId = targetSection === 'drops' ? 'dropsFormMount' : 'shopFormMount';
+  const mount = document.getElementById(mountId);
+  if (card && mount && card.parentElement !== mount) {
+    mount.appendChild(card);
+  }
+}
+
 function openEditProductForm(prodId) {
   const found = currentProducts.find(function (p) { return String(p.id) === String(prodId); });
   if (!found) return;
+  const metaForMount = getProductMetaMap(currentProfile)[found.id] || {};
+  mountProductFormIn(isMetaLocked(metaForMount) || (metaForMount.productType && metaForMount.productType !== 'affiliate') ? 'drops' : 'shop');
   const card = document.getElementById('productFormCard');
   if (card) card.classList.remove('hidden');
   document.getElementById('productFormTitle').textContent = 'Edit Product';
@@ -4696,10 +4708,16 @@ function bindDashboardEvents() {
     });
   }
 
+  document.querySelectorAll('[data-go-section]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (typeof switchSection === 'function') switchSection(b.getAttribute('data-go-section'));
+    });
+  });
   const openAddProdBtn = document.getElementById('openAddProductBtn');
   if (openAddProdBtn) {
     openAddProdBtn.addEventListener('click', function () {
       resetProductForm();
+      mountProductFormIn(isLockedProductType(pType) ? 'drops' : 'shop');
       const card = document.getElementById('productFormCard');
       if (card) card.classList.remove('hidden');
       const uInp = document.getElementById('prodUrl');
@@ -4786,6 +4804,7 @@ function bindDashboardEvents() {
     btn.addEventListener('click', function () {
       const pType = btn.getAttribute('data-quick-prod') || 'affiliate';
       resetProductForm();
+      mountProductFormIn(isLockedProductType(pType) ? 'drops' : 'shop');
       const card = document.getElementById('productFormCard');
       if (card) card.classList.remove('hidden');
       const tEl = document.getElementById('prodType');
@@ -4831,6 +4850,17 @@ function bindDashboardEvents() {
       activeOrderFilter = btn.getAttribute('data-order-filter') || 'all';
       document.querySelectorAll('[data-order-filter]').forEach(function (b) { b.classList.toggle('active', b === btn); });
       renderStoreOrdersList();
+    });
+  });
+
+  document.querySelectorAll('[data-drop-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.getAttribute('data-drop-tab');
+      document.querySelectorAll('[data-drop-tab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('[data-drop-panel]').forEach(function (p) {
+        p.classList.toggle('hidden', p.getAttribute('data-drop-panel') !== target);
+      });
+      if (target === 'orders') loadStoreOrders();
     });
   });
 
