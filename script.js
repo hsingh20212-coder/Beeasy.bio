@@ -3689,6 +3689,18 @@ function renderOverview() {
   setTxt('statClicks', String(totalClicks));
   setTxt('statClicksSub', totalClicks > 0 ? 'Across all active links' : 'No clicks recorded yet');
   setTxt('statActiveLinks', String(activeCount));
+  const pMetaHub = getProductMetaMap(currentProfile);
+  const affHubCnt = currentProducts.filter(function (p) {
+    const m = pMetaHub[p.id] || {};
+    return !m.paused && !isMetaLocked(m) && (!m.productType || m.productType === 'affiliate');
+  }).length;
+  const dropHubCnt = currentProducts.filter(function (p) {
+    const m = pMetaHub[p.id] || {};
+    return !m.paused && (isMetaLocked(m) || (m.productType && m.productType !== 'affiliate'));
+  }).length;
+  setTxt('hubLinksCount', activeCount + (activeCount === 1 ? ' Live Link' : ' Live Links'));
+  setTxt('hubShopCount', affHubCnt + (affHubCnt === 1 ? ' Affiliate Pick' : ' Affiliate Picks'));
+  setTxt('hubDropsCount', dropHubCnt + (dropHubCnt === 1 ? ' Digital Drop' : ' Digital Drops'));
   setTxt('statLinksSub', activeCount > 0 ? 'Visible on your public profile' : 'Add your first link to go live');
 
   const items = [
@@ -4927,6 +4939,16 @@ function bindDashboardEvents() {
     });
   }
 
+  const askAiGuideBtn = document.getElementById('overviewAskAiGuideBtn');
+  if (askAiGuideBtn) {
+    askAiGuideBtn.addEventListener('click', function () {
+      if (typeof switchSection === 'function') switchSection('ai');
+      setTimeout(function () {
+        const chip = document.getElementById('aiExplainAllChip');
+        if (chip) chip.click();
+      }, 120);
+    });
+  }
   document.querySelectorAll('[data-go-section]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (typeof switchSection === 'function') switchSection(b.getAttribute('data-go-section'));

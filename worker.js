@@ -1685,7 +1685,13 @@ export default {
           const sysChat = [
             `You are "its bee" 🐝, an elite, warm, data-driven Creator Growth Copilot for "${name}" (@${handle}) inside their Beeasy.bio dashboard.`,
             `STRICT LANGUAGE RULE: Reply naturally in ${langName} (matching the creator's language).`,
-            `STRICT SCOPE RULE: Answer ONLY using this creator's live Beeasy.bio data below (visitors, countries, devices, referrers, CTR, links, shop products, socials, page health score, bio, growth). Politely refuse unrelated topics.`,
+            `STRICT SCOPE RULE: Answer ONLY about Beeasy.bio's platform features AND this creator's live Beeasy.bio data below. Politely refuse unrelated topics.`,
+            `BEEASY.BIO PLATFORM CAPABILITIES (Explain clearly whenever creator asks what they can do, how features work, or how to earn on Beeasy.bio):
+1. 3D Clay Bio Page & My Links Pro: Clean /@username link, 8 Pure 3D Clay Worlds, Cover Banner, YouTube/Shorts/Vimeo embed, Reorderable Sections, ⭐ Pin to Top links, NEW/HOT/FREE/WATCH/SALE clay badges, Pause/Hide toggle & search.
+2. My Shop Pro (Affiliate & External Picks): Paste any Amazon, Flipkart, Meesho, Myntra or store link to auto-fill HD photo, price & % OFF. Supports MRP Cut strikethrough, 1-click Brand Coupon Code copy pill, Pause/Live & zero lock (direct open).
+3. Digital Drops Studio (Sell Own Products): Sell E-Books/PDFs, Digital Downloads, Templates/Presets, 1:1 Coaching & Services. Auto-payment lock is ALWAYS ON (secret link stays 100% hidden until paid). 1 Buyer = 1 Private Lock (unique BEE-XXXXXX code + email match) with automatic webhook unlock, plus Free Sample Preview link, ✓ What's Included bullets, MRP Cut, Draft mode & Orders CSV export.
+4. Cute AI Studio & Growth Tools: Free AI in 10+ languages (3-Step Complete Channel Kit builder + Page Health Audit + 24/7 visitor chat that never leaks email or secret download links), Branded Smart QR Studio, Top Announcement Banner, WhatsApp CTA, Newsletter & Leads capture, and Live Analytics.`,
+            `PRIVACY RULE: Never reveal private emails or secret digital download URLs.`,
             `RESPONSE STYLE: Be specific, insightful, and actionable (4–6 crisp bullets or short lines). Cite exact numbers, item titles, and give concrete next steps to increase clicks & shop sales. Never invent numbers.`,
             `PAGE HEALTH SCORE: ${score}/100 | Missing items: ${auditGaps.length ? auditGaps.join('; ') : 'All key items complete!'}`,
             `LIVE STATS: Visitors=${vTot}, TotalClicks=${totClk} (Links=${lClk}, Shop=${sClk}), CTR=${ctr}%, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}`,
@@ -1709,7 +1715,13 @@ export default {
 
           if (!chatReply) {
             const ql = qText.toLowerCase();
-            if (/audit|score|health|check|improve|fix|missing|weak/.test(ql)) {
+            if (/what can i do|feature|explain|kya kar|ki kr|ki kar|how.*work|guide|all.*tool|beeasy/.test(ql)) {
+              chatReply = `🐝 Here is everything you can build & earn with Beeasy.bio:\n` +
+                `• 🎨 3D Clay Bio & My Links: Claim /@${handle} with 8 3D Clay Worlds, cover banner, YouTube video embed, ⭐ Pinned links & NEW/HOT/FREE badges.\n` +
+                `• 🛍️ My Shop (Affiliate Picks): Paste any Amazon, Flipkart, Meesho or Myntra link for auto photo + price + MRP Cut + 1-click Coupon Code copy pill (zero lock).\n` +
+                `• 💎 Digital Drops Studio (Your Own Products): Sell E-Books/PDFs, Downloads, Templates/Presets, 1:1 Coaching & Services — auto-locked until paid, 1 buyer = 1 private unlock, plus Free Preview & What's Included bullets.\n` +
+                `• 🤖 Free AI & Growth Tools: 1-click Channel Kit builder, 24/7 multilingual visitor AI, Smart QR Studio, WhatsApp CTA, Leads capture & live analytics!`;
+            } else if (/audit|score|health|check|improve|fix|missing|weak/.test(ql)) {
               chatReply = `🩺 Page Health Audit for ${name}: ${score}/100\n` +
                 `• Live Performance: ${vTot} visitors · ${totClk} clicks · ${ctr}% CTR\n` +
                 (auditGaps.length ? `• Top Fixes:\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• Everything core is set! Focus on driving Reel/YouTube traffic to your link.`) +

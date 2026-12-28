@@ -5134,3 +5134,104 @@ body.dash-nature-clay3d .profile-sec-order-row {
   transition: transform 0.15s ease;
 }
 .bio-drop-preview-link:hover { transform: translateY(-1px); }
+
+/* === Dashboard Creator Power Hub 4 3D Clay Cards (v73) === */
+.dash-hub-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 20px;
+  border-width: 2.5px;
+  border-style: solid;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 0.24s cubic-bezier(.22,1,.36,1), box-shadow 0.24s ease;
+}
+.dash-hub-card:hover {
+  transform: translateY(-5px) scale(1.01);
+}
+.dash-hub-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+.dash-hub-card:hover .dash-hub-icon {
+  transform: rotate(-6deg) scale(1.08);
+}
+.dash-hub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 253, 248, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 8px rgba(74, 53, 37, 0.08);
+}
+.dash-hub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.dash-hub-btn:hover { transform: translateY(-1.5px); }
+.dash-hub-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(255, 253, 248, 0.85);
+  border: 1.5px solid rgba(74, 53, 37, 0.14);
+  color: #4A3B30;
+  cursor: pointer;
+}
+.dash-hub-peach {
+  background: linear-gradient(155deg, #FFF7F2 0%, #FCE5D8 100%);
+  border-color: #EFC6B1;
+  box-shadow: 0 12px 26px rgba(194, 103, 74, 0.13), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(201, 111, 83, 0.14);
+}
+.dash-hub-peach .dash-hub-icon { background: linear-gradient(145deg, #EA9A7F 0%, #C96F53 100%); box-shadow: 0 6px 14px rgba(201, 111, 83, 0.28); }
+.dash-hub-peach .dash-hub-btn { background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%); color: #FFFDF8; box-shadow: 0 6px 14px rgba(194, 103, 74, 0.28); }
+
+.dash-hub-lavender {
+  background: linear-gradient(155deg, #FAF6FF 0%, #ECE0FA 100%);
+  border-color: #D6C0F0;
+  box-shadow: 0 12px 26px rgba(110, 79, 163, 0.13), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(110, 79, 163, 0.14);
+}
+.dash-hub-lavender .dash-hub-icon { background: linear-gradient(145deg, #A986DF 0%, #7C58B8 100%); box-shadow: 0 6px 14px rgba(110, 79, 163, 0.28); }
+.dash-hub-lavender .dash-hub-btn { background: linear-gradient(180deg, #9B75D6 0%, #6E4FA3 100%); color: #FFFDF8; box-shadow: 0 6px 14px rgba(110, 79, 163, 0.28); }
+
+.dash-hub-mint {
+  background: linear-gradient(155deg, #F3FBF6 0%, #DCF0E3 100%);
+  border-color: #B7D9C2;
+  box-shadow: 0 12px 26px rgba(78, 117, 89, 0.13), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(78, 117, 89, 0.14);
+}
+.dash-hub-mint .dash-hub-icon { background: linear-gradient(145deg, #74A682 0%, #4E7559 100%); box-shadow: 0 6px 14px rgba(78, 117, 89, 0.28); }
+.dash-hub-mint .dash-hub-btn { background: linear-gradient(180deg, #629570 0%, #436B4E 100%); color: #FFFDF8; box-shadow: 0 6px 14px rgba(78, 117, 89, 0.28); }
+
+.dash-hub-honey {
+  background: linear-gradient(155deg, #FFFBF0 0%, #FCEAC2 100%);
+  border-color: #EBD094;
+  box-shadow: 0 12px 26px rgba(196, 132, 26, 0.14), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(196, 132, 26, 0.15);
+}
+.dash-hub-honey .dash-hub-icon { background: linear-gradient(145deg, #F5C65E 0%, #DC9624 100%); box-shadow: 0 6px 14px rgba(196, 132, 26, 0.28); }
+.dash-hub-honey .dash-hub-btn { background: linear-gradient(180deg, #E8AB3A 0%, #C78418 100%); color: #FFFDF8; box-shadow: 0 6px 14px rgba(196, 132, 26, 0.28); }

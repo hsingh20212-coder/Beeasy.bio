@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=72" />
+  <link rel="stylesheet" href="style.css?v=73" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -244,6 +244,92 @@
               </div>
               <p id="statActiveLinks" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
               <p id="statLinksSub" class="text-xs text-[#94A3B8] mt-1">Visible on your public profile</p>
+            </div>
+          </div>
+
+          <!-- What You Can Build & Earn on Beeasy.bio (Interactive 3D Clay Power Hub v73) -->
+          <div class="space-y-4 pt-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold mb-1" style="background:#F7E5C4;color:#7C4E12;">🐝 Beeasy.bio · Creator Power Guide</span>
+                <h2 class="font-heading text-xl sm:text-2xl font-extrabold" style="color:#2D2118;">What You Can Build &amp; Earn Here</h2>
+                <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Everything your creator business needs in one place — tap any card to jump straight in.</p>
+              </div>
+              <button id="overviewAskAiGuideBtn" type="button" class="dash-hub-btn shrink-0 self-start sm:self-center" style="background:linear-gradient(180deg,#DC8467 0%,#C2674A 100%);color:#FFFDF8;box-shadow:0 8px 18px rgba(194,103,74,0.28);">
+                <span>🤖</span> <span>Ask AI to Explain Everything</span>
+              </button>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <!-- Power Card 1: 3D Clay Bio & Smart Links -->
+              <div class="dash-hub-card dash-hub-peach">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="dash-hub-icon" aria-hidden="true">🎨</div>
+                    <span id="hubLinksCount" class="dash-hub-pill" style="color:#8D3F27;">0 Live Links</span>
+                  </div>
+                  <h3 class="font-heading text-lg font-extrabold" style="color:#2D2118;">3D Clay Bio &amp; Smart Links</h3>
+                  <p class="text-xs font-semibold leading-relaxed" style="color:#5E4B3E;">
+                    Pick from <b>8 Pure 3D Clay Worlds</b>, add a Cover Banner &amp; YouTube video embed, ⭐ Pin top links, and highlight offers with <b>NEW / HOT / FREE</b> badges.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" data-go-section="links" class="dash-hub-btn">Open My Links →</button>
+                  <button type="button" data-go-section="profile" class="dash-hub-btn-ghost">Customize Profile</button>
+                </div>
+              </div>
+
+              <!-- Power Card 2: Digital Drops Studio -->
+              <div class="dash-hub-card dash-hub-lavender">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="dash-hub-icon" aria-hidden="true">💎</div>
+                    <span id="hubDropsCount" class="dash-hub-pill" style="color:#593B8E;">0 Digital Drops</span>
+                  </div>
+                  <h3 class="font-heading text-lg font-extrabold" style="color:#2D1F3D;">Sell Locked Digital Drops</h3>
+                  <p class="text-xs font-semibold leading-relaxed" style="color:#57486B;">
+                    Sell your own <b>E-Books, PDFs, Templates, Presets, 1:1 Coaching &amp; Services</b>. Auto-payment lock stays ON until paid, then unlocks 1 private copy per buyer automatically!
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" data-go-section="drops" class="dash-hub-btn">Launch Digital Drops →</button>
+                </div>
+              </div>
+
+              <!-- Power Card 3: Affiliate Mini-Shop -->
+              <div class="dash-hub-card dash-hub-mint">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="dash-hub-icon" aria-hidden="true">🛍️</div>
+                    <span id="hubShopCount" class="dash-hub-pill" style="color:#2E5238;">0 Affiliate Picks</span>
+                  </div>
+                  <h3 class="font-heading text-lg font-extrabold" style="color:#1F3526;">Affiliate Mini-Shop</h3>
+                  <p class="text-xs font-semibold leading-relaxed" style="color:#455C4B;">
+                    Paste any <b>Amazon, Flipkart, Meesho or Myntra</b> link — auto-grabs HD photo, MRP cut + <b>% OFF</b>, and 1-click <b>Coupon Code Copy</b> pill with zero lock.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" data-go-section="shop" class="dash-hub-btn">Open My Shop →</button>
+                </div>
+              </div>
+
+              <!-- Power Card 4: Free Cute AI, QR & Growth -->
+              <div class="dash-hub-card dash-hub-honey">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="dash-hub-icon" aria-hidden="true">🤖</div>
+                    <span class="dash-hub-pill" style="color:#7C4E12;">Free · 10+ Languages</span>
+                  </div>
+                  <h3 class="font-heading text-lg font-extrabold" style="color:#2D2118;">Cute AI Studio &amp; Growth</h3>
+                  <p class="text-xs font-semibold leading-relaxed" style="color:#5F4D37;">
+                    Free AI explains every tool, writes your <b>Complete Channel Kit</b> in 1 click, chats with visitors 24/7, plus <b>Branded QR Codes</b>, WhatsApp CTA &amp; live stats.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" data-go-section="ai" class="dash-hub-btn">Open Beeasy AI →</button>
+                  <button type="button" data-go-section="qr" class="dash-hub-btn-ghost">QR Studio</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1259,10 +1345,11 @@
               </div>
 
               <div id="aiDashChatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto" style="max-height:385px;">
-                <div class="bio-ai-bubble is-bot">Hi! I’m your cute <b>Beeasy AI</b> helper! Ask me about your <b>visitors, countries, best/weak links, shop products</b>, or tap a quick chip below in English, Punjabi, Hindi &amp; 7 more languages.</div>
+                <div class="bio-ai-bubble is-bot">Hi! I’m your cute <b>Beeasy AI</b> helper! Ask me <b>everything you can build &amp; earn on Beeasy.bio</b> (Links, Affiliate Shop, Locked Digital Drops, Themes, QR &amp; AI), or check your live stats in English, Punjabi, Hindi &amp; 7 more languages.</div>
               </div>
 
               <div class="px-4 pb-2.5 pt-1 flex flex-wrap gap-1.5">
+                <button type="button" id="aiExplainAllChip" class="bio-ai-chip" data-dash-chat="Explain all features of Beeasy.bio and everything I can build and earn here">✨ What can I do on Beeasy.bio?</button>
                 <button type="button" class="bio-ai-chip" data-dash-chat="How is my audience & traffic doing?">📊 Audience &amp; Stats</button>
                 <button type="button" class="bio-ai-chip" data-dash-chat="Run a full Page Health Audit with my score and top fixes">🩺 Page Audit</button>
                 <button type="button" class="bio-ai-chip" data-dash-chat="Show all my shop products & clicks">🛍️ My Shop</button>
@@ -1662,7 +1749,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=72"></script>
+  <script src="script.js?v=73"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
