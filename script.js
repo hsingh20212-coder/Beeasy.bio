@@ -3844,14 +3844,24 @@ let activeOrderFilter = 'all';
 
 function updateStoreKpis() {
   const pMeta = getProductMetaMap(currentProfile);
-  const tot = currentProducts.length;
-  const dig = currentProducts.filter(function (p) { return isMetaLocked(pMeta[p.id]); }).length;
+  const drops = currentProducts.filter(function (p) {
+    const m = pMeta[p.id] || {};
+    return isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
+  });
+  const fileCount = drops.filter(function (p) {
+    const t = (pMeta[p.id] && pMeta[p.id].productType) || 'ebook';
+    return t === 'ebook' || t === 'digital' || t === 'template';
+  }).length;
+  const coachCount = drops.filter(function (p) {
+    const t = (pMeta[p.id] && pMeta[p.id].productType) || '';
+    return t === 'coaching' || t === 'service';
+  }).length;
   const pend = currentOrders.filter(function (o) { return o.status === 'pending'; }).length;
   const paid = currentOrders.filter(function (o) { return o.status === 'paid'; }).length;
   const setTxt = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = String(v); };
-  setTxt('storeKpiTotal', tot);
-  setTxt('storeKpiDigital', dig);
-  setTxt('storeKpiPending', pend);
+  setTxt('storeKpiTotal', drops.length);
+  setTxt('storeKpiDigital', fileCount);
+  setTxt('storeKpiPending', coachCount);
   setTxt('storeKpiPaid', paid);
   const badge = document.getElementById('storePendingTabBadge');
   if (badge) {
@@ -3953,22 +3963,44 @@ function renderStoreOrdersList() {
   });
 }
 
-function syncSellChoiceButtons(isYes) {
-  const lockEl = document.getElementById('prodRequireLock');
-  if (lockEl) lockEl.checked = Boolean(isYes);
-  document.querySelectorAll('[data-sell-choice]').forEach(function (b) {
-    const val = b.getAttribute('data-sell-choice');
-    b.classList.toggle('active', isYes ? val === 'yes' : val === 'no');
-  });
+let currentProductFormMode = 'shop';
+
+function syncSellChoiceButtons() {
   toggleDeliveryFieldsUI();
 }
 
 function toggleDeliveryFieldsUI() {
-  const lockEl = document.getElementById('prodRequireLock');
+  const isDrops = currentProductFormMode === 'drops';
+  const shopBan = document.getElementById('formModeShopBanner');
+  const dropsBan = document.getElementById('formModeDropsBanner');
+  const metaRow = document.getElementById('prodDropsMetaRow');
   const box = document.getElementById('prodDeliveryFields');
-  if (!box) return;
-  const isLocked = lockEl ? Boolean(lockEl.checked) : false;
-  box.classList.toggle('hidden', !isLocked);
+  const urlLabel = document.getElementById('prodUrlLabel');
+  const urlEl = document.getElementById('prodUrl');
+  const descEl = document.getElementById('prodDesc');
+  const submitBtn = document.getElementById('saveProductSubmitBtn');
+  if (shopBan) shopBan.classList.toggle('hidden', isDrops);
+  if (dropsBan) dropsBan.classList.toggle('hidden', !isDrops);
+  if (metaRow) metaRow.classList.toggle('hidden', !isDrops);
+  if (box) box.classList.toggle('hidden', !isDrops);
+  if (urlLabel) {
+    urlLabel.textContent = isDrops
+      ? 'Payment Link (Razorpay, UPI, Gumroad, Lemon Squeezy)'
+      : 'Affiliate / Store Link (Amazon, Flipkart, Myntra, Meesho)';
+  }
+  if (urlEl) {
+    urlEl.placeholder = isDrops
+      ? 'https://rzp.io/... or Gumroad / payment link'
+      : 'Paste Amazon, Flipkart, Myntra or store link';
+  }
+  if (descEl) {
+    descEl.placeholder = isDrops
+      ? 'Instant access after payment • Auto-unlocked privately'
+      : 'Short note about why you recommend this pick';
+  }
+  if (submitBtn && !(document.getElementById('editProductId') && document.getElementById('editProductId').value)) {
+    submitBtn.textContent = isDrops ? 'Publish Digital Drop' : 'Save Affiliate Pick';
+  }
 }
 
 function buildDashProductCardHtml(prod, pImgs, pMeta) {
@@ -4042,12 +4074,18 @@ function renderProductsList() {
 }
 
 function mountProductFormIn(targetSection) {
+  currentProductFormMode = targetSection === 'drops' ? 'drops' : 'shop';
   const card = document.getElementById('productFormCard');
-  const mountId = targetSection === 'drops' ? 'dropsFormMount' : 'shopFormMount';
+  const mountId = currentProductFormMode === 'drops' ? 'dropsFormMount' : 'shopFormMount';
   const mount = document.getElementById(mountId);
   if (card && mount && card.parentElement !== mount) {
     mount.appendChild(card);
   }
+  const tEl = document.getElementById('prodType');
+  if (currentProductFormMode === 'drops' && tEl && (!tEl.value || tEl.value === 'affiliate')) {
+    tEl.value = 'ebook';
+  }
+  toggleDeliveryFieldsUI();
 }
 
 function openEditProductForm(prodId) {
@@ -4057,8 +4095,8 @@ function openEditProductForm(prodId) {
   mountProductFormIn(isMetaLocked(metaForMount) || (metaForMount.productType && metaForMount.productType !== 'affiliate') ? 'drops' : 'shop');
   const card = document.getElementById('productFormCard');
   if (card) card.classList.remove('hidden');
-  document.getElementById('productFormTitle').textContent = 'Edit Product';
-  document.getElementById('saveProductSubmitBtn').textContent = 'Update Product';
+  document.getElementById('productFormTitle').textContent = currentProductFormMode === 'drops' ? 'Edit Digital Drop' : 'Edit Affiliate Pick';
+  document.getElementById('saveProductSubmitBtn').textContent = currentProductFormMode === 'drops' ? 'Update Digital Drop' : 'Update Pick';
   document.getElementById('editProductId').value = found.id;
   document.getElementById('prodTitle').value = found.title || '';
   document.getElementById('prodDesc').value = found.description || '';
@@ -4079,10 +4117,7 @@ function openEditProductForm(prodId) {
   const colEl = document.getElementById('prodCollection');
   const dUrlEl = document.getElementById('prodDeliveryUrl');
   const dNoteEl = document.getElementById('prodDeliveryNote');
-  const lockEl = document.getElementById('prodRequireLock');
-  if (tEl) tEl.value = meta.productType || 'affiliate';
-  if (lockEl) lockEl.checked = isMetaLocked(meta);
-  syncSellChoiceButtons(isMetaLocked(meta));
+  if (tEl && currentProductFormMode === 'drops') tEl.value = (meta.productType && meta.productType !== 'affiliate') ? meta.productType : 'ebook';
   if (colEl) colEl.value = meta.collection || '';
   if (dUrlEl) dUrlEl.value = meta.deliveryUrl || '';
   if (dNoteEl) dNoteEl.value = meta.deliveryNote || '';
@@ -4717,7 +4752,9 @@ function bindDashboardEvents() {
   if (openAddProdBtn) {
     openAddProdBtn.addEventListener('click', function () {
       resetProductForm();
-      mountProductFormIn(isLockedProductType(pType) ? 'drops' : 'shop');
+      mountProductFormIn('shop');
+      const ft = document.getElementById('productFormTitle');
+      if (ft) ft.textContent = 'Add Affiliate Pick';
       const card = document.getElementById('productFormCard');
       if (card) card.classList.remove('hidden');
       const uInp = document.getElementById('prodUrl');
@@ -4802,18 +4839,17 @@ function bindDashboardEvents() {
 
   document.querySelectorAll('[data-quick-prod]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      const pType = btn.getAttribute('data-quick-prod') || 'affiliate';
+      const pType = btn.getAttribute('data-quick-prod') || 'ebook';
       resetProductForm();
-      mountProductFormIn(isLockedProductType(pType) ? 'drops' : 'shop');
+      mountProductFormIn('drops');
       const card = document.getElementById('productFormCard');
       if (card) card.classList.remove('hidden');
       const tEl = document.getElementById('prodType');
-      const lEl = document.getElementById('prodRequireLock');
-      if (tEl) tEl.value = pType;
-      syncSellChoiceButtons(isLockedProductType(pType));
+      if (tEl) tEl.value = pType === 'affiliate' ? 'ebook' : pType;
       const ft = document.getElementById('productFormTitle');
-      if (ft && PRODUCT_TYPE_META[pType]) {
-        ft.textContent = 'Add ' + PRODUCT_TYPE_META[pType].icon + ' ' + PRODUCT_TYPE_META[pType].label + (isLockedProductType(pType) ? ' (Locked Until Paid)' : ' (Direct Link)');
+      const chosen = tEl ? tEl.value : 'ebook';
+      if (ft && PRODUCT_TYPE_META[chosen]) {
+        ft.textContent = 'New ' + PRODUCT_TYPE_META[chosen].icon + ' ' + PRODUCT_TYPE_META[chosen].label + ' · Locked Until Paid';
       }
       toggleDeliveryFieldsUI();
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4898,15 +4934,17 @@ function bindDashboardEvents() {
       const price_inr = rawInr !== '' ? Number(rawInr) : null;
       const price_usd = rawUsd !== '' ? Number(rawUsd) : null;
       const imgUrl = (document.getElementById('prodImageUrl') && document.getElementById('prodImageUrl').value.trim()) || '';
+      const isDropsSubmit = currentProductFormMode === 'drops';
+      const chosenDropType = (document.getElementById('prodType') && document.getElementById('prodType').value) || 'ebook';
       const prodMetaObj = {
         category: (document.getElementById('prodCategory') && document.getElementById('prodCategory').value) || 'General',
         discount: (document.getElementById('prodDiscount') && document.getElementById('prodDiscount').value.trim()) || '',
         featured: Boolean(document.getElementById('prodFeatured') && document.getElementById('prodFeatured').checked),
-        requireLock: Boolean(document.getElementById('prodRequireLock') && document.getElementById('prodRequireLock').checked),
-        productType: (document.getElementById('prodType') && document.getElementById('prodType').value) || 'affiliate',
-        collection: (document.getElementById('prodCollection') && document.getElementById('prodCollection').value.trim()) || '',
-        deliveryUrl: (document.getElementById('prodDeliveryUrl') && document.getElementById('prodDeliveryUrl').value.trim()) || '',
-        deliveryNote: (document.getElementById('prodDeliveryNote') && document.getElementById('prodDeliveryNote').value.trim()) || ''
+        requireLock: isDropsSubmit,
+        productType: isDropsSubmit ? (chosenDropType === 'affiliate' ? 'ebook' : chosenDropType) : 'affiliate',
+        collection: isDropsSubmit ? ((document.getElementById('prodCollection') && document.getElementById('prodCollection').value.trim()) || '') : '',
+        deliveryUrl: isDropsSubmit ? ((document.getElementById('prodDeliveryUrl') && document.getElementById('prodDeliveryUrl').value.trim()) || '') : '',
+        deliveryNote: isDropsSubmit ? ((document.getElementById('prodDeliveryNote') && document.getElementById('prodDeliveryNote').value.trim()) || '') : ''
       };
       if (!title || !payment_url) return showToast('Please enter product title and buy link');
 

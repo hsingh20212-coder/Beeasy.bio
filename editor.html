@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=68" />
+  <link rel="stylesheet" href="style.css?v=69" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -352,35 +352,29 @@
               <form id="addProductForm" class="space-y-4">
                 <input id="editProductId" type="hidden" value="" />
 
-                <!-- BIG YES / NO QUESTION (Creator-First UX v66) -->
-                <div class="rounded-2xl p-4 space-y-2.5" style="background:#FAF1E4;border:2px solid #E5D2B8;">
-                  <p class="text-xs sm:text-sm font-extrabold" style="color:#2D2118;">Are you selling this product yourself?</p>
-                  <div class="grid sm:grid-cols-2 gap-2.5">
-                    <button type="button" data-sell-choice="no" class="sell-choice-btn active text-left p-3 rounded-xl border-2 transition cursor-pointer">
-                      <span class="block text-xs font-extrabold" style="color:#2D2118;">🔓 No — Affiliate / Free Link</span>
-                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">No lock. Shows in <b>My Shop</b> and opens Amazon / external link directly.</span>
-                    </button>
-                    <button type="button" data-sell-choice="yes" class="sell-choice-btn text-left p-3 rounded-xl border-2 transition cursor-pointer">
-                      <span class="block text-xs font-extrabold" style="color:#2D2118;">🔒 Yes — Sell My Own Product</span>
-                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">Shows in <b>Digital Drops</b>. Unlocks automatically when paid!</span>
-                    </button>
-                  </div>
+                <!-- Mode-Aware Auto Status Banner (v69 — zero pointless toggles) -->
+                <div id="formModeShopBanner" class="hidden rounded-2xl px-4 py-3 flex items-center gap-2.5" style="background:#FAF1E4;border:1.5px solid #E5D2B8;">
+                  <span class="text-base shrink-0">🛍️</span>
+                  <p class="text-[11px] sm:text-xs font-semibold" style="color:#5B4B3F;"><b>Affiliate / External Pick</b> — opens Amazon, Flipkart or store link directly with <b>zero lock</b>. Selling your own product? Use <b>Digital Drops</b>.</p>
+                </div>
+                <div id="formModeDropsBanner" class="hidden rounded-2xl px-4 py-3 flex items-center gap-2.5" style="background:linear-gradient(135deg,#F3ECFC 0%,#FFF2E6 100%);border:1.5px solid #D9C8F0;">
+                  <span class="text-base shrink-0">🔒</span>
+                  <p class="text-[11px] sm:text-xs font-semibold" style="color:#3E2D55;"><b>Auto-Payment Lock is Always ON</b> — buyers must pay first before your secret link unlocks. Once paid, Beeasy unlocks their private copy automatically!</p>
                 </div>
 
-                <div class="grid sm:grid-cols-2 gap-4">
+                <div id="prodDropsMetaRow" class="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label for="prodType" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Type</label>
+                    <label for="prodType" class="block text-xs font-medium text-[#94A3B8] mb-1.5">What are you selling?</label>
                     <select id="prodType" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm">
-                      <option value="affiliate">🔗 Affiliate / External Pick</option>
-                      <option value="ebook">📘 E-Book / PDF Guide (Locked Unlock)</option>
-                      <option value="digital">📦 Digital Download (Locked Unlock)</option>
-                      <option value="template">🎨 Template / Preset Pack (Locked Unlock)</option>
-                      <option value="service">🛠️ Service / Freelance (Locked Unlock)</option>
-                      <option value="coaching">🎯 1:1 Coaching / Call (Locked Unlock)</option>
+                      <option value="ebook">📘 Sell E-Book / PDF 🔒</option>
+                      <option value="digital">📦 Digital Download 🔒</option>
+                      <option value="template">🎨 Template / Preset 🔒</option>
+                      <option value="coaching">🎯 1:1 Coaching 🔒</option>
+                      <option value="service">🛠️ Service 🔒</option>
                     </select>
                   </div>
                   <div>
-                    <label for="prodCollection" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Collection / Shelf (Optional)</label>
+                    <label for="prodCollection" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Shelf / Collection (Optional)</label>
                     <input id="prodCollection" type="text" maxlength="40" placeholder="e.g. Starter Guides, My LUTs" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                   </div>
                 </div>
@@ -391,34 +385,26 @@
                     <input id="prodTitle" type="text" required placeholder="e.g. Cinematic LUTs Pack / 1:1 Call" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                   </div>
                   <div>
-                    <label for="prodUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Buy / Payment Link (Razorpay, UPI, Gumroad, Amazon)</label>
-                    <input id="prodUrl" type="text" required placeholder="https://rzp.io/... or Amazon / Gumroad link" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                    <label id="prodUrlLabel" for="prodUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Payment Link (Razorpay, UPI, Gumroad, Lemon Squeezy)</label>
+                    <input id="prodUrl" type="text" required placeholder="https://rzp.io/... or Gumroad / payment link" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                   </div>
                 </div>
                 <div>
                   <label for="prodDesc" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Short Description (Optional)</label>
-                  <input id="prodDesc" type="text" maxlength="160" placeholder="Instant PDF guide • Verified auto-unlock after payment" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  <input id="prodDesc" type="text" maxlength="160" placeholder="Instant access after payment • Auto-unlocked privately" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                 </div>
-
-                <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl cursor-pointer select-none" style="background:#FFF6E5;border:1.5px solid #E9CE9A;">
-                  <div class="min-w-0">
-                    <span class="block text-xs font-extrabold" style="color:#2D2118;">🔒 Lock This Product Until Payment Is Confirmed</span>
-                    <span class="block text-[11px] font-semibold" style="color:#6B5D52;">When ON, Beeasy.bio locks your file &amp; unlocks it automatically once payment clears (manual confirm is just an optional backup).</span>
-                  </div>
-                  <input id="prodRequireLock" type="checkbox" class="w-5 h-5 accent-[#C96F53] shrink-0 cursor-pointer" />
-                </label>
 
                 <div id="prodDeliveryFields" class="hidden store-lock-box space-y-3">
                   <div class="flex items-start gap-2">
-                    <span class="text-base">🔒</span>
+                    <span class="text-base">🔐</span>
                     <div>
-                      <p class="text-xs font-extrabold" style="color:#2D2118;">Locked Digital Delivery (Revealed ONLY After Payment Confirmation)</p>
-                      <p class="text-[11px] font-semibold" style="color:#6B5D52;">This link stays <b>100% hidden</b> until payment is verified automatically via Razorpay / Lemon Squeezy webhook — no manual confirming needed!</p>
+                      <p class="text-xs font-extrabold" style="color:#2D2118;">Secret File / Booking Link (100% Locked Until Paid)</p>
+                      <p class="text-[11px] font-semibold" style="color:#6B5D52;">Stays completely hidden from the public. Revealed <b>only</b> to the buyer who completes payment.</p>
                     </div>
                   </div>
                   <div class="grid sm:grid-cols-2 gap-3">
                     <div>
-                      <label for="prodDeliveryUrl" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Secret File / Booking Link</label>
+                      <label for="prodDeliveryUrl" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Secret Download / Booking Link</label>
                       <input id="prodDeliveryUrl" type="url" placeholder="https://drive.google.com/... or Calendly link" class="saas-input w-full px-3.5 py-2 rounded-xl text-sm" />
                     </div>
                     <div>
@@ -498,7 +484,7 @@
               <div class="space-y-1.5">
                 <span class="drops-badge">💎 Digital Drops · Auto-Lock &amp; Auto-Unlock</span>
                 <h2 class="font-heading text-2xl sm:text-3xl font-extrabold" style="color:#2D1F3D;">Digital Drops Studio</h2>
-                <p class="text-xs sm:text-sm font-semibold max-w-xl" style="color:#5B4B6B;">Sell your own <b>E-Books, PDFs, Templates, Presets, Services &amp; 1:1 Coaching</b> in their own clean space. Every drop stays <b>strictly locked</b> until payment succeeds — zero manual headache!</p>
+                <p class="text-xs sm:text-sm font-semibold max-w-xl" style="color:#5B4B6B;">Sell your own products right here — <b>auto-payment lock is already active</b>. Your product stays locked until the buyer pays, then unlocks automatically. Want to share affiliate links? Add them in <b>My Shop</b>.</p>
               </div>
               <button type="button" data-quick-prod="ebook" class="drops-cta-btn shrink-0 inline-flex items-center justify-center gap-2">
                 <span>✨</span> <span>New Digital Drop</span>
@@ -540,22 +526,22 @@
             </button>
           </div>
 
-          <!-- KPI Strip for Digital Drops -->
+          <!-- KPI Strip for Digital Drops (100% Own Products) -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="drops-kpi-card">
-              <span class="store-kpi-label">Affiliate Picks</span>
-              <span id="storeKpiTotal" class="store-kpi-val">0</span>
+              <span class="store-kpi-label">Live Drops</span>
+              <span id="storeKpiTotal" class="store-kpi-val" style="color:#6E4FA3;">0</span>
             </div>
             <div class="drops-kpi-card">
-              <span class="store-kpi-label">Live Digital Drops</span>
-              <span id="storeKpiDigital" class="store-kpi-val" style="color:#6E4FA3;">0</span>
+              <span class="store-kpi-label">E-Books &amp; Files</span>
+              <span id="storeKpiDigital" class="store-kpi-val" style="color:#C96F53;">0</span>
             </div>
             <div class="drops-kpi-card">
-              <span class="store-kpi-label">Pending Orders</span>
+              <span class="store-kpi-label">Coaching &amp; Services</span>
               <span id="storeKpiPending" class="store-kpi-val" style="color:#B45309;">0</span>
             </div>
             <div class="drops-kpi-card">
-              <span class="store-kpi-label">Verified / Unlocked</span>
+              <span class="store-kpi-label">Verified Unlocks</span>
               <span id="storeKpiPaid" class="store-kpi-val" style="color:#256A46;">0</span>
             </div>
           </div>
@@ -567,7 +553,7 @@
           <div class="store-subtabs flex flex-wrap gap-2">
             <button type="button" data-drop-tab="items" class="drop-subtab-btn active">💎 My Drops <span id="storeDigCntBadge" class="store-tab-badge">0</span></button>
             <button type="button" data-drop-tab="orders" class="drop-subtab-btn">🧾 Orders &amp; Unlocks <span id="storePendingTabBadge" class="store-tab-badge hidden">0</span></button>
-            <button type="button" data-drop-tab="payments" class="drop-subtab-btn">🔐 Auto-Unlock Setup</button>
+            <button type="button" data-drop-tab="payments" class="drop-subtab-btn">🔐 How Auto-Unlock Works</button>
           </div>
 
           <!-- SUB-PANEL 1: MY DIGITAL DROPS -->
@@ -602,22 +588,22 @@
             <div id="storeOrdersList" class="space-y-3"></div>
           </div>
 
-          <!-- SUB-PANEL 3: AUTO-UNLOCK SETUP -->
+          <!-- SUB-PANEL 3: HOW AUTO-UNLOCK WORKS (Simple Creator-Friendly Info v69) -->
           <div data-drop-panel="payments" class="hidden grid sm:grid-cols-3 gap-4">
             <div class="saas-card rounded-2xl p-5 space-y-2">
-              <span class="store-kpi-label" style="color:#256A46;">● Active Now</span>
-              <h3 class="font-heading text-base font-bold">Automatic Webhook Unlock</h3>
-              <p class="text-xs text-[#5B4B6B]"><code>/api/payment-webhook</code> is live with real HMAC-SHA256 verification. Add <code>RAZORPAY_WEBHOOK_SECRET</code> or <code>LEMON_WEBHOOK_SECRET</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code> in Cloudflare to unlock every buyer automatically in seconds.</p>
+              <span class="store-kpi-label" style="color:#6E4FA3;">🔒 Always Protected</span>
+              <h3 class="font-heading text-base font-bold" style="color:#2D1F3D;">Locked Until Paid</h3>
+              <p class="text-xs leading-relaxed" style="color:#5B4B6B;">Every item you add inside <b>Digital Drops</b> is locked automatically. Nobody can view or download your secret link until payment succeeds.</p>
             </div>
             <div class="saas-card rounded-2xl p-5 space-y-2">
-              <span class="store-kpi-label" style="color:#6E4FA3;">● Strict Isolation</span>
-              <h3 class="font-heading text-base font-bold">1 Buyer = 1 Private Lock</h3>
-              <p class="text-xs text-[#5B4B6B]">Every buyer gets their own unique <code>BEE-XXXXXX</code> Order Code matched with their email. One buyer paying <b>never</b> unlocks the product for anyone else.</p>
+              <span class="store-kpi-label" style="color:#256A46;">⚡ Zero Work for You</span>
+              <h3 class="font-heading text-base font-bold" style="color:#2D1F3D;">Instant Auto-Unlock</h3>
+              <p class="text-xs leading-relaxed" style="color:#5B4B6B;">You don't need to approve orders manually. As soon as a buyer's payment clears, Beeasy unlocks their private copy automatically.</p>
             </div>
             <div class="saas-card rounded-2xl p-5 space-y-2">
-              <span class="store-kpi-label" style="color:#B45309;">○ Optional Backup</span>
-              <h3 class="font-heading text-base font-bold">Manual Confirm Backup</h3>
-              <p class="text-xs text-[#5B4B6B]">If a creator accepts direct GPay/PhonePe/UPI without a payment gateway, they can confirm orders inside <b>Orders &amp; Unlocks</b> anytime.</p>
+              <span class="store-kpi-label" style="color:#B45309;">👤 Private Access</span>
+              <h3 class="font-heading text-base font-bold" style="color:#2D1F3D;">1 Buyer = 1 Private Copy</h3>
+              <p class="text-xs leading-relaxed" style="color:#5B4B6B;">Every buyer gets a unique order code tied to their email. One buyer paying <b>never</b> unlocks your product for anyone else.</p>
             </div>
           </div>
         </section>
@@ -1602,7 +1588,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=68"></script>
+  <script src="script.js?v=69"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
