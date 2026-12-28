@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=71" />
+  <link rel="stylesheet" href="style.css?v=72" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -309,6 +309,26 @@
                   <input id="newLinkImageFile" type="file" accept="image/*" class="hidden" />
                 </label>
               </div>
+              <details id="linkProDetails" class="pro-accordion">
+                <summary><span>⚙️ Pro Options <span class="font-semibold opacity-70">(Pin to Top &amp; Badge)</span></span></summary>
+                <div class="pro-accordion-body grid sm:grid-cols-2 gap-3.5 items-center">
+                  <div>
+                    <label for="newLinkBadge" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Highlight Badge (Optional)</label>
+                    <select id="newLinkBadge" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold">
+                      <option value="">None (Clean)</option>
+                      <option value="NEW">✨ NEW</option>
+                      <option value="HOT">🔥 HOT</option>
+                      <option value="FREE">🎁 FREE</option>
+                      <option value="WATCH">▶ WATCH</option>
+                      <option value="SALE">🏷️ SALE</option>
+                    </select>
+                  </div>
+                  <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/70 border border-[#DFCBB0] cursor-pointer select-none">
+                    <input id="newLinkPinned" type="checkbox" class="w-4 h-4 accent-[#C96F53] cursor-pointer" />
+                    <span class="text-xs font-bold" style="color:#2D2118;">⭐ Pin to Top of Profile</span>
+                  </label>
+                </div>
+              </details>
               <div class="flex items-center justify-end gap-2 pt-1">
                 <button id="saveLinkSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold transition">Save Link</button>
               </div>
@@ -317,9 +337,15 @@
 
           <!-- Draggable Links List -->
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between text-xs text-[#94A3B8] px-1">
-              <span>Drag handle to reorder links</span>
-              <span id="linksCountLabel">0 links</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8] px-1">
+              <span>Drag handle to reorder · ⭐ Pin floats to top</span>
+              <div class="flex items-center gap-2.5">
+                <div class="dash-search-bar">
+                  <span class="text-xs opacity-60">🔍</span>
+                  <input id="linksSearchInput" type="search" placeholder="Search links..." />
+                </div>
+                <span id="linksCountLabel" class="shrink-0 font-semibold">0 links</span>
+              </div>
             </div>
             <div id="editorLinksList" class="space-y-3"></div>
           </div>
@@ -457,6 +483,42 @@
                     <input id="prodImageFile" type="file" accept="image/*" class="hidden" />
                   </label>
                 </div>
+                <details id="prodProDetails" class="pro-accordion">
+                  <summary><span id="prodProSummaryLabel">⚙️ Pro Options <span class="font-semibold opacity-70">(MRP Cut, Coupon / Preview &amp; Draft)</span></span></summary>
+                  <div class="pro-accordion-body space-y-3.5">
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="prodMrpInr" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Original MRP in ₹ (Cut Price — Optional)</label>
+                        <input id="prodMrpInr" type="number" min="0" step="1" placeholder="e.g. 999 (auto % OFF)" class="saas-input w-full px-3 py-2 rounded-xl text-xs" />
+                      </div>
+                      <div>
+                        <label for="prodMrpUsd" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Original MRP in $ (Cut Price — Optional)</label>
+                        <input id="prodMrpUsd" type="number" min="0" step="0.01" placeholder="e.g. 29 (auto % OFF)" class="saas-input w-full px-3 py-2 rounded-xl text-xs" />
+                      </div>
+                    </div>
+
+                    <div id="prodShopProFields">
+                      <label for="prodCouponCode" class="block text-xs font-semibold mb-1" style="color:#4E4035;">🎟️ Brand Coupon Code (1-Click Copy Pill — Optional)</label>
+                      <input id="prodCouponCode" type="text" maxlength="24" placeholder="e.g. NAV20 or SAVE15" class="saas-input w-full px-3 py-2 rounded-xl text-xs uppercase" />
+                    </div>
+
+                    <div id="prodDropsProFields" class="hidden space-y-3">
+                      <div>
+                        <label for="prodPreviewUrl" class="block text-xs font-semibold mb-1" style="color:#4E4035;">👀 Free Sample / Preview Link (Optional)</label>
+                        <input id="prodPreviewUrl" type="url" placeholder="https://... (1-page PDF sample or demo video)" class="saas-input w-full px-3 py-2 rounded-xl text-xs" />
+                      </div>
+                      <div>
+                        <label for="prodHighlights" class="block text-xs font-semibold mb-1" style="color:#4E4035;">✓ What's Included (comma-separated, max 4 points)</label>
+                        <input id="prodHighlights" type="text" maxlength="180" placeholder="45-Page PDF, Bonus Notion Sheet, Lifetime Updates" class="saas-input w-full px-3 py-2 rounded-xl text-xs" />
+                      </div>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/70 border border-[#DFCBB0] cursor-pointer select-none">
+                      <input id="prodPaused" type="checkbox" class="w-4 h-4 accent-[#C96F53] cursor-pointer" />
+                      <span id="prodPausedLabel" class="text-xs font-bold" style="color:#2D2118;">👁️ Pause / Hide from Public Profile (Draft Mode)</span>
+                    </label>
+                  </div>
+                </details>
                 <div class="flex items-center justify-end gap-2 pt-1">
                   <button id="saveProductSubmitBtn" type="submit" class="store-clay-add-btn">Save Product</button>
                 </div>
@@ -465,9 +527,15 @@
           </div>
 
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between text-xs px-1" style="color:#6B5D52;">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-1" style="color:#6B5D52;">
               <span class="font-bold">🛍️ Your Affiliate Picks (Direct Links · Zero Lock)</span>
-              <span id="productsCountLabel" class="font-semibold">0 picks</span>
+              <div class="flex items-center gap-2.5">
+                <div class="dash-search-bar">
+                  <span class="text-xs opacity-60">🔍</span>
+                  <input id="shopSearchInput" type="search" placeholder="Search picks..." />
+                </div>
+                <span id="productsCountLabel" class="font-semibold shrink-0">0 picks</span>
+              </div>
             </div>
             <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
           </div>
@@ -558,9 +626,15 @@
 
           <!-- SUB-PANEL 1: MY DIGITAL DROPS -->
           <div data-drop-panel="items" class="space-y-2.5">
-            <div class="flex items-center justify-between text-xs px-1" style="color:#5B4B6B;">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-1" style="color:#5B4B6B;">
               <span class="font-bold">🔒 Your Locked Digital Products (Visible in Public "Digital" Tab)</span>
-              <span id="digitalCountLabel" class="font-semibold">0 drops</span>
+              <div class="flex items-center gap-2.5">
+                <div class="dash-search-bar">
+                  <span class="text-xs opacity-60">🔍</span>
+                  <input id="dropsSearchInput" type="search" placeholder="Search drops..." />
+                </div>
+                <span id="digitalCountLabel" class="font-semibold shrink-0">0 drops</span>
+              </div>
             </div>
             <div id="editorDigitalList" class="grid sm:grid-cols-2 gap-3.5"></div>
           </div>
@@ -1588,7 +1662,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=71"></script>
+  <script src="script.js?v=72"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
