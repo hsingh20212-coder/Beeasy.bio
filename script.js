@@ -1861,7 +1861,9 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
         item: item,
         category: category,
         discount: (m.discount && String(m.discount).trim()) || '',
-        featured: Boolean(m.featured)
+        featured: Boolean(m.featured),
+        productType: m.productType || 'affiliate',
+        locked: isLockedProductType(m.productType)
       };
     });
     const featuredProds = enriched.filter(function (e) { return e.featured; });
@@ -1876,9 +1878,13 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       const searchData = escapeHtml((item.title + ' ' + (item.description || '') + ' ' + entry.category + ' ' + entry.discount).toLowerCase());
       const catAttr = escapeHtml(entry.category);
       const discBadge = entry.discount ? '<span class="bio-shop-discount-tag">' + escapeHtml(entry.discount) + '</span>' : '';
-      const featBadge = isHeroFeatured
+      const typeInfo = PRODUCT_TYPE_META[entry.productType] || PRODUCT_TYPE_META.affiliate;
+      const typePill = entry.productType !== 'affiliate'
+        ? '<span class="bio-store-type-badge">' + typeInfo.icon + ' ' + escapeHtml(typeInfo.label) + '</span>'
+        : '';
+      const featBadge = (isHeroFeatured
         ? '<span class="bio-shop-featured-pill">★ Featured Deal</span>'
-        : '<span class="bio-bento-kicker" style="color:#2F5E4E !important;text-shadow:none !important;">' + escapeHtml(entry.category) + '</span>';
+        : '<span class="bio-bento-kicker" style="color:#2F5E4E !important;text-shadow:none !important;">' + escapeHtml(entry.category) + '</span>') + (typePill ? ' ' + typePill : '');
       const thumb = pImg
         ? '<div class="bio-bento-shop-single-img relative">' + discBadge + '<img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
         : '<div class="bio-bento-shop-single-img relative flex items-center justify-center">' + discBadge + '<i data-lucide="shopping-bag" class="w-8 h-8 opacity-40"></i></div>';
@@ -1909,7 +1915,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
         thumbHtml +
         '<div class="p-2.5 flex-1 flex flex-col justify-between text-left">' +
         '<div>' +
-        (entry.category !== 'General' ? '<span class="bio-shop-cat-mini">' + escapeHtml(entry.category) + '</span>' : '') +
+        ((entry.productType && entry.productType !== 'affiliate' && PRODUCT_TYPE_META[entry.productType]) ? '<span class="bio-store-type-badge mb-1">' + PRODUCT_TYPE_META[entry.productType].icon + ' ' + escapeHtml(PRODUCT_TYPE_META[entry.productType].label) + '</span> ' : (entry.category !== 'General' ? '<span class="bio-shop-cat-mini">' + escapeHtml(entry.category) + '</span>' : '')) +
         '<p class="bio-bento-shop-name-sm" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(item.title) + '</p>' +
         (item.description ? '<p class="bio-bento-shop-desc-sm" style="color:#6B5D52 !important;text-shadow:none !important;">' + escapeHtml(item.description) + '</p>' : '') + '</div>' +
         '<span class="bio-bento-buy-pill-sm mt-2" style="color:#FFFDF8 !important;text-shadow:none !important;">' + escapeHtml(priceLabel) + '</span>' +
@@ -1953,6 +1959,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       catsHtml +
       itemsLayoutHtml +
       '<div data-bio-shop-empty="1" class="hidden text-center py-6 text-xs font-semibold" style="color:#6B5D52 !important;text-shadow:none !important;">No matching products found.</div>' +
+      (isPreview ? '' : '<button type="button" data-open-unlock-modal="1" class="bio-store-unlock-bar">🔑 Already Paid? Check &amp; Unlock Your Order</button>') +
       '</div>';
   }
 
@@ -2138,6 +2145,12 @@ function bindBioTabs(rootEl) {
     });
     const emptyEl = rootEl.querySelector('[data-bio-shop-empty]');
     if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
+  }
+  const unlockBtn = rootEl.querySelector('[data-open-unlock-modal]');
+  if (unlockBtn && currentPublicProfile) {
+    unlockBtn.addEventListener('click', function () {
+      openPublicOrderUnlockModal(currentPublicProfile);
+    });
   }
   if (searchInp) searchInp.addEventListener('input', applyShopFilters);
   catBtns.forEach(function (cb) {
@@ -3772,11 +3785,147 @@ async function deleteLink(linkId) {
 // ============================================================
 // 6B. CREATOR MINI-SHOP CRUD (V14)
 // ============================================================
+const PRODUCT_TYPE_META = {
+  affiliate: { label: 'Affiliate', icon: '🔗', locked: false },
+  ebook: { label: 'E-Book', icon: '📘', locked: true },
+  digital: { label: 'Download', icon: '📦', locked: true },
+  template: { label: 'Template', icon: '🎨', locked: true },
+  service: { label: 'Service', icon: '🛠️', locked: true },
+  coaching: { label: 'Coaching', icon: '🎯', locked: true }
+};
+
+function isLockedProductType(type) {
+  const m = PRODUCT_TYPE_META[type || 'affiliate'];
+  return Boolean(m && m.locked);
+}
+
+let currentOrders = [];
+let activeOrderFilter = 'all';
+
+function updateStoreKpis() {
+  const pMeta = getProductMetaMap(currentProfile);
+  const tot = currentProducts.length;
+  const dig = currentProducts.filter(function (p) { return isLockedProductType((pMeta[p.id] || {}).productType); }).length;
+  const pend = currentOrders.filter(function (o) { return o.status === 'pending'; }).length;
+  const paid = currentOrders.filter(function (o) { return o.status === 'paid'; }).length;
+  const setTxt = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+  setTxt('storeKpiTotal', tot);
+  setTxt('storeKpiDigital', dig);
+  setTxt('storeKpiPending', pend);
+  setTxt('storeKpiPaid', paid);
+  const badge = document.getElementById('storePendingTabBadge');
+  if (badge) {
+    badge.textContent = String(pend);
+    badge.classList.toggle('hidden', pend === 0);
+  }
+}
+
+async function loadStoreOrders() {
+  const listEl = document.getElementById('storeOrdersList');
+  const notice = document.getElementById('storeOrdersSetupNotice');
+  if (!currentUser || !listEl) return;
+  try {
+    const { data, error } = await sb.from('store_orders').select('*').eq('creator_id', currentUser.id).order('created_at', { ascending: false });
+    if (error) {
+      if (notice) notice.classList.remove('hidden');
+      currentOrders = [];
+      updateStoreKpis();
+      listEl.innerHTML = '<div class="saas-card rounded-2xl p-6 text-center text-xs font-semibold text-[#6B5D52]">Orders table is not initialized yet. Run <code>supabase-phase2-store-orders.sql</code> in Supabase SQL Editor to activate live orders.</div>';
+      return;
+    }
+    if (notice) notice.classList.add('hidden');
+    currentOrders = Array.isArray(data) ? data : [];
+    updateStoreKpis();
+    renderStoreOrdersList();
+  } catch (_) {
+    if (notice) notice.classList.remove('hidden');
+  }
+}
+
+function renderStoreOrdersList() {
+  const listEl = document.getElementById('storeOrdersList');
+  if (!listEl) return;
+  const filtered = activeOrderFilter === 'all'
+    ? currentOrders
+    : currentOrders.filter(function (o) { return o.status === activeOrderFilter; });
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="saas-card rounded-2xl p-8 text-center"><p class="text-sm font-bold" style="color:#2D2118;">No ' + (activeOrderFilter === 'all' ? '' : activeOrderFilter + ' ') + 'orders yet</p><p class="text-xs font-semibold mt-1" style="color:#6B5D52;">When a buyer submits a payment confirmation request on your public store, it appears here strictly locked until you verify it.</p></div>';
+    return;
+  }
+  listEl.innerHTML = filtered.map(function (o) {
+    const stCls = o.status === 'paid' ? 'is-paid' : (o.status === 'refunded' ? 'is-refunded' : 'is-pending');
+    const stLabel = o.status === 'paid' ? '✅ Verified & Unlocked' : (o.status === 'refunded' ? '↩ Refunded (Locked)' : '⏳ Pending Confirmation');
+    const dt = o.created_at ? new Date(o.created_at).toLocaleString() : '';
+    return '<div class="store-order-card space-y-2.5">' +
+      '<div class="flex flex-wrap items-start justify-between gap-2">' +
+        '<div>' +
+          '<p class="text-sm font-extrabold" style="color:#2D2118;">' + escapeHtml(o.product_title) + ' <span class="text-xs font-bold" style="color:#C96F53;">' + escapeHtml(o.amount_display || '') + '</span></p>' +
+          '<p class="text-xs font-semibold" style="color:#6B5D52;">' + escapeHtml(o.buyer_name) + ' · ' + escapeHtml(o.buyer_email) + '</p>' +
+          '<p class="text-[11px] font-semibold mt-0.5" style="color:#7A6A5B;">Code: <b>' + escapeHtml(o.order_code) + '</b>' + (o.payment_ref ? ' · Ref/UTR: <b>' + escapeHtml(o.payment_ref) + '</b>' : '') + (dt ? ' · ' + escapeHtml(dt) : '') + '</p>' +
+        '</div>' +
+        '<span class="store-status-pill ' + stCls + '">' + stLabel + '</span>' +
+      '</div>' +
+      '<div class="flex flex-wrap items-center gap-2 pt-1">' +
+        (o.status !== 'paid'
+          ? '<button type="button" data-confirm-order="' + escapeHtml(o.id) + '" data-prod-id="' + escapeHtml(o.product_id) + '" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✅ Confirm Payment &amp; Unlock</button>'
+          : '') +
+        (o.status !== 'refunded'
+          ? '<button type="button" data-refund-order="' + escapeHtml(o.id) + '" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-700 text-xs font-bold transition">🔒 Refund / Lock</button>'
+          : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  listEl.querySelectorAll('[data-confirm-order]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      const orderId = btn.getAttribute('data-confirm-order');
+      const prodId = btn.getAttribute('data-prod-id');
+      const meta = getProductMetaMap(currentProfile)[prodId] || {};
+      const patch = {
+        status: 'paid',
+        delivery_url: meta.deliveryUrl || '',
+        delivery_note: meta.deliveryNote || '',
+        verified_at: new Date().toISOString(),
+        verified_by: 'creator-manual'
+      };
+      const { error } = await sb.from('store_orders').update(patch).eq('id', orderId).eq('creator_id', currentUser.id);
+      if (error) return showToast('Could not confirm order: ' + error.message);
+      const found = currentOrders.find(function (x) { return String(x.id) === String(orderId); });
+      if (found) Object.assign(found, patch);
+      updateStoreKpis();
+      renderStoreOrdersList();
+      showToast('Payment confirmed & download unlocked for buyer!');
+    });
+  });
+
+  listEl.querySelectorAll('[data-refund-order]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      const orderId = btn.getAttribute('data-refund-order');
+      const patch = { status: 'refunded', delivery_url: '', delivery_note: '' };
+      const { error } = await sb.from('store_orders').update(patch).eq('id', orderId).eq('creator_id', currentUser.id);
+      if (error) return showToast('Could not update order: ' + error.message);
+      const found = currentOrders.find(function (x) { return String(x.id) === String(orderId); });
+      if (found) Object.assign(found, patch);
+      updateStoreKpis();
+      renderStoreOrdersList();
+      showToast('Order marked refunded — access locked.');
+    });
+  });
+}
+
+function toggleDeliveryFieldsUI() {
+  const typeEl = document.getElementById('prodType');
+  const box = document.getElementById('prodDeliveryFields');
+  if (!typeEl || !box) return;
+  box.classList.toggle('hidden', !isLockedProductType(typeEl.value));
+}
+
 function renderProductsList() {
   const listEl = document.getElementById('editorProductsList');
   const countEl = document.getElementById('productsCountLabel');
   if (!listEl) return;
   if (countEl) countEl.textContent = currentProducts.length + (currentProducts.length === 1 ? ' product' : ' products');
+  updateStoreKpis();
 
   if (currentProducts.length === 0) {
     listEl.innerHTML = '<div class="sm:col-span-2 glass-panel rounded-2xl p-8 text-center"><p class="text-sm font-semibold text-white mb-1">Your Mini-Shop is empty</p><p class="text-xs text-slate-400">Add your first digital product, coaching link, or affiliate pick to start monetizing your bio.</p></div>';
@@ -3793,6 +3942,9 @@ function renderProductsList() {
     const badges = [
       meta.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600">★ Featured</span>' : '',
       meta.discount ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600">' + escapeHtml(meta.discount) + '</span>' : '',
+      (meta.productType && PRODUCT_TYPE_META[meta.productType] ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-700">' + PRODUCT_TYPE_META[meta.productType].icon + ' ' + PRODUCT_TYPE_META[meta.productType].label + '</span>' : ''),
+      (isLockedProductType(meta.productType) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800">🔒 Verified Unlock</span>' : ''),
+      (meta.collection ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-700">' + escapeHtml(meta.collection) + '</span>' : ''),
       (meta.category && meta.category !== 'General') ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700">' + escapeHtml(meta.category) + '</span>' : ''
     ].filter(Boolean).join(' ');
     return '<div class="glass-panel winter-card rounded-2xl p-4 flex items-center gap-3.5">' +
@@ -3838,6 +3990,15 @@ function openEditProductForm(prodId) {
   if (catEl) catEl.value = meta.category || 'General';
   if (discEl) discEl.value = meta.discount || '';
   if (featEl) featEl.checked = Boolean(meta.featured);
+  const tEl = document.getElementById('prodType');
+  const colEl = document.getElementById('prodCollection');
+  const dUrlEl = document.getElementById('prodDeliveryUrl');
+  const dNoteEl = document.getElementById('prodDeliveryNote');
+  if (tEl) tEl.value = meta.productType || 'affiliate';
+  if (colEl) colEl.value = meta.collection || '';
+  if (dUrlEl) dUrlEl.value = meta.deliveryUrl || '';
+  if (dNoteEl) dNoteEl.value = meta.deliveryNote || '';
+  toggleDeliveryFieldsUI();
 }
 
 function resetProductForm() {
@@ -3871,7 +4032,11 @@ async function saveProductImageMeta(prodId, imgDataUrl, extraMeta) {
     metaMap[prodId] = {
       category: extraMeta.category || 'General',
       discount: (extraMeta.discount || '').trim().slice(0, 18),
-      featured: Boolean(extraMeta.featured)
+      featured: Boolean(extraMeta.featured),
+      productType: extraMeta.productType || 'affiliate',
+      collection: (extraMeta.collection || '').trim().slice(0, 40),
+      deliveryUrl: (extraMeta.deliveryUrl || '').trim(),
+      deliveryNote: (extraMeta.deliveryNote || '').trim().slice(0, 140)
     };
   }
   socials._productMeta = metaMap;
@@ -4520,6 +4685,49 @@ function bindDashboardEvents() {
     });
   }
 
+  const prodTypeEl = document.getElementById('prodType');
+  if (prodTypeEl) prodTypeEl.addEventListener('change', toggleDeliveryFieldsUI);
+
+  document.querySelectorAll('[data-store-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = btn.getAttribute('data-store-tab');
+      document.querySelectorAll('[data-store-tab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('[data-store-panel]').forEach(function (p) {
+        p.classList.toggle('hidden', p.getAttribute('data-store-panel') !== target);
+      });
+      if (target === 'orders') loadStoreOrders();
+    });
+  });
+
+  document.querySelectorAll('[data-order-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeOrderFilter = btn.getAttribute('data-order-filter') || 'all';
+      document.querySelectorAll('[data-order-filter]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      renderStoreOrdersList();
+    });
+  });
+
+  const refreshOrdersBtn = document.getElementById('refreshOrdersBtn');
+  if (refreshOrdersBtn) refreshOrdersBtn.addEventListener('click', loadStoreOrders);
+
+  const exportOrdersCsvBtn = document.getElementById('exportOrdersCsvBtn');
+  if (exportOrdersCsvBtn) {
+    exportOrdersCsvBtn.addEventListener('click', function () {
+      if (!currentOrders.length) return showToast('No orders to export yet');
+      const rows = [['Order Code', 'Product', 'Amount', 'Buyer Name', 'Buyer Email', 'Payment Ref', 'Status', 'Created At']];
+      currentOrders.forEach(function (o) {
+        rows.push([o.order_code, o.product_title, o.amount_display, o.buyer_name, o.buyer_email, o.payment_ref, o.status, o.created_at]);
+      });
+      const csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'beeasy-store-orders.csv';
+      a.click();
+      showToast('Orders CSV exported!');
+    });
+  }
+
   const addProdForm = document.getElementById('addProductForm');
   if (addProdForm) {
     addProdForm.addEventListener('submit', async function (e) {
@@ -4536,7 +4744,11 @@ function bindDashboardEvents() {
       const prodMetaObj = {
         category: (document.getElementById('prodCategory') && document.getElementById('prodCategory').value) || 'General',
         discount: (document.getElementById('prodDiscount') && document.getElementById('prodDiscount').value.trim()) || '',
-        featured: Boolean(document.getElementById('prodFeatured') && document.getElementById('prodFeatured').checked)
+        featured: Boolean(document.getElementById('prodFeatured') && document.getElementById('prodFeatured').checked),
+        productType: (document.getElementById('prodType') && document.getElementById('prodType').value) || 'affiliate',
+        collection: (document.getElementById('prodCollection') && document.getElementById('prodCollection').value.trim()) || '',
+        deliveryUrl: (document.getElementById('prodDeliveryUrl') && document.getElementById('prodDeliveryUrl').value.trim()) || '',
+        deliveryNote: (document.getElementById('prodDeliveryNote') && document.getElementById('prodDeliveryNote').value.trim()) || ''
       };
       if (!title || !payment_url) return showToast('Please enter product title and buy link');
 
@@ -5305,3 +5517,171 @@ document.addEventListener('DOMContentLoaded', function () {
     initPublicBioPage();
   }
 });
+
+function openPublicOrderUnlockModal(profile) {
+  if (!profile || !profile.id) return;
+  const old = document.getElementById('bioOrderUnlockBackdrop');
+  if (old) old.remove();
+
+  const pMeta = getProductMetaMap(profile);
+  const lockedProds = (Array.isArray(currentPublicProducts) ? currentPublicProducts : []).filter(function (p) {
+    return isLockedProductType((pMeta[p.id] || {}).productType);
+  });
+  const allSelectable = lockedProds.length ? lockedProds : (Array.isArray(currentPublicProducts) ? currentPublicProducts : []);
+  const prodOptsHtml = allSelectable.map(function (p) {
+    const pr = p.price_inr ? ('₹' + p.price_inr) : (p.price_usd ? ('$' + p.price_usd) : '');
+    const t = (pMeta[p.id] || {}).productType || 'digital';
+    return '<option value="' + escapeHtml(p.id) + '" data-title="' + escapeHtml(p.title) + '" data-type="' + escapeHtml(t) + '" data-price="' + escapeHtml(pr) + '">' + escapeHtml(p.title) + (pr ? ' (' + escapeHtml(pr) + ')' : '') + '</option>';
+  }).join('');
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'bioOrderUnlockBackdrop';
+  backdrop.className = 'bio-order-backdrop';
+  backdrop.innerHTML =
+    '<div class="bio-order-modal space-y-3.5">' +
+      '<div class="flex items-center justify-between">' +
+        '<h3 class="font-heading text-lg font-extrabold">🛍️ Order &amp; Verified Unlock</h3>' +
+        '<button type="button" id="closeUnlockModal" class="w-8 h-8 rounded-full bg-black/5 font-bold cursor-pointer">✕</button>' +
+      '</div>' +
+      '<div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background:#EFE3D2;">' +
+        '<button type="button" data-ord-tab="submit" class="store-subtab-btn active justify-center text-[11px] py-2">🧾 I Paid (Get Code)</button>' +
+        '<button type="button" data-ord-tab="unlock" class="store-subtab-btn justify-center text-[11px] py-2">🔑 Unlock Download</button>' +
+      '</div>' +
+
+      '<!-- TAB 1: Submit Payment Ref (Creates PENDING order, stays strictly locked) -->' +
+      '<div data-ord-panel="submit" class="space-y-2.5">' +
+        '<p class="text-[11.5px] font-semibold" style="color:#6B5D52;">Already paid via UPI / Razorpay / link? Submit your details &amp; Payment Ref/UTR to get your Order Code. Access unlocks once the creator verifies payment.</p>' +
+        '<form id="bioCreateOrderForm" class="space-y-2">' +
+          (prodOptsHtml
+            ? '<select id="ordProdSelect" required class="bio-ai-inp w-full">' + prodOptsHtml + '</select>'
+            : '<input id="ordProdManual" type="text" required placeholder="Product name" class="bio-ai-inp w-full" />') +
+          '<input id="ordBuyerName" type="text" required maxlength="80" placeholder="Your full name" class="bio-ai-inp w-full" />' +
+          '<input id="ordBuyerEmail" type="email" required maxlength="120" placeholder="Your email (for unlock)" class="bio-ai-inp w-full" />' +
+          '<input id="ordPayRef" type="text" required maxlength="100" placeholder="Payment Ref / UPI UTR / Transaction ID" class="bio-ai-inp w-full" />' +
+          '<button type="submit" id="ordCreateBtn" class="store-clay-add-btn w-full">Submit Payment Confirmation →</button>' +
+        '</form>' +
+        '<div id="createOrderResultBox" class="hidden rounded-2xl p-3 text-xs font-semibold border"></div>' +
+      '</div>' +
+
+      '<!-- TAB 2: Unlock Verified Order -->' +
+      '<div data-ord-panel="unlock" class="hidden space-y-2.5">' +
+        '<p class="text-[11.5px] font-semibold" style="color:#6B5D52;">Enter your Order Code and buyer email. Download opens ONLY after payment is confirmed.</p>' +
+        '<form id="bioUnlockForm" class="space-y-2">' +
+          '<input id="unlockCodeInp" type="text" required placeholder="Order Code (e.g. BEE-A1B2C3)" class="bio-ai-inp w-full" />' +
+          '<input id="unlockEmailInp" type="email" required placeholder="Your buyer email" class="bio-ai-inp w-full" />' +
+          '<button type="submit" class="store-clay-add-btn w-full">Check Status &amp; Unlock</button>' +
+        '</form>' +
+        '<div id="unlockResultBox" class="hidden rounded-2xl p-3 text-xs font-semibold border"></div>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(backdrop);
+  backdrop.addEventListener('click', function (e) { if (e.target === backdrop) backdrop.remove(); });
+  backdrop.querySelector('#closeUnlockModal').addEventListener('click', function () { backdrop.remove(); });
+
+  backdrop.querySelectorAll('[data-ord-tab]').forEach(function (tabBtn) {
+    tabBtn.addEventListener('click', function () {
+      const target = tabBtn.getAttribute('data-ord-tab');
+      backdrop.querySelectorAll('[data-ord-tab]').forEach(function (b) { b.classList.toggle('active', b === tabBtn); });
+      backdrop.querySelectorAll('[data-ord-panel]').forEach(function (p) {
+        p.classList.toggle('hidden', p.getAttribute('data-ord-panel') !== target);
+      });
+    });
+  });
+
+  // Tab 1 submit: create_store_order RPC
+  const createForm = backdrop.querySelector('#bioCreateOrderForm');
+  if (createForm) {
+    createForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const box = backdrop.querySelector('#createOrderResultBox');
+      const btn = backdrop.querySelector('#ordCreateBtn');
+      const sel = backdrop.querySelector('#ordProdSelect');
+      let prodId = 'custom', prodTitle = 'Digital Product', prodType = 'digital', amountDisp = '';
+      if (sel && sel.options[sel.selectedIndex]) {
+        const opt = sel.options[sel.selectedIndex];
+        prodId = opt.value || 'custom';
+        prodTitle = opt.getAttribute('data-title') || opt.textContent || 'Digital Product';
+        prodType = opt.getAttribute('data-type') || 'digital';
+        amountDisp = opt.getAttribute('data-price') || '';
+      } else {
+        const man = backdrop.querySelector('#ordProdManual');
+        if (man) prodTitle = man.value.trim() || 'Digital Product';
+      }
+      const buyerName = backdrop.querySelector('#ordBuyerName').value.trim();
+      const buyerEmail = backdrop.querySelector('#ordBuyerEmail').value.trim();
+      const payRef = backdrop.querySelector('#ordPayRef').value.trim();
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+      box.classList.remove('hidden');
+      box.style.background = '#FAF3E8';
+      box.style.borderColor = '#E2D1BC';
+      box.textContent = 'Recording your payment reference...';
+
+      const { data, error } = await sb.rpc('create_store_order', {
+        p_creator_id: profile.id,
+        p_product_id: String(prodId),
+        p_product_title: prodTitle,
+        p_product_type: prodType,
+        p_amount_display: amountDisp,
+        p_buyer_name: buyerName,
+        p_buyer_email: buyerEmail,
+        p_payment_ref: payRef
+      });
+
+      if (btn) { btn.disabled = false; btn.textContent = 'Submit Payment Confirmation →'; }
+      if (error || !data || !data.ok) {
+        box.style.background = '#FCE8E6';
+        box.style.borderColor = '#E6A7A1';
+        box.textContent = (data && data.error) ? data.error : 'Could not submit order. Please ask the creator to enable orders in Supabase.';
+        return;
+      }
+      box.style.background = '#FEF3C7';
+      box.style.borderColor = '#FCD34D';
+      box.innerHTML = '⏳ <b>Order Submitted (Pending Verification)</b><br>' +
+        'Save your Order Code: <b style="font-size:13px;color:#92400E;">' + escapeHtml(data.order_code) + '</b><br>' +
+        'Your file stays locked until ' + escapeHtml(profile.name || 'the creator') + ' confirms payment. Then use the <b>Unlock Download</b> tab with this code!';
+      const uCode = backdrop.querySelector('#unlockCodeInp');
+      const uEmail = backdrop.querySelector('#unlockEmailInp');
+      if (uCode) uCode.value = data.order_code;
+      if (uEmail) uEmail.value = buyerEmail;
+    });
+  }
+
+  // Tab 2 submit: unlock_store_order RPC
+  backdrop.querySelector('#bioUnlockForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const resBox = backdrop.querySelector('#unlockResultBox');
+    const code = backdrop.querySelector('#unlockCodeInp').value.trim();
+    const email = backdrop.querySelector('#unlockEmailInp').value.trim();
+    resBox.classList.remove('hidden');
+    resBox.style.background = '#FAF3E8';
+    resBox.style.borderColor = '#E2D1BC';
+    resBox.textContent = 'Checking payment verification...';
+    const { data, error } = await sb.rpc('unlock_store_order', {
+      p_creator_id: profile.id,
+      p_order_code: code,
+      p_buyer_email: email
+    });
+    if (error || !data || !data.ok) {
+      resBox.style.background = '#FCE8E6';
+      resBox.style.borderColor = '#E6A7A1';
+      resBox.textContent = (data && data.error) ? data.error : 'Order verification service is not enabled yet by the creator.';
+      return;
+    }
+    if (data.status === 'paid' && data.delivery_url) {
+      resBox.style.background = '#DCFCE7';
+      resBox.style.borderColor = '#86EFAC';
+      resBox.innerHTML = '✅ <b>Payment Verified!</b><br>' + escapeHtml(data.delivery_note || 'Your download is ready below.') +
+        '<br><a href="' + escapeHtml(normalizeUrl(data.delivery_url)) + '" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold">Open / Download Now →</a>';
+    } else if (data.status === 'pending') {
+      resBox.style.background = '#FEF3C7';
+      resBox.style.borderColor = '#FCD34D';
+      resBox.textContent = '⏳ Order ' + data.order_code + ' is PENDING payment confirmation. Access stays locked until the creator confirms payment.';
+    } else {
+      resBox.style.background = '#FEE2E2';
+      resBox.style.borderColor = '#FCA5A5';
+      resBox.textContent = '🔒 Order ' + data.order_code + ' is ' + data.status + '. Download access is locked.';
+    }
+  });
+}

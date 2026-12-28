@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=61" />
+  <link rel="stylesheet" href="style.css?v=63" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -322,108 +322,208 @@
         </section>
 
 
-        <!-- ===================== 2B. MY SHOP (CREATOR MINI-SHOP V14) ===================== -->
-        <section id="sec-shop" class="dash-section hidden space-y-6 anim-fade-up">
-          <div class="dash-winter-hero">
-            <div class="winter-snow-layer" aria-hidden="true">
-              <span style="left:6%;animation-duration:5.5s;animation-delay:-0.5s"></span>
-              <span style="left:18%;animation-duration:6.8s;animation-delay:-2.1s"></span>
-              <span style="left:31%;animation-duration:5.2s;animation-delay:-1.2s"></span>
-              <span style="left:46%;animation-duration:7.1s;animation-delay:-3.4s"></span>
-              <span style="left:60%;animation-duration:5.8s;animation-delay:-0.8s"></span>
-              <span style="left:74%;animation-duration:6.4s;animation-delay:-2.7s"></span>
-              <span style="left:86%;animation-duration:5.4s;animation-delay:-1.9s"></span>
-              <span style="left:94%;animation-duration:6.9s;animation-delay:-4.0s"></span>
+        <!-- ===================== 2B. CREATOR STORE PRO (PHASE 2 · WARM 3D CLAY) ===================== -->
+        <section id="sec-shop" class="dash-section hidden space-y-5 anim-fade-up">
+          <!-- Warm 3D Clay Store Hero -->
+          <div class="store-clay-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="store-clay-badge">🛍️ Creator Store Pro · Verified Unlock</span>
+              <h2 class="font-heading text-2xl font-extrabold" style="color:#2D2118;">My Creator Store</h2>
+              <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Sell E-books, digital downloads, templates, 1:1 coaching &amp; affiliate picks. Files stay strictly <b>locked until payment is confirmed</b>.</p>
             </div>
-            <div class="winter-shop-content flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span class="winter-badge mb-2"><i data-lucide="snowflake" class="w-3 h-3 text-sky-300"></i> Winter Frost Storefront</span>
-                <h2 class="font-heading text-2xl font-extrabold text-white">My Mini-Shop</h2>
-                <p class="text-sm text-sky-100/80 mt-0.5">Sell digital products, presets, coaching, or affiliate picks in a snowy frosted-glass shop — 0% fee.</p>
-              </div>
-              <button id="openAddProductBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg transition shrink-0">
-                <i data-lucide="plus" class="w-4 h-4"></i> Add Product
-              </button>
+            <button id="openAddProductBtn" type="button" class="store-clay-add-btn shrink-0 inline-flex items-center justify-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Product
+            </button>
+          </div>
+
+          <!-- Store KPI Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="store-kpi-card">
+              <span class="store-kpi-label">Total Products</span>
+              <span id="storeKpiTotal" class="store-kpi-val">0</span>
+            </div>
+            <div class="store-kpi-card">
+              <span class="store-kpi-label">Digital / Coaching</span>
+              <span id="storeKpiDigital" class="store-kpi-val" style="color:#C96F53;">0</span>
+            </div>
+            <div class="store-kpi-card">
+              <span class="store-kpi-label">Pending Orders</span>
+              <span id="storeKpiPending" class="store-kpi-val" style="color:#B45309;">0</span>
+            </div>
+            <div class="store-kpi-card">
+              <span class="store-kpi-label">Verified / Unlocked</span>
+              <span id="storeKpiPaid" class="store-kpi-val" style="color:#2E6A44;">0</span>
             </div>
           </div>
 
-          <!-- Add / Edit Product Form Card -->
-          <div id="productFormCard" class="hidden saas-card rounded-2xl p-5 sm:p-6 border-[#10B981]/40">
-            <div class="flex items-center justify-between mb-4">
-              <h3 id="productFormTitle" class="font-heading text-base font-bold text-white">Add New Product</h3>
-              <button id="cancelProductFormBtn" type="button" class="text-xs text-[#94A3B8] hover:text-white">Cancel</button>
-            </div>
-            <form id="addProductForm" class="space-y-4">
-              <input id="editProductId" type="hidden" value="" />
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="prodTitle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Title</label>
-                  <input id="prodTitle" type="text" required placeholder="e.g. Cinematic LUTs Pack / 1:1 Call" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
-                </div>
-                <div>
-                  <label for="prodUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Buy / Payment Link</label>
-                  <input id="prodUrl" type="text" required placeholder="https://rzp.io/... or Amazon / Gumroad link" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
-                </div>
-              </div>
-              <div>
-                <label for="prodDesc" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Short Description (Optional)</label>
-                <input id="prodDesc" type="text" maxlength="120" placeholder="Instant PDF download • 15 pro presets" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
-              </div>
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="prodPriceInr" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Price in INR (₹) — Optional</label>
-                  <input id="prodPriceInr" type="number" min="0" step="1" placeholder="e.g. 299" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
-                </div>
-                <div>
-                  <label for="prodPriceUsd" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Price in USD ($) — Optional</label>
-                  <input id="prodPriceUsd" type="number" min="0" step="0.01" placeholder="e.g. 9" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
-                </div>
-              </div>
-              <div class="grid sm:grid-cols-3 gap-4 items-end">
-                <div>
-                  <label for="prodCategory" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Category</label>
-                  <select id="prodCategory" class="saas-input w-full px-3 py-2.5 rounded-xl text-sm">
-                    <option value="General">General</option>
-                    <option value="Tech & Gadgets">Tech &amp; Gadgets</option>
-                    <option value="Fashion & Style">Fashion &amp; Style</option>
-                    <option value="Beauty & Care">Beauty &amp; Care</option>
-                    <option value="Digital & Presets">Digital &amp; Presets</option>
-                    <option value="Home & Travel">Home &amp; Travel</option>
-                    <option value="Fitness & Health">Fitness &amp; Health</option>
-                    <option value="Books & Courses">Books &amp; Courses</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="prodDiscount" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Discount Tag (Optional)</label>
-                  <input id="prodDiscount" type="text" maxlength="18" placeholder="e.g. 30% OFF / HOT DEAL" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
-                </div>
-                <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/5 cursor-pointer select-none">
-                  <input id="prodFeatured" type="checkbox" class="w-4 h-4 accent-[#10B981] cursor-pointer" />
-                  <span class="text-xs font-bold">★ Featured Product</span>
-                </label>
-              </div>
-              <div class="grid sm:grid-cols-2 gap-4 items-end">
-                <div>
-                  <label for="prodImageUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Photo URL (Optional)</label>
-                  <input id="prodImageUrl" type="text" placeholder="Paste image URL or upload →" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
-                </div>
-                <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer transition">
-                  <i data-lucide="image-plus" class="w-4 h-4 text-[#10B981]"></i> Upload Product Photo
-                  <input id="prodImageFile" type="file" accept="image/*" class="hidden" />
-                </label>
-              </div>
-              <div class="flex items-center justify-end gap-2 pt-1">
-                <button id="saveProductSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-semibold transition">Save Product</button>
-              </div>
-            </form>
+          <!-- Store Sub-Tabs -->
+          <div class="store-subtabs flex flex-wrap gap-2">
+            <button type="button" data-store-tab="products" class="store-subtab-btn active">🛍️ Products &amp; Collections</button>
+            <button type="button" data-store-tab="orders" class="store-subtab-btn">🧾 Orders &amp; Unlocks <span id="storePendingTabBadge" class="store-tab-badge hidden">0</span></button>
+            <button type="button" data-store-tab="payments" class="store-subtab-btn">🔐 Payment Verification</button>
           </div>
 
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between text-xs text-[#94A3B8] px-1">
-              <span>Displayed in "Shop My Favorites" on your public profile</span>
-              <span id="productsCountLabel">0 products</span>
+          <!-- SUB-PANEL 1: PRODUCTS -->
+          <div data-store-panel="products" class="space-y-5">
+            <!-- Add / Edit Product Form Card -->
+            <div id="productFormCard" class="hidden saas-card rounded-2xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 id="productFormTitle" class="font-heading text-base font-bold text-white">Add New Product</h3>
+                <button id="cancelProductFormBtn" type="button" class="text-xs text-[#94A3B8] hover:text-white">Cancel</button>
+              </div>
+              <form id="addProductForm" class="space-y-4">
+                <input id="editProductId" type="hidden" value="" />
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="prodType" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Type</label>
+                    <select id="prodType" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                      <option value="affiliate">🔗 Affiliate / External Pick</option>
+                      <option value="ebook">📘 E-Book / PDF Guide (Locked Unlock)</option>
+                      <option value="digital">📦 Digital Download (Locked Unlock)</option>
+                      <option value="template">🎨 Template / Preset Pack (Locked Unlock)</option>
+                      <option value="service">🛠️ Service / Freelance (Locked Unlock)</option>
+                      <option value="coaching">🎯 1:1 Coaching / Call (Locked Unlock)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="prodCollection" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Collection / Shelf (Optional)</label>
+                    <input id="prodCollection" type="text" maxlength="40" placeholder="e.g. Starter Guides, My LUTs" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="prodTitle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Title</label>
+                    <input id="prodTitle" type="text" required placeholder="e.g. Cinematic LUTs Pack / 1:1 Call" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  </div>
+                  <div>
+                    <label for="prodUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Buy / Payment Link (Razorpay, UPI, Gumroad, Amazon)</label>
+                    <input id="prodUrl" type="text" required placeholder="https://rzp.io/... or Amazon / Gumroad link" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label for="prodDesc" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Short Description (Optional)</label>
+                  <input id="prodDesc" type="text" maxlength="160" placeholder="Instant PDF guide • Verified unlock after payment" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+
+                <!-- Locked Delivery Fields (Shown for Digital / E-Book / Template / Service / Coaching) -->
+                <div id="prodDeliveryFields" class="hidden store-lock-box space-y-3">
+                  <div class="flex items-start gap-2">
+                    <span class="text-base">🔒</span>
+                    <div>
+                      <p class="text-xs font-extrabold" style="color:#2D2118;">Locked Digital Delivery (Revealed ONLY After Payment Confirmation)</p>
+                      <p class="text-[11px] font-semibold" style="color:#6B5D52;">This link is never shown publicly. Buyers receive access only when you click Confirm &amp; Unlock (or via verified webhook).</p>
+                    </div>
+                  </div>
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="prodDeliveryUrl" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Secret File / Booking Link</label>
+                      <input id="prodDeliveryUrl" type="url" placeholder="https://drive.google.com/... or Calendly link" class="saas-input w-full px-3.5 py-2 rounded-xl text-sm" />
+                    </div>
+                    <div>
+                      <label for="prodDeliveryNote" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Unlock Message / Instructions</label>
+                      <input id="prodDeliveryNote" type="text" maxlength="140" placeholder="e.g. Thanks! Make a copy of this template." class="saas-input w-full px-3.5 py-2 rounded-xl text-sm" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="prodPriceInr" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Price in INR (₹) — Optional</label>
+                    <input id="prodPriceInr" type="number" min="0" step="1" placeholder="e.g. 299" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  </div>
+                  <div>
+                    <label for="prodPriceUsd" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Price in USD ($) — Optional</label>
+                    <input id="prodPriceUsd" type="number" min="0" step="0.01" placeholder="e.g. 9" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-4 items-end">
+                  <div>
+                    <label for="prodCategory" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Category</label>
+                    <select id="prodCategory" class="saas-input w-full px-3 py-2.5 rounded-xl text-sm">
+                      <option value="General">General</option>
+                      <option value="Tech & Gadgets">Tech &amp; Gadgets</option>
+                      <option value="Fashion & Style">Fashion &amp; Style</option>
+                      <option value="Beauty & Care">Beauty &amp; Care</option>
+                      <option value="Digital & Presets">Digital &amp; Presets</option>
+                      <option value="Home & Travel">Home &amp; Travel</option>
+                      <option value="Fitness & Health">Fitness &amp; Health</option>
+                      <option value="Books & Courses">Books &amp; Courses</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="prodDiscount" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Discount Tag (Optional)</label>
+                    <input id="prodDiscount" type="text" maxlength="18" placeholder="e.g. 30% OFF / HOT DEAL" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  </div>
+                  <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/5 cursor-pointer select-none">
+                    <input id="prodFeatured" type="checkbox" class="w-4 h-4 accent-[#10B981] cursor-pointer" />
+                    <span class="text-xs font-bold">★ Featured Product</span>
+                  </label>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4 items-end">
+                  <div>
+                    <label for="prodImageUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Photo URL (Optional)</label>
+                    <input id="prodImageUrl" type="text" placeholder="Paste image URL or upload →" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  </div>
+                  <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer transition">
+                    <i data-lucide="image-plus" class="w-4 h-4 text-[#10B981]"></i> Upload Product Photo
+                    <input id="prodImageFile" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button id="saveProductSubmitBtn" type="submit" class="store-clay-add-btn">Save Product</button>
+                </div>
+              </form>
             </div>
-            <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-xs text-[#94A3B8] px-1">
+                <span>Live in your public Creator Store (locked downloads never exposed in HTML)</span>
+                <span id="productsCountLabel">0 products</span>
+              </div>
+              <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 2: ORDERS & UNLOCKS -->
+          <div data-store-panel="orders" class="hidden space-y-4">
+            <div class="saas-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-order-filter="all" class="ai-wiz-chip active">All Orders</button>
+                <button type="button" data-order-filter="pending" class="ai-wiz-chip">⏳ Pending</button>
+                <button type="button" data-order-filter="paid" class="ai-wiz-chip">✅ Verified / Paid</button>
+                <button type="button" data-order-filter="refunded" class="ai-wiz-chip">↩ Refunded</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="refreshOrdersBtn" type="button" class="ai-clear-pill">↻ Refresh</button>
+                <button id="exportOrdersCsvBtn" type="button" class="ai-clear-pill">📥 Export CSV</button>
+              </div>
+            </div>
+
+            <div id="storeOrdersSetupNotice" class="hidden store-lock-box">
+              <p class="text-xs font-extrabold" style="color:#8A4F21;">⚙️ One-Time Supabase Setup Needed for Live Order Locking</p>
+              <p class="text-[11px] font-semibold mt-1" style="color:#6B5D52;">Run <code>supabase-phase2-store-orders.sql</code> inside your Supabase SQL Editor once to enable real server-verified orders and locked digital downloads. No fake orders are shown.</p>
+            </div>
+
+            <div id="storeOrdersList" class="space-y-3"></div>
+          </div>
+
+          <!-- SUB-PANEL 3: PAYMENT VERIFICATION -->
+          <div data-store-panel="payments" class="hidden grid sm:grid-cols-3 gap-4">
+            <div class="saas-card rounded-2xl p-5 space-y-2">
+              <span class="store-kpi-label" style="color:#2E6A44;">● Active Now</span>
+              <h3 class="font-heading text-base font-bold">Manual Payment Verification</h3>
+              <p class="text-xs text-[#6B5D52]">Buyers pay using your Razorpay/UPI/Gumroad link and submit their Payment Ref/UTR. Access stays <b>100% locked</b> until you tap <b>Confirm &amp; Unlock</b>.</p>
+            </div>
+            <div class="saas-card rounded-2xl p-5 space-y-2">
+              <span class="store-kpi-label" style="color:#B45309;">○ Ready for Key</span>
+              <h3 class="font-heading text-base font-bold">Razorpay Webhook (India)</h3>
+              <p class="text-xs text-[#6B5D52]">Endpoint <code>/api/payment-webhook</code> is deployed and strictly rejects unverified requests (<code>501</code>) until you add your Razorpay webhook secret in Cloudflare.</p>
+            </div>
+            <div class="saas-card rounded-2xl p-5 space-y-2">
+              <span class="store-kpi-label" style="color:#B45309;">○ Ready for Key</span>
+              <h3 class="font-heading text-base font-bold">Lemon Squeezy (Global)</h3>
+              <p class="text-xs text-[#6B5D52]">For USD/EUR/GBP tax-handled SaaS &amp; digital sales directly to Indian banks. Never marks an order paid without HMAC-verified webhook signature.</p>
+            </div>
           </div>
         </section>
 
@@ -1407,7 +1507,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=61"></script>
+  <script src="script.js?v=63"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

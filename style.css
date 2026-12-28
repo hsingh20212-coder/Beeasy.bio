@@ -4616,3 +4616,161 @@ body.dash-nature-clay3d .profile-sec-order-row {
     animation: none !important;
   }
 }
+
+
+/* ============================================================
+   PHASE 2 — CREATOR STORE PRO (v62 · Warm 3D Polymer Clay)
+   ============================================================ */
+.store-clay-hero {
+  background: linear-gradient(135deg, #FFF7EC 0%, #F4E4CE 55%, #EED5BA 100%);
+  border: 2.5px solid rgba(255, 253, 248, 0.95);
+  border-radius: 26px;
+  padding: 20px 24px;
+  box-shadow: 0 14px 32px rgba(74, 53, 37, 0.11), inset 0 2px 6px rgba(255, 255, 255, 0.85);
+}
+.store-clay-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #E2F2E7;
+  border: 1.5px solid #B5D9C0;
+  color: #255A38;
+  font-size: 11px;
+  font-weight: 800;
+}
+.store-clay-add-btn {
+  padding: 10px 18px;
+  border-radius: 16px;
+  border: 2px solid #E8A088;
+  background: linear-gradient(180deg, #DA8266 0%, #C2674A 100%);
+  color: #FFFDF8 !important;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(194, 103, 74, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.3);
+  transition: transform 0.15s ease;
+}
+.store-clay-add-btn:hover { transform: translateY(-1.5px); }
+.store-kpi-card {
+  background: #FBF5EC;
+  border: 2px solid rgba(255, 252, 246, 0.95);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 8px 18px rgba(74, 53, 37, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.85);
+}
+.store-kpi-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7A6A5B;
+}
+.store-kpi-val {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #2D2118;
+}
+.store-subtab-btn {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1.5px solid #E2D1BC;
+  background: #FAF3E8;
+  color: #4E3E31;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.16s ease;
+}
+.store-subtab-btn.active {
+  background: linear-gradient(180deg, #D57C60 0%, #C2674A 100%);
+  border-color: #B45A3E;
+  color: #FFFDF9;
+  box-shadow: 0 4px 12px rgba(194, 103, 74, 0.25);
+}
+.store-tab-badge {
+  background: #F6C453;
+  color: #3A270E;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+.store-lock-box {
+  background: #FFF6E5;
+  border: 1.5px solid #E9CE9A;
+  border-radius: 18px;
+  padding: 13px 14px;
+}
+.store-order-card {
+  background: #FBF5EC;
+  border: 1.5px solid #E6D6C2;
+  border-radius: 20px;
+  padding: 15px 16px;
+  box-shadow: 0 6px 16px rgba(74, 53, 37, 0.06);
+}
+.store-status-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.store-status-pill.is-pending { background: #FEF3C7; color: #92400E; border: 1px solid #F5D085; }
+.store-status-pill.is-paid { background: #DCFCE7; color: #166534; border: 1px solid #9EE2B5; }
+.store-status-pill.is-refunded { background: #FEE2E2; color: #991B1B; border: 1px solid #F5B4B4; }
+.bio-store-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #F6E6D2;
+  color: #6B4423;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.bio-store-unlock-bar {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1.5px dashed #C9A984;
+  background: rgba(255, 250, 241, 0.9);
+  color: #5C432C;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.bio-order-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(35, 24, 16, 0.55);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.bio-order-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #FAF2E6;
+  border: 3px solid #FFFFFF;
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: 0 24px 54px rgba(35, 24, 16, 0.28);
+  color: #2D2118;
+}

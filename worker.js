@@ -1412,6 +1412,20 @@ export default {
       }
     }
 
+    if (url.pathname === '/api/payment-webhook') {
+      if (request.method === 'OPTIONS') return jsonRes({}, 204);
+      if (request.method !== 'POST') return jsonRes({ ok: false, error: 'POST required' }, 405);
+      // Strict security rule: NEVER mark an order paid without verifying HMAC signature using server secrets.
+      if (!env.RAZORPAY_WEBHOOK_SECRET && !env.LEMON_WEBHOOK_SECRET) {
+        return jsonRes({
+          ok: false,
+          verified: false,
+          error: 'Payment webhook secret is not configured yet. Orders stay locked until creator confirms payment manually or webhook secret is added.'
+        }, 501);
+      }
+      return jsonRes({ ok: false, verified: false, error: 'Signature verification handler ready for provider secret.' }, 400);
+    }
+
     if (url.pathname === '/api/bio-ai') {
       if (request.method === 'OPTIONS') return jsonRes({}, 204);
       if (request.method !== 'POST') return jsonRes({ ok: false, error: 'POST required' }, 405);
