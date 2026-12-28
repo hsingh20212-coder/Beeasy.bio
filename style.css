@@ -4774,3 +4774,17 @@ body.dash-nature-clay3d .profile-sec-order-row {
   box-shadow: 0 24px 54px rgba(35, 24, 16, 0.28);
   color: #2D2118;
 }
+
+.sell-choice-btn {
+  background: #FFFFFF;
+  border-color: #E3D2BC;
+  box-shadow: 0 3px 8px rgba(74, 53, 37, 0.05);
+}
+.sell-choice-btn:hover {
+  border-color: #C96F53;
+}
+.sell-choice-btn.active {
+  background: #FFF6E5;
+  border-color: #C96F53;
+  box-shadow: 0 0 0 2px rgba(201, 111, 83, 0.22), 0 6px 14px rgba(201, 111, 83, 0.14);
+}

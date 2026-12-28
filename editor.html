@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=65" />
+  <link rel="stylesheet" href="style.css?v=66" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -383,6 +383,21 @@
               </div>
               <form id="addProductForm" class="space-y-4">
                 <input id="editProductId" type="hidden" value="" />
+
+                <!-- BIG YES / NO QUESTION (Creator-First UX v66) -->
+                <div class="rounded-2xl p-4 space-y-2.5" style="background:#FAF1E4;border:2px solid #E5D2B8;">
+                  <p class="text-xs sm:text-sm font-extrabold" style="color:#2D2118;">Are you selling this product yourself?</p>
+                  <div class="grid sm:grid-cols-2 gap-2.5">
+                    <button type="button" data-sell-choice="no" class="sell-choice-btn active text-left p-3 rounded-xl border-2 transition cursor-pointer">
+                      <span class="block text-xs font-extrabold" style="color:#2D2118;">🔓 No — Affiliate / Free Link</span>
+                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">No lock. Visitors go straight to Amazon, Flipkart, or free link.</span>
+                    </button>
+                    <button type="button" data-sell-choice="yes" class="sell-choice-btn text-left p-3 rounded-xl border-2 transition cursor-pointer">
+                      <span class="block text-xs font-extrabold" style="color:#2D2118;">🔒 Yes — Sell My Own Product</span>
+                      <span class="block text-[11px] font-semibold mt-0.5" style="color:#6B5D52;">Lock ON. Unlocks <b>automatically</b> when payment succeeds — zero headache!</span>
+                    </button>
+                  </div>
+                </div>
                 <div class="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label for="prodType" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Product Type</label>
@@ -419,7 +434,7 @@
                 <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl cursor-pointer select-none" style="background:#FFF6E5;border:1.5px solid #E9CE9A;">
                   <div class="min-w-0">
                     <span class="block text-xs font-extrabold" style="color:#2D2118;">🔒 Lock This Product Until Payment Is Confirmed</span>
-                    <span class="block text-[11px] font-semibold" style="color:#6B5D52;">Turn ON for products you sell yourself. Leave OFF for affiliate links or free resources.</span>
+                    <span class="block text-[11px] font-semibold" style="color:#6B5D52;">When ON, Beeasy.bio locks your file &amp; unlocks it automatically once payment clears (manual confirm is just an optional backup).</span>
                   </div>
                   <input id="prodRequireLock" type="checkbox" class="w-5 h-5 accent-[#C96F53] shrink-0 cursor-pointer" />
                 </label>
@@ -430,7 +445,7 @@
                     <span class="text-base">🔒</span>
                     <div>
                       <p class="text-xs font-extrabold" style="color:#2D2118;">Locked Digital Delivery (Revealed ONLY After Payment Confirmation)</p>
-                      <p class="text-[11px] font-semibold" style="color:#6B5D52;">This link is never shown publicly. Buyers receive access only when you click Confirm &amp; Unlock (or via verified webhook).</p>
+                      <p class="text-[11px] font-semibold" style="color:#6B5D52;">This link stays <b>100% hidden</b> until payment is verified automatically via Razorpay / Lemon Squeezy webhook — no manual confirming needed!</p>
                     </div>
                   </div>
                   <div class="grid sm:grid-cols-2 gap-3">
@@ -1526,7 +1541,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=65"></script>
+  <script src="script.js?v=66"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

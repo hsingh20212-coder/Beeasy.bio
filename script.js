@@ -3918,6 +3918,16 @@ function renderStoreOrdersList() {
   });
 }
 
+function syncSellChoiceButtons(isYes) {
+  const lockEl = document.getElementById('prodRequireLock');
+  if (lockEl) lockEl.checked = Boolean(isYes);
+  document.querySelectorAll('[data-sell-choice]').forEach(function (b) {
+    const val = b.getAttribute('data-sell-choice');
+    b.classList.toggle('active', isYes ? val === 'yes' : val === 'no');
+  });
+  toggleDeliveryFieldsUI();
+}
+
 function toggleDeliveryFieldsUI() {
   const lockEl = document.getElementById('prodRequireLock');
   const box = document.getElementById('prodDeliveryFields');
@@ -4003,6 +4013,7 @@ function openEditProductForm(prodId) {
   const lockEl = document.getElementById('prodRequireLock');
   if (tEl) tEl.value = meta.productType || 'affiliate';
   if (lockEl) lockEl.checked = isMetaLocked(meta);
+  syncSellChoiceButtons(isMetaLocked(meta));
   if (colEl) colEl.value = meta.collection || '';
   if (dUrlEl) dUrlEl.value = meta.deliveryUrl || '';
   if (dNoteEl) dNoteEl.value = meta.deliveryNote || '';
@@ -4022,6 +4033,7 @@ function resetProductForm() {
   if (ft) ft.textContent = 'Add New Product';
   const sbBtn = document.getElementById('saveProductSubmitBtn');
   if (sbBtn) sbBtn.textContent = 'Save Product';
+  syncSellChoiceButtons(false);
   const card = document.getElementById('productFormCard');
   if (card) card.classList.add('hidden');
 }
@@ -4702,7 +4714,16 @@ function bindDashboardEvents() {
       toggleDeliveryFieldsUI();
     });
   }
-  if (prodLockEl) prodLockEl.addEventListener('change', toggleDeliveryFieldsUI);
+  if (prodLockEl) prodLockEl.addEventListener('change', function () { syncSellChoiceButtons(prodLockEl.checked); });
+  document.querySelectorAll('[data-sell-choice]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const isYes = b.getAttribute('data-sell-choice') === 'yes';
+      const tEl = document.getElementById('prodType');
+      if (isYes && tEl && tEl.value === 'affiliate') tEl.value = 'ebook';
+      if (!isYes && tEl && tEl.value !== 'affiliate') tEl.value = 'affiliate';
+      syncSellChoiceButtons(isYes);
+    });
+  });
 
   document.querySelectorAll('[data-quick-prod]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -4713,7 +4734,7 @@ function bindDashboardEvents() {
       const tEl = document.getElementById('prodType');
       const lEl = document.getElementById('prodRequireLock');
       if (tEl) tEl.value = pType;
-      if (lEl) lEl.checked = isLockedProductType(pType);
+      syncSellChoiceButtons(isLockedProductType(pType));
       const ft = document.getElementById('productFormTitle');
       if (ft && PRODUCT_TYPE_META[pType]) {
         ft.textContent = 'Add ' + PRODUCT_TYPE_META[pType].icon + ' ' + PRODUCT_TYPE_META[pType].label + (isLockedProductType(pType) ? ' (Locked Until Paid)' : ' (Direct Link)');
