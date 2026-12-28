@@ -2646,7 +2646,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
     try {
       const selLang = (document.getElementById('bioAiLangSelect') || {}).value || 'auto';
       const ctrl = new AbortController();
-      const timer = setTimeout(function () { ctrl.abort(); }, 3800);
+      const timer = setTimeout(function () { ctrl.abort(); }, 16000);
       const res = await fetch(apiBase + '/api/shop-ai', {
         method: 'POST',
         signal: ctrl.signal,
@@ -2666,7 +2666,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       const data = await res.json();
       if (!data || !data.reply) throw new Error('Empty reply');
       tDiv.className = 'bio-ai-bubble is-bot';
-      tDiv.textContent = data.reply;
+      renderStructuredAiReply(tDiv, data.reply, msgsEl);
       appendBotCards(data);
     } catch (e) {
       tDiv.className = 'bio-ai-bubble is-bot';
@@ -3226,6 +3226,61 @@ function renderAnalyticsSection(rangeOverride) {
 
 let activeAiMode = 'bio';
 
+
+function renderStructuredAiReply(bubbleEl, rawText, scrollContainer) {
+  if (!bubbleEl) return;
+  const text = String(rawText || '').replace(/\r\n/g, '\n').trim();
+  if (!text) { bubbleEl.textContent = ''; return; }
+
+  // Split into clean lines; if bullets are inline ("• A • B"), expand them cleanly
+  let normalized = text.replace(/\s+•\s+/g, '\n• ');
+  const rawLines = normalized.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+
+  // If it's a single short sentence, render cleanly as lead text
+  if (rawLines.length <= 1 && text.length < 150) {
+    bubbleEl.classList.add('is-structured');
+    bubbleEl.innerHTML = '<div class="ai-reply-lead ai-step-reveal" style="animation-delay:0ms">' +
+      escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + '</div>';
+    if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight;
+    return;
+  }
+
+  const colors = ['mint', 'lav', 'peach', 'honey', 'sky'];
+  const parts = [];
+  let pointIdx = 0;
+
+  rawLines.forEach(function (line, idx) {
+    const isBullet = /^([•\-*▸▪]|\d+[.)])\s+/.test(line);
+    const cleanLine = line.replace(/^([•\-*▸▪]|\d+[.)])\s+/, '').trim();
+    const formattedHtml = escapeHtml(cleanLine)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/^([^:<]{2,36}:)(\s+)/, '<strong>$1</strong>$2');
+
+    if (idx === 0 && !isBullet) {
+      parts.push('<div class="ai-reply-lead ai-step-reveal" style="animation-delay:0ms">' + formattedHtml + '</div>');
+    } else {
+      const tone = colors[pointIdx % colors.length];
+      const delay = Math.min(900, (pointIdx + 1) * 110);
+      pointIdx++;
+      parts.push(
+        '<div class="ai-point-card is-' + tone + ' ai-step-reveal" style="animation-delay:' + delay + 'ms">' +
+          '<span class="ai-point-num">' + pointIdx + '</span>' +
+          '<div class="ai-point-body">' + formattedHtml + '</div>' +
+        '</div>'
+      );
+    }
+  });
+
+  bubbleEl.classList.add('is-structured');
+  bubbleEl.innerHTML = '<div class="ai-reply-stack">' + parts.join('') + '</div>';
+
+  if (scrollContainer) {
+    scrollContainer.scrollTop = scrollContainer.scrollHeight;
+    setTimeout(function () { scrollContainer.scrollTop = scrollContainer.scrollHeight; }, 220);
+    setTimeout(function () { scrollContainer.scrollTop = scrollContainer.scrollHeight; }, 520);
+  }
+}
+
 function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
   const soc = getSocialsObj(currentProfile);
   const ana = (soc && soc._analytics && typeof soc._analytics === 'object') ? soc._analytics : {};
@@ -3385,7 +3440,7 @@ function renderAiAssistantSection() {
       const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
         ? LIVE_PUBLIC_ORIGIN : window.location.origin;
       const ctrl = new AbortController();
-      const timer = setTimeout(function () { ctrl.abort(); }, 6500);
+      const timer = setTimeout(function () { ctrl.abort(); }, 16000);
       const res = await fetch(apiBase + '/api/bio-ai', {
         method: 'POST',
         signal: ctrl.signal,
@@ -3397,7 +3452,7 @@ function renderAiAssistantSection() {
       const data = await res.json();
       if (!data || !data.reply) throw new Error('Empty');
       bBubble.className = 'bio-ai-bubble is-bot';
-      bBubble.textContent = data.reply;
+      renderStructuredAiReply(bBubble, data.reply, chatMsgs);
       window._dashChatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: data.reply });
       if (window._dashChatHistory.length > 8) window._dashChatHistory = window._dashChatHistory.slice(-8);
     } catch (e) {
@@ -3414,7 +3469,11 @@ function renderAiAssistantSection() {
           ? '🐝 You have ' + payload.links.length + ' active link(s) (' + payload.linkClicks + ' clicks):\n' + payload.links.map(function (l, i) { return (i + 1) + '. ' + l.title + ' (' + l.clicks + ' clicks)'; }).join('\n')
           : '🐝 No active links yet. Add your links in the My Links tab!';
       } else {
-        bBubble.textContent = '🐝 Live Summary for ' + payload.name + ':\n• Visitors: ' + payload.views + ' | Clicks: ' + totClk + ' | CTR: ' + ctr + '%\n• Countries: ' + payload.countriesSummary + '\n• Devices: ' + payload.devicesSummary + '\n• Hub: ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans';
+        const fbLang = (payload.lang && payload.lang !== 'auto') ? payload.lang : (payload.geoLang || 'en');
+        const fbSummary = fbLang === 'pa'
+          ? '🐝 ' + payload.name + ' di Live Report:\n• **Visitors & Clicks:** ' + payload.views + ' visitors · ' + totClk + ' clicks · ' + ctr + '% CTR\n• **Top Countries:** ' + payload.countriesSummary + '\n• **Devices:** ' + payload.devicesSummary + '\n• **Active Hub:** ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans'
+          : '🐝 Live Summary for ' + payload.name + ':\n• **Visitors & Clicks:** ' + payload.views + ' visitors · ' + totClk + ' clicks · ' + ctr + '% CTR\n• **Top Countries:** ' + payload.countriesSummary + '\n• **Devices:** ' + payload.devicesSummary + '\n• **Active Hub:** ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans';
+        renderStructuredAiReply(bBubble, fbSummary, chatMsgs);
       }
     } finally {
       if (dashSendBtn) dashSendBtn.classList.remove('is-busy');

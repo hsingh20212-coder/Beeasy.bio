@@ -1510,7 +1510,7 @@ export default {
           `CRITICAL LANGUAGE RULE: You MUST write 100% of your entire reply in ${langName} (matching the visitor's country/language). NEVER reply in English unless ${langName} is English.`,
           `PRIVACY RULE: NEVER reveal, mention, or share the creator's email address.`,
           `SCOPE RULE: Answer ONLY about this creator's profile, bio, social handles, links, and uploaded shop products below. Politely refuse unrelated topics (weather, coding, math, news, recipes, medical).`,
-          `BE THOROUGH & HELPFUL: Give clear, helpful answers (2–4 sentences or crisp bullets) mentioning exact product names, prices, discounts, categories, or link names from the live data below. NEVER invent items not listed.`,
+          `DEEP ANALYSIS & FORMAT RULE: Carefully analyze what the visitor is asking (specific product, budget/price, discount, category, social link, or about the creator) and answer accurately using ONLY the live items below. Start with 1 short friendly intro line, then a blank line, then 2 to 4 clean bullet points (each starting with "• **Item/Point:** short detail") separated by blank lines. NEVER write a cramped wall of text or invent items.`, 
           `Creator Bio: ${creator.bio || 'Not set'}`,
           `Creator Socials: ${socialsText}`,
           `Active Links (${links.length}):\n${linksText}`,
@@ -1520,7 +1520,7 @@ export default {
         let reply = await runCloudflareAi(env, [
           { role: 'system', content: sys },
           { role: 'user', content: query }
-        ], 340, 0.3);
+        ], 440, 0.25);
         let source = reply ? 'cloudflare-ai' : 'smart';
 
         if (!reply) {
@@ -1838,7 +1838,8 @@ export default {
 3. Digital Drops Studio (Sell Own Products): Sell E-Books/PDFs, Digital Downloads, Templates/Presets, 1:1 Coaching & Services. Auto-payment lock is ALWAYS ON (secret link stays 100% hidden until paid). 1 Buyer = 1 Private Lock (unique BEE-XXXXXX code + email match) with automatic webhook unlock, plus Free Sample Preview link, ✓ What's Included bullets, MRP Cut, Draft mode & Orders CSV export.
 4. Cute AI Studio & Growth Tools: Free AI in 10+ languages (3-Step Complete Channel Kit builder + Page Health Audit + 24/7 visitor chat that never leaks email or secret download links), Branded Smart QR Studio, Top Announcement Banner, WhatsApp CTA, Newsletter & Leads capture, and Live Analytics.`,
             `PRIVACY RULE: Never reveal private emails or secret digital download URLs.`,
-            `RESPONSE STYLE: Be specific, insightful, and actionable (4–6 crisp bullets or short lines). Cite exact numbers, item titles, and give concrete next steps to increase clicks & shop sales. Never invent numbers.`,
+            `DEEP ANALYSIS RULE: Read the creator's exact question carefully before answering. Analyze what they are truly asking (e.g., Digital Drops, My Shop, Links, Bio/Theme, Audience/Countries, Page Audit, Growth/Earnings, or Beeasy.bio features) and answer THAT exact question directly using only real facts from their live data below. NEVER give a generic or off-point answer. NEVER invent numbers.`,
+            `STRICT POINT-BY-POINT FORMAT: Start with 1 short headline sentence (with 1 emoji), then put a blank line, then list 3 to 5 clear points separated by blank lines, each starting with "• **Short Point Title:** clear 1-sentence answer/action". NEVER write one big merged paragraph.`,
             `PAGE HEALTH SCORE: ${score}/100 | Missing items: ${auditGaps.length ? auditGaps.join('; ') : 'All key items complete!'}`,
             `LIVE STATS: Visitors=${vTot}, TotalClicks=${totClk} (Links=${lClk}, Shop=${sClk}), CTR=${ctr}%, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}`,
             `RECENT 7-DAY TREND: ${trendStr}`,
@@ -1856,16 +1857,17 @@ export default {
           }
           msgs.push({ role: 'user', content: qText });
 
-          let chatReply = await runCloudflareAi(env, msgs, 380, 0.35);
+          let chatReply = await runCloudflareAi(env, msgs, 500, 0.25);
           if (chatReply) source = 'cloudflare-ai';
 
           if (!chatReply) {
             const ql = qText.toLowerCase();
             const isGuide = /what can i do|feature|explain|kya kar|ki kr|ki kar|how.*work|guide|all.*tool|beeasy/.test(ql);
+            const isDrops = /digital|drop|ebook|pdf|course|template|preset|coach|lock|unlock|payment|razorpay|webhook/.test(ql);
             const isAudit = /audit|score|health|check|improve|fix|missing|weak/.test(ql);
-            const isGrow = /grow|boost|strategy|plan|money|earn|tips/.test(ql);
-            const isShop = /product|shop|store|item|price|discount|category|sale/.test(ql);
-            const isLinks = /link|url|click|youtube|insta|snap/.test(ql);
+            const isGrow = /grow|boost|strategy|plan|money|earn|kama|paise|income|tips|viral/.test(ql);
+            const isShop = /product|shop|store|item|price|discount|category|sale|affiliate|amazon|flipkart|coupon/.test(ql);
+            const isLinks = /link|url|click|youtube|insta|snap|pin|badge/.test(ql);
 
             const L = {
               pa: {
@@ -1964,7 +1966,15 @@ export default {
               }
             };
             const pack = L[lang] || L.en;
-            chatReply = isGuide ? pack.guide : (isAudit ? pack.audit : (isGrow ? pack.grow : (isShop ? pack.shop : (isLinks ? pack.links : pack.report))));
+            if (isDrops) {
+              chatReply = (lang === 'pa')
+                ? `💎 Digital Drops Studio — Apne Digital Products Kive Becho:\n\n• **Step 1 (Product Add Karo):** Dashboard ch Digital Drops tab kholo te E-Book, PDF, Preset, Template ya 1:1 Coaching add karo.\n\n• **Step 2 (Auto-Lock Always ON):** Secret download link (Google Drive/Notion/ZIP) paste karo — eh payment ton pehla 100% hidden rehnda aa.\n\n• **Step 3 (1 Buyer = 1 Private Unlock):** Jado buyer payment karega, sirf ohde email + unique BEE code lyi download unlock hovega.\n\n• **Pro Tip:** Free Sample Preview link te "What's Included" bullets zaroor pao — sales 2x fast hundiyan ne!`
+                : (lang === 'hi')
+                ? `💎 Digital Drops Studio — अपने डिजिटल प्रोडक्ट कैसे बेचें:\n\n• **स्टेप 1 (प्रोडक्ट जोड़ें):** Digital Drops टैब में E-Book, PDF, Template या 1:1 Coaching जोड़ें।\n\n• **स्टेप 2 (ऑटो-लॉक हमेशा ON):** अपना सीक्रेट डाउनलोड लिंक पेस्ट करें — पेमेंट से पहले यह 100% छुपा रहता है।\n\n• **स्टेप 3 (1 बायर = 1 प्राइवेट अनलॉक):** पेमेंट के बाद सिर्फ उसी बायर के ईमेल और BEE कोड के लिए डाउनलोड खुलेगा।\n\n• **प्रो टिप:** Free Preview और What's Included बुलेट्स ज़रूर जोड़ें ताकि ज़्यादा सेल्स आएँ!`
+                : `💎 Digital Drops Studio — How to Sell Your Own Products:\n\n• **Step 1 (Add Your Drop):** Open Digital Drops and add your E-Book, PDF, Template, Preset, or 1:1 Coaching.\n\n• **Step 2 (Auto-Lock Always ON):** Paste your secret delivery link — it stays 100% hidden until payment succeeds.\n\n• **Step 3 (1 Buyer = 1 Private Unlock):** Each buyer gets a unique BEE unlock code tied strictly to their purchase.\n\n• **Pro Tip:** Add a Free Preview link and "What's Included" bullets inside Pro Options to double conversions!`;
+            } else {
+              chatReply = isGuide ? pack.guide : (isAudit ? pack.audit : (isGrow ? pack.grow : (isShop ? pack.shop : (isLinks ? pack.links : pack.report))));
+            }
           }
           return jsonRes({ ok: true, source, lang, langName, country: cf.country || '', reply: chatReply, suggestions: [] });
         }
