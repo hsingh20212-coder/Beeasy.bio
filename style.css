@@ -4788,3 +4788,52 @@ body.dash-nature-clay3d .profile-sec-order-row {
   border-color: #C96F53;
   box-shadow: 0 0 0 2px rgba(201, 111, 83, 0.22), 0 6px 14px rgba(201, 111, 83, 0.14);
 }
+
+/* v67 — Separate Clean Public Sections & Uniform Shop Card Polish */
+.bio-digital-shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #5C432C;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 12px 2px 7px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px dashed rgba(164, 134, 101, 0.30);
+}
+.bio-bento-shop-grid {
+  align-items: stretch !important;
+}
+.bio-bento-shop-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+.bio-bento-shop-thumb {
+  background: #FFFBF5 !important;
+  border-bottom: 1px solid rgba(164, 134, 101, 0.14);
+}
+.bio-bento-shop-name-sm {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5em;
+}
+.bio-bento-shop-desc-sm {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bio-bento-tabs {
+  gap: 5px !important;
+}
+.bio-bento-tab-btn {
+  padding: 8px 10px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}

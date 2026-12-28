@@ -1935,32 +1935,62 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       ? '<div class="bio-shop-search-wrap"><i data-lucide="search" class="w-3.5 h-3.5 opacity-55"></i><input type="search" data-bio-shop-search="1" placeholder="Search ' + shopItems.length + ' products..." class="bio-shop-search-inp" /></div>'
       : '';
 
-    let itemsLayoutHtml = '';
-    if (orderedProds.length === 1) {
-      itemsLayoutHtml = renderSingleCard(orderedProds[0], orderedProds[0].featured);
-    } else {
-      const featBlock = featuredProds.length > 0
-        ? '<div class="space-y-2.5 mb-3">' + featuredProds.map(function (e) { return renderSingleCard(e, true); }).join('') + '</div>'
-        : '';
-      const regBlock = regularProds.length > 0
-        ? '<div class="bio-bento-shop-grid">' + regularProds.map(renderGridCard).join('') + '</div>'
-        : '';
-      itemsLayoutHtml = featBlock + regBlock;
+    const affiliateProds = orderedProds.filter(function (e) { return !e.locked && e.productType === 'affiliate'; });
+    const digitalProds = orderedProds.filter(function (e) { return e.locked || e.productType !== 'affiliate'; });
+
+    const renderGroupLayout = function (groupArr) {
+      if (!groupArr.length) return '';
+      if (groupArr.length === 1) return renderSingleCard(groupArr[0], groupArr[0].featured);
+      const gf = groupArr.filter(function (e) { return e.featured; });
+      const gr = groupArr.filter(function (e) { return !e.featured; });
+      return (gf.length ? '<div class="space-y-2.5 mb-3">' + gf.map(function (e) { return renderSingleCard(e, true); }).join('') + '</div>' : '') +
+        (gr.length ? '<div class="bio-bento-shop-grid">' + gr.map(renderGridCard).join('') + '</div>' : '');
+    };
+
+    // Affiliate Shop HTML (Amazon, Flipkart, External Picks)
+    let affiliateShopHtml = '';
+    if (affiliateProds.length > 0) {
+      affiliateShopHtml = '<div class="bio-bento-shop-wrap">' +
+        '<div class="bio-bento-section-head">' +
+        '<span class="bio-bento-section-label" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Picks &amp; Shop</span>' +
+        '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + affiliateProds.length + (affiliateProds.length === 1 ? ' Pick' : ' Picks') + '</span>' +
+        '</div>' +
+        (affiliateProds.length >= 3 ? shopSearchHtml : '') +
+        catsHtml +
+        renderGroupLayout(affiliateProds) +
+        '<div data-bio-shop-empty="1" class="hidden text-center py-6 text-xs font-semibold" style="color:#6B5D52 !important;text-shadow:none !important;">No matching picks found.</div>' +
+        '</div>';
     }
 
-    shopHtml = '<div class="bio-bento-shop-wrap">' +
-      '<div class="bio-bento-section-head">' +
-      '<span class="bio-bento-section-label" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Creator Shop</span>' +
-      '<div class="flex items-center gap-1.5">' +
-      '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + shopItems.length + (shopItems.length === 1 ? ' Item' : ' Items') + '</span>' +
-      '</div>' +
-      '</div>' +
-      shopSearchHtml +
-      catsHtml +
-      itemsLayoutHtml +
-      '<div data-bio-shop-empty="1" class="hidden text-center py-6 text-xs font-semibold" style="color:#6B5D52 !important;text-shadow:none !important;">No matching products found.</div>' +
-      ((isPreview || !enriched.some(function (e) { return e.locked; })) ? '' : '<button type="button" data-open-unlock-modal="1" class="bio-store-unlock-bar">🔑 Already Paid? Check &amp; Unlock Your Order</button>') +
-      '</div>';
+    // Digital Store HTML (Creator's Own E-Books, Downloads, Templates, Services & Coaching — Neatly Grouped!)
+    let digitalStoreHtml = '';
+    if (digitalProds.length > 0) {
+      const shelfEbooks = digitalProds.filter(function (e) { return e.productType === 'ebook' || e.productType === 'digital'; });
+      const shelfTemplates = digitalProds.filter(function (e) { return e.productType === 'template'; });
+      const shelfCoaching = digitalProds.filter(function (e) { return e.productType === 'coaching' || e.productType === 'service'; });
+      const shelfOther = digitalProds.filter(function (e) {
+        return ['ebook', 'digital', 'template', 'coaching', 'service'].indexOf(e.productType) === -1;
+      });
+      const shelvesHtml =
+        (shelfEbooks.length ? '<div class="bio-digital-shelf-head"><span>📘 E-Books &amp; Downloads</span><span>' + shelfEbooks.length + '</span></div>' + renderGroupLayout(shelfEbooks) : '') +
+        (shelfTemplates.length ? '<div class="bio-digital-shelf-head"><span>🎨 Templates &amp; Presets</span><span>' + shelfTemplates.length + '</span></div>' + renderGroupLayout(shelfTemplates) : '') +
+        (shelfCoaching.length ? '<div class="bio-digital-shelf-head"><span>🎯 Services &amp; Coaching</span><span>' + shelfCoaching.length + '</span></div>' + renderGroupLayout(shelfCoaching) : '') +
+        (shelfOther.length ? '<div class="bio-digital-shelf-head"><span>✨ Creator Exclusives</span><span>' + shelfOther.length + '</span></div>' + renderGroupLayout(shelfOther) : '');
+
+      digitalStoreHtml = '<div class="bio-bento-shop-wrap">' +
+        '<div class="bio-bento-section-head">' +
+        '<span class="bio-bento-section-label" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Digital Store</span>' +
+        '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + digitalProds.length + (digitalProds.length === 1 ? ' Item' : ' Items') + '</span>' +
+        '</div>' +
+        shelvesHtml +
+        ((isPreview || !digitalProds.some(function (e) { return e.locked; })) ? '' : '<button type="button" data-open-unlock-modal="1" class="bio-store-unlock-bar">🔑 Already Paid? Check &amp; Unlock Your Order</button>') +
+        '</div>';
+    }
+
+    shopHtml = affiliateShopHtml;
+    var __digitalStoreHtml = digitalStoreHtml;
+    var __affCount = affiliateProds.length;
+    var __digCount = digitalProds.length;
   }
 
   let galleryHtml = '';
@@ -2073,29 +2103,33 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     .map(function (k) { return sectionHtmlMap[k] || ''; })
     .join('');
 
-  // Dedicated Segmented Tabs (Links | Shop) whenever Shop has items
-  const hasShop = shopItems.length > 0;
+  // Clean Separate Public Tabs: Links | Shop (Affiliate) | Digital (Creator's Own) — v67
+  const hasAffShop = Boolean(shopHtml);
+  const hasDigStore = typeof __digitalStoreHtml === 'string' && Boolean(__digitalStoreHtml);
   const hasLinksContent = activeLinks.length > 0 || gallery.length > 0 || Boolean(growthCardsHtml) || Boolean(videoHtml);
-  const defaultShopActive = hasShop && !hasLinksContent;
+
+  const tabItems = [];
+  if (hasLinksContent) tabItems.push({ key: 'links', icon: 'link-2', label: 'Links', cnt: activeLinks.length, html: orderedMainHtml });
+  if (hasAffShop) tabItems.push({ key: 'shop', icon: 'shopping-bag', label: 'Shop', cnt: (typeof __affCount === 'number' ? __affCount : shopItems.length), html: shopHtml });
+  if (hasDigStore) tabItems.push({ key: 'digital', icon: 'sparkles', label: 'Digital', cnt: (typeof __digCount === 'number' ? __digCount : 0), html: __digitalStoreHtml });
 
   let bodyTabsHtml = '';
-  if (hasShop && hasLinksContent) {
+  if (tabItems.length >= 2) {
     bodyTabsHtml = '<div class="bio-bento-tabs" role="tablist">' +
-      '<button type="button" data-bio-tab="links" class="bio-bento-tab-btn active" style="text-shadow:none !important;"><i data-lucide="link-2" class="w-3.5 h-3.5"></i><span>Links</span><span class="bio-tab-cnt">' + activeLinks.length + '</span></button>' +
-      '<button type="button" data-bio-tab="shop" class="bio-bento-tab-btn" style="text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>Shop</span><span class="bio-tab-cnt">' + shopItems.length + '</span></button>' +
+      tabItems.map(function (t, i) {
+        return '<button type="button" data-bio-tab="' + t.key + '" class="bio-bento-tab-btn' + (i === 0 ? ' active' : '') + '" style="text-shadow:none !important;"><i data-lucide="' + t.icon + '" class="w-3.5 h-3.5"></i><span>' + t.label + '</span><span class="bio-tab-cnt">' + t.cnt + '</span></button>';
+      }).join('') +
       '</div>' +
-      '<div data-bio-panel="links" class="mt-3">' + orderedMainHtml + '</div>' +
-      '<div data-bio-panel="shop" class="mt-3 hidden">' + shopHtml + '</div>';
-  } else if (defaultShopActive) {
-    bodyTabsHtml = '<div class="bio-bento-tabs" role="tablist">' +
-      '<button type="button" data-bio-tab="shop" class="bio-bento-tab-btn active" style="text-shadow:none !important;"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i><span>Shop</span><span class="bio-tab-cnt">' + shopItems.length + '</span></button>' +
-      '</div>' +
-      '<div data-bio-panel="shop" class="mt-3">' + shopHtml + '</div>';
+      tabItems.map(function (t, i) {
+        return '<div data-bio-panel="' + t.key + '" class="mt-3' + (i === 0 ? '' : ' hidden') + '">' + t.html + '</div>';
+      }).join('');
+  } else if (tabItems.length === 1) {
+    bodyTabsHtml = '<div class="mt-3.5">' + tabItems[0].html + '</div>';
   } else {
     bodyTabsHtml = '<div class="mt-3.5">' + orderedMainHtml + '</div>';
   }
 
-  const glowAttr = (style.animationsEnabled !== false && style.animation === 'interactive-glow') ? ' data-interactive-glow="1"' : '';
+    const glowAttr = (style.animationsEnabled !== false && style.animation === 'interactive-glow') ? ' data-interactive-glow="1"' : '';
   return '<div class="bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' ' + getBtnSurfaceClass(style.btnSurface) + ' ' + getBgEffectClass(style.bgEffect) + ' ' + animOffCls + ' ' + gentleGradCls + ' ' + surfaceHeight + ' w-full flex flex-col justify-between relative overflow-hidden"' + glowAttr + ' style="--bio-accent:' + escapeHtml(style.accent) + '">' +
     natureSceneHtml +
     '<div class="relative z-10 w-full max-w-[460px] mx-auto px-4 pt-5 pb-4 flex-1 flex flex-col justify-between">' +
@@ -3936,50 +3970,73 @@ function toggleDeliveryFieldsUI() {
   box.classList.toggle('hidden', !isLocked);
 }
 
-function renderProductsList() {
-  const listEl = document.getElementById('editorProductsList');
-  const countEl = document.getElementById('productsCountLabel');
-  if (!listEl) return;
-  if (countEl) countEl.textContent = currentProducts.length + (currentProducts.length === 1 ? ' product' : ' products');
-  updateStoreKpis();
+function buildDashProductCardHtml(prod, pImgs, pMeta) {
+  const imgUrl = normalizeProductImageUrl(pImgs[prod.id] || '');
+  const meta = (pMeta[prod.id] && typeof pMeta[prod.id] === 'object') ? pMeta[prod.id] : {};
+  const buyUrl = normalizeUrl(prod.payment_url || '#');
+  const priceTxt = prod.price_inr ? ('₹' + prod.price_inr) : (prod.price_usd ? ('$' + prod.price_usd) : 'Free / Link');
+  const badges = [
+    meta.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600">★ Featured</span>' : '',
+    meta.discount ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600">' + escapeHtml(meta.discount) + '</span>' : '',
+    (meta.productType && PRODUCT_TYPE_META[meta.productType] ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-700">' + PRODUCT_TYPE_META[meta.productType].icon + ' ' + PRODUCT_TYPE_META[meta.productType].label + '</span>' : ''),
+    (isMetaLocked(meta) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800">🔒 Auto-Lock</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-600">🔓 Direct Link</span>'),
+    (meta.collection ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-700">' + escapeHtml(meta.collection) + '</span>' : '')
+  ].filter(Boolean).join(' ');
+  return '<div class="glass-panel winter-card rounded-2xl p-4 flex items-center gap-3.5">' +
+    '<a href="' + escapeHtml(buyUrl) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 flex-1 min-w-0 group">' +
+    (imgUrl
+      ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-14 h-14 rounded-xl object-contain bg-white p-1 shrink-0 border border-white/15" />'
+      : '<div class="w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="shopping-bag" class="w-6 h-6"></i></div>') +
+    '<div class="flex-1 min-w-0">' +
+    '<p class="text-sm font-semibold text-white group-hover:text-sky-300 transition truncate">' + escapeHtml(prod.title) + '</p>' +
+    (prod.description ? '<p class="text-xs text-slate-400 truncate mt-0.5">' + escapeHtml(prod.description) + '</p>' : '') +
+    '<div class="flex flex-wrap items-center gap-1.5 mt-1"><span class="text-xs font-bold text-emerald-400">' + escapeHtml(priceTxt) + '</span>' + badges + '</div>' +
+    '</div></a><div class="flex items-center gap-1.5 shrink-0">' +
+    '<button type="button" data-edit-prod="' + escapeHtml(prod.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>' +
+    '<button type="button" data-delete-prod="' + escapeHtml(prod.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>';
+}
 
-  if (currentProducts.length === 0) {
-    listEl.innerHTML = '<div class="sm:col-span-2 glass-panel rounded-2xl p-8 text-center"><p class="text-sm font-semibold text-white mb-1">Your Mini-Shop is empty</p><p class="text-xs text-slate-400">Add your first digital product, coaching link, or affiliate pick to start monetizing your bio.</p></div>';
-    return;
-  }
+function renderProductsList() {
+  const affListEl = document.getElementById('editorProductsList');
+  const digListEl = document.getElementById('editorDigitalList');
+  const countEl = document.getElementById('productsCountLabel');
+  const digCountEl = document.getElementById('digitalCountLabel');
+  if (!affListEl) return;
 
   const pImgs = getProductImagesMap(currentProfile);
   const pMeta = getProductMetaMap(currentProfile);
-  listEl.innerHTML = currentProducts.map(function (prod) {
-    const imgUrl = normalizeProductImageUrl(pImgs[prod.id] || '');
-    const meta = (pMeta[prod.id] && typeof pMeta[prod.id] === 'object') ? pMeta[prod.id] : {};
-    const buyUrl = normalizeUrl(prod.payment_url || '#');
-    const priceTxt = prod.price_inr ? ('₹' + prod.price_inr) : (prod.price_usd ? ('$' + prod.price_usd) : 'Free / Link');
-    const badges = [
-      meta.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600">★ Featured</span>' : '',
-      meta.discount ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600">' + escapeHtml(meta.discount) + '</span>' : '',
-      (meta.productType && PRODUCT_TYPE_META[meta.productType] ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-700">' + PRODUCT_TYPE_META[meta.productType].icon + ' ' + PRODUCT_TYPE_META[meta.productType].label + '</span>' : ''),
-      (isMetaLocked(meta) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800">🔒 Payment Locked</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-600">🔓 Direct Link</span>'),
-      (meta.collection ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-700">' + escapeHtml(meta.collection) + '</span>' : ''),
-      (meta.category && meta.category !== 'General') ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700">' + escapeHtml(meta.category) + '</span>' : ''
-    ].filter(Boolean).join(' ');
-    return '<div class="glass-panel winter-card rounded-2xl p-4 flex items-center gap-3.5">' +
-      '<a href="' + escapeHtml(buyUrl) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 flex-1 min-w-0 group">' +
-      (imgUrl
-        ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-14 h-14 rounded-xl object-contain bg-white p-1 shrink-0 border border-white/15" />'
-        : '<div class="w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="shopping-bag" class="w-6 h-6"></i></div>') +
-      '<div class="flex-1 min-w-0">' +
-      '<p class="text-sm font-semibold text-white group-hover:text-sky-300 transition truncate">' + escapeHtml(prod.title) + '</p>' +
-      (prod.description ? '<p class="text-xs text-slate-400 truncate mt-0.5">' + escapeHtml(prod.description) + '</p>' : '') +
-      '<div class="flex flex-wrap items-center gap-1.5 mt-1"><span class="text-xs font-bold text-emerald-400">' + escapeHtml(priceTxt) + '</span>' + badges + '</div>' +
-      '</div></a><div class="flex items-center gap-1.5 shrink-0">' +
-      '<a href="' + escapeHtml(buyUrl) + '" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-sky-400/15 hover:bg-sky-400/30 text-sky-200 transition" title="Open Buy Page"><i data-lucide="external-link" class="w-4 h-4"></i></a>' +
-      '<button type="button" data-edit-prod="' + escapeHtml(prod.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>' +
-      '<button type="button" data-delete-prod="' + escapeHtml(prod.id) + '" class="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>';
-  }).join('');
+  const affItems = currentProducts.filter(function (p) {
+    const m = pMeta[p.id] || {};
+    return !isMetaLocked(m) && (!m.productType || m.productType === 'affiliate');
+  });
+  const digItems = currentProducts.filter(function (p) {
+    const m = pMeta[p.id] || {};
+    return isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
+  });
 
-  listEl.querySelectorAll('[data-edit-prod]').forEach(function (b) { b.addEventListener('click', function () { openEditProductForm(b.getAttribute('data-edit-prod')); }); });
-  listEl.querySelectorAll('[data-delete-prod]').forEach(function (b) { b.addEventListener('click', function () { deleteProduct(b.getAttribute('data-delete-prod')); }); });
+  if (countEl) countEl.textContent = affItems.length + (affItems.length === 1 ? ' pick' : ' picks');
+  if (digCountEl) digCountEl.textContent = digItems.length + (digItems.length === 1 ? ' product' : ' products');
+  const affBadge = document.getElementById('storeAffCntBadge');
+  const digBadge = document.getElementById('storeDigCntBadge');
+  if (affBadge) affBadge.textContent = String(affItems.length);
+  if (digBadge) digBadge.textContent = String(digItems.length);
+  updateStoreKpis();
+
+  affListEl.innerHTML = affItems.length
+    ? affItems.map(function (p) { return buildDashProductCardHtml(p, pImgs, pMeta); }).join('')
+    : '<div class="sm:col-span-2 saas-card rounded-2xl p-7 text-center"><p class="text-sm font-bold" style="color:#2D2118;">No Affiliate Picks yet</p><p class="text-xs font-semibold mt-1" style="color:#6B5D52;">Add Amazon, Flipkart, Myntra or external links here — they open directly with zero lock.</p></div>';
+
+  if (digListEl) {
+    digListEl.innerHTML = digItems.length
+      ? digItems.map(function (p) { return buildDashProductCardHtml(p, pImgs, pMeta); }).join('')
+      : '<div class="sm:col-span-2 saas-card rounded-2xl p-7 text-center"><p class="text-sm font-bold" style="color:#2D2118;">No Digital Products yet</p><p class="text-xs font-semibold mt-1" style="color:#6B5D52;">Sell your own E-books, PDFs, Templates, Presets, Services or 1:1 Coaching here — each sits in its own clean Digital Store shelf with Payment Lock ON.</p></div>';
+  }
+
+  [affListEl, digListEl].forEach(function (root) {
+    if (!root) return;
+    root.querySelectorAll('[data-edit-prod]').forEach(function (b) { b.addEventListener('click', function () { openEditProductForm(b.getAttribute('data-edit-prod')); }); });
+    root.querySelectorAll('[data-delete-prod]').forEach(function (b) { b.addEventListener('click', function () { deleteProduct(b.getAttribute('data-delete-prod')); }); });
+  });
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -4748,10 +4805,24 @@ function bindDashboardEvents() {
     btn.addEventListener('click', function () {
       const target = btn.getAttribute('data-store-tab');
       document.querySelectorAll('[data-store-tab]').forEach(function (b) { b.classList.toggle('active', b === btn); });
-      document.querySelectorAll('[data-store-panel]').forEach(function (p) {
-        p.classList.toggle('hidden', p.getAttribute('data-store-panel') !== target);
-      });
-      if (target === 'orders') loadStoreOrders();
+      const prodPanel = document.querySelector('[data-store-panel="products"]');
+      const ordPanel = document.querySelector('[data-store-panel="orders"]');
+      const payPanel = document.querySelector('[data-store-panel="payments"]');
+      const affWrap = document.getElementById('affiliateSectionWrap');
+      const digWrap = document.getElementById('digitalSectionWrap');
+
+      if (target === 'affiliate' || target === 'digital') {
+        if (prodPanel) prodPanel.classList.remove('hidden');
+        if (ordPanel) ordPanel.classList.add('hidden');
+        if (payPanel) payPanel.classList.add('hidden');
+        if (affWrap) affWrap.classList.toggle('hidden', target !== 'affiliate');
+        if (digWrap) digWrap.classList.toggle('hidden', target !== 'digital');
+      } else {
+        if (prodPanel) prodPanel.classList.add('hidden');
+        if (ordPanel) ordPanel.classList.toggle('hidden', target !== 'orders');
+        if (payPanel) payPanel.classList.toggle('hidden', target !== 'payments');
+        if (target === 'orders') loadStoreOrders();
+      }
     });
   });
 

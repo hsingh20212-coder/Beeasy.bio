@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=66" />
+  <link rel="stylesheet" href="style.css?v=67" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -356,9 +356,10 @@
             </div>
           </div>
 
-          <!-- Store Sub-Tabs -->
+          <!-- Store Sub-Tabs (Cleanly Separated Sections v67) -->
           <div class="store-subtabs flex flex-wrap gap-2">
-            <button type="button" data-store-tab="products" class="store-subtab-btn active">🛍️ Products &amp; Collections</button>
+            <button type="button" data-store-tab="affiliate" class="store-subtab-btn active">🛍️ Affiliate Picks <span id="storeAffCntBadge" class="store-tab-badge">0</span></button>
+            <button type="button" data-store-tab="digital" class="store-subtab-btn">📘 My Digital Products <span id="storeDigCntBadge" class="store-tab-badge">0</span></button>
             <button type="button" data-store-tab="orders" class="store-subtab-btn">🧾 Orders &amp; Unlocks <span id="storePendingTabBadge" class="store-tab-badge hidden">0</span></button>
             <button type="button" data-store-tab="payments" class="store-subtab-btn">🔐 Payment Verification</button>
           </div>
@@ -509,12 +510,20 @@
               </form>
             </div>
 
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between text-xs text-[#94A3B8] px-1">
-                <span>Live in your public Creator Store (locked downloads never exposed in HTML)</span>
-                <span id="productsCountLabel">0 products</span>
+            <div id="affiliateSectionWrap" class="space-y-2.5">
+              <div class="flex items-center justify-between text-xs px-1" style="color:#6B5D52;">
+                <span class="font-bold">🛍️ Affiliate Picks &amp; External Links (Direct · No Lock)</span>
+                <span id="productsCountLabel" class="font-semibold">0 products</span>
               </div>
               <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
+            </div>
+
+            <div id="digitalSectionWrap" class="hidden space-y-2.5">
+              <div class="flex items-center justify-between text-xs px-1" style="color:#6B5D52;">
+                <span class="font-bold">📘 My Own Digital Products, E-Books, Templates &amp; Coaching (Payment Lock ON)</span>
+                <span id="digitalCountLabel" class="font-semibold">0 items</span>
+              </div>
+              <div id="editorDigitalList" class="grid sm:grid-cols-2 gap-3.5"></div>
             </div>
           </div>
 
@@ -1541,7 +1550,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=66"></script>
+  <script src="script.js?v=67"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
