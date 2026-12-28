@@ -1,3 +1,5 @@
+const CUTE_BOT_SVG = '<svg class="cute-bot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="bot-antenna"><rect x="30" y="6" width="4" height="11" rx="2" fill="#D57C60"/><circle cx="32" cy="6.5" r="4.5" fill="#F6C453" stroke="#FFFDF9" stroke-width="1.5"/></g><rect x="6" y="27" width="8" height="16" rx="4" fill="#C96F53" stroke="#FFF7EE" stroke-width="1.5"/><rect x="50" y="27" width="8" height="16" rx="4" fill="#C96F53" stroke="#FFF7EE" stroke-width="1.5"/><rect x="11" y="16" width="42" height="36" rx="16" fill="#FFFBF4" stroke="#E4D2BC" stroke-width="2"/><ellipse cx="22" cy="20" rx="6" ry="2.2" fill="#FFFFFF" opacity="0.9"/><rect x="17" y="24" width="30" height="19" rx="9.5" fill="#2D2118"/><g class="bot-eyes"><circle cx="25.5" cy="33" r="3.4" fill="#7BE7C4"/><circle cx="26.5" cy="31.8" r="1.1" fill="#FFFFFF"/><circle cx="38.5" cy="33" r="3.4" fill="#7BE7C4"/><circle cx="39.5" cy="31.8" r="1.1" fill="#FFFFFF"/></g><path d="M28.5 38.2C30.2 39.8 33.8 39.8 35.5 38.2" stroke="#7BE7C4" stroke-width="2" stroke-linecap="round"/><ellipse cx="19" cy="45" rx="3.8" ry="2.1" fill="#F3A791" opacity="0.65"/><ellipse cx="45" cy="45" rx="3.8" ry="2.1" fill="#F3A791" opacity="0.65"/></svg>';
+const MINI_BOT_SVG = '<svg class="cute-bot-mini" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="30" y="6" width="4" height="10" rx="2" fill="currentColor" opacity="0.9"/><circle cx="32" cy="6.5" r="4.5" fill="#F6C453"/><rect x="11" y="16" width="42" height="36" rx="16" fill="#FFFBF4" stroke="#E4D2BC" stroke-width="2.5"/><rect x="17" y="24" width="30" height="19" rx="9.5" fill="#2D2118"/><circle cx="25.5" cy="33" r="3.6" fill="#7BE7C4"/><circle cx="38.5" cy="33" r="3.6" fill="#7BE7C4"/><path d="M28.5 38.2C30.2 39.8 33.8 39.8 35.5 38.2" stroke="#7BE7C4" stroke-width="2.2" stroke-linecap="round"/></svg>';
 // Beeasy.bio v18 — Zero-Permission Phone Quick-Add + 8-Source Streaming Auto-Detect + Instant Stop Scan Animation
 const SUPABASE_URL = 'https://mewtjfwjrwahtxmvzyxg.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6';
@@ -1992,8 +1994,8 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
 
   let heroActionsHtml = '';
   const itsBeeHeroBtn = isPreview
-    ? '<span class="bio-ai-ask-btn" style="justify-content:center;padding:10px 14px;border-radius:16px;"><span>🐝</span> its bee</span>'
-    : '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn" style="justify-content:center;padding:10px 14px;border-radius:16px;"><span>🐝</span> its bee</button>';
+    ? '<span class="bio-ai-ask-btn" style="justify-content:center;padding:10px 14px;border-radius:16px;">' + MINI_BOT_SVG + '<span>Ask AI</span></span>'
+    : '<button type="button" data-open-shop-ai="1" class="bio-ai-ask-btn" style="justify-content:center;padding:10px 14px;border-radius:16px;">' + MINI_BOT_SVG + '<span>Ask AI</span></button>';
 
   if (hasWaBtn) {
     heroActionsHtml = '<div class="bio-bento-actions" style="grid-template-columns:1fr 1fr;">' +
@@ -2209,7 +2211,7 @@ function getChatClearCopy(langCode) {
 
 
 function buildSearchingBubbleHtml(labelText) {
-  return '<span class="bio-ai-search-bee">🐝</span><span>' + escapeHtml(labelText || 'Searching...') + '</span>' +
+  return '<span class="bio-ai-search-bee">' + MINI_BOT_SVG + '</span><span>' + escapeHtml(labelText || 'Searching...') + '</span>' +
     '<span class="bio-ai-search-dots"><span></span><span></span><span></span></span>';
 }
 
@@ -2371,7 +2373,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       '<div class="bio-ai-drawer" role="dialog" aria-label="its bee AI Assistant">' +
       '<div class="bio-ai-head">' +
       '<div class="flex items-center gap-2 min-w-0">' +
-      '<span class="bio-ai-avatar">🐝</span>' +
+      '<span class="bio-ai-avatar bot-avatar-sm">' + CUTE_BOT_SVG + '</span>' +
       '<div class="min-w-0"><p class="text-sm font-extrabold truncate" style="color:#2D2118;text-shadow:none;">its bee · ' + escapeHtml(creatorName) + '</p>' +
       '<p id="bioAiSubLabel" class="text-[10.5px] font-semibold truncate" style="color:#6B5D52;text-shadow:none;">Auto-language · Links, Bio &amp; Shop</p></div>' +
       '</div>' +
@@ -3302,17 +3304,161 @@ function renderAiAssistantSection() {
     });
   });
 
-  // 2. Bind 1-Click Generator Tools
+  // 2. Bind Guided 3-Step Channel Builder Wizard (v61)
+  let activeCreatorType = 'YouTuber';
+  let activeAiTone = 'Friendly';
+  activeAiMode = 'pack';
+
+  function refreshGenBtnLabel() {
+    const btnTxt = document.getElementById('aiGenerateBtnText');
+    if (!btnTxt) return;
+    const labels = {
+      pack: 'Build Everything for My Channel',
+      bio: 'Generate 3 Bio Options',
+      cta: 'Generate 3 Banner CTAs',
+      titles: 'Generate 3 Link Titles',
+      tips: 'Generate Growth Tips'
+    };
+    btnTxt.textContent = labels[activeAiMode] || 'Build Everything for My Channel';
+  }
+  refreshGenBtnLabel();
+
+  document.querySelectorAll('[data-ai-type]').forEach(function (btn) {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function () {
+      activeCreatorType = btn.getAttribute('data-ai-type') || 'YouTuber';
+      document.querySelectorAll('[data-ai-type]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    });
+  });
+
+  document.querySelectorAll('[data-ai-niche]').forEach(function (btn) {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function () {
+      const picked = btn.getAttribute('data-ai-niche') || '';
+      document.querySelectorAll('[data-ai-niche]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      if (nicheEl) {
+        nicheEl.value = picked;
+        nicheEl.focus();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-ai-tone]').forEach(function (btn) {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function () {
+      activeAiTone = btn.getAttribute('data-ai-tone') || 'Friendly';
+      document.querySelectorAll('[data-ai-tone]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    });
+  });
+
   document.querySelectorAll('[data-ai-mode]').forEach(function (btn) {
     if (btn.dataset.bound === '1') return;
     btn.dataset.bound = '1';
     btn.addEventListener('click', function () {
-      activeAiMode = btn.getAttribute('data-ai-mode') || 'bio';
-      document.querySelectorAll('[data-ai-mode]').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
+      activeAiMode = btn.getAttribute('data-ai-mode') || 'pack';
+      document.querySelectorAll('[data-ai-mode]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      refreshGenBtnLabel();
     });
   });
+
+  function buildLocalCreatorPack(cName, cType, cNiche, cTone, viewsCount) {
+    const cleanNiche = (cNiche || 'Daily Content').trim();
+    const toneEmoji = cTone === 'Bold' ? '🔥' : (cTone === 'Aesthetic' ? '🌸' : (cTone === 'Professional' ? '✨' : '💫'));
+    return {
+      bio: [
+        cType + ' · ' + cleanNiche + ' ' + toneEmoji + ' Honest picks, links & exclusive drops below',
+        'Hi, I’m ' + cName + '! Your go-to ' + cType.toLowerCase() + ' for ' + cleanNiche.toLowerCase() + ' ↓',
+        cleanNiche + ' made simple ' + toneEmoji + ' Top links, shop & collabs in one cozy spot'
+      ],
+      cta: [
+        toneEmoji + ' New ' + cleanNiche + ' picks & freebies just dropped below!',
+        '💬 DM or tap below for ' + cType + ' collabs & top links'
+      ],
+      titles: [
+        '▶️ Watch My Latest ' + cleanNiche + ' Video',
+        '🛍️ My #1 Favorite ' + cleanNiche + ' Pick',
+        '📩 Work With Me / Brand Collabs'
+      ],
+      tips: [
+        'Pin your best ' + cleanNiche + ' video or product at #1 on your profile so visitors click right away.',
+        'Add your Beeasy.bio link + QR code to your ' + cType + ' bio & stories to grow past ' + viewsCount + ' views.',
+        'Update your Banner CTA weekly whenever you post a new ' + cleanNiche + ' drop.'
+      ]
+    };
+  }
+
+  function bindSuggActions(listEl, items) {
+    listEl.querySelectorAll('[data-ai-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const it = items[Number(b.getAttribute('data-ai-copy'))];
+        if (!it) return;
+        navigator.clipboard && navigator.clipboard.writeText(it.text).catch(function () {});
+        showToast('Copied!');
+      });
+    });
+    listEl.querySelectorAll('[data-ai-apply]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        const it = items[Number(b.getAttribute('data-ai-apply'))];
+        if (!it || !it.text) return;
+        if (it.kind === 'bio') {
+          const { error } = await sb.from('profiles').update({ bio: it.text }).eq('id', currentProfile.id);
+          if (!error) {
+            currentProfile.bio = it.text;
+            const bioInp = document.getElementById('inpBio') || document.getElementById('profBio');
+            if (bioInp) bioInp.value = it.text;
+            renderOverview();
+            renderLivePreview();
+            showToast('Bio applied live!');
+          }
+        } else if (it.kind === 'cta') {
+          const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+          const curGr = Object.assign({}, nextSoc._growth || {});
+          curGr.bannerEnabled = true;
+          curGr.bannerText = it.text;
+          nextSoc._growth = curGr;
+          const { error } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentProfile.id);
+          if (!error) {
+            currentProfile.socials = nextSoc;
+            renderLivePreview();
+            showToast('Banner CTA applied live!');
+          }
+        }
+      });
+    });
+  }
+
+  function renderPackHtml(listEl, replyEl, title, packObj) {
+    if (replyEl) replyEl.textContent = title;
+    if (!listEl) return;
+    const flat = [];
+    const sections = [
+      { key: 'bio', label: 'Bio Ideas (1-Click Apply)', apply: 'Use Bio' },
+      { key: 'cta', label: 'Announcement Banner CTAs', apply: 'Use Banner' },
+      { key: 'titles', label: 'High-Click Link Titles', apply: '' },
+      { key: 'tips', label: 'Growth Tips for Your Channel', apply: '' }
+    ];
+    let html = '';
+    sections.forEach(function (sec) {
+      const arr = Array.isArray(packObj[sec.key]) ? packObj[sec.key] : [];
+      if (!arr.length) return;
+      html += '<p class="ai-kit-group-label">' + sec.label + '</p>';
+      arr.forEach(function (txt) {
+        const idx = flat.length;
+        flat.push({ kind: sec.key, text: txt });
+        html += '<div class="ai-sugg-card">' +
+          '<p class="ai-sugg-text">' + escapeHtml(txt) + '</p>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+          (sec.apply ? '<button type="button" data-ai-apply="' + idx + '" class="ai-sugg-btn ai-sugg-apply">' + sec.apply + '</button>' : '') +
+          '<button type="button" data-ai-copy="' + idx + '" class="ai-sugg-btn ai-sugg-copy">Copy</button>' +
+          '</div></div>';
+      });
+    });
+    listEl.innerHTML = html;
+    bindSuggActions(listEl, flat);
+  }
 
   const genBtn = document.getElementById('aiGenerateBtn');
   if (genBtn && genBtn.dataset.bound !== '1') {
@@ -3321,65 +3467,22 @@ function renderAiAssistantSection() {
       const btnTxt = document.getElementById('aiGenerateBtnText');
       const replyEl = document.getElementById('aiReplyText');
       const listEl = document.getElementById('aiSuggestionsList');
-      const niche = nicheEl ? nicheEl.value : '';
+      const nicheVal = (nicheEl && nicheEl.value.trim()) ? nicheEl.value.trim() : 'General Content';
 
       genBtn.disabled = true;
-      if (btnTxt) btnTxt.textContent = 'Generating...';
-      const payload = buildCreatorLiveAiPayload(activeAiMode, '', niche);
+      if (btnTxt) btnTxt.textContent = 'Building your ' + activeCreatorType + ' kit...';
+      const payload = Object.assign(buildCreatorLiveAiPayload(activeAiMode, '', nicheVal), {
+        creatorType: activeCreatorType,
+        tone: activeAiTone
+      });
 
-      function renderSuggs(replyTitle, suggs) {
-        if (replyEl) replyEl.textContent = replyTitle;
-        if (!listEl) return;
-        listEl.innerHTML = suggs.map(function (s, idx) {
-          const applyLabel = activeAiMode === 'bio' ? 'Use Bio' : (activeAiMode === 'cta' ? 'Use Banner' : '');
-          return '<div class="ai-sugg-card">' +
-            '<p class="ai-sugg-text">' + escapeHtml(s) + '</p>' +
-            '<div class="flex items-center gap-1.5 shrink-0">' +
-            (applyLabel ? '<button type="button" data-ai-apply="' + idx + '" class="ai-sugg-btn ai-sugg-apply">' + applyLabel + '</button>' : '') +
-            '<button type="button" data-ai-copy="' + idx + '" class="ai-sugg-btn ai-sugg-copy">Copy</button>' +
-            '</div></div>';
-        }).join('');
-        listEl.querySelectorAll('[data-ai-copy]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            const txt = suggs[Number(b.getAttribute('data-ai-copy'))] || '';
-            navigator.clipboard && navigator.clipboard.writeText(txt).catch(function () {});
-            showToast('Copied!');
-          });
-        });
-        listEl.querySelectorAll('[data-ai-apply]').forEach(function (b) {
-          b.addEventListener('click', async function () {
-            const txt = suggs[Number(b.getAttribute('data-ai-apply'))] || '';
-            if (!txt) return;
-            if (activeAiMode === 'bio') {
-              const { error } = await sb.from('profiles').update({ bio: txt }).eq('id', currentProfile.id);
-              if (!error) {
-                currentProfile.bio = txt;
-                const bioInp = document.getElementById('profBio');
-                if (bioInp) bioInp.value = txt;
-                renderOverview();
-                showToast('Bio updated live!');
-              }
-            } else if (activeAiMode === 'cta') {
-              const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
-              const curGr = Object.assign({}, nextSoc._growth || {});
-              curGr.bannerEnabled = true;
-              curGr.bannerText = txt;
-              nextSoc._growth = curGr;
-              const { error } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentProfile.id);
-              if (!error) {
-                currentProfile.socials = nextSoc;
-                showToast('Banner updated live!');
-              }
-            }
-          });
-        });
-      }
+      const localPack = buildLocalCreatorPack(payload.name || 'Creator', activeCreatorType, nicheVal, activeAiTone, payload.views || 0);
 
       try {
         const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
           ? LIVE_PUBLIC_ORIGIN : window.location.origin;
         const ctrl = new AbortController();
-        const timer = setTimeout(function () { ctrl.abort(); }, 5000);
+        const timer = setTimeout(function () { ctrl.abort(); }, 6500);
         const res = await fetch(apiBase + '/api/bio-ai', {
           method: 'POST',
           signal: ctrl.signal,
@@ -3389,36 +3492,29 @@ function renderAiAssistantSection() {
         clearTimeout(timer);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const suggs = (data && Array.isArray(data.suggestions) && data.suggestions.length) ? data.suggestions : null;
-        if (!suggs) throw new Error('No suggs');
-        renderSuggs(data.reply || '🐝 its bee suggestions:', suggs);
+        if (activeAiMode === 'pack') {
+          if (data && data.pack && typeof data.pack === 'object') {
+            renderPackHtml(listEl, replyEl, data.reply || ('Ready ' + activeCreatorType + ' Kit (' + nicheVal + '):'), data.pack);
+          } else {
+            renderPackHtml(listEl, replyEl, 'Ready ' + activeCreatorType + ' Kit (' + nicheVal + ' · ' + activeAiTone + '):', localPack);
+          }
+        } else {
+          const suggs = (data && Array.isArray(data.suggestions) && data.suggestions.length) ? data.suggestions : localPack[activeAiMode] || localPack.bio;
+          const packSingle = {};
+          packSingle[activeAiMode] = suggs;
+          renderPackHtml(listEl, replyEl, data.reply || ('Ready ' + activeCreatorType + ' options:'), packSingle);
+        }
       } catch (e) {
-        const fallbackMap = {
-          bio: [
-            (niche || payload.name) + ' • Curated links, honest picks & shop deals ↓',
-            'Hey, I’m ' + payload.name + ' ✨ Explore my links, favorites & shop below',
-            'All my latest content, top recommendations & direct contact in one hub'
-          ],
-          cta: [
-            '🔥 New top picks & deals live in my Shop — tap now!',
-            '✨ Latest video & links just updated below',
-            '💌 Want to collaborate? Reach out directly here!'
-          ],
-          titles: [
-            '⚡ Watch My Latest Video (Must-See)',
-            '🛍️ My #1 Favorite Pick — Best Value Deal',
-            '📩 Work With Me / Collaborations'
-          ],
-          tips: [
-            'Mark your highest-value product as ★ Featured so it stands out at the top of your Shop.',
-            'Share your Smart QR code on Reels & YouTube banners to grow beyond ' + payload.views + ' visits.',
-            'Add a 1-line bio & Announcement Banner to boost your click-through rate.'
-          ]
-        };
-        renderSuggs('🐝 its bee ready options:', fallbackMap[activeAiMode] || fallbackMap.bio);
+        if (activeAiMode === 'pack') {
+          renderPackHtml(listEl, replyEl, 'Ready ' + activeCreatorType + ' Kit (' + nicheVal + ' · ' + activeAiTone + '):', localPack);
+        } else {
+          const packSingle = {};
+          packSingle[activeAiMode] = localPack[activeAiMode] || localPack.bio;
+          renderPackHtml(listEl, replyEl, 'Ready ' + activeCreatorType + ' options:', packSingle);
+        }
       } finally {
         genBtn.disabled = false;
-        if (btnTxt) btnTxt.textContent = 'Generate Ready Options';
+        refreshGenBtnLabel();
         if (window.lucide) window.lucide.createIcons();
       }
     });
@@ -3429,7 +3525,7 @@ function renderAiAssistantSection() {
 const SECTION_META = {
   overview: { title: 'Overview', sub: 'Your live creator hub & real-time stats' },
   analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
-  ai: { title: 'its bee AI 🐝', sub: 'Your full Beeasy.bio copilot — live stats, bio, CTAs & tips' },
+  ai: { title: 'Beeasy AI · Creator Studio', sub: 'Cute robot copilot — channel wizard, live stats, bio & growth' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
   shop: { title: 'My Mini-Shop', sub: 'Sell digital products, coaching & affiliate favorites — 0% fee' },
   profile: { title: 'My Profile', sub: 'Photo, bio, social icons & photo showcase' },

@@ -1538,10 +1538,64 @@ export default {
           return jsonRes({ ok: true, source, lang, reply: chatReply, suggestions: [] });
         }
 
+        const creatorType = String(body.creatorType || 'Creator').trim().slice(0, 40);
+        const tone = String(body.tone || 'Friendly').trim().slice(0, 30);
+
+        if (mode === 'pack') {
+          const cleanNiche = niche || 'General Content';
+          const packSys = `You are Beeasy AI, a warm Creator Studio assistant. Reply strictly in ${langName}. Return ONLY valid JSON with keys "bio" (array of 3 short bios under 100 chars), "cta" (array of 2 banner CTAs under 75 chars), "titles" (array of 3 clickable link titles under 55 chars), "tips" (array of 3 short growth tips). No markdown, no extra text.`;
+          const packUser = `Creator: "${name}" (@${handle}), Type: ${creatorType}, Niche/Channel: "${cleanNiche}", Tone: ${tone}, Links: ${body.linksCount || 0}, Shop items: ${body.productsCount || 0}, Views: ${body.views || 0}.`;
+          const rawPack = await runCloudflareAi(env, [
+            { role: 'system', content: packSys },
+            { role: 'user', content: packUser }
+          ], 420, 0.55);
+          let parsedPack = null;
+          if (rawPack) {
+            try {
+              const jsonMatch = String(rawPack).match(/\{[\s\S]*\}/);
+              if (jsonMatch) {
+                const obj = JSON.parse(jsonMatch[0]);
+                if (obj && (Array.isArray(obj.bio) || Array.isArray(obj.cta))) {
+                  parsedPack = {
+                    bio: (obj.bio || []).slice(0, 3).map(String),
+                    cta: (obj.cta || []).slice(0, 2).map(String),
+                    titles: (obj.titles || []).slice(0, 3).map(String),
+                    tips: (obj.tips || []).slice(0, 3).map(String)
+                  };
+                }
+              }
+            } catch (_) {}
+          }
+          if (!parsedPack) {
+            parsedPack = {
+              bio: [
+                `${creatorType} · ${cleanNiche} · Links, top picks & drops below`,
+                `Hey, I'm ${name}! Your ${tone.toLowerCase()} guide to ${cleanNiche}`,
+                `${cleanNiche} made simple — all links, shop & collabs here`
+              ],
+              cta: [
+                `New ${cleanNiche} picks & updates live below!`,
+                `Tap below for ${creatorType} collabs & top links`
+              ],
+              titles: [
+                `Watch My Latest ${cleanNiche} Video`,
+                `My #1 Favorite ${cleanNiche} Pick`,
+                `Work With Me / Brand Collabs`
+              ],
+              tips: [
+                `Pin your top ${cleanNiche} link or video first so visitors tap fast.`,
+                `Add your Beeasy.bio link in your ${creatorType} bio & stories.`,
+                `Refresh your Banner CTA weekly with your newest ${cleanNiche} drop.`
+              ]
+            };
+          }
+          return jsonRes({ ok: true, source: rawPack ? 'cloudflare-ai' : 'smart', lang, reply: `Ready ${creatorType} Kit (${cleanNiche} · ${tone}):`, pack: parsedPack, suggestions: parsedPack.bio });
+        }
+
         const taskMap = {
-          bio: `Write in ${langName} exactly 3 short, catchy Link-in-Bio taglines (each under 100 chars, no numbering, 1 per line) for "${name}" (@${handle}), niche: "${niche || 'Creator'}". ${prompt ? 'Direction: ' + prompt : ''}`,
+          bio: `Write in ${langName} exactly 3 short, catchy Link-in-Bio taglines (each under 100 chars, no numbering, 1 per line) for "${name}" (@${handle}), type: "${creatorType}", tone: "${tone}", niche: "${niche || 'Creator'}". ${prompt ? 'Direction: ' + prompt : ''}`,
           cta: `Write in ${langName} exactly 3 high-converting announcement banner CTAs (each under 80 chars, no numbering, 1 per line) for "${name}"'s Beeasy.bio page (Links: ${body.linksCount || 0}, Shop products: ${body.productsCount || 0}). ${prompt ? 'Context: ' + prompt : ''}`,
-          titles: `Write in ${langName} exactly 3 clickable link/product button titles (each under 60 chars, no numbering, 1 per line) for "${name}" (@${handle}), niche: "${niche || 'Creator'}". ${prompt ? 'Topic: ' + prompt : ''}`,
+          titles: `Write in ${langName} exactly 3 clickable link/product button titles (each under 60 chars, no numbering, 1 per line) for "${name}" (@${handle}), type: "${creatorType}", tone: "${tone}", niche: "${niche || 'Creator'}". ${prompt ? 'Topic: ' + prompt : ''}`,
           stats: `Write in ${langName} a crisp 4-line summary (no numbering, 1 line each) of "${name}"'s live Beeasy.bio analytics: Visitors=${body.views || 0}, LinkClicks=${body.linkClicks || 0}, ShopClicks=${body.shopClicks || 0}, TopCountry=${body.topCountry || 'None'}, TopDevice=${body.topDevice || 'None'}, TopSource=${body.topReferrer || 'Direct'}, TopLink=${body.topLink || 'None'}, TopProduct=${body.topProduct || 'None'}, Links=${body.linksCount || 0}, Products=${body.productsCount || 0}, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}.`,
           tips: `Give in ${langName} exactly 4 short, practical suggestions (each 1 sentence, no numbering, 1 per line) to boost clicks and sales on "${name}"'s Beeasy.bio page (Bio set: ${body.bio ? 'Yes' : 'No'}, Links: ${body.linksCount || 0}, Shop products: ${body.productsCount || 0}, Views: ${body.views || 0}, Theme: ${body.theme || 'clay-peach'}).`
         };
