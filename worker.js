@@ -991,9 +991,9 @@ function matchLinksForQuery(links, socials, query) {
 
 
 function isGreetingOrSmallTalk(query) {
-  const q = String(query || '').toLowerCase().replace(/[!?.।,]+/g, '').trim();
+  const q = String(query || '').toLowerCase().replace(/[!?.।,¿¡]+/g, '').trim();
   if (!q) return false;
-  return /^(hi+|hii+|hey+|hello+|hlo|yo|sup|heyy+|hola|bonjour|salut|ol[aá]|oi|привет|здравствуйте|สวัสดี|你好|嗨|سلام|السلام علیکم|namaste|namaskar|sat sri akal|ssa|ki haal|kidaan|kida|kiddan|kaise ho|how are you|whats up|what's up|good morning|good afternoon|good evening|thanks|thank you|thx|shukriya|dhanwad|dhanyawad|merci|gracias|obrigado|спасибо|ขอบคุณ|谢谢|شکریہ|ok|okay|nice|cool|great|awesome|bye|goodbye|see ya)$/.test(q);
+  return /^(hi+|hii+|hey+|hello+|hlo|yo|sup|heyy+|hola|buenas|que tal|bonjour|bonsoir|salut|coucou|ca va|ça va|comment ca va|comment ça va|hallo|guten tag|wie gehts|ciao|buongiorno|ol[aá]|oi|tudo bem|merhaba|selam|halo|konnichiwa|こんにちは|안녕하세요|привет|здравствуйте|สวัสดี|你好|嗨|سلام|مرحبا|السلام علیکم|namaste|namaskar|sat sri akal|ssa|ki haal|ki haal aa|kive ho|kive aa|kidaan|kida|kiddan|kaise ho|kya haal hai|how are you|whats up|what's up|who are you|what is your name|tu kon aa|aap kaun ho|good morning|good afternoon|good evening|thanks|thank you|thx|shukriya|dhanwad|dhanyawad|merci|gracias|danke|grazie|obrigado|спасибо|ขอบคุณ|谢谢|شکریہ|ok|okay|nice|cool|great|awesome|bye|goodbye|see ya)$/.test(q);
 }
 
 function buildGreetingReply(creator, query, lang) {
@@ -1838,6 +1838,7 @@ export default {
 3. Digital Drops Studio (Sell Own Products): Sell E-Books/PDFs, Digital Downloads, Templates/Presets, 1:1 Coaching & Services. Auto-payment lock is ALWAYS ON (secret link stays 100% hidden until paid). 1 Buyer = 1 Private Lock (unique BEE-XXXXXX code + email match) with automatic webhook unlock, plus Free Sample Preview link, ✓ What's Included bullets, MRP Cut, Draft mode & Orders CSV export.
 4. Cute AI Studio & Growth Tools: Free AI in 10+ languages (3-Step Complete Channel Kit builder + Page Health Audit + 24/7 visitor chat that never leaks email or secret download links), Branded Smart QR Studio, Top Announcement Banner, WhatsApp CTA, Newsletter & Leads capture, and Live Analytics.`,
             `PRIVACY RULE: Never reveal private emails or secret digital download URLs.`,
+            `STRICT RELEVANCE RULE: Answer ONLY what the user actually asked. NEVER dump unrelated stats, visitor counts, or summaries if they only said hello or asked about one specific thing.`,
             `DEEP ANALYSIS RULE: Read the creator's exact question carefully before answering. Analyze what they are truly asking (e.g., Digital Drops, My Shop, Links, Bio/Theme, Audience/Countries, Page Audit, Growth/Earnings, or Beeasy.bio features) and answer THAT exact question directly using only real facts from their live data below. NEVER give a generic or off-point answer. NEVER invent numbers.`,
             `STRICT POINT-BY-POINT FORMAT: Start with 1 short headline sentence (with 1 emoji), then put a blank line, then list 3 to 5 clear points separated by blank lines, each starting with "• **Short Point Title:** clear 1-sentence answer/action". NEVER write one big merged paragraph.`,
             `PAGE HEALTH SCORE: ${score}/100 | Missing items: ${auditGaps.length ? auditGaps.join('; ') : 'All key items complete!'}`,
@@ -1868,6 +1869,8 @@ export default {
             const isGrow = /grow|boost|strategy|plan|money|earn|kama|paise|income|tips|viral/.test(ql);
             const isShop = /product|shop|store|item|price|discount|category|sale|affiliate|amazon|flipkart|coupon/.test(ql);
             const isLinks = /link|url|click|youtube|insta|snap|pin|badge/.test(ql);
+            const isStats = /stat|view|visitor|traffic|audience|country|countries|device|ctr|report|summary|analytics|data|kitne|kinne/.test(ql);
+            const isTheme = /theme|color|colour|design|clay|banner|cover|bio|profile|photo|avatar|look|qr|whatsapp|lead/.test(ql);
 
             const L = {
               pa: {
@@ -1973,7 +1976,33 @@ export default {
                 ? `💎 Digital Drops Studio — अपने डिजिटल प्रोडक्ट कैसे बेचें:\n\n• **स्टेप 1 (प्रोडक्ट जोड़ें):** Digital Drops टैब में E-Book, PDF, Template या 1:1 Coaching जोड़ें।\n\n• **स्टेप 2 (ऑटो-लॉक हमेशा ON):** अपना सीक्रेट डाउनलोड लिंक पेस्ट करें — पेमेंट से पहले यह 100% छुपा रहता है।\n\n• **स्टेप 3 (1 बायर = 1 प्राइवेट अनलॉक):** पेमेंट के बाद सिर्फ उसी बायर के ईमेल और BEE कोड के लिए डाउनलोड खुलेगा।\n\n• **प्रो टिप:** Free Preview और What's Included बुलेट्स ज़रूर जोड़ें ताकि ज़्यादा सेल्स आएँ!`
                 : `💎 Digital Drops Studio — How to Sell Your Own Products:\n\n• **Step 1 (Add Your Drop):** Open Digital Drops and add your E-Book, PDF, Template, Preset, or 1:1 Coaching.\n\n• **Step 2 (Auto-Lock Always ON):** Paste your secret delivery link — it stays 100% hidden until payment succeeds.\n\n• **Step 3 (1 Buyer = 1 Private Unlock):** Each buyer gets a unique BEE unlock code tied strictly to their purchase.\n\n• **Pro Tip:** Add a Free Preview link and "What's Included" bullets inside Pro Options to double conversions!`;
             } else {
-              chatReply = isGuide ? pack.guide : (isAudit ? pack.audit : (isGrow ? pack.grow : (isShop ? pack.shop : (isLinks ? pack.links : pack.report))));
+              if (isTheme) {
+              chatReply = (lang === 'pa')
+                ? `🎨 Profile Design, Themes & Growth Tools:\n\n• **8 3D Clay Worlds:** Appearance tab vich jaa ke Peach, Sakura, Ocean, Lavender, Mint, Midnight, Strawberry ya Castle theme 1 click ch lagao.\n\n• **Cover Banner & Video:** My Profile vich apna Cover Banner te YouTube/Shorts video embed add karo.\n\n• **Smart QR & WhatsApp:** Smart QR Studio ton branded QR download karo te Growth Tools vich WhatsApp CTA + Leads ON karo.`
+                : (lang === 'hi')
+                ? `🎨 प्रोफ़ाइल डिज़ाइन, थीम्स और ग्रोथ टूल्स:\n\n• **8 3D Clay थीम्स:** Appearance टैब में 1 क्लिक में अपना पसंदीदा 3D थीम चुनें।\n\n• **कवर बैनर और वीडियो:** My Profile में कवर बैनर और YouTube वीडियो एम्बेड जोड़ें।\n\n• **Smart QR और WhatsApp:** Smart QR Studio से QR डाउनलोड करें और Growth Tools में WhatsApp CTA चालू करें।`
+                : `🎨 Profile Design, Themes & Growth Tools:\n\n• **8 3D Clay Worlds:** Open Appearance to switch between Peach, Sakura, Ocean, Lavender, Mint, Midnight, Strawberry & Castle in 1 click.\n\n• **Cover Banner & Video:** Add your Cover Banner and YouTube/Shorts embed inside My Profile.\n\n• **Smart QR & WhatsApp:** Download your branded QR in Smart QR Studio and enable WhatsApp CTA & Leads in Growth Tools.`;
+            } else if (isGuide) {
+              chatReply = pack.guide;
+            } else if (isAudit) {
+              chatReply = pack.audit;
+            } else if (isGrow) {
+              chatReply = pack.grow;
+            } else if (isShop) {
+              chatReply = pack.shop;
+            } else if (isStats) {
+              chatReply = pack.report;
+            } else if (isLinks) {
+              chatReply = pack.links;
+            } else {
+              chatReply = (lang === 'pa')
+                ? `🐝 Main tuhada Beeasy.bio AI haan! Tusi mere ton ehna cheezan baare sidha puchh sakde ho:\n\n• **My Stats & Audience:** Visitors, CTR, countries te top clicks dekho.\n\n• **My Shop & Digital Drops:** Affiliate products ya locked E-Books/PDFs kive bechne ne.\n\n• **Page Audit & Growth:** Apne /@${handle} page da score te sales wadhavan de tips lao.`
+                : (lang === 'fr')
+                ? `🐝 Je suis votre assistant Beeasy.bio ! Dites-moi ce que vous voulez faire :\n\n• **Statistiques & Audience :** Voir vos visiteurs, clics et pays.\n\n• **Boutique & Digital Drops :** Vendre vos produits affiliés ou numériques.\n\n• **Audit & Croissance :** Améliorer votre page /@${handle} et booster vos ventes.`
+                : (lang === 'es')
+                ? `🐝 ¡Soy tu asistente Beeasy.bio! Pregúntame sobre lo que necesites:\n\n• **Estadísticas:** Visitas, clics, CTR y países.\n\n• **Tienda y Digital Drops:** Cómo vender productos de afiliados o digitales.\n\n• **Auditoría y Crecimiento:** Consejos para mejorar /@${handle}.`
+                : `🐝 I'm your Beeasy.bio AI! Ask me directly about what you need:\n\n• **Audience & Stats:** Check your live visitors, clicks, CTR & top countries.\n\n• **My Shop & Digital Drops:** Add affiliate picks or sell auto-locked E-Books, PDFs & coaching.\n\n• **Page Audit & Growth:** Get your health score and exact steps to boost /@${handle}.`;
+            }
             }
           }
           return jsonRes({ ok: true, source, lang, langName, country: cf.country || '', reply: chatReply, suggestions: [] });

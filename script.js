@@ -3456,25 +3456,54 @@ function renderAiAssistantSection() {
       window._dashChatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: data.reply });
       if (window._dashChatHistory.length > 8) window._dashChatHistory = window._dashChatHistory.slice(-8);
     } catch (e) {
+      if (window.console && console.warn) console.warn('Beeasy AI fallback:', e && e.message ? e.message : e);
       bBubble.className = 'bio-ai-bubble is-bot';
       const totClk = payload.linkClicks + payload.shopClicks;
       const ctr = payload.views > 0 ? Math.min(100, Math.round((totClk / payload.views) * 1000) / 10) : 0;
-      const ql = q.toLowerCase();
-      if (/product|shop|store|item|price|discount|category/.test(ql)) {
-        bBubble.textContent = payload.products.length
-          ? '🐝 You have ' + payload.products.length + ' shop item(s) (' + payload.shopClicks + ' clicks):\n' + payload.products.map(function (p, i) { return (i + 1) + '. ' + p.title + ' (' + p.clicks + ' clicks)'; }).join('\n')
-          : '🐝 Your Mini-Shop has 0 items right now. Add a product link in My Shop to auto-fill everything!';
-      } else if (/link|url|youtube|insta/.test(ql)) {
-        bBubble.textContent = payload.links.length
-          ? '🐝 You have ' + payload.links.length + ' active link(s) (' + payload.linkClicks + ' clicks):\n' + payload.links.map(function (l, i) { return (i + 1) + '. ' + l.title + ' (' + l.clicks + ' clicks)'; }).join('\n')
-          : '🐝 No active links yet. Add your links in the My Links tab!';
+      const ql = q.toLowerCase().replace(/[!?.।,¿¡]+/g, '').trim();
+      const fbLang = (payload.lang && payload.lang !== 'auto') ? payload.lang : (payload.geoLang || 'en');
+      let replyText = '';
+
+      if (/^(bonjour|bonsoir|salut|coucou|ca va|ça va|merci)$/.test(ql)) {
+        replyText = 'Bonjour ' + payload.name + ' ! 🐝 Je suis votre assistant Beeasy.bio.\n• **Comment puis-je vous aider ?** Demandez-moi vos stats, un audit de page, vos liens, votre boutique ou vos Digital Drops !';
+      } else if (/^(hola|buenas|que tal|gracias)$/.test(ql)) {
+        replyText = '¡Hola ' + payload.name + '! 🐝 Soy tu asistente Beeasy.bio.\n• **¿En qué te ayudo?** Pregúntame por tus estadísticas, enlaces, tienda o Digital Drops.';
+      } else if (/^(hallo|guten tag|danke)$/.test(ql)) {
+        replyText = 'Hallo ' + payload.name + '! 🐝 Ich bin dein Beeasy.bio Assistent.\n• **Wobei kann ich helfen?** Frag mich zu deinen Stats, Links, Shop oder Digital Drops!';
+      } else if (/^(ciao|buongiorno|grazie)$/.test(ql)) {
+        replyText = 'Ciao ' + payload.name + '! 🐝 Sono il tuo assistente Beeasy.bio.\n• **Come posso aiutarti?** Chiedimi di statistiche, link, shop o Digital Drops!';
+      } else if (/^(ola|olá|oi|tudo bem|obrigado)$/.test(ql)) {
+        replyText = 'Olá ' + payload.name + '! 🐝 Sou seu assistente Beeasy.bio.\n• **Como posso ajudar?** Pergunte sobre estatísticas, links, loja ou Digital Drops!';
+      } else if (/^(sat sri akal|ssa|kive ho|kive aa|kidaan|kida|ki haal|ki haal aa)$/.test(ql)) {
+        replyText = 'Sat Sri Akal ' + payload.name + '! 🐝 Main tuhada Beeasy.bio AI haan.\n• **Dasso ki madad karaan?** Tusi apne stats, My Shop, Digital Drops ya Page Audit baare kujh vi puchh sakde ho!';
+      } else if (/^(namaste|namaskar|kaise ho|kya haal hai)$/.test(ql)) {
+        replyText = 'नमस्ते ' + payload.name + '! 🐝 मैं आपका Beeasy.bio AI हूँ।\n• **बताइए क्या मदद करूँ?** आप अपने स्टैट्स, शॉप, डिजिटल ड्रॉप्स या पेज ऑडिट के बारे में पूछ सकते हैं!';
+      } else if (/^(hi+|hii+|hey+|hello+|hlo|yo|sup|heyy+|good morning|good afternoon|good evening|thanks|thank you|ok|bye)$/.test(ql)) {
+        replyText = fbLang === 'pa'
+          ? 'Sat Sri Akal ' + payload.name + '! 🐝 Main tuhada Beeasy.bio AI haan.\n• **Dasso ki help chahidi aa?** Apne stats, links, My Shop, Digital Drops ya Page Audit baare puchho!'
+          : 'Hey ' + payload.name + '! 👋 I’m your Beeasy.bio AI.\n• **How can I help?** Ask about your stats, links, My Shop, Digital Drops, or run a Page Audit!';
+      } else if (/digital|drop|ebook|pdf|template|preset|coach|lock|unlock/.test(ql)) {
+        replyText = fbLang === 'pa'
+          ? '💎 Digital Drops Studio:\n• **Step 1:** Digital Drops tab vich apni E-Book, PDF, Template ya 1:1 Coaching add karo.\n• **Step 2:** Secret download link payment ton pehla 100% locked rehnda aa.\n• **Step 3:** Payment hon te sirf us buyer layi private unlock khulda aa!'
+          : '💎 Digital Drops Studio:\n• **Step 1:** Add your E-Book, PDF, Template, or 1:1 Coaching inside Digital Drops.\n• **Step 2:** Your secret delivery link stays auto-locked until payment.\n• **Step 3:** Each buyer gets a private 1-buyer unlock after paying!';
+      } else if (/product|shop|store|item|price|discount|category|affiliate/.test(ql)) {
+        replyText = payload.products.length
+          ? '🛍️ My Shop (' + payload.products.length + ' items · ' + payload.shopClicks + ' clicks):\n' + payload.products.map(function (p, i) { return '• **' + p.title + ':** ' + p.clicks + ' clicks'; }).join('\n')
+          : '🛍️ Your Mini-Shop has 0 items right now.\n• **Quick Start:** Open My Shop and paste any Amazon/Flipkart link to auto-fill photo & price!';
+      } else if (/link|url|youtube|insta|snap/.test(ql)) {
+        replyText = payload.links.length
+          ? '🔗 My Links (' + payload.links.length + ' active · ' + payload.linkClicks + ' clicks):\n' + payload.links.map(function (l) { return '• **' + l.title + ':** ' + l.clicks + ' clicks'; }).join('\n')
+          : '🔗 No active links yet.\n• **Quick Start:** Add your YouTube, Instagram, or Snapchat inside My Links!';
+      } else if (/stat|view|visitor|traffic|audience|country|device|ctr|report|summary|analytics/.test(ql)) {
+        replyText = fbLang === 'pa'
+          ? '📊 ' + payload.name + ' di Live Report:\n• **Visitors & Clicks:** ' + payload.views + ' visitors · ' + totClk + ' clicks · ' + ctr + '% CTR\n• **Top Countries:** ' + payload.countriesSummary + '\n• **Devices:** ' + payload.devicesSummary + '\n• **Active Hub:** ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans'
+          : '📊 Live Report for ' + payload.name + ':\n• **Visitors & Clicks:** ' + payload.views + ' visitors · ' + totClk + ' clicks · ' + ctr + '% CTR\n• **Top Countries:** ' + payload.countriesSummary + '\n• **Devices:** ' + payload.devicesSummary + '\n• **Active Hub:** ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans';
       } else {
-        const fbLang = (payload.lang && payload.lang !== 'auto') ? payload.lang : (payload.geoLang || 'en');
-        const fbSummary = fbLang === 'pa'
-          ? '🐝 ' + payload.name + ' di Live Report:\n• **Visitors & Clicks:** ' + payload.views + ' visitors · ' + totClk + ' clicks · ' + ctr + '% CTR\n• **Top Countries:** ' + payload.countriesSummary + '\n• **Devices:** ' + payload.devicesSummary + '\n• **Active Hub:** ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans'
-          : '🐝 Live Summary for ' + payload.name + ':\n• **Visitors & Clicks:** ' + payload.views + ' visitors · ' + totClk + ' clicks · ' + ctr + '% CTR\n• **Top Countries:** ' + payload.countriesSummary + '\n• **Devices:** ' + payload.devicesSummary + '\n• **Active Hub:** ' + payload.linksCount + ' Links · ' + payload.productsCount + ' Shop Products · ' + payload.qrScans + ' QR Scans';
-        renderStructuredAiReply(bBubble, fbSummary, chatMsgs);
+        replyText = fbLang === 'pa'
+          ? '🐝 Main tuhada sawaal samajh reha haan — ik vaar hor try karo ya thalle ditte button dabao:\n• **My Stats:** Visitors, clicks te countries dekho.\n• **Page Audit:** Apne page da health score check karo.\n• **My Shop / Digital Drops:** Products add te sell karan de tips lao.'
+          : '🐝 I couldn’t reach the live AI server for that exact question — please try again or ask about:\n• **My Stats:** Live visitors, clicks, CTR & countries.\n• **Page Audit:** Your page score & top fixes.\n• **My Shop & Digital Drops:** How to add affiliate picks or sell locked digital products.';
       }
+      renderStructuredAiReply(bBubble, replyText, chatMsgs);
     } finally {
       if (dashSendBtn) dashSendBtn.classList.remove('is-busy');
     }
