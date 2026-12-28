@@ -2265,7 +2265,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     '<h1 class="bio-bento-name" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(displayName) + verifiedHtml + '</h1>' +
     '<p class="bio-bento-handle" style="color:#6B5D52 !important;text-shadow:none !important;">' + (handle ? '@' + escapeHtml(handle) : '@creator') + '</p>' +
     (bioText ? '<p class="bio-bento-bio" style="color:#4A3F37 !important;text-shadow:none !important;">' + escapeHtml(bioText) + '</p>' : '') +
-    (tabItems.length >= 2 ? '<div class="bio-hub-quick-strip">' +
+    (tabItems.length >= 1 ? '<div class="bio-hub-quick-strip">' +
       tabItems.map(function (t) {
         const em = t.key === 'links' ? '🔗' : (t.key === 'shop' ? '🛍️' : '💎');
         return '<button type="button" data-bio-jump-tab="' + t.key + '" class="bio-hub-quick-pill is-' + t.key + '">' + em + ' <span>' + t.cnt + ' ' + t.label + '</span></button>';

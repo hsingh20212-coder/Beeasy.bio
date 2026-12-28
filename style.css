@@ -5723,3 +5723,94 @@ body.dash-nature-clay3d .profile-sec-order-row {
   .bio-drop-card { padding: 10px; gap: 10px; }
   .bio-drop-thumb { width: 72px; height: 72px; }
 }
+
+
+/* ============================================================
+   v78: UNMISTAKABLE 3D CLAY PUBLIC PROFILE GLOW-UP (SAME STYLE, RICHER DEPTH)
+   ============================================================ */
+.bio-announce-pill {
+  background: linear-gradient(135deg, #FFF6E6 0%, #FFECE0 55%, #F5EEFF 100%) !important;
+  border: 2px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 10px 24px rgba(138, 86, 52, 0.14), inset 0 2px 5px rgba(255, 255, 255, 0.95) !important;
+}
+.bio-bento-hero {
+  background:
+    radial-gradient(240px 140px at 15% 0%, rgba(167, 235, 206, 0.24), transparent 70%),
+    radial-gradient(240px 140px at 88% 0%, rgba(206, 186, 255, 0.26), transparent 70%),
+    linear-gradient(180deg, rgba(255, 253, 249, 0.97) 0%, rgba(252, 244, 235, 0.95) 100%) !important;
+  border: 2.5px solid rgba(255, 255, 255, 0.98) !important;
+  border-radius: 30px !important;
+  box-shadow:
+    0 20px 44px rgba(74, 48, 32, 0.16),
+    inset 0 3px 8px rgba(255, 255, 255, 0.96),
+    inset 0 -4px 12px rgba(208, 178, 148, 0.16) !important;
+}
+.bio-bento-avatar-ring {
+  padding: 5px !important;
+  background: linear-gradient(135deg, #F6C453 0%, #E88A6A 48%, #8F72F2 100%) !important;
+  box-shadow: 0 12px 26px rgba(124, 88, 186, 0.22), 0 0 0 4px rgba(255, 253, 249, 0.92) !important;
+}
+.bio-bento-handle {
+  background: linear-gradient(135deg, #F4EEFF 0%, #FFF1E6 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  color: #5B437A !important;
+  padding: 3px 12px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 3px 8px rgba(91, 67, 122, 0.08) !important;
+}
+.bio-bento-act-primary {
+  background: linear-gradient(135deg, #6F51DF 0%, #5235B8 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 8px 18px rgba(82, 53, 184, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.32) !important;
+}
+.bio-bento-act-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px rgba(82, 53, 184, 0.36) !important;
+}
+.bio-bento-act-secondary {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F1E8 100%) !important;
+  border: 1.5px solid #E8DBC9 !important;
+  box-shadow: 0 6px 14px rgba(74, 53, 37, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.95) !important;
+}
+.bio-bento-actions .bio-ai-ask-btn {
+  background: linear-gradient(135deg, #E87D5F 0%, #D45D44 55%, #E8A63C 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 8px 18px rgba(212, 93, 68, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Sculpted Mint-Cream Picks & Shop Card (Zero Harsh Flat Black!) */
+.bio-bento-shop-wrap:not(.bio-drops-showcase) {
+  background:
+    radial-gradient(220px 120px at 95% 0%, rgba(154, 232, 196, 0.25), transparent 70%),
+    linear-gradient(180deg, rgba(251, 254, 252, 0.97) 0%, rgba(242, 250, 246, 0.95) 100%) !important;
+  border: 2.5px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 18px 38px rgba(34, 96, 72, 0.13), inset 0 2px 6px rgba(255, 255, 255, 0.96) !important;
+}
+.bio-bento-shop-wrap:not(.bio-drops-showcase) .bio-bento-count-pill {
+  background: #E4F7ED !important;
+  border: 1px solid #BCE7D0 !important;
+  color: #1B6347 !important;
+}
+.bio-bento-shop-single {
+  background: #FFFFFF !important;
+  border: 1.5px solid #DCEFE4 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 20px rgba(34, 96, 72, 0.08) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.bio-bento-shop-single:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(34, 96, 72, 0.14) !important;
+}
+.bio-bento-buy-pill,
+.bio-bento-buy-pill-sm {
+  background: linear-gradient(135deg, #279E76 0%, #1B7D5C 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 6px 14px rgba(27, 125, 92, 0.28), inset 0 1.5px 2px rgba(255, 255, 255, 0.3) !important;
+}
+.bio-bento-dock {
+  background: rgba(255, 253, 249, 0.94) !important;
+  border: 2px solid #FFFFFF !important;
+  box-shadow: 0 10px 24px rgba(74, 48, 32, 0.14) !important;
+}
