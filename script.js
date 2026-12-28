@@ -2029,28 +2029,84 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
         '</div>';
     }
 
-    // Digital Store HTML (Creator's Own E-Books, Downloads, Templates, Services & Coaching — Neatly Grouped!)
+    // Dedicated Sculpted 3D Clay Digital Drops Showcase (v77 — Well-Managed & Distinct!)
+    const renderDigitalDropCard = function (entry) {
+      const item = entry.item;
+      const payUrl = normalizeUrl(item.payment_url || '#');
+      const pImg = normalizeProductImageUrl(productImages[item.id] || '');
+      const mrpHtml = (item.price_inr && entry.mrpInr > Number(item.price_inr))
+        ? '<span class="bio-mrp-cut">₹' + escapeHtml(entry.mrpInr) + '</span>'
+        : ((item.price_usd && entry.mrpUsd > Number(item.price_usd)) ? '<span class="bio-mrp-cut">$' + escapeHtml(entry.mrpUsd) + '</span>' : '');
+      const priceLabel = item.price_inr ? ('Unlock · ₹' + item.price_inr) : (item.price_usd ? ('Unlock · $' + item.price_usd) : 'Get Drop');
+      const typeInfo = PRODUCT_TYPE_META[entry.productType] || { icon: '💎', label: 'Digital Drop' };
+      const discBadge = entry.discount ? '<span class="bio-shop-discount-tag">' + escapeHtml(entry.discount) + '</span>' : '';
+      const highlightsHtml = (entry.highlights && entry.highlights.length)
+        ? '<div class="bio-drop-bullets">' + entry.highlights.map(function (h) { return '<span>✓ ' + escapeHtml(h) + '</span>'; }).join('') + '</div>'
+        : '';
+      const previewBtnHtml = entry.previewUrl
+        ? '<span data-open-preview="' + escapeHtml(normalizeUrl(entry.previewUrl)) + '" class="bio-drop-preview-link" role="button" tabindex="0">👀 Free Preview</span>'
+        : '';
+      const dropSearch = escapeHtml((item.title + ' ' + (item.description || '') + ' ' + typeInfo.label + ' ' + entry.category).toLowerCase());
+      const dropTypeAttr = escapeHtml(entry.productType || 'digital');
+      const prodTrack = isPreview ? '' : (' data-track-prod="' + escapeHtml(item.id) + '" data-track-title="' + escapeHtml(item.title) + '"');
+      const thumbHtml = pImg
+        ? '<div class="bio-drop-thumb relative">' + discBadge + '<img src="' + escapeHtml(pImg) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>'
+        : '<div class="bio-drop-thumb is-placeholder relative">' + discBadge + '<span>' + typeInfo.icon + '</span></div>';
+
+      return '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer"' + prodTrack + ' data-drop-item="' + dropSearch + '" data-drop-type="' + dropTypeAttr + '" class="bio-drop-card' + (entry.featured ? ' is-featured' : '') + '">' +
+        thumbHtml +
+        '<div class="bio-drop-card-body">' +
+          '<div class="bio-drop-badges">' +
+            '<span class="bio-drop-type-pill">' + typeInfo.icon + ' ' + escapeHtml(typeInfo.label) + '</span>' +
+            (entry.locked ? '<span class="bio-drop-lock-pill">🔒 Instant Unlock</span>' : '') +
+            (entry.featured ? '<span class="bio-drop-star-pill">★ Top Drop</span>' : '') +
+          '</div>' +
+          '<h3 class="bio-drop-title">' + escapeHtml(item.title) + '</h3>' +
+          (item.description ? '<p class="bio-drop-desc">' + escapeHtml(item.description) + '</p>' : '') +
+          highlightsHtml +
+          '<div class="bio-drop-foot">' +
+            '<span class="bio-drop-cta-pill">' + mrpHtml + escapeHtml(priceLabel) + ' <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>' +
+            previewBtnHtml +
+          '</div>' +
+        '</div></a>';
+    };
+
     let digitalStoreHtml = '';
     if (digitalProds.length > 0) {
-      const shelfEbooks = digitalProds.filter(function (e) { return e.productType === 'ebook' || e.productType === 'digital'; });
-      const shelfTemplates = digitalProds.filter(function (e) { return e.productType === 'template'; });
-      const shelfCoaching = digitalProds.filter(function (e) { return e.productType === 'coaching' || e.productType === 'service'; });
-      const shelfOther = digitalProds.filter(function (e) {
-        return ['ebook', 'digital', 'template', 'coaching', 'service'].indexOf(e.productType) === -1;
+      const dropTypeSet = [];
+      digitalProds.forEach(function (e) {
+        const k = e.productType || 'digital';
+        if (dropTypeSet.indexOf(k) === -1) dropTypeSet.push(k);
       });
-      const shelvesHtml =
-        (shelfEbooks.length ? '<div class="bio-digital-shelf-head"><span>📘 E-Books &amp; Downloads</span><span>' + shelfEbooks.length + '</span></div>' + renderGroupLayout(shelfEbooks) : '') +
-        (shelfTemplates.length ? '<div class="bio-digital-shelf-head"><span>🎨 Templates &amp; Presets</span><span>' + shelfTemplates.length + '</span></div>' + renderGroupLayout(shelfTemplates) : '') +
-        (shelfCoaching.length ? '<div class="bio-digital-shelf-head"><span>🎯 Services &amp; Coaching</span><span>' + shelfCoaching.length + '</span></div>' + renderGroupLayout(shelfCoaching) : '') +
-        (shelfOther.length ? '<div class="bio-digital-shelf-head"><span>✨ Creator Exclusives</span><span>' + shelfOther.length + '</span></div>' + renderGroupLayout(shelfOther) : '');
+      const dropFilterHtml = dropTypeSet.length >= 2
+        ? '<div class="bio-drop-filters">' +
+            '<button type="button" data-bio-drop-filter="ALL" class="bio-drop-filter-pill active">All (' + digitalProds.length + ')</button>' +
+            dropTypeSet.map(function (k) {
+              const ti = PRODUCT_TYPE_META[k] || { icon: '💎', label: k };
+              return '<button type="button" data-bio-drop-filter="' + escapeHtml(k) + '" class="bio-drop-filter-pill">' + ti.icon + ' ' + escapeHtml(ti.label) + '</button>';
+            }).join('') +
+          '</div>'
+        : '';
+      const dropSearchHtml = digitalProds.length >= 3
+        ? '<div class="bio-shop-search-wrap bio-drop-search-wrap"><i data-lucide="search" class="w-3.5 h-3.5 opacity-55"></i><input type="search" data-bio-drop-search="1" placeholder="Search ' + digitalProds.length + ' digital drops..." class="bio-shop-search-inp" /></div>'
+        : '';
 
-      digitalStoreHtml = '<div class="bio-bento-shop-wrap">' +
-        '<div class="bio-bento-section-head">' +
-        '<span class="bio-bento-section-label" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Digital Store</span>' +
-        '<span class="bio-bento-count-pill" style="color:#4A3F37 !important;text-shadow:none !important;">' + digitalProds.length + (digitalProds.length === 1 ? ' Item' : ' Items') + '</span>' +
+      digitalStoreHtml = '<div class="bio-bento-shop-wrap bio-drops-showcase">' +
+        '<div class="bio-drops-banner-head">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="bio-drops-banner-title">💎 Digital Drops</span>' +
+            '<span class="bio-drops-banner-cnt">' + digitalProds.length + (digitalProds.length === 1 ? ' Drop' : ' Drops') + '</span>' +
+          '</div>' +
+          '<div class="bio-drops-trust-row">' +
+            '<span>🔒 Auto-Locked Until Paid</span>' +
+            '<span>⚡ Instant Private Unlock</span>' +
+          '</div>' +
         '</div>' +
-        shelvesHtml +
-        ((isPreview || !digitalProds.some(function (e) { return e.locked; })) ? '' : '<button type="button" data-open-unlock-modal="1" class="bio-store-unlock-bar">🔑 Already Paid? Check &amp; Unlock Your Order</button>') +
+        dropSearchHtml +
+        dropFilterHtml +
+        '<div class="bio-drops-list">' + digitalProds.map(renderDigitalDropCard).join('') + '</div>' +
+        '<div data-bio-drop-empty="1" class="hidden text-center py-6 text-xs font-semibold" style="color:#6B5D52 !important;text-shadow:none !important;">No matching digital drops found.</div>' +
+        ((isPreview || !digitalProds.some(function (e) { return e.locked; })) ? '' : '<button type="button" data-open-unlock-modal="1" class="bio-store-unlock-bar bio-drops-unlock-bar">🔑 Already Paid? Check &amp; Unlock Your Order</button>') +
         '</div>';
     }
 
@@ -2178,7 +2234,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const tabItems = [];
   if (hasLinksContent) tabItems.push({ key: 'links', icon: 'link-2', label: 'Links', cnt: activeLinks.length, html: orderedMainHtml });
   if (hasAffShop) tabItems.push({ key: 'shop', icon: 'shopping-bag', label: 'Shop', cnt: (typeof __affCount === 'number' ? __affCount : shopItems.length), html: shopHtml });
-  if (hasDigStore) tabItems.push({ key: 'digital', icon: 'sparkles', label: 'Digital', cnt: (typeof __digCount === 'number' ? __digCount : 0), html: __digitalStoreHtml });
+  if (hasDigStore) tabItems.push({ key: 'digital', icon: 'gem', label: 'Drops', cnt: (typeof __digCount === 'number' ? __digCount : 0), html: __digitalStoreHtml });
 
   let bodyTabsHtml = '';
   if (tabItems.length >= 2) {
@@ -2209,6 +2265,11 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     '<h1 class="bio-bento-name" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(displayName) + verifiedHtml + '</h1>' +
     '<p class="bio-bento-handle" style="color:#6B5D52 !important;text-shadow:none !important;">' + (handle ? '@' + escapeHtml(handle) : '@creator') + '</p>' +
     (bioText ? '<p class="bio-bento-bio" style="color:#4A3F37 !important;text-shadow:none !important;">' + escapeHtml(bioText) + '</p>' : '') +
+    (tabItems.length >= 2 ? '<div class="bio-hub-quick-strip">' +
+      tabItems.map(function (t) {
+        const em = t.key === 'links' ? '🔗' : (t.key === 'shop' ? '🛍️' : '💎');
+        return '<button type="button" data-bio-jump-tab="' + t.key + '" class="bio-hub-quick-pill is-' + t.key + '">' + em + ' <span>' + t.cnt + ' ' + t.label + '</span></button>';
+      }).join('') + '</div>' : '') +
     '</div>' +
     heroActionsHtml +
     '</div>' +
@@ -2261,6 +2322,53 @@ function bindBioTabs(rootEl) {
       applyShopFilters();
     });
   });
+
+  // v77: Digital Drops scoped search & type filter pills
+  const dropSearchInp = rootEl.querySelector('[data-bio-drop-search]');
+  const dropFilterBtns = rootEl.querySelectorAll('[data-bio-drop-filter]');
+  let activeDropType = 'ALL';
+  function applyDropFilters() {
+    const q = dropSearchInp ? dropSearchInp.value.trim().toLowerCase() : '';
+    let vis = 0;
+    rootEl.querySelectorAll('[data-drop-item]').forEach(function (card) {
+      const hay = card.getAttribute('data-drop-item') || '';
+      const dt = card.getAttribute('data-drop-type') || 'digital';
+      const show = (!q || hay.includes(q)) && (activeDropType === 'ALL' || dt === activeDropType);
+      card.classList.toggle('hidden', !show);
+      if (show) vis++;
+    });
+    const emptyEl = rootEl.querySelector('[data-bio-drop-empty]');
+    if (emptyEl) emptyEl.classList.toggle('hidden', vis > 0);
+  }
+  if (dropSearchInp) dropSearchInp.addEventListener('input', applyDropFilters);
+  dropFilterBtns.forEach(function (fb) {
+    fb.addEventListener('click', function () {
+      activeDropType = fb.getAttribute('data-bio-drop-filter') || 'ALL';
+      dropFilterBtns.forEach(function (b) { b.classList.toggle('active', b === fb); });
+      applyDropFilters();
+    });
+  });
+
+  // v77: Hero Quick-Jump pills smoothly switch tabs & scroll to content
+  rootEl.querySelectorAll('[data-bio-jump-tab]').forEach(function (jp) {
+    jp.addEventListener('click', function () {
+      const target = jp.getAttribute('data-bio-jump-tab');
+      const tabBtn = rootEl.querySelector('[data-bio-tab="' + target + '"]');
+      if (tabBtn) {
+        tabBtn.click();
+        tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  });
+
+  // Support URL ?tab=digital or ?tab=shop deep links
+  try {
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    if (urlTab) {
+      const deepBtn = rootEl.querySelector('[data-bio-tab="' + urlTab + '"]');
+      if (deepBtn) deepBtn.click();
+    }
+  } catch (e) {}
 }
 
 
