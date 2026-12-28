@@ -876,7 +876,9 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
   if (!urlStr || !/^https?:\/\//i.test(urlStr)) return;
 
   const prodUrlInput = document.getElementById('prodUrl');
-  if (prodUrlInput && prodUrlInput.value.trim() !== urlStr) {
+  const deliveryInpCheck = document.getElementById('prodDeliveryUrl');
+  const fromDeliveryField = Boolean(deliveryInpCheck && deliveryInpCheck.value.trim() === urlStr);
+  if (!fromDeliveryField && prodUrlInput && prodUrlInput.value.trim() !== urlStr) {
     prodUrlInput.value = urlStr;
   }
   const isNewUrl = urlStr !== lastProdAutoUrl;
@@ -959,12 +961,19 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
       imgEl.classList.remove('be-field-scanning');
       updateProdImagePreview(merged.image);
     }
-    if (inrEl && merged.inr) {
+    const dropsSlotEl = document.getElementById('dropsFormSlot');
+    const prodCardEl = document.getElementById('productFormCard');
+    const isDropsAutoMode = Boolean(dropsSlotEl && prodCardEl && dropsSlotEl.contains(prodCardEl));
+    if (!isDropsAutoMode && inrEl && merged.inr) {
       inrEl.value = merged.inr;
       inrEl.classList.remove('be-field-scanning');
+    } else if (isDropsAutoMode && inrEl) {
+      inrEl.classList.remove('be-field-scanning');
     }
-    if (usdEl && merged.usd) {
+    if (!isDropsAutoMode && usdEl && merged.usd) {
       usdEl.value = merged.usd;
+      usdEl.classList.remove('be-field-scanning');
+    } else if (isDropsAutoMode && usdEl) {
       usdEl.classList.remove('be-field-scanning');
     }
     if (catEl && (!catEl.value || catEl.value === 'General')) {
@@ -995,7 +1004,15 @@ async function runSmartProductAutoDetect(rawUrl, forceOverwrite) {
     if (catEl && catEl.value && catEl.value !== 'General') found.push('Category');
     if (discEl && discEl.value.trim()) found.push('Discount');
 
-    if (merged.title && merged.image && (merged.inr || merged.usd)) {
+    const dropsSlotFin = document.getElementById('dropsFormSlot');
+    const prodCardFin = document.getElementById('productFormCard');
+    const isDropsFin = Boolean(dropsSlotFin && prodCardFin && dropsSlotFin.contains(prodCardFin));
+    if (isDropsFin && (merged.title || merged.image)) {
+      const dropFound = found.filter(function (x) { return x !== 'Price'; });
+      const dMsg = 'Auto-filled ' + (dropFound.length ? dropFound.join(', ') : 'Details') + ' — now set your own Price!';
+      setProdDetectStatus('✓ ' + dMsg, 'ok');
+      showToast(dMsg);
+    } else if (merged.title && merged.image && (merged.inr || merged.usd)) {
       const msg = 'Auto-filled ' + found.join(', ') + '!';
       setProdDetectStatus('✓ ' + msg, 'ok');
       showToast(msg);
@@ -2127,7 +2144,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const verifiedHtml = isVerified ? '<span class="inline-flex items-center justify-center w-[19px] h-[19px] rounded-full bg-[#2F5E4E] text-white ml-1.5 align-middle shadow-sm" title="Verified"><i data-lucide="check" class="w-3 h-3"></i></span>' : '';
   const footerHtml = '<div class="pt-5 pb-6 flex flex-col items-center gap-3">' +
     (socialsHtml ? '<div class="bio-bento-dock">' + socialsHtml + '</div>' : '') +
-        (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill" style="color:#231D19 !important;text-shadow:none !important;"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span style="color:#231D19 !important;">Create your free Beeasy.bio</span></a>') +
+        (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill is-v80-brand"><span class="bio-brand-bee">🐝</span><span class="bio-brand-text">Made with <strong>Beeasy.bio</strong></span><span class="bio-brand-cta">Create free →</span></a>') +
     '</div>';
 
   const natureSceneHtml = buildNatureSceneHTML(style.theme, style);
@@ -2171,105 +2188,63 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '</div>';
   }
 
-  // v79: Build Iconic 2-Column Bento Spotlight + Wide Digital Drops Banner (100% Real Data!)
-  const realViewsCount = Math.max(Number(profile && profile.views) || 0, Number((socials && socials._analytics && socials._analytics.totalViews) || 0));
-  const fmtCompactStat = function (n) {
-    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-    return String(n);
-  };
+  // v80: Public-Safe Counts (NEVER show private Views to visitors!) + Digital Drops ONLY Spotlight
   const visibleProdsAll = shopItems.filter(function (item) {
     const m = (productMeta[item.id] && typeof productMeta[item.id] === 'object') ? productMeta[item.id] : {};
     return !m.paused;
   });
-  const totalLiveItems = activeLinks.length + visibleProdsAll.length;
-
-  // Pick Spotlight #1 and #2 from real Shop / Drops / Links
-  const spotPool = [];
-  visibleProdsAll.forEach(function (item) {
+  const dropSpotItems = visibleProdsAll.filter(function (item) {
     const m = (productMeta[item.id] && typeof productMeta[item.id] === 'object') ? productMeta[item.id] : {};
-    const locked = isMetaLocked(m);
+    return isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
+  }).map(function (item) {
+    const m = (productMeta[item.id] && typeof productMeta[item.id] === 'object') ? productMeta[item.id] : {};
     const pImg = normalizeProductImageUrl(productImages[item.id] || '');
-    const priceTxt = item.price_inr ? ('₹' + item.price_inr) : (item.price_usd ? ('$' + item.price_usd) : 'View');
-    spotPool.push({
-      kind: locked ? 'drop' : 'shop',
+    const priceTxt = item.price_inr ? ('₹' + item.price_inr) : (item.price_usd ? ('$' + item.price_usd) : 'Free');
+    const typeInfo = PRODUCT_TYPE_META[m.productType] || { icon: '💎', label: 'Digital Drop' };
+    return {
       id: item.id,
-      title: item.title || 'Product',
-      desc: item.description || (locked ? 'Instant private unlock after payment' : (m.category || 'Curated Pick')),
+      title: item.title || 'Digital Drop',
+      desc: item.description || 'Instant private unlock after payment',
       img: pImg,
       url: normalizeUrl(item.payment_url || '#'),
-      cta: locked ? ('Unlock ' + priceTxt) : ('Buy ' + priceTxt),
+      cta: item.price_inr ? ('Unlock · ₹' + item.price_inr) : (item.price_usd ? ('Unlock · $' + item.price_usd) : 'Unlock Drop'),
       pill: priceTxt,
-      badge: locked ? '💎 Drop' : (m.category && m.category !== 'General' ? m.category : '🛍️ Pick'),
+      badge: typeInfo.icon + ' ' + typeInfo.label,
       track: isPreview ? '' : (' data-track-prod="' + escapeHtml(item.id) + '" data-track-title="' + escapeHtml(item.title) + '"')
-    });
-  });
-  activeLinks.forEach(function (l) {
-    const href = normalizeUrl(l.url);
-    const brand = getSiteBrand(href);
-    spotPool.push({
-      kind: 'link',
-      id: l.id,
-      title: l.title || 'Featured Link',
-      desc: brand.name || 'Open link',
-      img: linkImages[l.id] || '',
-      url: href,
-      cta: 'Open ↗',
-      pill: brand.name || 'Link',
-      badge: '🔗 Link',
-      track: isPreview ? '' : (' data-track-link="' + escapeHtml(l.id) + '"')
-    });
+    };
   });
 
   let bentoSpotlightHtml = '';
-  if (spotPool.length >= 1) {
-    const s1 = spotPool[0];
-    const s2 = spotPool.length >= 2 ? spotPool[1] : s1;
-    const isSingleItemSplit = spotPool.length === 1;
+  if (dropSpotItems.length >= 1) {
+    const d1 = dropSpotItems[0];
+    const d2 = dropSpotItems.length >= 2 ? dropSpotItems[1] : d1;
+    const isSingleDrop = dropSpotItems.length === 1;
 
     const leftTile =
-      '<a href="' + escapeHtml(s1.url) + '" target="_blank" rel="noopener noreferrer"' + s1.track + ' class="bio-v79-tile bio-v79-tile-light">' +
+      '<a href="' + escapeHtml(d1.url) + '" target="_blank" rel="noopener noreferrer"' + d1.track + ' class="bio-v79-tile bio-v79-tile-light bio-v80-drop-tile">' +
         '<div class="bio-v79-tile-top">' +
           '<img src="' + escapeHtml(avatarUrl) + '" alt="" class="bio-v79-mini-ava" />' +
-          '<span class="bio-v79-tile-kicker truncate">' + escapeHtml(s1.badge) + '</span>' +
+          '<span class="bio-v80-drop-kicker truncate" style="color:#5B3DC4 !important;text-shadow:none !important;">' + escapeHtml(d1.badge) + '</span>' +
         '</div>' +
-        '<h3 class="bio-v79-tile-title">' + escapeHtml(s1.title) + '</h3>' +
-        '<p class="bio-v79-tile-desc">' + escapeHtml(s1.desc) + '</p>' +
-        '<span class="bio-v79-tile-cta">' + escapeHtml(s1.cta) + '</span>' +
+        '<h3 class="bio-v79-tile-title" style="color:#1E1713 !important;text-shadow:none !important;">' + escapeHtml(d1.title) + '</h3>' +
+        '<p class="bio-v79-tile-desc" style="color:#5A4D43 !important;text-shadow:none !important;">' + escapeHtml(d1.desc) + '</p>' +
+        '<span class="bio-v80-drop-cta" style="color:#FFFFFF !important;text-shadow:none !important;">🔓 ' + escapeHtml(d1.cta) + '</span>' +
       '</a>';
 
-    const rightVisualInner = s2.img
-      ? '<img src="' + escapeHtml(s2.img) + '" alt="' + escapeHtml(s2.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="bio-v79-media-img" />'
-      : '<div class="bio-v79-media-icon">' + (s2.kind === 'drop' ? '💎' : (s2.kind === 'shop' ? '🛍️' : '🔗')) + '</div>';
+    const rightVisualInner = d2.img
+      ? '<img src="' + escapeHtml(d2.img) + '" alt="' + escapeHtml(d2.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="bio-v79-media-img" />'
+      : '<div class="bio-v79-media-icon">💎</div>';
 
     const rightTile =
-      '<a href="' + escapeHtml(s2.url) + '" target="_blank" rel="noopener noreferrer"' + s2.track + ' class="bio-v79-tile bio-v79-tile-media">' +
+      '<button type="button" data-bio-jump-tab="digital" class="bio-v79-tile bio-v79-tile-media bio-v80-drop-media">' +
         '<div class="bio-v79-media-frame">' + rightVisualInner + '</div>' +
-        '<span class="bio-v79-media-pill">' + escapeHtml(isSingleItemSplit ? s1.pill : s2.pill) + '</span>' +
-        (!isSingleItemSplit ? '<span class="bio-v79-media-cap truncate">' + escapeHtml(s2.title) + '</span>' : '') +
-      '</a>';
+        '<span class="bio-v79-media-pill" style="color:#FFFDF8 !important;text-shadow:none !important;">🔒 ' + escapeHtml(isSingleDrop ? d1.pill : d2.pill) + '</span>' +
+        '<span class="bio-v79-media-cap truncate" style="color:#2B1F4E !important;text-shadow:none !important;">' + escapeHtml(isSingleDrop ? ('Explore ' + dropSpotItems.length + ' Drop →') : d2.title) + '</span>' +
+      '</button>';
 
     bentoSpotlightHtml = '<div class="bio-v79-bento-row">' + leftTile + rightTile + '</div>';
   }
-
-  // Wide Split Exclusive Digital Drops Banner (exact bottom split card architecture)
-  let exclusiveDropsBannerHtml = '';
-  const digSpot = spotPool.find(function (x) { return x.kind === 'drop'; });
-  if (digSpot && typeof __digCount === 'number' && __digCount > 0) {
-    exclusiveDropsBannerHtml =
-      '<button type="button" data-bio-jump-tab="digital" class="bio-v79-exclusive-card">' +
-        '<div class="bio-v79-excl-left">' +
-          '<span class="bio-v79-excl-kicker">✨ Exclusive Drops</span>' +
-          '<h3 class="bio-v79-excl-title">Unlock ' + __digCount + (__digCount === 1 ? ' exclusive digital drop' : ' exclusive digital drops') + '</h3>' +
-          '<span class="bio-v79-excl-sub">Instant private unlock →</span>' +
-        '</div>' +
-        '<div class="bio-v79-excl-right">' +
-          (digSpot.img
-            ? '<img src="' + escapeHtml(digSpot.img) + '" alt="' + escapeHtml(digSpot.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" />'
-            : '<span class="bio-v79-excl-gem">💎</span>') +
-        '</div>' +
-      '</button>';
-  }
+  const exclusiveDropsBannerHtml = '';
 
   let growthCardsHtml = '';
   if (growth.newsletterEnabled) {
@@ -2360,16 +2335,16 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
     announceHtml +
     '<div class="bio-bento-hero is-v79">' +
     coverBannerHtml +
-    (isPreview ? '' : '<button type="button" id="publicShareBtn" class="bio-v79-corner-share" aria-label="Share profile" title="Share profile"><i data-lucide="share-2" class="w-3.5 h-3.5"></i></button>') +
+    (isPreview ? '' : '<button type="button" id="publicShareBtn" class="bio-v79-corner-share" aria-label="Share profile" title="Share profile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2D2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>') +
     '<div class="bio-v79-hero-top">' +
       '<div class="bio-v79-stat">' +
-        '<span class="bio-v79-stat-num">' + escapeHtml(fmtCompactStat(realViewsCount)) + '</span>' +
-        '<span class="bio-v79-stat-lbl">Views</span>' +
+        '<span class="bio-v79-stat-num" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(String(activeLinks.length)) + '</span>' +
+        '<span class="bio-v79-stat-lbl" style="color:#6E5F52 !important;text-shadow:none !important;">' + (activeLinks.length === 1 ? 'Link' : 'Links') + '</span>' +
       '</div>' +
       '<div class="bio-bento-avatar-ring ' + (coverUrl ? 'has-cover ' : '') + '"><img src="' + escapeHtml(avatarUrl) + '" alt="' + escapeHtml(displayName) + '" fetchpriority="high" decoding="async" /></div>' +
       '<div class="bio-v79-stat">' +
-        '<span class="bio-v79-stat-num">' + escapeHtml(fmtCompactStat(totalLiveItems)) + '</span>' +
-        '<span class="bio-v79-stat-lbl">' + (totalLiveItems === 1 ? 'Item' : 'Items') + '</span>' +
+        '<span class="bio-v79-stat-num" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(String(visibleProdsAll.length)) + '</span>' +
+        '<span class="bio-v79-stat-lbl" style="color:#6E5F52 !important;text-shadow:none !important;">' + (visibleProdsAll.length === 1 ? 'Item' : 'Items') + '</span>' +
       '</div>' +
     '</div>' +
     '<div class="flex flex-col items-center text-center mt-2.5">' +
@@ -5323,6 +5298,23 @@ function bindDashboardEvents() {
       prodDebounceT = setTimeout(function () { triggerDetect(false); }, 450);
     });
     prodUrlEl.addEventListener('blur', function () { triggerDetect(false); });
+  }
+  const prodDeliveryEl = document.getElementById('prodDeliveryUrl');
+  if (prodDeliveryEl) {
+    let delDebounceT = null;
+    const triggerDelDetect = function (force) {
+      const val = prodDeliveryEl.value.trim();
+      if (val && (val.includes('.') || val.startsWith('http'))) {
+        runSmartProductAutoDetect(val, force);
+      }
+    };
+    prodDeliveryEl.addEventListener('paste', function () {
+      setTimeout(function () { triggerDelDetect(true); }, 60);
+    });
+    prodDeliveryEl.addEventListener('input', function () {
+      clearTimeout(delDebounceT);
+      delDebounceT = setTimeout(function () { triggerDelDetect(false); }, 500);
+    });
   }
   const cancelProdBtn = document.getElementById('cancelProductFormBtn');
   if (cancelProdBtn) cancelProdBtn.addEventListener('click', resetProductForm);
