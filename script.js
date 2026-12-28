@@ -1863,7 +1863,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
         discount: (m.discount && String(m.discount).trim()) || '',
         featured: Boolean(m.featured),
         productType: m.productType || 'affiliate',
-        locked: isLockedProductType(m.productType)
+        locked: isMetaLocked(m)
       };
     });
     const featuredProds = enriched.filter(function (e) { return e.featured; });
@@ -1959,7 +1959,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       catsHtml +
       itemsLayoutHtml +
       '<div data-bio-shop-empty="1" class="hidden text-center py-6 text-xs font-semibold" style="color:#6B5D52 !important;text-shadow:none !important;">No matching products found.</div>' +
-      (isPreview ? '' : '<button type="button" data-open-unlock-modal="1" class="bio-store-unlock-bar">🔑 Already Paid? Check &amp; Unlock Your Order</button>') +
+      ((isPreview || !enriched.some(function (e) { return e.locked; })) ? '' : '<button type="button" data-open-unlock-modal="1" class="bio-store-unlock-bar">🔑 Already Paid? Check &amp; Unlock Your Order</button>') +
       '</div>';
   }
 
@@ -3794,6 +3794,11 @@ const PRODUCT_TYPE_META = {
   coaching: { label: 'Coaching', icon: '🎯', locked: true }
 };
 
+function isMetaLocked(meta) {
+  if (meta && typeof meta.requireLock === 'boolean') return meta.requireLock;
+  return isLockedProductType(meta && meta.productType);
+}
+
 function isLockedProductType(type) {
   const m = PRODUCT_TYPE_META[type || 'affiliate'];
   return Boolean(m && m.locked);
@@ -3805,7 +3810,7 @@ let activeOrderFilter = 'all';
 function updateStoreKpis() {
   const pMeta = getProductMetaMap(currentProfile);
   const tot = currentProducts.length;
-  const dig = currentProducts.filter(function (p) { return isLockedProductType((pMeta[p.id] || {}).productType); }).length;
+  const dig = currentProducts.filter(function (p) { return isMetaLocked(pMeta[p.id]); }).length;
   const pend = currentOrders.filter(function (o) { return o.status === 'pending'; }).length;
   const paid = currentOrders.filter(function (o) { return o.status === 'paid'; }).length;
   const setTxt = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = String(v); };
@@ -3914,10 +3919,11 @@ function renderStoreOrdersList() {
 }
 
 function toggleDeliveryFieldsUI() {
-  const typeEl = document.getElementById('prodType');
+  const lockEl = document.getElementById('prodRequireLock');
   const box = document.getElementById('prodDeliveryFields');
-  if (!typeEl || !box) return;
-  box.classList.toggle('hidden', !isLockedProductType(typeEl.value));
+  if (!box) return;
+  const isLocked = lockEl ? Boolean(lockEl.checked) : false;
+  box.classList.toggle('hidden', !isLocked);
 }
 
 function renderProductsList() {
@@ -3943,7 +3949,7 @@ function renderProductsList() {
       meta.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600">★ Featured</span>' : '',
       meta.discount ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600">' + escapeHtml(meta.discount) + '</span>' : '',
       (meta.productType && PRODUCT_TYPE_META[meta.productType] ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-700">' + PRODUCT_TYPE_META[meta.productType].icon + ' ' + PRODUCT_TYPE_META[meta.productType].label + '</span>' : ''),
-      (isLockedProductType(meta.productType) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800">🔒 Verified Unlock</span>' : ''),
+      (isMetaLocked(meta) ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800">🔒 Payment Locked</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-600">🔓 Direct Link</span>'),
       (meta.collection ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-700">' + escapeHtml(meta.collection) + '</span>' : ''),
       (meta.category && meta.category !== 'General') ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700">' + escapeHtml(meta.category) + '</span>' : ''
     ].filter(Boolean).join(' ');
@@ -3994,7 +4000,9 @@ function openEditProductForm(prodId) {
   const colEl = document.getElementById('prodCollection');
   const dUrlEl = document.getElementById('prodDeliveryUrl');
   const dNoteEl = document.getElementById('prodDeliveryNote');
+  const lockEl = document.getElementById('prodRequireLock');
   if (tEl) tEl.value = meta.productType || 'affiliate';
+  if (lockEl) lockEl.checked = isMetaLocked(meta);
   if (colEl) colEl.value = meta.collection || '';
   if (dUrlEl) dUrlEl.value = meta.deliveryUrl || '';
   if (dNoteEl) dNoteEl.value = meta.deliveryNote || '';
@@ -4033,6 +4041,7 @@ async function saveProductImageMeta(prodId, imgDataUrl, extraMeta) {
       category: extraMeta.category || 'General',
       discount: (extraMeta.discount || '').trim().slice(0, 18),
       featured: Boolean(extraMeta.featured),
+      requireLock: typeof extraMeta.requireLock === 'boolean' ? extraMeta.requireLock : isLockedProductType(extraMeta.productType),
       productType: extraMeta.productType || 'affiliate',
       collection: (extraMeta.collection || '').trim().slice(0, 40),
       deliveryUrl: (extraMeta.deliveryUrl || '').trim(),
@@ -4686,7 +4695,33 @@ function bindDashboardEvents() {
   }
 
   const prodTypeEl = document.getElementById('prodType');
-  if (prodTypeEl) prodTypeEl.addEventListener('change', toggleDeliveryFieldsUI);
+  const prodLockEl = document.getElementById('prodRequireLock');
+  if (prodTypeEl) {
+    prodTypeEl.addEventListener('change', function () {
+      if (prodLockEl) prodLockEl.checked = isLockedProductType(prodTypeEl.value);
+      toggleDeliveryFieldsUI();
+    });
+  }
+  if (prodLockEl) prodLockEl.addEventListener('change', toggleDeliveryFieldsUI);
+
+  document.querySelectorAll('[data-quick-prod]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const pType = btn.getAttribute('data-quick-prod') || 'affiliate';
+      resetProductForm();
+      const card = document.getElementById('productFormCard');
+      if (card) card.classList.remove('hidden');
+      const tEl = document.getElementById('prodType');
+      const lEl = document.getElementById('prodRequireLock');
+      if (tEl) tEl.value = pType;
+      if (lEl) lEl.checked = isLockedProductType(pType);
+      const ft = document.getElementById('productFormTitle');
+      if (ft && PRODUCT_TYPE_META[pType]) {
+        ft.textContent = 'Add ' + PRODUCT_TYPE_META[pType].icon + ' ' + PRODUCT_TYPE_META[pType].label + (isLockedProductType(pType) ? ' (Locked Until Paid)' : ' (Direct Link)');
+      }
+      toggleDeliveryFieldsUI();
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
   document.querySelectorAll('[data-store-tab]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -4745,6 +4780,7 @@ function bindDashboardEvents() {
         category: (document.getElementById('prodCategory') && document.getElementById('prodCategory').value) || 'General',
         discount: (document.getElementById('prodDiscount') && document.getElementById('prodDiscount').value.trim()) || '',
         featured: Boolean(document.getElementById('prodFeatured') && document.getElementById('prodFeatured').checked),
+        requireLock: Boolean(document.getElementById('prodRequireLock') && document.getElementById('prodRequireLock').checked),
         productType: (document.getElementById('prodType') && document.getElementById('prodType').value) || 'affiliate',
         collection: (document.getElementById('prodCollection') && document.getElementById('prodCollection').value.trim()) || '',
         deliveryUrl: (document.getElementById('prodDeliveryUrl') && document.getElementById('prodDeliveryUrl').value.trim()) || '',
@@ -5525,7 +5561,7 @@ function openPublicOrderUnlockModal(profile) {
 
   const pMeta = getProductMetaMap(profile);
   const lockedProds = (Array.isArray(currentPublicProducts) ? currentPublicProducts : []).filter(function (p) {
-    return isLockedProductType((pMeta[p.id] || {}).productType);
+    return isMetaLocked(pMeta[p.id]);
   });
   const allSelectable = lockedProds.length ? lockedProds : (Array.isArray(currentPublicProducts) ? currentPublicProducts : []);
   const prodOptsHtml = allSelectable.map(function (p) {

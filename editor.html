@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=64" />
+  <link rel="stylesheet" href="style.css?v=65" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -365,6 +365,16 @@
 
           <!-- SUB-PANEL 1: PRODUCTS -->
           <div data-store-panel="products" class="space-y-5">
+            <!-- Quick Create by Product Type (Obvious at First Glance) -->
+            <div class="store-quick-strip flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider mr-1" style="color:#7A6A5B;">Quick Create:</span>
+              <button type="button" data-quick-prod="affiliate" class="ai-wiz-chip">🔗 Affiliate Link (No Lock)</button>
+              <button type="button" data-quick-prod="ebook" class="ai-wiz-chip">📘 Sell E-Book / PDF 🔒</button>
+              <button type="button" data-quick-prod="digital" class="ai-wiz-chip">📦 Digital Download 🔒</button>
+              <button type="button" data-quick-prod="template" class="ai-wiz-chip">🎨 Template / Preset 🔒</button>
+              <button type="button" data-quick-prod="coaching" class="ai-wiz-chip">🎯 1:1 Coaching 🔒</button>
+              <button type="button" data-quick-prod="service" class="ai-wiz-chip">🛠️ Service 🔒</button>
+            </div>
             <!-- Add / Edit Product Form Card -->
             <div id="productFormCard" class="hidden saas-card rounded-2xl p-5 sm:p-6">
               <div class="flex items-center justify-between mb-4">
@@ -405,7 +415,16 @@
                   <input id="prodDesc" type="text" maxlength="160" placeholder="Instant PDF guide • Verified unlock after payment" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                 </div>
 
-                <!-- Locked Delivery Fields (Shown for Digital / E-Book / Template / Service / Coaching) -->
+                <!-- Creator-Controlled Payment Lock Toggle -->
+                <label class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl cursor-pointer select-none" style="background:#FFF6E5;border:1.5px solid #E9CE9A;">
+                  <div class="min-w-0">
+                    <span class="block text-xs font-extrabold" style="color:#2D2118;">🔒 Lock This Product Until Payment Is Confirmed</span>
+                    <span class="block text-[11px] font-semibold" style="color:#6B5D52;">Turn ON for products you sell yourself. Leave OFF for affiliate links or free resources.</span>
+                  </div>
+                  <input id="prodRequireLock" type="checkbox" class="w-5 h-5 accent-[#C96F53] shrink-0 cursor-pointer" />
+                </label>
+
+                <!-- Locked Delivery Fields (Shown ONLY when creator turns Lock ON) -->
                 <div id="prodDeliveryFields" class="hidden store-lock-box space-y-3">
                   <div class="flex items-start gap-2">
                     <span class="text-base">🔒</span>
@@ -1507,7 +1526,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=64"></script>
+  <script src="script.js?v=65"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
