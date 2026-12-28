@@ -596,25 +596,53 @@ function jsonRes(obj, status = 200) {
 }
 
 const LANG_NAMES = {
-  en: 'English', fr: 'French', es: 'Spanish', pt: 'Portuguese',
-  ru: 'Russian', th: 'Thai', zh: 'Chinese (Simplified)', ur: 'Urdu',
-  hi: 'Hindi', pa: 'Punjabi (Roman Punjabi)'
+  en: 'English',
+  pa: 'Punjabi (natural Roman Punjabi)',
+  hi: 'Hindi',
+  ur: 'Urdu',
+  bn: 'Bengali',
+  ar: 'Arabic',
+  de: 'German',
+  fr: 'French',
+  es: 'Spanish',
+  pt: 'Portuguese',
+  it: 'Italian',
+  ja: 'Japanese',
+  ko: 'Korean',
+  zh: 'Chinese (Simplified)',
+  ru: 'Russian',
+  tr: 'Turkish',
+  id: 'Indonesian',
+  th: 'Thai',
+  vi: 'Vietnamese'
 };
 
-function langFromGeo(countryCode, regionName) {
+function langFromGeo(countryCode, regionName, cityName) {
   const c = String(countryCode || '').toUpperCase();
   const reg = String(regionName || '').toLowerCase();
+  const city = String(cityName || '').toLowerCase();
+  const punjabCities = ['jalandhar', 'ludhiana', 'amritsar', 'patiala', 'mohali', 'bathinda', 'pathankot', 'hoshiarpur', 'moga', 'phagwara', 'kapurthala', 'firozpur', 'sangrur', 'barnala', 'batala', 'chandigarh', 'zirakpur', 'kharar', 'rupnagar', 'nawanshahr'];
   if (c === 'IN') {
-    if (reg.includes('punjab') || reg.includes('chandigarh')) return 'pa';
+    if (reg.includes('punjab') || reg.includes('chandigarh') || punjabCities.some((k) => city.includes(k))) return 'pa';
+    if (reg.includes('bengal') || reg.includes('tripura') || city.includes('kolkata')) return 'bn';
     return 'hi';
   }
-  if (['FR', 'BE', 'MC', 'SN', 'CI', 'MA'].includes(c)) return 'fr';
-  if (['ES', 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'UY', 'PY'].includes(c)) return 'es';
+  if (c === 'PK') return reg.includes('punjab') ? 'pa' : 'ur';
+  if (c === 'BD') return 'bn';
+  if (['AE', 'SA', 'QA', 'KW', 'OM', 'BH', 'EG', 'JO', 'LB', 'IQ', 'MA', 'DZ', 'TN', 'YE', 'LY'].includes(c)) return 'ar';
+  if (['DE', 'AT', 'CH', 'LI'].includes(c)) return 'de';
+  if (['FR', 'BE', 'MC', 'SN', 'CI', 'LU', 'CM'].includes(c)) return 'fr';
+  if (['ES', 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'UY', 'PY', 'CR', 'PA', 'SV', 'HN', 'NI'].includes(c)) return 'es';
   if (['BR', 'PT', 'AO', 'MZ'].includes(c)) return 'pt';
-  if (['RU', 'BY', 'KZ', 'KG'].includes(c)) return 'ru';
-  if (c === 'TH') return 'th';
+  if (['IT', 'SM', 'VA'].includes(c)) return 'it';
+  if (c === 'JP') return 'ja';
+  if (c === 'KR') return 'ko';
   if (['CN', 'TW', 'HK', 'MO'].includes(c)) return 'zh';
-  if (c === 'PK') return 'ur';
+  if (['RU', 'BY', 'KZ', 'KG', 'UA'].includes(c)) return 'ru';
+  if (['TR', 'CY'].includes(c)) return 'tr';
+  if (['ID', 'MY'].includes(c)) return 'id';
+  if (c === 'TH') return 'th';
+  if (c === 'VN') return 'vi';
   return 'en';
 }
 
@@ -623,19 +651,28 @@ function detectLanguage(text, requestedLang, geoLang) {
   if (req && req !== 'auto' && LANG_NAMES[req]) return req;
   const s = String(text || '');
   if (/[\u0E00-\u0E7F]/.test(s)) return 'th';
+  if (/[\u3040-\u30FF]/.test(s)) return 'ja';
+  if (/[\uAC00-\uD7AF]/.test(s)) return 'ko';
   if (/[\u4E00-\u9FFF]/.test(s)) return 'zh';
   if (/[\u0400-\u04FF]/.test(s)) return 'ru';
-  if (/[\u0600-\u06FF]/.test(s)) return 'ur';
+  if (/[\u0980-\u09FF]/.test(s)) return 'bn';
   if (/[\u0A00-\u0A7F]/.test(s)) return 'pa';
   if (/[\u0900-\u097F]/.test(s)) return 'hi';
+  if (/[\u0600-\u06FF]/.test(s)) {
+    return (geoLang === 'ur' || /[ٹڈڑںےپچژگ]/.test(s)) ? 'ur' : 'ar';
+  }
+  if (/[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]/i.test(s)) return 'vi';
   const low = s.toLowerCase();
   if (/\b(bonjour|salut|merci|produits|prix|liens|montre|tous|réduction|achat|catégorie)\b/.test(low)) return 'fr';
+  if (/\b(hallo|danke|produkte|preis|rabatt|kaufen|kategorie|hilfe|zeig)\b/.test(low)) return 'de';
+  if (/\b(ciao|grazie|prodotti|prezzo|sconto|acquista|categoria|mostra)\b/.test(low)) return 'it';
   if (/\b(olá|ola|obrigado|produtos|preço|preco|desconto|categoria|você|voce)\b/.test(low)) return 'pt';
   if (/\b(hola|gracias|productos|precio|enlaces|mostrar|todos|descuento|comprar|categoría)\b/.test(low)) return 'es';
-  if (/\b(kive|tusi|kehre|kede|kinne|saare|dikha|baare|vich|haan|sasta|paise|yaar|das|dso|menu|mainu)\b/.test(low)) return 'pa';
-  if (/\b(kaise|kya|kitna|kitne|dikhao|sabhi|batao|bataiye|chahiye|kaun|kaha|sasta)\b/.test(low)) return 'hi';
-  // If user typed in English, respect English; only fall back to geoLang if query is a neutral chip or empty
-  if (/[a-z]{3,}/i.test(s) && !/^category:/i.test(s)) return 'en';
+  if (/\b(merhaba|teşekkür|ürün|fiyat|indirim|satın|kategori)\b/.test(low)) return 'tr';
+  if (/\b(halo|terima|produk|harga|diskon|beli|tautan)\b/.test(low)) return 'id';
+  if (/\b(kive|tusi|kehre|kede|kinne|saare|dikha|baare|vich|haan|sasta|paise|yaar|das|dso|menu|mainu|sat sri akal)\b/.test(low)) return 'pa';
+  if (/\b(kaise|kya|kitna|kitne|dikhao|sabhi|batao|bataiye|chahiye|kaun|kaha|sasta|namaste)\b/.test(low)) return 'hi';
+  // Auto-Country priority: always reply in the creator/visitor's detected country language!
   if (geoLang && LANG_NAMES[geoLang]) return geoLang;
   return 'en';
 }
@@ -744,6 +781,96 @@ function localizedText(lang, key, vars) {
       about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'آفیشل Beeasy.bio پروفائل'} • ${v.links || 0} لنکس اور ${v.prods || 0} پروڈکٹس۔`,
       links: `${c} کے ${n} لنکس یہ ہیں — کھولنے کے لیے کلک کریں:`,
       noLinks: `${c} نے ابھی کوئی لنک شامل نہیں کیا۔`
+    },
+    de: {
+      guard: `Ich bin its bee 🐝 — ich helfe nur beim Beeasy.bio-Profil, Links und Shop von ${c}. Frag mich nach Links, Produkten oder Preisen!`,
+      empty: `${c} hat noch keine Shop-Produkte hinzugefügt — schau dir unten die Live-Links an!`,
+      all: `${c} hat ${n} Produkt(e) im Shop — tippe unten auf eine Karte zum Kaufen!`,
+      found: `${n} passende(s) Produkt(e) im Shop von ${c} gefunden — tippe unten zum Öffnen!`,
+      none: `Kein exakter Treffer, aber ${c} hat ${n} Produkt(e) im Shop.`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Offizieller Beeasy.bio Creator-Hub.'} • ${v.links || 0} Links & ${v.prods || 0} Shop-Produkte!`,
+      links: `Hier sind ${c}s ${n} aktive(r) Link(s) — zum Öffnen antippen:`,
+      noLinks: `${c} hat noch keine Links hinzugefügt.`
+    },
+    it: {
+      guard: `Sono its bee 🐝 — aiuto solo per il profilo, i link e lo shop di ${c} su Beeasy.bio.`,
+      empty: `${c} non ha ancora aggiunto prodotti — scopri i link attivi qui sotto!`,
+      all: `${c} ha ${n} prodotti nello shop — tocca una scheda qui sotto per acquistare!`,
+      found: `Trovati ${n} prodotti nello shop di ${c} — tocca qui sotto per aprire!`,
+      none: `Nessun risultato esatto, ma ${c} ha ${n} articoli disponibili.`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Hub ufficiale Beeasy.bio.'} • ${v.links || 0} link e ${v.prods || 0} prodotti.`,
+      links: `Ecco i ${n} link attivi di ${c} — tocca per aprire:`,
+      noLinks: `${c} non ha ancora aggiunto link.`
+    },
+    ar: {
+      guard: `أنا its bee 🐝 — أساعد فقط في ملف ${c} وروابطه ومتجره على Beeasy.bio.`,
+      empty: `لم يضف ${c} منتجات بعد — تصفح الروابط النشطة أدناه!`,
+      all: `لدى ${c} عدد ${n} منتج في المتجر — اضغط على أي بطاقة للشراء مباشرة!`,
+      found: `تم العثور على ${n} منتج في متجر ${c} — اضغط أدناه للفتح!`,
+      none: `لا يوجد تطابق دقيق، لكن لدى ${c} عدد ${n} منتج متاح.`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'صفحة Beeasy.bio الرسمية.'} • ${v.links || 0} روابط و ${v.prods || 0} منتجات.`,
+      links: `إليك ${n} رابط نشط من ${c} — اضغط للفتح:`,
+      noLinks: `لم يضف ${c} روابط بعد.`
+    },
+    ja: {
+      guard: `私は its bee 🐝 です。${c} の Beeasy.bio プロフィール・リンク・ショップについてご案内します！`,
+      empty: `${c} はまだ商品を登録していません。下のリンクをチェックしてみてください！`,
+      all: `${c} のショップには ${n} 件の商品があります。下のカードをタップしてチェック！`,
+      found: `${c} のショップで ${n} 件の商品が見つかりました。下から開けます！`,
+      none: `完全一致はありませんでしたが、${c} には ${n} 件の商品があります。`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || '公式 Beeasy.bio ハブ'} • リンク ${v.links || 0} 件・商品 ${v.prods || 0} 件`,
+      links: `${c} のリンク ${n} 件はこちらです：`,
+      noLinks: `${c} はまだリンクを追加していません。`
+    },
+    ko: {
+      guard: `저는 its bee 🐝 입니다. ${c}님의 Beeasy.bio 프로필, 링크, 샵 상품에 대해서만 안내해 드려요!`,
+      empty: `${c}님이 아직 상품을 등록하지 않았어요. 아래 링크를 확인해 보세요!`,
+      all: `${c}님의 샵에 ${n}개의 상품이 있어요 — 아래 카드를 눌러 바로 확인하세요!`,
+      found: `${c}님의 샵에서 ${n}개의 상품을 찾았어요!`,
+      none: `정확히 일치하는 상품은 없지만 ${c}님 샵에 ${n}개의 상품이 있어요.`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || '공식 Beeasy.bio 허브'} • 링크 ${v.links || 0}개 · 상품 ${v.prods || 0}개`,
+      links: `${c}님의 활성 링크 ${n}개입니다:`,
+      noLinks: `${c}님이 아직 링크를 추가하지 않았어요.`
+    },
+    tr: {
+      guard: `Ben its bee 🐝 — sadece ${c} kullanıcısının Beeasy.bio profili, bağlantıları ve mağazası hakkında yardımcı oluyorum.`,
+      empty: `${c} henüz ürün eklemedi — aşağıdaki bağlantılara göz atın!`,
+      all: `${c} mağazasında ${n} ürün var — satın almak için aşağıdan dokunun!`,
+      found: `${c} mağazasında ${n} eşleşen ürün bulundu!`,
+      none: `Tam eşleşme yok ama ${c} mağazasında ${n} ürün mevcut.`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Resmi Beeasy.bio sayfası.'} • ${v.links || 0} bağlantı ve ${v.prods || 0} ürün.`,
+      links: `${c} için ${n} aktif bağlantı:`,
+      noLinks: `${c} henüz bağlantı eklemedi.`
+    },
+    id: {
+      guard: `Saya its bee 🐝 — saya hanya membantu tentang profil, tautan, dan toko ${c} di Beeasy.bio.`,
+      empty: `${c} belum menambahkan produk — cek tautan aktif di bawah ini!`,
+      all: `${c} punya ${n} produk di toko — ketuk kartu di bawah untuk beli langsung!`,
+      found: `Ditemukan ${n} produk cocok di toko ${c}!`,
+      none: `Tidak ada hasil persis, tapi ${c} punya ${n} produk tersedia.`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Hub resmi Beeasy.bio.'} • ${v.links || 0} tautan & ${v.prods || 0} produk.`,
+      links: `Ini ${n} tautan aktif milik ${c}:`,
+      noLinks: `${c} belum menambahkan tautan.`
+    },
+    bn: {
+      guard: `আমি its bee 🐝 — আমি শুধু ${c}-এর Beeasy.bio প্রোফাইল, লিংক ও শপ প্রোডাক্ট নিয়ে সাহায্য করি।`,
+      empty: `${c} এখনো শপে প্রোডাক্ট যোগ করেননি — নিচের লিংকগুলো দেখুন!`,
+      all: `${c}-এর শপে মোট ${n}টি প্রোডাক্ট আছে — কিনতে নিচের কার্ডে ট্যাপ করুন!`,
+      found: `${c}-এর শপে ${n}টি মিল থাকা প্রোডাক্ট পাওয়া গেছে!`,
+      none: `সঠিক মিল পাওয়া যায়নি, তবে ${c}-এর ${n}টি প্রোডাক্ট রয়েছে।`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'অফিশিয়াল Beeasy.bio হাব।'} • ${v.links || 0} লিংক ও ${v.prods || 0} প্রোডাক্ট।`,
+      links: `${c}-এর ${n}টি অ্যাক্টিভ লিংক নিচে দেওয়া হলো:`,
+      noLinks: `${c} এখনো কোনো লিংক যোগ করেননি।`
+    },
+    vi: {
+      guard: `Tôi là its bee 🐝 — tôi chỉ hỗ trợ về hồ sơ, liên kết và cửa hàng của ${c} trên Beeasy.bio.`,
+      empty: `${c} chưa thêm sản phẩm — hãy xem các liên kết bên dưới!`,
+      all: `${c} có ${n} sản phẩm trong cửa hàng — nhấn vào thẻ bên dưới để mua ngay!`,
+      found: `Tìm thấy ${n} sản phẩm phù hợp trong cửa hàng của ${c}!`,
+      none: `Không có kết quả chính xác, nhưng ${c} có ${n} sản phẩm đang bán.`,
+      about: `${c} (@${v.handle || 'creator'}): ${v.bio || 'Trang Beeasy.bio chính thức.'} • ${v.links || 0} liên kết & ${v.prods || 0} sản phẩm.`,
+      links: `Đây là ${n} liên kết hoạt động của ${c}:`,
+      noLinks: `${c} chưa thêm liên kết nào.`
     }
   };
   return (t[lang] || t.en)[key] || t.en[key];
@@ -1279,10 +1406,13 @@ export default {
         BR: 'Brazil', ID: 'Indonesia', PK: 'Pakistan', BD: 'Bangladesh', NP: 'Nepal',
         SA: 'Saudi Arabia', NZ: 'New Zealand', MY: 'Malaysia', PH: 'Philippines', JP: 'Japan',
         IT: 'Italy', ES: 'Spain', SE: 'Sweden', CH: 'Switzerland', IE: 'Ireland', ZA: 'South Africa',
-        RU: 'Russia', TH: 'Thailand', CN: 'China', PT: 'Portugal', MX: 'Mexico'
+        RU: 'Russia', TH: 'Thailand', CN: 'China', PT: 'Portugal', MX: 'Mexico',
+        KR: 'South Korea', TR: 'Turkey', VN: 'Vietnam', AR: 'Argentina', CO: 'Colombia',
+        CL: 'Chile', PE: 'Peru', AT: 'Austria', BE: 'Belgium', QA: 'Qatar', KW: 'Kuwait',
+        EG: 'Egypt', MA: 'Morocco', TW: 'Taiwan', HK: 'Hong Kong', UA: 'Ukraine', PL: 'Poland'
       };
       const countryName = NAMES[code] || (code !== 'UNKNOWN' && code.length === 2 ? code : 'Direct / Unknown');
-      const autoLang = langFromGeo(code, region);
+      const autoLang = langFromGeo(code, region, cf.city || '');
       const pricing = pricingFromCountry(code);
       return jsonRes({ ok: true, country: code, countryName, region, city: cf.city || '', autoLang, pricing });
     }
@@ -1298,7 +1428,7 @@ export default {
         const links = Array.isArray(body.links) ? body.links.slice(0, 30) : [];
         const products = Array.isArray(body.products) ? body.products.slice(0, 80) : [];
         const cf = request.cf || {};
-        const geoLang = body.geoLang || langFromGeo(cf.country, cf.region);
+        const geoLang = body.geoLang || langFromGeo(cf.country, cf.region, cf.city || '');
         const lang = detectLanguage(query, body.lang, geoLang);
         const langName = LANG_NAMES[lang] || 'English';
         if (!query) return jsonRes({ ok: false, error: 'Query required' }, 400);
@@ -1324,7 +1454,7 @@ export default {
           const analysis = analyzeCreatorProfile(creator, socials, links, products);
           const aboutSys = [
             `You are "its bee" 🐝, the friendly official AI assistant for creator "${analysis.name}" (@${analysis.handle}) on Beeasy.bio.`,
-            `LANGUAGE RULE: Reply warmly, naturally, and engagingly in ${langName}.`,
+            `CRITICAL LANGUAGE RULE: You MUST write 100% of your entire reply in ${langName}. NEVER reply in English unless ${langName} is English.`,
             `TASK: Give a rich, well-organized introduction about this creator so visitors truly get to know who they are, what kind of content/vibe they create, where they are active (Instagram, Snapchat, YouTube, TikTok, etc.), and what they offer in their hub/shop.`,
             `PRIVACY RULE: NEVER reveal, mention, or guess the creator's email address.`,
             `STRICT FORMAT RULE: Do NOT output raw URLs, do NOT list clickable links, and do NOT dump a product catalog. Write 3 to 5 crisp, human-friendly sentences or short insight bullets based ONLY on the live profile data below. Never invent facts.`,
@@ -1377,7 +1507,7 @@ export default {
 
         const sys = [
           `You are "its bee" 🐝, the helpful, friendly official AI assistant for creator "${creator.name || 'Creator'}" (@${creator.handle || 'creator'}) on Beeasy.bio.`,
-          `LANGUAGE RULE: Reply naturally and warmly in ${langName}.`,
+          `CRITICAL LANGUAGE RULE: You MUST write 100% of your entire reply in ${langName} (matching the visitor's country/language). NEVER reply in English unless ${langName} is English.`,
           `PRIVACY RULE: NEVER reveal, mention, or share the creator's email address.`,
           `SCOPE RULE: Answer ONLY about this creator's profile, bio, social handles, links, and uploaded shop products below. Politely refuse unrelated topics (weather, coding, math, news, recipes, medical).`,
           `BE THOROUGH & HELPFUL: Give clear, helpful answers (2–4 sentences or crisp bullets) mentioning exact product names, prices, discounts, categories, or link names from the live data below. NEVER invent items not listed.`,
@@ -1619,15 +1749,31 @@ export default {
         const niche = String(body.niche || body.bio || '').trim().slice(0, 200);
         const prompt = String(body.prompt || '').trim().slice(0, 300);
         const cf = request.cf || {};
-        const geoLang = body.geoLang || langFromGeo(cf.country, cf.region);
+        const geoLang = body.geoLang || langFromGeo(cf.country, cf.region, cf.city || '');
         const lang = detectLanguage(prompt || niche, body.lang, geoLang);
         const langName = LANG_NAMES[lang] || 'English';
 
         if (mode === 'chat' && prompt && isGreetingOrSmallTalk(prompt)) {
           const gMap = {
-            pa: `Sat Sri Akal ${name}! 🐝 Main tuhada Beeasy.bio Creator Copilot haan. Tusi apni audience, visitors, countries, CTR, links, shop products, ya Page Audit score baare kujh vi puchh sakde ho!`,
-            hi: `नमस्ते ${name}! 🐝 मैं आपका Beeasy.bio क्रिएटर कोपायलट हूँ। अपनी ऑडियंस, विज़िटर्स, लिंक, शॉप या पेज ऑडिट के बारे में कुछ भी पूछें!`,
-            en: `Hey ${name}! 👋 I'm its bee 🐝, your Beeasy.bio Creator Copilot. Ask me about your audience, traffic, CTR, best/weak links, shop products, or run a full Page Audit!`
+            pa: `Sat Sri Akal ${name}! 🐝 Main tuhada Beeasy.bio Creator AI haan. Tusi apni audience, links, My Shop, Digital Drops ya Page Audit baare kujh vi puchh sakde ho!`,
+            hi: `नमस्ते ${name}! 🐝 मैं आपका Beeasy.bio क्रिएटर AI हूँ। अपनी ऑडियंस, लिंक, My Shop, Digital Drops या पेज ऑडिट के बारे में कुछ भी पूछें!`,
+            es: `¡Hola ${name}! 🐝 Soy tu asistente Beeasy.bio. Pregúntame sobre tu audiencia, enlaces, tienda, Digital Drops o auditoría de tu página.`,
+            fr: `Bonjour ${name} ! 🐝 Je suis votre assistant Beeasy.bio. Posez-moi des questions sur votre audience, vos liens, votre boutique ou vos Digital Drops !`,
+            de: `Hallo ${name}! 🐝 Ich bin dein Beeasy.bio Creator-Assistent. Frag mich zu deiner Reichweite, Links, Shop, Digital Drops oder deinem Page Audit!`,
+            pt: `Olá ${name}! 🐝 Sou seu assistente Beeasy.bio. Pergunte sobre sua audiência, links, loja, Digital Drops ou auditoria da página!`,
+            it: `Ciao ${name}! 🐝 Sono il tuo assistente Beeasy.bio. Chiedimi del tuo pubblico, link, shop, Digital Drops o audit della pagina!`,
+            ar: `مرحباً ${name}! 🐝 أنا مساعدك في Beeasy.bio. اسألني عن جمهورك وروابطك ومتجرك ومنتجاتك الرقمية!`,
+            ja: `こんにちは ${name} さん！🐝 Beeasy.bio クリエイターAIです。アクセス解析、リンク、ショップ、デジタル商品について何でも聞いてください！`,
+            ko: `안녕하세요 ${name}님! 🐝 Beeasy.bio 크리에이터 AI입니다. 방문자 통계, 링크, 샵, 디지털 상품에 대해 무엇이든 물어보세요!`,
+            zh: `你好 ${name}！🐝 我是你的 Beeasy.bio 创作者 AI 助手。随时询问你的流量、链接、商店或数字商品！`,
+            ru: `Привет, ${name}! 🐝 Я твой AI-помощник Beeasy.bio. Спрашивай о статистике, ссылках, магазине или Digital Drops!`,
+            tr: `Merhaba ${name}! 🐝 Beeasy.bio Creator AI asistanınım. Kitlen, bağlantıların, mağazan veya Digital Drops hakkında her şeyi sorabilirsin!`,
+            id: `Halo ${name}! 🐝 Saya asisten AI Beeasy.bio kamu. Tanyakan tentang audiens, tautan, toko, atau Digital Drops kamu!`,
+            ur: `السلام علیکم ${name}! 🐝 میں آپ کا Beeasy.bio کریئیٹر AI ہوں۔ اپنی آڈینس، لنکس، شاپ یا ڈیجیٹل ڈراپس کے بارے میں کچھ بھی پوچھیں!`,
+            bn: `নমস্কার ${name}! 🐝 আমি আপনার Beeasy.bio ক্রিয়েটর AI। আপনার অডিয়েন্স, লিংক, শপ বা ডিজিটাল ড্রপস নিয়ে যেকোনো কিছু জিজ্ঞেস করুন!`,
+            th: `สวัสดี ${name}! 🐝 ฉันคือผู้ช่วย AI ของ Beeasy.bio ถามเรื่องผู้ชม ลิงก์ ร้านค้า หรือ Digital Drops ได้เลย!`,
+            vi: `Xin chào ${name}! 🐝 Tôi là trợ lý AI Beeasy.bio của bạn. Hãy hỏi về lượt truy cập, liên kết, cửa hàng hoặc Digital Drops!`,
+            en: `Hey ${name}! 👋 I'm its bee 🐝, your Beeasy.bio Creator Copilot. Ask me about your audience, traffic, CTR, links, My Shop, Digital Drops, or run a Page Audit!`
           };
           return jsonRes({ ok: true, source: 'greeting', lang, reply: gMap[lang] || gMap.en, suggestions: [] });
         }
@@ -1684,7 +1830,7 @@ export default {
 
           const sysChat = [
             `You are "its bee" 🐝, an elite, warm, data-driven Creator Growth Copilot for "${name}" (@${handle}) inside their Beeasy.bio dashboard.`,
-            `STRICT LANGUAGE RULE: Reply naturally in ${langName} (matching the creator's language).`,
+            `CRITICAL LANGUAGE RULE: You MUST write 100% of your entire reply in ${langName} (matching the creator's country/language). NEVER reply in English unless ${langName} is English.`,
             `STRICT SCOPE RULE: Answer ONLY about Beeasy.bio's platform features AND this creator's live Beeasy.bio data below. Politely refuse unrelated topics.`,
             `BEEASY.BIO PLATFORM CAPABILITIES (Explain clearly whenever creator asks what they can do, how features work, or how to earn on Beeasy.bio):
 1. 3D Clay Bio Page & My Links Pro: Clean /@username link, 8 Pure 3D Clay Worlds, Cover Banner, YouTube/Shorts/Vimeo embed, Reorderable Sections, ⭐ Pin to Top links, NEW/HOT/FREE/WATCH/SALE clay badges, Pause/Hide toggle & search.
@@ -1715,35 +1861,112 @@ export default {
 
           if (!chatReply) {
             const ql = qText.toLowerCase();
-            if (/what can i do|feature|explain|kya kar|ki kr|ki kar|how.*work|guide|all.*tool|beeasy/.test(ql)) {
-              chatReply = `🐝 Here is everything you can build & earn with Beeasy.bio:\n` +
-                `• 🎨 3D Clay Bio & My Links: Claim /@${handle} with 8 3D Clay Worlds, cover banner, YouTube video embed, ⭐ Pinned links & NEW/HOT/FREE badges.\n` +
-                `• 🛍️ My Shop (Affiliate Picks): Paste any Amazon, Flipkart, Meesho or Myntra link for auto photo + price + MRP Cut + 1-click Coupon Code copy pill (zero lock).\n` +
-                `• 💎 Digital Drops Studio (Your Own Products): Sell E-Books/PDFs, Downloads, Templates/Presets, 1:1 Coaching & Services — auto-locked until paid, 1 buyer = 1 private unlock, plus Free Preview & What's Included bullets.\n` +
-                `• 🤖 Free AI & Growth Tools: 1-click Channel Kit builder, 24/7 multilingual visitor AI, Smart QR Studio, WhatsApp CTA, Leads capture & live analytics!`;
-            } else if (/audit|score|health|check|improve|fix|missing|weak/.test(ql)) {
-              chatReply = `🩺 Page Health Audit for ${name}: ${score}/100\n` +
-                `• Live Performance: ${vTot} visitors · ${totClk} clicks · ${ctr}% CTR\n` +
-                (auditGaps.length ? `• Top Fixes:\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• Everything core is set! Focus on driving Reel/YouTube traffic to your link.`) +
-                (zeroLinks.length ? `\n• Low-click links to rename: ${zeroLinks.slice(0, 3).join(', ')}` : '');
-            } else if (/grow|boost|strategy|plan|money|earn|tips/.test(ql)) {
-              chatReply = `🚀 Growth Plan for ${name} (Score: ${score}/100 · CTR: ${ctr}%):\n` +
-                `• Top Audience: ${countriesStr} (${devicesStr}) — tailor your bio & deals for them.\n` +
-                `• Quick Wins: ${auditGaps.slice(0, 3).join(' · ') || 'Pin your best deal as ★ Featured & share your Smart QR on Reels/Shorts.'}\n` +
-                `• Next Move: Mention "Link in bio + ask its bee 🐝" in your next video to double clicks.`;
-            } else if (/product|shop|store|item|price|discount|category|sale/.test(ql)) {
-              chatReply = prodsList.length
-                ? `🛍️ Shop Performance (${prodsList.length} items · ${sClk} clicks):\n` + prodsSummary + (zeroProds.length ? `\n💡 Tip: Mark your top item ★ Featured and highlight discounts to boost clicks.` : '')
-                : `🛍️ Your Mini-Shop has 0 items right now. Go to My Shop → + Add Product and paste any link to auto-detect Title, Photo, Price, Category & Discount!`;
-            } else if (/link|url|click|youtube|insta|snap/.test(ql)) {
-              chatReply = linksList.length
-                ? `🔗 Link Performance (${linksList.length} active · ${lClk} clicks):\n` + linksSummary + (zeroLinks.length ? `\n💡 Tip: Try punchier action titles for: ${zeroLinks.slice(0, 2).join(', ')}` : '')
-                : `🔗 You don't have any active links yet. Add your YouTube, Instagram or Snapchat in My Links!`;
-            } else {
-              chatReply = `📊 Live Beeasy.bio Report for ${name} (Health: ${score}/100):\n• Traffic: ${vTot} visitors · ${totClk} clicks (${lClk} Links, ${sClk} Shop) · ${ctr}% CTR\n• Audience: ${countriesStr} · Devices: ${devicesStr}\n• Sources: ${refsStr} · QR Scans: ${body.qrScans || 0} · Leads: ${body.leadsCount || 0}\n• Hub: ${linksList.length} Links & ${prodsList.length} Shop Products live.`;
-            }
+            const isGuide = /what can i do|feature|explain|kya kar|ki kr|ki kar|how.*work|guide|all.*tool|beeasy/.test(ql);
+            const isAudit = /audit|score|health|check|improve|fix|missing|weak/.test(ql);
+            const isGrow = /grow|boost|strategy|plan|money|earn|tips/.test(ql);
+            const isShop = /product|shop|store|item|price|discount|category|sale/.test(ql);
+            const isLinks = /link|url|click|youtube|insta|snap/.test(ql);
+
+            const L = {
+              pa: {
+                guide: `🐝 Beeasy.bio te tusi ki-ki bana te kama sakde ho:\n` +
+                  `• 🎨 3D Clay Bio te My Links: Apna /@${handle} link banao 8 3D Clay Worlds, cover banner, YouTube embed, ⭐ Pinned links te NEW/HOT/FREE badges naal.\n` +
+                  `• 🛍️ My Shop (Affiliate Picks): Amazon, Flipkart, Meesho ya Myntra da koi vi link paste karo — photo, price, MRP Cut te 1-click Coupon Code copy pill apne aap ready (bina lock de).\n` +
+                  `• 💎 Digital Drops Studio (Apne Products Becho): E-Books/PDFs, Downloads, Templates, 1:1 Coaching becho — payment hon tak auto-locked, 1 buyer = 1 private unlock, Free Preview te What's Included bullets naal.\n` +
+                  `• 🤖 Free Global AI & Growth Tools: 1-click Channel Kit builder, 18+ deshan di bhasha vich auto AI, Smart QR Studio, WhatsApp CTA, Leads capture te live analytics!`,
+                audit: `🩺 ${name} da Page Health Audit: ${score}/100\n` +
+                  `• Live Performance: ${vTot} visitors · ${totClk} clicks · ${ctr}% CTR\n` +
+                  (auditGaps.length ? `• Sab ton zaroori sudhar:\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• Tuhada page bilkul solid aa! Hun Reels/Shorts vich apna /@${handle} link share karo.`) +
+                  (zeroLinks.length ? `\n• 0-click links jinna de title hor catchy karo: ${zeroLinks.slice(0, 3).join(', ')}` : ''),
+                grow: `🚀 ${name} layi Growth Plan (Score: ${score}/100 · CTR: ${ctr}%):\n` +
+                  `• Top Audience: ${countriesStr} (${devicesStr}) — ehna de hisaab naal bio te deals rakho.\n` +
+                  `• Jaldi Wadhava: ${auditGaps.slice(0, 3).join(' · ') || 'Apna top product ★ Featured karo te Reels vich Smart QR dikhao.'}\n` +
+                  `• Agla Kadam: Agli video vich bolo "Link bio vich aa te its bee 🐝 ton puchh lao" — clicks double ho jaange!`,
+                shop: prodsList.length
+                  ? `🛍️ My Shop Report (${prodsList.length} items · ${sClk} clicks):\n` + prodsSummary + (zeroProds.length ? `\n💡 Tip: Apne best product nu ★ Featured mark karo te MRP Cut + Coupon add karo.` : '')
+                  : `🛍️ Tuhade My Shop vich aje 0 products ne. My Shop → + Add Product te jaa ke koi vi Amazon/Flipkart link paste karo!`,
+                links: linksList.length
+                  ? `🔗 My Links Report (${linksList.length} active · ${lClk} clicks):\n` + linksSummary + (zeroLinks.length ? `\n💡 Tip: Ehna links nu ⭐ Pin ya catchy title deo: ${zeroLinks.slice(0, 2).join(', ')}` : '')
+                  : `🔗 Aje koi active link nahi aa. My Links vich apna YouTube, Instagram ya Snapchat add karo!`,
+                report: `📊 ${name} di Live Beeasy.bio Report (Health: ${score}/100):\n• Traffic: ${vTot} visitors · ${totClk} clicks (${lClk} Links, ${sClk} Shop) · ${ctr}% CTR\n• Audience: ${countriesStr} · Devices: ${devicesStr}\n• Sources: ${refsStr} · QR Scans: ${body.qrScans || 0} · Leads: ${body.leadsCount || 0}\n• Hub: ${linksList.length} Links te ${prodsList.length} Shop Products live ne.`
+              },
+              hi: {
+                guide: `🐝 Beeasy.bio पर आप क्या-क्या बना और कमा सकते हैं:\n` +
+                  `• 🎨 3D Clay Bio और My Links: /@${handle} लिंक, 8 3D Clay थीम्स, कवर बैनर, YouTube एम्बेड, ⭐ Pinned लिंक और NEW/HOT/FREE बैज।\n` +
+                  `• 🛍️ My Shop (Affiliate Picks): Amazon, Flipkart, Meesho या Myntra का लिंक पेस्ट करें — फोटो, कीमत, MRP Cut और 1-क्लिक Coupon Code अपने आप तैयार।\n` +
+                  `• 💎 Digital Drops Studio (अपने प्रोडक्ट बेचें): E-Books/PDFs, Templates, 1:1 Coaching बेचें — पेमेंट होने तक ऑटो-लॉक और 1 बायर = 1 प्राइवेट अनलॉक।\n` +
+                  `• 🤖 फ्री ग्लोबल AI और ग्रोथ टूल्स: 1-क्लिक चैनल किट, 18+ भाषाओं में ऑटो AI, Smart QR, WhatsApp CTA, Leads और लाइव एनालिटिक्स!`,
+                audit: `🩺 ${name} का पेज हेल्थ ऑडिट: ${score}/100\n• लाइव डेटा: ${vTot} विज़िटर · ${totClk} क्लिक · ${ctr}% CTR\n` + (auditGaps.length ? `• मुख्य सुधार:\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• सब कुछ बढ़िया सेट है! अब Reels/YouTube से ट्रैफिक लाएँ।`),
+                grow: `🚀 ${name} के लिए ग्रोथ प्लान (स्कोर: ${score}/100 · CTR: ${ctr}%):\n• मुख्य ऑडियंस: ${countriesStr} (${devicesStr})\n• तुरंत कदम: ${auditGaps.slice(0, 3).join(' · ') || 'टॉप प्रोडक्ट को ★ Featured करें और Smart QR शेयर करें।'}`,
+                shop: prodsList.length ? `🛍️ शॉप रिपोर्ट (${prodsList.length} आइटम · ${sClk} क्लिक):\n` + prodsSummary : `🛍️ आपकी शॉप में अभी 0 प्रोडक्ट हैं। My Shop में लिंक पेस्ट करके पहला प्रोडक्ट जोड़ें!`,
+                links: linksList.length ? `🔗 लिंक रिपोर्ट (${linksList.length} एक्टिव · ${lClk} क्लिक):\n` + linksSummary : `🔗 अभी कोई लिंक नहीं जुड़ा है। My Links में अपना YouTube/Instagram जोड़ें!`,
+                report: `📊 ${name} की लाइव रिपोर्ट (हेल्थ: ${score}/100):\n• ट्रैफिक: ${vTot} विज़िटर · ${totClk} क्लिक · ${ctr}% CTR\n• ऑडियंस: ${countriesStr} · डिवाइस: ${devicesStr}\n• हब: ${linksList.length} लिंक और ${prodsList.length} प्रोडक्ट लाइव।`
+              },
+              es: {
+                guide: `🐝 Todo lo que puedes crear y ganar con Beeasy.bio:\n• 🎨 Bio 3D Clay y Enlaces: Tu enlace /@${handle} con 8 mundos 3D, banner, video de YouTube, enlaces fijados ⭐ y etiquetas NEW/HOT/FREE.\n• 🛍️ Mi Tienda (Afiliados): Pega cualquier enlace de Amazon o tienda para auto-completar foto, precio, descuento y cupón con 1 clic.\n• 💎 Digital Drops (Tus Productos): Vende E-Books, PDFs, plantillas o asesorías 1:1 — bloqueados automáticamente hasta el pago.\n• 🤖 AI Global Gratis y Crecimiento: Kit de canal en 1 clic, IA en 18+ idiomas, QR inteligente, captura de leads y analíticas en vivo.`,
+                audit: `🩺 Auditoría de página para ${name}: ${score}/100\n• Rendimiento: ${vTot} visitas · ${totClk} clics · ${ctr}% CTR\n` + (auditGaps.length ? `• Mejoras clave:\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• ¡Tu página está excelente!`),
+                grow: `🚀 Plan de crecimiento para ${name} (${score}/100 · CTR ${ctr}%):\n• Audiencia: ${countriesStr} (${devicesStr})\n• Siguiente paso: ${auditGaps.slice(0, 2).join(' · ') || 'Destaca tu mejor producto ★ y comparte tu QR en Reels/Shorts.'}`,
+                shop: prodsList.length ? `🛍️ Rendimiento de Tienda (${prodsList.length} productos · ${sClk} clics):\n` + prodsSummary : `🛍️ Aún tienes 0 productos. ¡Añade tu primer enlace en My Shop!`,
+                links: linksList.length ? `🔗 Rendimiento de Enlaces (${linksList.length} activos · ${lClk} clics):\n` + linksSummary : `🔗 Aún no tienes enlaces activos. ¡Añádelos en My Links!`,
+                report: `📊 Reporte en vivo para ${name} (Salud: ${score}/100):\n• Tráfico: ${vTot} visitas · ${totClk} clics · ${ctr}% CTR\n• Audiencia: ${countriesStr} · Dispositivos: ${devicesStr}\n• Hub: ${linksList.length} enlaces y ${prodsList.length} productos.`
+              },
+              fr: {
+                guide: `🐝 Tout ce que vous pouvez créer et monétiser sur Beeasy.bio :\n• 🎨 Bio 3D Clay & Liens : Votre lien /@${handle}, 8 thèmes 3D Clay, bannière, vidéo YouTube, liens épinglés ⭐ et badges.\n• 🛍️ Ma Boutique (Affiliation) : Collez un lien Amazon/boutique pour photo, prix, promo et code promo en 1 clic.\n• 💎 Digital Drops (Vos Produits) : Vendez E-Books, PDFs, templates et coaching 1:1 — verrouillés automatiquement jusqu'au paiement.\n• 🤖 IA Gratuite & Croissance : Kit chaîne en 1 clic, IA multilingue (18+ langues), QR Code intelligent et statistiques en direct.`,
+                audit: `🩺 Audit de page pour ${name} : ${score}/100\n• Performance : ${vTot} visiteurs · ${totClk} clics · ${ctr}% CTR\n` + (auditGaps.length ? `• Priorités :\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• Tout est parfaitement configuré !`),
+                grow: `🚀 Plan de croissance pour ${name} (${score}/100 · CTR ${ctr}%) :\n• Audience : ${countriesStr} (${devicesStr})\n• Action rapide : ${auditGaps.slice(0, 2).join(' · ') || 'Mettez votre meilleur produit en ★ Vedette et partagez votre QR.'}`,
+                shop: prodsList.length ? `🛍️ Boutique (${prodsList.length} articles · ${sClk} clics) :\n` + prodsSummary : `🛍️ 0 produit pour l'instant. Ajoutez votre premier produit dans My Shop !`,
+                links: linksList.length ? `🔗 Liens (${linksList.length} actifs · ${lClk} clics) :\n` + linksSummary : `🔗 Aucun lien actif pour l'instant.`,
+                report: `📊 Rapport en direct pour ${name} (Santé : ${score}/100) :\n• Trafic : ${vTot} visiteurs · ${totClk} clics · ${ctr}% CTR\n• Audience : ${countriesStr} · Appareils : ${devicesStr}\n• Hub : ${linksList.length} liens et ${prodsList.length} produits.`
+              },
+              de: {
+                guide: `🐝 Alles, was du mit Beeasy.bio erstellen & verdienen kannst:\n• 🎨 3D Clay Bio & Links: Dein /@${handle} Link, 8 3D-Welten, Cover-Banner, YouTube-Video, ⭐ angepinnte Links & Badges.\n• 🛍️ Mein Shop (Affiliate): Füge Amazon/Shop-Links ein — Foto, Preis, Rabatt & 1-Klick-Gutscheincode automatisch.\n• 💎 Digital Drops (Eigene Produkte): Verkaufe E-Books, PDFs, Templates & 1:1 Coaching — automatisch bis zur Zahlung gesperrt.\n• 🤖 Kostenlose Global-KI & Tools: 1-Klick-Channel-Kit, KI in 18+ Sprachen, Smart QR & Live-Analytics.`,
+                audit: `🩺 Page Health Audit für ${name}: ${score}/100\n• Live-Werte: ${vTot} Besucher · ${totClk} Klicks · ${ctr}% CTR`,
+                grow: `🚀 Wachstumsplan für ${name} (Score: ${score}/100 · CTR: ${ctr}%):\n• Top-Zielgruppe: ${countriesStr} (${devicesStr})`,
+                shop: prodsList.length ? `🛍️ Shop-Bericht (${prodsList.length} Artikel · ${sClk} Klicks):\n` + prodsSummary : `🛍️ Noch 0 Shop-Artikel. Füge deinen ersten Link in My Shop hinzu!`,
+                links: linksList.length ? `🔗 Link-Bericht (${linksList.length} aktiv · ${lClk} Klicks):\n` + linksSummary : `🔗 Noch keine aktiven Links.`,
+                report: `📊 Live-Bericht für ${name} (Health: ${score}/100):\n• Traffic: ${vTot} Besucher · ${totClk} Klicks · ${ctr}% CTR\n• Publikum: ${countriesStr} · Geräte: ${devicesStr}`
+              },
+              pt: {
+                guide: `🐝 Tudo o que você pode criar e monetizar no Beeasy.bio:\n• 🎨 Bio 3D Clay e Links: Seu link /@${handle}, 8 mundos 3D, banner, vídeo YouTube, links fixados ⭐ e selos.\n• 🛍️ Minha Loja (Afiliados): Cole qualquer link para foto, preço, desconto e cupom com 1 clique.\n• 💎 Digital Drops (Seus Produtos): Venda E-Books, PDFs, templates e mentorias — bloqueados até o pagamento.\n• 🤖 IA Grátis e Crescimento: Kit de canal em 1 clique, IA em 18+ idiomas, QR inteligente e métricas ao vivo.`,
+                audit: `🩺 Auditoria de página para ${name}: ${score}/100 · ${vTot} visitas · ${totClk} cliques · ${ctr}% CTR`,
+                grow: `🚀 Plano de crescimento para ${name}: Público ${countriesStr} (${devicesStr}) · Score ${score}/100.`,
+                shop: prodsList.length ? `🛍️ Loja (${prodsList.length} itens · ${sClk} cliques):\n` + prodsSummary : `🛍️ 0 produtos ainda. Adicione o primeiro em My Shop!`,
+                links: linksList.length ? `🔗 Links (${linksList.length} ativos · ${lClk} cliques):\n` + linksSummary : `🔗 Nenhum link ativo ainda.`,
+                report: `📊 Relatório ao vivo de ${name} (${score}/100): ${vTot} visitas · ${totClk} cliques · ${ctr}% CTR · ${countriesStr}.`
+              },
+              ar: {
+                guide: `🐝 كل ما يمكنك بناؤه والربح منه عبر Beeasy.bio:\n• 🎨 صفحة 3D Clay وروابطك: رابط /@${handle} مع 8 تصاميم ثلاثية الأبعاد، غلاف، فيديو يوتيوب وروابط مثبتة ⭐.\n• 🛍️ متجري (التسويق بالعمولة): الصق أي رابط منتج لجلب الصورة والسعر والخصم وكود الكوبون بنقرة واحدة.\n• 💎 Digital Drops (منتجاتك الرقمية): بع الكتب الإلكترونية والقوالب والاستشارات مع قفل تلقائي حتى الدفع.\n• 🤖 ذكاء اصطناعي مجاني بـ 18+ لغة، رمز QR ذكي وإحصائيات مباشرة!`,
+                audit: `🩺 فحص صحة الصفحة لـ ${name}: ${score}/100 · ${vTot} زيارة · ${totClk} نقرة · ${ctr}% CTR`,
+                grow: `🚀 خطة النمو لـ ${name}: الجمهور ${countriesStr} (${devicesStr}) · النتيجة ${score}/100.`,
+                shop: prodsList.length ? `🛍️ أداء المتجر (${prodsList.length} منتج · ${sClk} نقرة):\n` + prodsSummary : `🛍️ لا توجد منتجات بعد. أضف أول منتج من My Shop!`,
+                links: linksList.length ? `🔗 أداء الروابط (${linksList.length} رابط · ${lClk} نقرة):\n` + linksSummary : `🔗 لا توجد روابط نشطة بعد.`,
+                report: `📊 تقرير ${name} المباشر (${score}/100): ${vTot} زيارة · ${totClk} نقرة · ${ctr}% CTR · ${countriesStr}.`
+              },
+              ja: {
+                guide: `🐝 Beeasy.bio でできること・収益化機能:\n• 🎨 3D Clay バイオ＆リンク: /@${handle}、8つの3Dテーマ、カバー画像、YouTube埋め込み、⭐ピン留め＆バッジ。\n• 🛍️ マイショップ (アフィリエイト): Amazon等のURLを貼るだけで画像・価格・割引・クーポンを自動設定。\n• 💎 Digital Drops (自社デジタル商品): 電子書籍・PDF・テンプレート・1対1相談を販売（支払い完了まで自動ロック）。\n• 🤖 無料AI＆成長ツール: 1クリックチャンネルキット、18言語自動対応AI、スマートQR、リアルタイム分析！`,
+                audit: `🩺 ${name} さんのページ診断: ${score}/100 · 訪問 ${vTot} · クリック ${totClk} · CTR ${ctr}%`,
+                grow: `🚀 ${name} さんの成長プラン (${score}/100): 主な地域 ${countriesStr} (${devicesStr})`,
+                shop: prodsList.length ? `🛍️ ショップ実績 (${prodsList.length}件 · ${sClk}クリック):\n` + prodsSummary : `🛍️ まだ商品がありません。My Shop から追加しましょう！`,
+                links: linksList.length ? `🔗 リンク実績 (${linksList.length}件 · ${lClk}クリック):\n` + linksSummary : `🔗 まだリンクがありません。`,
+                report: `📊 ${name} さんのライブレポート (${score}/100): 訪問 ${vTot} · クリック ${totClk} · CTR ${ctr}% · ${countriesStr}`
+              },
+              en: {
+                guide: `🐝 Here is everything you can build & earn with Beeasy.bio:\n` +
+                  `• 🎨 3D Clay Bio & My Links: Claim /@${handle} with 8 3D Clay Worlds, cover banner, YouTube video embed, ⭐ Pinned links & NEW/HOT/FREE badges.\n` +
+                  `• 🛍️ My Shop (Affiliate Picks): Paste any Amazon, Flipkart, Meesho or Myntra link for auto photo + price + MRP Cut + 1-click Coupon Code copy pill (zero lock).\n` +
+                  `• 💎 Digital Drops Studio (Your Own Products): Sell E-Books/PDFs, Downloads, Templates/Presets, 1:1 Coaching & Services — auto-locked until paid, 1 buyer = 1 private unlock, plus Free Preview & What's Included bullets.\n` +
+                  `• 🤖 Free Global AI & Growth Tools: 1-click Channel Kit builder, auto country-language AI (18+ languages), Smart QR Studio, WhatsApp CTA, Leads capture & live analytics!`,
+                audit: `🩺 Page Health Audit for ${name}: ${score}/100\n• Live Performance: ${vTot} visitors · ${totClk} clicks · ${ctr}% CTR\n` + (auditGaps.length ? `• Top Fixes:\n` + auditGaps.slice(0, 4).map((g) => '  - ' + g).join('\n') : `• Everything core is set! Focus on driving Reel/YouTube traffic to your link.`) + (zeroLinks.length ? `\n• Low-click links to rename: ${zeroLinks.slice(0, 3).join(', ')}` : ''),
+                grow: `🚀 Growth Plan for ${name} (Score: ${score}/100 · CTR: ${ctr}%):\n• Top Audience: ${countriesStr} (${devicesStr}) — tailor your bio & deals for them.\n• Quick Wins: ${auditGaps.slice(0, 3).join(' · ') || 'Pin your best deal as ★ Featured & share your Smart QR on Reels/Shorts.'}\n• Next Move: Mention "Link in bio + ask its bee 🐝" in your next video to double clicks.`,
+                shop: prodsList.length ? `🛍️ Shop Performance (${prodsList.length} items · ${sClk} clicks):\n` + prodsSummary + (zeroProds.length ? `\n💡 Tip: Mark your top item ★ Featured and highlight discounts to boost clicks.` : '') : `🛍️ Your Mini-Shop has 0 items right now. Go to My Shop → + Add Product and paste any link to auto-detect Title, Photo, Price, Category & Discount!`,
+                links: linksList.length ? `🔗 Link Performance (${linksList.length} active · ${lClk} clicks):\n` + linksSummary + (zeroLinks.length ? `\n💡 Tip: Try punchier action titles for: ${zeroLinks.slice(0, 2).join(', ')}` : '') : `🔗 You don't have any active links yet. Add your YouTube, Instagram or Snapchat in My Links!`,
+                report: `📊 Live Beeasy.bio Report for ${name} (Health: ${score}/100):\n• Traffic: ${vTot} visitors · ${totClk} clicks (${lClk} Links, ${sClk} Shop) · ${ctr}% CTR\n• Audience: ${countriesStr} · Devices: ${devicesStr}\n• Sources: ${refsStr} · QR Scans: ${body.qrScans || 0} · Leads: ${body.leadsCount || 0}\n• Hub: ${linksList.length} Links & ${prodsList.length} Shop Products live.`
+              }
+            };
+            const pack = L[lang] || L.en;
+            chatReply = isGuide ? pack.guide : (isAudit ? pack.audit : (isGrow ? pack.grow : (isShop ? pack.shop : (isLinks ? pack.links : pack.report))));
           }
-          return jsonRes({ ok: true, source, lang, reply: chatReply, suggestions: [] });
+          return jsonRes({ ok: true, source, lang, langName, country: cf.country || '', reply: chatReply, suggestions: [] });
         }
 
         const creatorType = String(body.creatorType || 'Creator').trim().slice(0, 40);

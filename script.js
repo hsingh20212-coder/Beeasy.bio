@@ -2473,7 +2473,16 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       ru: 'Привет! Я <b>its bee</b> 🐝 — помощник ' + c + '. Выберите <b>категорию</b> ниже или спросите о ссылках и товарах!',
       th: 'สวัสดี! ฉันคือ <b>its bee</b> 🐝 ผู้ช่วยของ ' + c + ' แตะเลือก<b>หมวดหมู่</b>ด้านล่าง หรือถามเรื่องลิงก์และสินค้าได้เลย!',
       zh: '你好！我是 <b>its bee</b> 🐝 — ' + c + ' 的智能助手。点击下方<b>分类</b>查看商品，或随时询问链接和产品！',
-      ur: 'السلام علیکم! میں <b>its bee</b> 🐝 ہوں — ' + c + ' کا اسمارٹ اسسٹنٹ۔ نیچے کوئی <b>کیٹیگری</b> منتخب کریں یا لنکس اور پروڈکٹس کے بارے میں پوچھیں!'
+      ur: 'السلام علیکم! میں <b>its bee</b> 🐝 ہوں — ' + c + ' کا اسمارٹ اسسٹنٹ۔ نیچے کوئی <b>کیٹیگری</b> منتخب کریں یا لنکس اور پروڈکٹس کے بارے میں پوچھیں!',
+      de: 'Hallo! Ich bin <b>its bee</b> 🐝 — der Assistent von ' + c + '. Wähle eine <b>Kategorie</b> oder frag mich nach Links & Produkten!',
+      it: 'Ciao! Sono <b>its bee</b> 🐝 — l’assistente di ' + c + '. Scegli una <b>categoria</b> o chiedimi di link e prodotti!',
+      ar: 'مرحباً! أنا <b>its bee</b> 🐝 — مساعد ' + c + ' الذكي. اختر <b>فئة</b> أدناه أو اسألني عن الروابط والمنتجات!',
+      ja: 'こんにちは！<b>its bee</b> 🐝 です — ' + c + ' のAIアシスタント。下の<b>カテゴリー</b>を選ぶか、何でも聞いてください！',
+      ko: '안녕하세요! <b>its bee</b> 🐝 입니다 — ' + c + '님의 스마트 어시스턴트예요. 아래 <b>카테고리</b>를 눌러 보세요!',
+      tr: 'Merhaba! Ben <b>its bee</b> 🐝 — ' + c + ' akıllı asistanıyım. Aşağıdan bir <b>kategori</b> seçin veya soru sorun!',
+      id: 'Halo! Saya <b>its bee</b> 🐝 — asisten pintar ' + c + '. Pilih <b>kategori</b> di bawah atau tanya tentang tautan & produk!',
+      bn: 'নমস্কার! আমি <b>its bee</b> 🐝 — ' + c + '-এর স্মার্ট অ্যাসিস্ট্যান্ট। নিচে যেকোনো <b>ক্যাটাগরি</b> বেছে নিন!',
+      vi: 'Xin chào! Tôi là <b>its bee</b> 🐝 — trợ lý thông minh của ' + c + '. Chọn <b>danh mục</b> bên dưới hoặc hỏi tôi nhé!'
     };
     return greetings[langCode] || greetings.en;
   }
@@ -2493,7 +2502,7 @@ function bindPublicShopAi(rootEl, profile, links, products) {
       '</div>' +
       '<div class="flex items-center gap-1.5 shrink-0">' +
       '<select id="bioAiLangSelect" class="ai-lang-select" aria-label="Language">' +
-      '<option value="auto">🌐 Auto</option><option value="en">EN</option><option value="pa">PA</option><option value="hi">HI</option><option value="fr">FR</option><option value="es">ES</option><option value="pt">PT</option><option value="ru">RU</option><option value="th">TH</option><option value="zh">中文</option><option value="ur">اردو</option>' +
+      '<option value="auto">🌍 Auto</option><option value="pa">PA</option><option value="hi">HI</option><option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option><option value="de">DE</option><option value="pt">PT</option><option value="it">IT</option><option value="ar">العربية</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option><option value="ru">RU</option><option value="tr">TR</option><option value="id">ID</option><option value="ur">اردو</option><option value="bn">বাংলা</option><option value="th">TH</option><option value="vi">VI</option>' +
       '</select>' +
       '<button type="button" id="bioAiCloseBtn" class="w-8 h-8 rounded-full bg-[#E5D5BF] text-[#2D2118] flex items-center justify-center font-bold border-0 cursor-pointer">✕</button>' +
       '</div>' +
@@ -3225,6 +3234,7 @@ function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
   const prodMeta = getProductMetaMap(currentProfile);
   const style = getStyleConfig(currentProfile);
   const dashLang = (document.getElementById('aiDashLangSelect') || {}).value || 'auto';
+  const dashGeoLang = window._beeasyDashGeoLang || '';
 
   const fmtTop = function (obj) {
     const arr = Object.entries(obj || {}).filter(function (e) { return Number(e[1]) > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4);
@@ -3254,6 +3264,7 @@ function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
   return {
     mode: mode,
     lang: dashLang,
+    geoLang: dashGeoLang,
     name: currentProfile.name || 'Creator',
     handle: currentProfile.handle || 'creator',
     bio: currentProfile.bio || '',
@@ -3306,6 +3317,27 @@ function renderAiAssistantSection() {
   const chatInp = document.getElementById('aiDashChatInput');
   const chatMsgs = document.getElementById('aiDashChatMessages');
   const clearBtn = document.getElementById('aiClearChatBtn');
+  if (!window._beeasyDashGeoFetched) {
+    window._beeasyDashGeoFetched = true;
+    const geoBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+      ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+    fetch(geoBase + '/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      if (!g) return;
+      if (g.autoLang) window._beeasyDashGeoLang = g.autoLang;
+      const badgeTxt = document.getElementById('aiGeoStatusText');
+      const langNamesShort = { pa: 'Punjabi', hi: 'Hindi', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', it: 'Italiano', ar: 'Arabic', ja: '日本語', ko: '한국어', zh: '中文', ru: 'Русский', tr: 'Türkçe', id: 'Indonesian', ur: 'Urdu', bn: 'বাংলা', th: 'ไทย', vi: 'Tiếng Việt' };
+      if (badgeTxt && g.autoLang) {
+        const cn = (g.countryName && g.countryName !== 'Direct / Unknown') ? g.countryName : 'Global';
+        badgeTxt.textContent = cn + ' · ' + (langNamesShort[g.autoLang] || g.autoLang.toUpperCase());
+      }
+      const wel = document.getElementById('aiDashWelcomeBubble');
+      if (wel && g.autoLang === 'pa') {
+        wel.innerHTML = 'Sat Sri Akal! Main <b>its bee</b> 🐝 haan — main tuhada desh te bhasha (Punjabi) aap detect kar layi aa! Thalle button dabao ya apne stats, My Shop, Digital Drops baare kujh vi puchho.';
+      } else if (wel && g.autoLang === 'hi') {
+        wel.innerHTML = 'नमस्ते! मैं <b>its bee</b> 🐝 हूँ — मैंने आपका देश और भाषा (हिन्दी) अपने आप पहचान ली है! नीचे किसी बटन पर टैप करें या अपने स्टैट्स, शॉप या डिजिटल ड्रॉप्स के बारे में पूछें।';
+      }
+    }).catch(function () {});
+  }
 
   if (!window._dashChatAutoClear) {
     window._dashChatAutoClear = createChatAutoClearController({
