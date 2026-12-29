@@ -6910,42 +6910,50 @@ async function applyAiImportedBio() {
 
 
 // ============================================================
-// v83: 3D CLAY SHAREABLE STORY CARD STUDIO (HD PNG CANVAS)
+// v84: ICONIC SPOTIFY WRAPPED × 3D CLAY CREATOR CARD STUDIO (HD PNG CANVAS)
 // ============================================================
-let scState = { format: 'story', palette: 'peach', tagline: '✨ MY CREATOR HUB', showViews: false };
+let scState = { format: 'story', palette: 'peach', tagline: 'CREATOR WRAPPED 2026', showViews: false };
 
 const SC_PALETTES = {
   peach: {
-    bg1: '#FFDFC8', bg2: '#FFF3E4', bg3: '#FBCFE8',
-    blob1: 'rgba(249, 115, 22, 0.28)', blob2: 'rgba(236, 72, 153, 0.24)', blob3: 'rgba(245, 158, 11, 0.22)',
-    cardBg: 'rgba(255, 253, 249, 0.94)', cardBorder: 'rgba(255, 255, 255, 0.98)',
-    pillBg1: '#EA580C', pillBg2: '#F59E0B', pillText: '#FFFFFF',
-    titleColor: '#2D2118', subColor: '#6B5849', statBg: '#FFF4E8', statText: '#2D2118',
-    footerBg: '#2D2118', footerText: '#FFFDF8'
+    bg1: '#FF5E3A', bg2: '#FF8A5B', bg3: '#FFB84D',
+    rib1: '#FFE066', rib2: '#FF2E93', rib3: '#2DD4BF',
+    cardBg: 'rgba(255, 251, 245, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.98)',
+    darkText: '#1E1510', mutedText: '#665144',
+    accent1: '#FF4D29', accent2: '#FF2E93',
+    rowBg: '#FFF2E6', rowNumBg: '#1E1510', rowNumText: '#FFE066',
+    ticketBg: '#1E1510', ticketText: '#FFFBF5', ticketSub: '#FFD166',
+    qrFg: '#1E1510'
   },
   berry: {
-    bg1: '#E9D5FF', bg2: '#FCE7F3', bg3: '#DBEAFE',
-    blob1: 'rgba(139, 92, 246, 0.30)', blob2: 'rgba(236, 72, 153, 0.26)', blob3: 'rgba(59, 130, 246, 0.20)',
-    cardBg: 'rgba(255, 253, 255, 0.94)', cardBorder: 'rgba(255, 255, 255, 0.98)',
-    pillBg1: '#7C3AED', pillBg2: '#EC4899', pillText: '#FFFFFF',
-    titleColor: '#2E1065', subColor: '#5B4B6B', statBg: '#F5F0FF', statText: '#2E1065',
-    footerBg: '#3B0764', footerText: '#FFFFFF'
+    bg1: '#4C1D95', bg2: '#7C3AED', bg3: '#EC4899',
+    rib1: '#38BDF8', rib2: '#F472B6', rib3: '#A3E635',
+    cardBg: 'rgba(255, 252, 255, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.98)',
+    darkText: '#1E1038', mutedText: '#5F4B7A',
+    accent1: '#7C3AED', accent2: '#EC4899',
+    rowBg: '#F5EEFF', rowNumBg: '#7C3AED', rowNumText: '#FFFFFF',
+    ticketBg: '#1E1038', ticketText: '#FFFFFF', ticketSub: '#F472B6',
+    qrFg: '#2E1065'
   },
   mint: {
-    bg1: '#CCFBF1', bg2: '#ECFDF5', bg3: '#E0F2FE',
-    blob1: 'rgba(16, 185, 129, 0.28)', blob2: 'rgba(6, 182, 212, 0.25)', blob3: 'rgba(52, 211, 153, 0.22)',
-    cardBg: 'rgba(255, 255, 255, 0.94)', cardBorder: 'rgba(255, 255, 255, 0.98)',
-    pillBg1: '#059669', pillBg2: '#0891B2', pillText: '#FFFFFF',
-    titleColor: '#064E3B', subColor: '#335C52', statBg: '#ECFDF5', statText: '#064E3B',
-    footerBg: '#064E3B', footerText: '#FFFFFF'
+    bg1: '#047857', bg2: '#10B981', bg3: '#06B6D4',
+    rib1: '#FDE047', rib2: '#34D399', rib3: '#A855F7',
+    cardBg: 'rgba(248, 255, 252, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.98)',
+    darkText: '#062C23', mutedText: '#2F6154',
+    accent1: '#059669', accent2: '#0891B2',
+    rowBg: '#E6FBF3', rowNumBg: '#062C23', rowNumText: '#6EE7B7',
+    ticketBg: '#062C23', ticketText: '#FFFFFF', ticketSub: '#FDE047',
+    qrFg: '#064E3B'
   },
   midnight: {
-    bg1: '#1E1B4B', bg2: '#0F172A', bg3: '#312E81',
-    blob1: 'rgba(139, 92, 246, 0.35)', blob2: 'rgba(236, 72, 153, 0.26)', blob3: 'rgba(245, 158, 11, 0.24)',
-    cardBg: 'rgba(30, 41, 59, 0.92)', cardBorder: 'rgba(255, 255, 255, 0.16)',
-    pillBg1: '#F59E0B', pillBg2: '#EC4899', pillText: '#FFFFFF',
-    titleColor: '#F8FAFC', subColor: '#CBD5E1', statBg: 'rgba(255,255,255,0.08)', statText: '#F8FAFC',
-    footerBg: '#F59E0B', footerText: '#1E1B4B'
+    bg1: '#09090B', bg2: '#18181B', bg3: '#2E1065',
+    rib1: '#F59E0B', rib2: '#EC4899', rib3: '#38BDF8',
+    cardBg: 'rgba(24, 24, 32, 0.93)', cardBorder: 'rgba(255, 215, 102, 0.35)',
+    darkText: '#FAFAFA', mutedText: '#A1A1AA',
+    accent1: '#F59E0B', accent2: '#EC4899',
+    rowBg: 'rgba(255, 255, 255, 0.08)', rowNumBg: '#F59E0B', rowNumText: '#09090B',
+    ticketBg: '#F59E0B', ticketText: '#09090B', ticketSub: '#27272A',
+    qrFg: '#09090B'
   }
 };
 
@@ -6973,7 +6981,7 @@ function bindStoryCardStudio() {
   const tagInp = document.getElementById('scTaglineInput');
   if (tagInp) {
     tagInp.addEventListener('input', function () {
-      scState.tagline = tagInp.value || '✨ MY CREATOR HUB';
+      scState.tagline = tagInp.value || 'CREATOR WRAPPED 2026';
       renderStoryCardCanvas();
     });
   }
@@ -7020,6 +7028,23 @@ function scWrapText(ctx, text, maxW, maxLines) {
   return lines;
 }
 
+function scDrawStar(ctx, cx, cy, outerR, innerR, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const ang = (i * Math.PI) / 4;
+    const x = cx + Math.cos(ang) * r;
+    const y = cy + Math.sin(ang) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 async function renderStoryCardCanvas() {
   const canvas = document.getElementById('storyCardCanvas');
   if (!canvas || !currentProfile) return;
@@ -7033,86 +7058,133 @@ async function renderStoryCardCanvas() {
 
   const pal = SC_PALETTES[scState.palette] || SC_PALETTES.peach;
   const handle = sanitizeHandle(currentProfile.handle || '') || 'creator';
-  const displayName = (currentProfile.name || ('@' + handle)).slice(0, 28);
-  const bioText = (currentProfile.bio || 'All my links, shop picks & exclusive digital drops in one place.').slice(0, 110);
-  const liveLinksCount = (currentLinks || []).filter(function (l) { return l.active !== false; }).length;
+  const displayName = (currentProfile.name || ('@' + handle)).slice(0, 26);
+  const bioText = (currentProfile.bio || 'Curated links, shop picks & exclusive digital drops.').slice(0, 96);
+  const activeLinks = (currentLinks || []).filter(function (l) { return l.active !== false; });
+  const liveLinksCount = activeLinks.length;
   const liveItemsCount = (currentProducts || []).length;
   const totalViews = Number(currentProfile.views || 0);
+  const topHighlight = (currentProducts && currentProducts[0] && currentProducts[0].title)
+    || (activeLinks[0] && activeLinks[0].title)
+    || 'Exclusive Creator Hub';
+  const stCfg = getStyleConfig(currentProfile);
+  const worldNames = {
+    'clay-peach': 'Peach Cozy Clay', 'clay-sakura': 'Sakura Blossom', 'clay-ocean': 'Ocean Breeze',
+    'clay-lavender': 'Lavender Dream', 'clay-mint': 'Fresh Mint Clay', 'clay-midnight': 'Midnight Studio',
+    'clay-strawberry': 'Strawberry Cream', 'clay-castle': 'Royal Castle Clay'
+  };
+  const activeWorldName = worldNames[stCfg.theme] || '3D Clay World';
   const cleanOrigin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
     ? LIVE_PUBLIC_ORIGIN : window.location.origin;
   const qrLink = cleanOrigin + '/@' + encodeURIComponent(handle) + '?src=qr';
 
-  // 1. Rich Multi-Tone Background Gradient
+  // 1. Bold Spotify Wrapped Full-Bleed Gradient
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
   bgGrad.addColorStop(0, pal.bg1);
-  bgGrad.addColorStop(0.5, pal.bg2);
+  bgGrad.addColorStop(0.52, pal.bg2);
   bgGrad.addColorStop(1, pal.bg3);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Soft 3D Clay Ambient Blobs
-  function drawBlob(cx, cy, r, col) {
-    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
-    g.addColorStop(0, col);
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  drawBlob(W * 0.16, H * 0.14, 380, pal.blob1);
-  drawBlob(W * 0.86, H * 0.30, 420, pal.blob2);
-  drawBlob(W * 0.22, H * 0.82, 420, pal.blob3);
+  // 2. Iconic Sweeping Wrapped Geometric Ribbons & Waves
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = pal.rib1;
+  ctx.lineWidth = isPost ? 72 : 110;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-120, H * 0.18);
+  ctx.bezierCurveTo(W * 0.32, H * 0.02, W * 0.72, H * 0.34, W + 140, H * 0.14);
+  ctx.stroke();
 
-  // 3. Main Sculpted 3D Clay Center Card
-  const padX = isPost ? 74 : 84;
-  const cardX = padX;
-  const cardY = isPost ? 74 : 185;
-  const cardW = W - padX * 2;
-  const cardH = isPost ? (H - 148) : (H - 370);
+  ctx.strokeStyle = pal.rib2;
+  ctx.lineWidth = isPost ? 64 : 96;
+  ctx.beginPath();
+  ctx.moveTo(-140, H * 0.86);
+  ctx.bezierCurveTo(W * 0.28, H * 0.66, W * 0.68, H * 0.96, W + 140, H * 0.74);
+  ctx.stroke();
+
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = pal.rib3;
+  ctx.lineWidth = isPost ? 34 : 52;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.85, -80);
+  ctx.bezierCurveTo(W * 0.55, H * 0.28, W * 1.05, H * 0.52, W * 0.72, H + 80);
+  ctx.stroke();
+  ctx.restore();
+
+  // Subtle Spotify-style dot-grid overlay
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  for (let gx = 44; gx < W; gx += 64) {
+    for (let gy = 44; gy < H; gy += 64) {
+      ctx.beginPath();
+      ctx.arc(gx, gy, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Decorative Wrapped Sparkle Stars
+  scDrawStar(ctx, 110, isPost ? 80 : 120, 26, 9, pal.rib1);
+  scDrawStar(ctx, W - 95, isPost ? 140 : 210, 20, 7, '#FFFFFF');
+  scDrawStar(ctx, W - 115, H - (isPost ? 70 : 110), 28, 10, pal.rib1);
+
+  // 3. Top Editorial Magazine Bar (Left: Tagline Pill, Right: Beeasy.bio Brand)
+  const topY = isPost ? 42 : 76;
+  const sidePad = isPost ? 56 : 68;
+  const tagText = (scState.tagline || 'CREATOR WRAPPED 2026').toUpperCase();
+  ctx.font = '800 24px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+  const tagW = Math.min(540, Math.max(250, ctx.measureText(tagText).width + 54));
+  scRoundRect(ctx, sidePad, topY, tagW, 54, 999);
+  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tagText, sidePad + 27, topY + 28);
+
+  ctx.textAlign = 'right';
+  ctx.font = '800 30px "Fredoka", "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText('🐝 Beeasy.bio', W - sidePad, topY + 28);
+
+  // 4. Main Floating Glass-Clay Wrapped Card
+  const cardX = sidePad;
+  const cardY = isPost ? 116 : 168;
+  const cardW = W - sidePad * 2;
+  const cardH = isPost ? (H - 166) : (H - 256);
 
   ctx.save();
-  ctx.shadowColor = 'rgba(45, 33, 24, 0.18)';
-  ctx.shadowBlur = 60;
-  ctx.shadowOffsetY = 26;
-  scRoundRect(ctx, cardX, cardY, cardW, cardH, 64);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.30)';
+  ctx.shadowBlur = 70;
+  ctx.shadowOffsetY = 30;
+  scRoundRect(ctx, cardX, cardY, cardW, cardH, 58);
   ctx.fillStyle = pal.cardBg;
   ctx.fill();
   ctx.restore();
 
-  scRoundRect(ctx, cardX, cardY, cardW, cardH, 64);
+  scRoundRect(ctx, cardX, cardY, cardW, cardH, 58);
   ctx.lineWidth = 5;
   ctx.strokeStyle = pal.cardBorder;
   ctx.stroke();
 
-  // 4. Top Tagline Pill
-  const pillText = (scState.tagline || '✨ MY CREATOR HUB').toUpperCase();
-  ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
-  const pillW = Math.min(cardW - 100, Math.max(320, ctx.measureText(pillText).width + 76));
-  const pillH = 66;
-  const pillX = (W - pillW) / 2;
-  const pillY = cardY + (isPost ? 44 : 74);
-  const pillG = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
-  pillG.addColorStop(0, pal.pillBg1);
-  pillG.addColorStop(1, pal.pillBg2);
-  scRoundRect(ctx, pillX, pillY, pillW, pillH, 999);
-  ctx.fillStyle = pillG;
-  ctx.fill();
-  ctx.fillStyle = pal.pillText;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, W / 2, pillY + pillH / 2 + 2);
+  // 5. Hero Creator Identity Header inside Card
+  const avR = isPost ? 68 : 108;
+  const avCX = isPost ? (cardX + 124) : (W / 2);
+  const avCY = isPost ? (cardY + 114) : (cardY + 164);
 
-  // 5. Avatar Circle with Gradient Halo
-  const avR = isPost ? 84 : 112;
-  const avCX = W / 2;
-  const avCY = pillY + pillH + (isPost ? 114 : 158);
-  const haloG = ctx.createLinearGradient(avCX - avR, avCY - avR, avCX + avR, avCY + avR);
-  haloG.addColorStop(0, pal.pillBg1);
-  haloG.addColorStop(1, pal.pillBg2);
+  // Double Glowing Wrapped Ring around Avatar
+  const ringG = ctx.createLinearGradient(avCX - avR, avCY - avR, avCX + avR, avCY + avR);
+  ringG.addColorStop(0, pal.accent1);
+  ringG.addColorStop(0.5, pal.rib1);
+  ringG.addColorStop(1, pal.accent2);
   ctx.beginPath();
-  ctx.arc(avCX, avCY, avR + 10, 0, Math.PI * 2);
-  ctx.fillStyle = haloG;
+  ctx.arc(avCX, avCY, avR + 12, 0, Math.PI * 2);
+  ctx.fillStyle = ringG;
   ctx.fill();
 
   let avatarDrawn = false;
@@ -7137,70 +7209,160 @@ async function renderStoryCardCanvas() {
   if (!avatarDrawn) {
     ctx.beginPath();
     ctx.arc(avCX, avCY, avR, 0, Math.PI * 2);
-    ctx.fillStyle = pal.statBg;
+    ctx.fillStyle = pal.rowBg;
     ctx.fill();
-    ctx.fillStyle = pal.titleColor;
-    ctx.font = '700 ' + (isPost ? '68px' : '84px') + ' "Fredoka", sans-serif';
+    ctx.fillStyle = pal.darkText;
+    ctx.textAlign = 'center';
+    ctx.font = '700 ' + (isPost ? '58px' : '86px') + ' "Fredoka", sans-serif';
     ctx.fillText((displayName[0] || 'B').toUpperCase(), avCX, avCY + 4);
   }
 
-  // 6. Creator Name + Handle + Bio
-  const nameY = avCY + avR + (isPost ? 56 : 74);
-  ctx.fillStyle = pal.titleColor;
-  ctx.font = '700 ' + (isPost ? '54px' : '66px') + ' "Fredoka", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(displayName, W / 2, nameY);
-
-  const handleY = nameY + (isPost ? 48 : 58);
-  ctx.fillStyle = pal.pillBg1;
-  ctx.font = '700 ' + (isPost ? '30px' : '34px') + ' "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('@' + handle, W / 2, handleY);
-
-  ctx.fillStyle = pal.subColor;
-  ctx.font = '600 ' + (isPost ? '26px' : '32px') + ' "Plus Jakarta Sans", sans-serif';
-  const bioLines = scWrapText(ctx, bioText, cardW - 130, 2);
-  let curY = handleY + (isPost ? 46 : 60);
-  bioLines.forEach(function (ln) {
-    ctx.fillText(ln, W / 2, curY);
-    curY += (isPost ? 36 : 44);
-  });
-
-  // 7. Real Bento Stat Pills Row
-  const stats = [
-    { val: String(liveLinksCount), lbl: 'LINKS' },
-    { val: String(liveItemsCount), lbl: 'DROPS & SHOP' }
-  ];
-  if (scState.showViews) {
-    stats.push({ val: String(totalViews), lbl: 'VIEWS' });
-  } else {
-    stats.push({ val: '24/7', lbl: 'AI ASSIST' });
-  }
-  const statGap = 22;
-  const statW = (cardW - 120 - statGap * (stats.length - 1)) / stats.length;
-  const statH = isPost ? 110 : 136;
-  const statY = curY + (isPost ? 22 : 46);
-  stats.forEach(function (st, idx) {
-    const sx = cardX + 60 + idx * (statW + statGap);
-    scRoundRect(ctx, sx, statY, statW, statH, 30);
-    ctx.fillStyle = pal.statBg;
-    ctx.fill();
-    ctx.fillStyle = pal.statText;
-    ctx.font = '700 ' + (isPost ? '42px' : '50px') + ' "Fredoka", sans-serif';
-    ctx.fillText(st.val, sx + statW / 2, statY + statH * 0.40);
-    ctx.fillStyle = pal.subColor;
-    ctx.font = '700 ' + (isPost ? '19px' : '22px') + ' "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(st.lbl, sx + statW / 2, statY + statH * 0.74);
-  });
-
-  // 8. Scannable Live QR Code Box
-  const qrSize = isPost ? 170 : 280;
-  const qrX = (W - qrSize) / 2;
-  const qrY = statY + statH + (isPost ? 28 : 66);
-  scRoundRect(ctx, qrX - 18, qrY - 18, qrSize + 36, qrSize + 36, 36);
-  ctx.fillStyle = '#FFFFFF';
+  // Verified Badge Dot on Avatar
+  ctx.beginPath();
+  ctx.arc(avCX + avR * 0.72, avCY + avR * 0.72, isPost ? 20 : 26, 0, Math.PI * 2);
+  ctx.fillStyle = '#10B981';
   ctx.fill();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = pal.pillBg1;
+  ctx.strokeStyle = '#FFFFFF';
   ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.font = '800 ' + (isPost ? '20px' : '26px') + ' sans-serif';
+  ctx.fillText('✓', avCX + avR * 0.72, avCY + avR * 0.72 + 2);
+
+  // Name, Handle & Bio
+  let afterHeroY;
+  if (isPost) {
+    const tx = avCX + avR + 36;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.darkText;
+    ctx.font = '700 50px "Fredoka", "Space Grotesk", sans-serif';
+    ctx.fillText(displayName, tx, cardY + 86);
+    ctx.fillStyle = pal.accent1;
+    ctx.font = '800 26px "Space Grotesk", sans-serif';
+    ctx.fillText('@' + handle, tx, cardY + 132);
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = '600 23px "Plus Jakarta Sans", sans-serif';
+    const bLines = scWrapText(ctx, bioText, cardW - (tx - cardX) - 48, 2);
+    bLines.forEach(function (ln, idx) { ctx.fillText(ln, tx, cardY + 170 + idx * 30); });
+    afterHeroY = cardY + 236;
+  } else {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = pal.darkText;
+    ctx.font = '700 68px "Fredoka", "Space Grotesk", sans-serif';
+    ctx.fillText(displayName, W / 2, avCY + avR + 68);
+
+    const hText = '@' + handle;
+    ctx.font = '800 30px "Space Grotesk", sans-serif';
+    const hW = Math.max(200, ctx.measureText(hText).width + 52);
+    scRoundRect(ctx, (W - hW) / 2, avCY + avR + 102, hW, 50, 999);
+    ctx.fillStyle = pal.rowBg;
+    ctx.fill();
+    ctx.fillStyle = pal.accent1;
+    ctx.fillText(hText, W / 2, avCY + avR + 128);
+
+    ctx.fillStyle = pal.mutedText;
+    ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+    const bLines = scWrapText(ctx, bioText, cardW - 120, 2);
+    let by = avCY + avR + 194;
+    bLines.forEach(function (ln) {
+      ctx.fillText(ln, W / 2, by);
+      by += 42;
+    });
+    afterHeroY = by + 26;
+  }
+
+  // 6. Iconic Spotify Wrapped Numbered Highlight Strips (01, 02, 03)
+  const highlights = [
+    { num: '01', label: 'TOP FEATURED PICK', value: topHighlight.slice(0, 32) },
+    {
+      num: '02',
+      label: scState.showViews ? 'LIVE CREATOR IMPACT' : 'CREATOR HUB POWER',
+      value: scState.showViews
+        ? (totalViews + ' Views · ' + liveLinksCount + ' Links · ' + liveItemsCount + ' Items')
+        : (liveLinksCount + ' Links · ' + liveItemsCount + ' Drops & Shop')
+    },
+    { num: '03', label: 'SIGNATURE 3D WORLD', value: activeWorldName }
+  ];
+
+  const rowPadX = isPost ? 42 : 52;
+  const rowW = cardW - rowPadX * 2;
+  const rowH = isPost ? 96 : 144;
+  const rowGap = isPost ? 16 : 24;
+  let ry = afterHeroY;
+
+  highlights.forEach(function (item) {
+    scRoundRect(ctx, cardX + rowPadX, ry, rowW, rowH, 28);
+    ctx.fillStyle = pal.rowBg;
+    ctx.fill();
+
+    // Bold Wrapped Number Pill
+    const numSz = isPost ? 64 : 88;
+    const numX = cardX + rowPadX + 18;
+    const numY = ry + (rowH - numSz) / 2;
+    scRoundRect(ctx, numX, numY, numSz, numSz, 22);
+    ctx.fillStyle = pal.rowNumBg;
+    ctx.fill();
+    ctx.fillStyle = pal.rowNumText;
+    ctx.textAlign = 'center';
+    ctx.font = '800 ' + (isPost ? '28px' : '38px') + ' "Space Grotesk", sans-serif';
+    ctx.fillText(item.num, numX + numSz / 2, numY + numSz / 2 + 2);
+
+    // Label + Value
+    const tx = numX + numSz + 26;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.accent1;
+    ctx.font = '800 ' + (isPost ? '17px' : '22px') + ' "Space Grotesk", sans-serif';
+    ctx.fillText(item.label, tx, ry + rowH * 0.34);
+    ctx.fillStyle = pal.darkText;
+    ctx.font = '700 ' + (isPost ? '28px' : '38px') + ' "Fredoka", "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(item.value, tx, ry + rowH * 0.70);
+
+    ry += rowH + rowGap;
+  });
+
+  // 7. Iconic Spotify Wrapped Bottom Ticket-Stub Dock (Left: Soundwave + URL, Right: Crisp QR)
+  const tickH = isPost ? 210 : 320;
+  const tickY = cardY + cardH - tickH - (isPost ? 34 : 46);
+  const tickX = cardX + rowPadX;
+  const tickW = rowW;
+
+  scRoundRect(ctx, tickX, tickY, tickW, tickH, 38);
+  ctx.fillStyle = pal.ticketBg;
+  ctx.fill();
+
+  // Left Side: Wrapped Callout + Audio Wave Bars + Short Link
+  const lx = tickX + (isPost ? 34 : 44);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = pal.ticketSub;
+  ctx.font = '800 ' + (isPost ? '19px' : '24px') + ' "Space Grotesk", sans-serif';
+  ctx.fillText('SCAN TO EXPLORE MY HUB', lx, tickY + (isPost ? 48 : 68));
+
+  ctx.fillStyle = pal.ticketText;
+  ctx.font = '700 ' + (isPost ? '32px' : '44px') + ' "Fredoka", "Space Grotesk", sans-serif';
+  ctx.fillText('beeasy.bio/@' + handle.slice(0, 16), lx, tickY + (isPost ? 96 : 134));
+
+  // Decorative Spotify-style Soundwave Bars
+  const waveBars = [16, 32, 48, 26, 56, 38, 20, 44, 60, 30, 42, 22, 36, 18];
+  const waveBaseY = tickY + tickH - (isPost ? 46 : 74);
+  waveBars.forEach(function (bh, idx) {
+    const hScaled = isPost ? Math.round(bh * 0.72) : bh;
+    scRoundRect(ctx, lx + idx * (isPost ? 18 : 22), waveBaseY - hScaled / 2, isPost ? 10 : 12, hScaled, 999);
+    ctx.fillStyle = idx % 2 === 0 ? pal.ticketSub : pal.ticketText;
+    ctx.globalAlpha = idx % 3 === 0 ? 0.95 : 0.65;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Right Side: Crisp Scannable QR Ticket Badge
+  const qrSize = isPost ? 142 : 218;
+  const qrBoxPad = isPost ? 14 : 18;
+  const qrBoxSz = qrSize + qrBoxPad * 2;
+  const qrBoxX = tickX + tickW - qrBoxSz - (isPost ? 24 : 34);
+  const qrBoxY = tickY + (tickH - qrBoxSz) / 2;
+  scRoundRect(ctx, qrBoxX, qrBoxY, qrBoxSz, qrBoxSz, 26);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
 
   try {
     if (typeof window.qrcode === 'function') {
@@ -7209,34 +7371,16 @@ async function renderStoryCardCanvas() {
       qr.make();
       const count = qr.getModuleCount();
       const cell = qrSize / count;
-      ctx.fillStyle = '#1E1B4B';
+      ctx.fillStyle = pal.qrFg;
       for (let r = 0; r < count; r++) {
         for (let c = 0; c < count; c++) {
           if (qr.isDark(r, c)) {
-            ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
+            ctx.fillRect(qrBoxX + qrBoxPad + c * cell, qrBoxY + qrBoxPad + r * cell, Math.ceil(cell), Math.ceil(cell));
           }
         }
       }
     }
   } catch (e) {}
-
-  if (!isPost) {
-    ctx.fillStyle = pal.subColor;
-    ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Scan to visit my Beeasy.bio', W / 2, qrY + qrSize + 54);
-  }
-
-  // 9. Viral Bottom Branding Pill
-  const footW = Math.min(cardW - 100, 620);
-  const footH = isPost ? 64 : 78;
-  const footX = (W - footW) / 2;
-  const footY = cardY + cardH - footH - (isPost ? 28 : 54);
-  scRoundRect(ctx, footX, footY, footW, footH, 999);
-  ctx.fillStyle = pal.footerBg;
-  ctx.fill();
-  ctx.fillStyle = pal.footerText;
-  ctx.font = '700 ' + (isPost ? '26px' : '30px') + ' "Fredoka", "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('🐝 beeasy.bio/@' + handle, W / 2, footY + footH / 2 + 2);
 }
 
 function downloadStoryCardPng() {
