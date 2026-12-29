@@ -7737,3 +7737,77 @@ body.cc-compact .cc-panel-card { padding: 15px; border-radius: 20px; }
   border-radius: 14px;
   padding: 10px 12px;
 }
+
+/* =========================================================
+   v91 CLEAN & GUIDED OVERVIEW + TABBED ANALYTICS
+   ========================================================= */
+.v91-micro-hint {
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #7A6859;
+  margin-top: 4px;
+}
+.v91-tool-card {
+  width: 100%;
+  text-align: left;
+  border-radius: 22px;
+  padding: 16px 18px;
+  border: 1.5px solid rgba(45, 33, 24, 0.08);
+  box-shadow: 0 8px 18px rgba(105, 76, 52, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.v91-tool-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(105, 76, 52, 0.11), inset 0 2px 0 rgba(255, 255, 255, 0.92);
+}
+.v91-tool-card.is-peach { background: linear-gradient(145deg, #FFF3E8, #FCE4D0); }
+.v91-tool-card.is-mint { background: linear-gradient(145deg, #EAF7F0, #D9F0E3); }
+.v91-tool-card.is-lavender { background: linear-gradient(145deg, #F4EEFF, #E8DCFF); }
+.v91-tool-card.is-sky { background: linear-gradient(145deg, #ECFAFF, #D8F3FF); }
+.v91-tool-card.is-honey { background: linear-gradient(145deg, #FFF8E3, #FCECC2); }
+.v91-tool-card.is-cream { background: linear-gradient(145deg, #FFFDF8, #F4ECE1); }
+.v91-tool-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.v91-tool-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.88);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 10px rgba(45, 33, 24, 0.07);
+}
+.v91-tool-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #4E4035;
+  border: 1px solid rgba(45, 33, 24, 0.08);
+}
+.v91-tool-title {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #2D2118;
+  line-height: 1.25;
+}
+.v91-tool-hint {
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: #5E4E41;
+}

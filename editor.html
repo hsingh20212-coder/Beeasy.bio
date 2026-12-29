@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=90" />
+  <link rel="stylesheet" href="style.css?v=91" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -204,224 +204,173 @@
       <main class="dashboard-main-pad flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
         <!-- ===================== 1. OVERVIEW ===================== -->
-        <section id="sec-overview" class="dash-section space-y-6 anim-fade-up">
+        <section id="sec-overview" class="dash-section space-y-5 anim-fade-up">
+          <!-- 1. Clean Welcome & Live Link Card -->
           <div class="saas-card rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <img src="data:image/webp;base64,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" alt="Creator Clay Mascot" class="clay-hero-mascot" />
             <div class="space-y-2 max-w-xl">
               <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#10B981]/10 border border-[#10B981]/25 text-[#10B981] text-[11px] font-semibold">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                Live &amp; Synced
+                Live &amp; Ready
               </div>
               <h1 id="overviewWelcomeTitle" class="font-heading text-2xl sm:text-3xl font-extrabold text-white">Welcome back, Creator</h1>
-              <p class="text-sm text-[#94A3B8]">Share your Beeasy.bio link across Instagram, TikTok, and YouTube to turn profile visits into clicks.</p>
+              <p class="text-sm text-[#94A3B8]">Your single link for Instagram, YouTube &amp; WhatsApp. Everything here uses your real account data.</p>
               <div class="pt-2 flex flex-wrap items-center gap-2.5">
                 <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#080B14] border border-white/10 text-xs font-mono text-[#CBD5E1] max-w-full">
                   <i data-lucide="globe" class="w-3.5 h-3.5 text-[#8B5CF6] shrink-0"></i>
                   <span id="overviewPublicUrlText" class="truncate">beeasy.bio/creator</span>
                 </div>
-                <button id="copyUrlTopBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Profile Link
+                <button id="copyUrlTopBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Copy your public bio link">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
                 </button>
-                <a id="overviewOpenLiveBtn" href="bio.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Open Live Profile
+                <a id="overviewOpenLiveBtn" href="bio.html" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Open your live public profile in a new tab">
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Open Live
                 </a>
-                <button id="shareWaBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <button id="shareWaBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Share your link on WhatsApp or socials">
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share
                 </button>
-                <button type="button" data-section="qr" class="jump-section-btn px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Studio
+                <button type="button" data-section="qr" class="jump-section-btn px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Download a scannable QR code for your profile">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR Code
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Profile Completion -->
-          <div class="saas-card rounded-2xl p-5 sm:p-6 space-y-3">
-            <div class="flex items-center justify-between gap-4">
-              <div>
-                <h2 class="font-heading text-base font-bold text-white">Profile Completion</h2>
-                <p id="completionHint" class="text-xs text-[#94A3B8] mt-0.5">Complete your profile to make a stronger first impression.</p>
-              </div>
-              <span id="completionPercent" class="font-heading text-lg font-extrabold text-[#10B981]">0%</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-              <div id="completionBar" class="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#10B981] transition-all duration-300" style="width:0%"></div>
-            </div>
-            <div id="completionChecklist" class="flex flex-wrap gap-2 pt-1"></div>
-          </div>
-
-          <!-- Real Stats Grid -->
-          <div class="clay-kpi-grid grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="saas-card rounded-2xl p-5">
+          <!-- 2. Real Core Numbers (Only Real Data + Tiny Simple Explanation Under Each) -->
+          <div class="clay-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-[#94A3B8]">Profile Views</span>
-                <div class="w-8 h-8 rounded-lg bg-[#8B5CF6]/15 text-[#A78BFA] flex items-center justify-center">
+                <span class="text-xs font-bold" style="color:#5C4B3E;">Profile Views</span>
+                <div class="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 text-[#7C3AED] flex items-center justify-center">
                   <i data-lucide="eye" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="statViews" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
-              <p id="statViewsSub" class="text-xs text-[#94A3B8] mt-1">Share your link to start tracking views</p>
+              <p id="statViews" class="font-heading text-2xl sm:text-3xl font-extrabold mt-2.5">0</p>
+              <p id="statViewsSub" class="v91-micro-hint">How many people opened your bio page</p>
             </div>
 
-            <div class="saas-card rounded-2xl p-5">
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-[#94A3B8]">Total Link Clicks</span>
-                <div class="w-8 h-8 rounded-lg bg-[#10B981]/15 text-[#10B981] flex items-center justify-center">
+                <span class="text-xs font-bold" style="color:#5C4B3E;">Link Clicks</span>
+                <div class="w-8 h-8 rounded-xl bg-[#10B981]/15 text-[#15803D] flex items-center justify-center">
                   <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="statClicks" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
-              <p id="statClicksSub" class="text-xs text-[#94A3B8] mt-1">Clicks across all active links</p>
+              <p id="statClicks" class="font-heading text-2xl sm:text-3xl font-extrabold mt-2.5">0</p>
+              <p id="statClicksSub" class="v91-micro-hint">Total taps on all your bio links</p>
             </div>
 
-            <div class="saas-card rounded-2xl p-5">
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-[#94A3B8]">Active Links</span>
-                <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                <span class="text-xs font-bold" style="color:#5C4B3E;">Active Links</span>
+                <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center">
                   <i data-lucide="link-2" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="statActiveLinks" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
-              <p id="statLinksSub" class="text-xs text-[#94A3B8] mt-1">Visible on your public profile</p>
+              <p id="statActiveLinks" class="font-heading text-2xl sm:text-3xl font-extrabold mt-2.5">0</p>
+              <p id="statLinksSub" class="v91-micro-hint">Links currently visible on your profile</p>
+            </div>
+
+            <div class="saas-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold" style="color:#5C4B3E;">Orders &amp; Revenue</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <p id="ccStatRevenue" class="font-heading text-2xl sm:text-3xl font-extrabold mt-2.5">₹0</p>
+              <p id="ccStatRevenueSub" class="v91-micro-hint">Verified sales from your Digital Drops</p>
             </div>
           </div>
 
-          <!-- v87: Creator Command Center — Quick Actions Strip -->
-          <div class="cc-quick-actions-strip">
-            <button type="button" class="cc-qa-pill is-sky" data-go-section="links"><span>➕</span><span>New Link</span></button>
-            <button type="button" class="cc-qa-pill is-honey" data-go-section="shop"><span>🛍️</span><span>Add Pick</span></button>
-            <button type="button" class="cc-qa-pill is-lavender" data-go-section="drops"><span>💎</span><span>New Drop</span></button>
-            <button type="button" class="cc-qa-pill is-cyan" data-go-section="bookings"><span>📅</span><span>1:1 Call</span></button>
-            <button type="button" class="cc-qa-pill is-mint" data-go-section="ai"><span>🤖</span><span>AI Studio</span></button>
-            <button type="button" class="cc-qa-pill is-peach" data-go-section="appearance"><span>🎨</span><span>Customize</span></button>
-          </div>
-
-          <!-- v87: Business Performance Control Panel (Real Data + Period Filter + Sparkline) -->
-          <div class="cc-panel-card space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- 3. Quick Tools Grid — Every Option Has a Tiny Note Explaining What It Does -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 px-0.5">
               <div>
-                <span class="cc-eyebrow">📊 BUSINESS PERFORMANCE</span>
-                <h2 class="cc-section-title">Live Revenue &amp; Engagement Telemetry</h2>
+                <h2 class="font-heading text-lg font-extrabold" style="color:#2D2118;">Your Creator Tools</h2>
+                <p class="text-xs font-semibold" style="color:#6B5D52;">Tap any card to open that section — every tool is explained below it.</p>
               </div>
-              <div class="cc-period-pills" role="tablist">
-                <button type="button" class="cc-period-btn is-active" data-cc-period="7d">7 Days</button>
-                <button type="button" class="cc-period-btn" data-cc-period="30d">30 Days</button>
-                <button type="button" class="cc-period-btn" data-cc-period="all">All Time</button>
-              </div>
+              <button type="button" data-go-section="analytics" class="sl-ghost-btn text-xs py-2 px-3">📊 Open Analytics →</button>
             </div>
 
-            <div class="cc-biz-grid">
-              <div class="cc-biz-tile is-mint">
-                <span class="cc-biz-lbl">Click-Through Rate</span>
-                <strong id="ccStatCtr" class="cc-biz-val">0%</strong>
-                <span id="ccStatCtrSub" class="cc-biz-sub">Clicks ÷ Views</span>
-              </div>
-              <div class="cc-biz-tile is-honey">
-                <span class="cc-biz-lbl">Affiliate Shop Clicks</span>
-                <strong id="ccStatShopClicks" class="cc-biz-val">0</strong>
-                <span class="cc-biz-sub">External store taps</span>
-              </div>
-              <div class="cc-biz-tile is-lavender">
-                <span class="cc-biz-lbl">Digital Drop Orders</span>
-                <strong id="ccStatOrders" class="cc-biz-val">0</strong>
-                <span id="ccStatOrdersSub" class="cc-biz-sub">Real verified orders</span>
-              </div>
-              <div class="cc-biz-tile is-peach">
-                <span class="cc-biz-lbl">Verified Revenue</span>
-                <strong id="ccStatRevenue" class="cc-biz-val">₹0</strong>
-                <span id="ccStatRevenueSub" class="cc-biz-sub">Paid Digital Drops</span>
-              </div>
-            </div>
-
-            <div class="cc-sparkline-box">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold" style="color:#4E4035;">Real Activity Trend (Views &amp; Clicks)</span>
-                <span id="ccSparkRangeLbl" class="text-[11px] font-semibold" style="color:#7A6A5C;">Last 7 days</span>
-              </div>
-              <div id="ccSparkBars" class="cc-spark-bars"></div>
-            </div>
-          </div>
-
-          <!-- v87: Creator Growth Score (0-100) + AI Daily Creator Briefing -->
-          <div class="cc-two-col-grid">
-            <!-- Growth Score Widget -->
-            <div class="cc-panel-card is-mint-tint space-y-4">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <span class="cc-eyebrow">⚡ CREATOR GROWTH SCORE</span>
-                  <h3 class="cc-section-title">Hub Health &amp; Readiness</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <button type="button" data-go-section="links" class="v91-tool-card is-peach">
+                <div class="v91-tool-top">
+                  <span class="v91-tool-ico">🔗</span>
+                  <span id="hubLinksCount" class="v91-tool-badge">0 Links</span>
                 </div>
-                <div class="cc-score-ring">
-                  <span id="ccGrowthScoreNum" class="cc-score-num">0</span>
-                  <span class="cc-score-max">/100</span>
-                </div>
-              </div>
-              <p id="ccGrowthScoreDesc" class="text-xs font-semibold" style="color:#4E4035;">Calculated transparently from your real profile, links, products, socials &amp; engagement.</p>
-              <div id="ccGrowthBreakdown" class="space-y-2"></div>
-              <div class="pt-1">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:#2E5238;">Recommended Next Actions</span>
-                <div id="ccSmartRecs" class="flex flex-wrap gap-2 mt-2"></div>
-              </div>
-            </div>
+                <strong class="v91-tool-title">My Smart Links</strong>
+                <span class="v91-tool-hint">Add links, auto-detect titles, pin top offers, or set launch &amp; expiry dates.</span>
+              </button>
 
-            <!-- AI Daily Creator Briefing -->
-            <div class="cc-panel-card is-lavender-tint space-y-4">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <span class="cc-eyebrow">🤖 AI DAILY BRIEFING</span>
-                  <h3 class="cc-section-title">Today’s Real Insights</h3>
+              <button type="button" data-go-section="shop" class="v91-tool-card is-mint">
+                <div class="v91-tool-top">
+                  <span class="v91-tool-ico">🛍️</span>
+                  <span id="hubShopCount" class="v91-tool-badge">0 Picks</span>
                 </div>
-                <button type="button" id="ccRefreshBriefingBtn" class="cc-mini-action-btn">🔄 Refresh</button>
-              </div>
-              <div id="ccBriefingList" class="space-y-2.5"></div>
-              <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-[11px] font-semibold" style="color:#5B4B6B;">100% grounded in your live data</span>
-                <button type="button" data-go-section="ai" class="cc-mini-action-btn is-plum">Ask Beeasy AI →</button>
-              </div>
+                <strong class="v91-tool-title">Affiliate Mini-Shop</strong>
+                <span class="v91-tool-hint">Share Amazon, Flipkart or Myntra picks with auto photo, price &amp; coupon copy.</span>
+              </button>
+
+              <button type="button" data-go-section="drops" class="v91-tool-card is-lavender">
+                <div class="v91-tool-top">
+                  <span class="v91-tool-ico">💎</span>
+                  <span id="hubDropsCount" class="v91-tool-badge">0 Drops</span>
+                </div>
+                <strong class="v91-tool-title">Digital Drops</strong>
+                <span class="v91-tool-hint">Sell your own E-books, PDFs &amp; templates — file unlocks only after payment.</span>
+              </button>
+
+              <button type="button" data-go-section="bookings" class="v91-tool-card is-sky">
+                <div class="v91-tool-top">
+                  <span class="v91-tool-ico">📅</span>
+                  <span class="v91-tool-badge">1:1 Calls</span>
+                </div>
+                <strong class="v91-tool-title">1:1 Bookings</strong>
+                <span class="v91-tool-hint">Let followers book free or paid coaching/collab slots directly from your bio.</span>
+              </button>
+
+              <button type="button" data-go-section="appearance" class="v91-tool-card is-honey">
+                <div class="v91-tool-top">
+                  <span class="v91-tool-ico">🎨</span>
+                  <span class="v91-tool-badge">8 Themes</span>
+                </div>
+                <strong class="v91-tool-title">Appearance &amp; Theme</strong>
+                <span class="v91-tool-hint">Switch between 8 3D Clay backgrounds, button styles, fonts &amp; cover banner.</span>
+              </button>
+
+              <button type="button" data-go-section="ai" class="v91-tool-card is-cream">
+                <div class="v91-tool-top">
+                  <span class="v91-tool-ico">🤖</span>
+                  <span class="v91-tool-badge">Free AI</span>
+                </div>
+                <strong class="v91-tool-title">Beeasy AI Helper</strong>
+                <span class="v91-tool-hint">Write a catchy bio, polish link titles, or ask AI how to grow your profile.</span>
+              </button>
             </div>
           </div>
 
-          <!-- v87: Creator Monthly Goals + Recent Activity Timeline -->
-          <div class="cc-two-col-grid">
-            <!-- Creator Goals & Achievements -->
-            <div class="cc-panel-card is-peach-tint space-y-4">
-              <div class="flex items-start justify-between gap-3">
+          <!-- 4. Profile Setup Checklist + Real Recent Activity (Side-by-Side, Clean & Honest) -->
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="saas-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between gap-3">
                 <div>
-                  <span class="cc-eyebrow">🎯 CREATOR GOALS</span>
-                  <h3 class="cc-section-title">Targets &amp; Milestones</h3>
+                  <h3 class="font-heading text-base font-extrabold" style="color:#2D2118;">Profile Setup Checklist</h3>
+                  <p id="completionHint" class="v91-micro-hint">Finish these quick steps so your page looks complete to visitors.</p>
                 </div>
-                <button type="button" id="ccEditGoalsBtn" class="cc-mini-action-btn">✏️ Set Targets</button>
+                <span id="completionPercent" class="font-heading text-lg font-extrabold text-[#10B981]">0%</span>
               </div>
-
-              <form id="ccGoalsEditForm" class="hidden grid grid-cols-3 gap-2 p-3 rounded-2xl" style="background:rgba(255,255,255,0.75);border:1px solid rgba(45,33,24,0.10);">
-                <div>
-                  <label class="block text-[10px] font-bold mb-1" style="color:#6B5849;">Views Goal</label>
-                  <input id="ccGoalViewsInp" type="number" min="10" max="1000000" class="cc-goal-inp" value="500" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold mb-1" style="color:#6B5849;">Clicks Goal</label>
-                  <input id="ccGoalClicksInp" type="number" min="5" max="500000" class="cc-goal-inp" value="100" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold mb-1" style="color:#6B5849;">Orders Goal</label>
-                  <input id="ccGoalOrdersInp" type="number" min="1" max="50000" class="cc-goal-inp" value="10" />
-                </div>
-                <button type="submit" class="col-span-3 cc-mini-action-btn is-plum w-full justify-center py-2">Save Monthly Targets</button>
-              </form>
-
-              <div id="ccGoalsBars" class="space-y-3"></div>
-              <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:#8D3F27;">Earned Badges</span>
-                <div id="ccBadgesRow" class="flex flex-wrap gap-1.5 mt-2"></div>
+              <div class="w-full h-2 rounded-full bg-[#E8DDD0] overflow-hidden">
+                <div id="completionBar" class="h-full rounded-full bg-gradient-to-r from-[#C96F53] to-[#10B981] transition-all duration-300" style="width:0%"></div>
               </div>
+              <div id="completionChecklist" class="flex flex-wrap gap-2 pt-1"></div>
             </div>
 
-            <!-- Recent Activity Timeline -->
-            <div class="cc-panel-card is-cream-tint space-y-4">
+            <div class="saas-card rounded-2xl p-5 space-y-3">
               <div class="flex items-start justify-between gap-2 flex-wrap">
                 <div>
-                  <span class="cc-eyebrow">🕒 LIVE TIMELINE</span>
-                  <h3 class="cc-section-title">Recent Activity</h3>
+                  <h3 class="font-heading text-base font-extrabold" style="color:#2D2118;">Recent Real Activity</h3>
+                  <p class="v91-micro-hint">Only real Digital Drop orders and 1:1 booking requests appear here.</p>
                 </div>
                 <div class="flex items-center gap-1">
                   <button type="button" class="cc-act-filter is-active" data-act-filter="all">All</button>
@@ -429,93 +378,7 @@
                   <button type="button" class="cc-act-filter" data-act-filter="bookings">Bookings</button>
                 </div>
               </div>
-              <div id="ccActivityTimeline" class="space-y-2.5 max-h-[270px] overflow-y-auto pr-1"></div>
-            </div>
-          </div>
-
-          <!-- What You Can Build & Earn on Beeasy.bio (Interactive 3D Clay Power Hub v73) -->
-          <div class="space-y-4 pt-1">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold mb-1" style="background:#F7E5C4;color:#7C4E12;">🐝 Beeasy.bio · Creator Power Guide</span>
-                <h2 class="font-heading text-xl sm:text-2xl font-extrabold" style="color:#2D2118;">What You Can Build &amp; Earn Here</h2>
-                <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Everything your creator business needs in one place — tap any card to jump straight in.</p>
-              </div>
-              <button id="overviewAskAiGuideBtn" type="button" class="dash-hub-btn shrink-0 self-start sm:self-center" style="background:linear-gradient(180deg,#DC8467 0%,#C2674A 100%);color:#FFFDF8;box-shadow:0 8px 18px rgba(194,103,74,0.28);">
-                <span>🤖</span> <span>Ask AI to Explain Everything</span>
-              </button>
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-4">
-              <!-- Power Card 1: 3D Clay Bio & Smart Links -->
-              <div class="dash-hub-card dash-hub-peach">
-                <div class="space-y-2.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="dash-hub-icon" aria-hidden="true">🎨</div>
-                    <span id="hubLinksCount" class="dash-hub-pill" style="color:#8D3F27;">0 Live Links</span>
-                  </div>
-                  <h3 class="font-heading text-lg font-extrabold" style="color:#2D2118;">3D Clay Bio &amp; Smart Links</h3>
-                  <p class="text-xs font-semibold leading-relaxed" style="color:#5E4B3E;">
-                    Pick from <b>8 Pure 3D Clay Worlds</b>, add a Cover Banner &amp; YouTube video embed, ⭐ Pin top links, and highlight offers with <b>NEW / HOT / FREE</b> badges.
-                  </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" data-go-section="links" class="dash-hub-btn">Open My Links →</button>
-                  <button type="button" data-go-section="profile" class="dash-hub-btn-ghost">Customize Profile</button>
-                </div>
-              </div>
-
-              <!-- Power Card 2: Digital Drops Studio -->
-              <div class="dash-hub-card dash-hub-lavender">
-                <div class="space-y-2.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="dash-hub-icon" aria-hidden="true">💎</div>
-                    <span id="hubDropsCount" class="dash-hub-pill" style="color:#593B8E;">0 Digital Drops</span>
-                  </div>
-                  <h3 class="font-heading text-lg font-extrabold" style="color:#2D1F3D;">Sell Locked Digital Drops</h3>
-                  <p class="text-xs font-semibold leading-relaxed" style="color:#57486B;">
-                    Sell your own <b>E-Books, PDFs, Templates, Presets, 1:1 Coaching &amp; Services</b>. Auto-payment lock stays ON until paid, then unlocks 1 private copy per buyer automatically!
-                  </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" data-go-section="drops" class="dash-hub-btn">Launch Digital Drops →</button>
-                </div>
-              </div>
-
-              <!-- Power Card 3: Affiliate Mini-Shop -->
-              <div class="dash-hub-card dash-hub-mint">
-                <div class="space-y-2.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="dash-hub-icon" aria-hidden="true">🛍️</div>
-                    <span id="hubShopCount" class="dash-hub-pill" style="color:#2E5238;">0 Affiliate Picks</span>
-                  </div>
-                  <h3 class="font-heading text-lg font-extrabold" style="color:#1F3526;">Affiliate Mini-Shop</h3>
-                  <p class="text-xs font-semibold leading-relaxed" style="color:#455C4B;">
-                    Paste any <b>Amazon, Flipkart, Meesho or Myntra</b> link — auto-grabs HD photo, MRP cut + <b>% OFF</b>, and 1-click <b>Coupon Code Copy</b> pill with zero lock.
-                  </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" data-go-section="shop" class="dash-hub-btn">Open My Shop →</button>
-                </div>
-              </div>
-
-              <!-- Power Card 4: Free Cute AI, QR & Growth -->
-              <div class="dash-hub-card dash-hub-honey">
-                <div class="space-y-2.5">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="dash-hub-icon" aria-hidden="true">🤖</div>
-                    <span class="dash-hub-pill" style="color:#7C4E12;">Free · 10+ Languages</span>
-                  </div>
-                  <h3 class="font-heading text-lg font-extrabold" style="color:#2D2118;">Cute AI Studio &amp; Growth</h3>
-                  <p class="text-xs font-semibold leading-relaxed" style="color:#5F4D37;">
-                    Free AI explains every tool, writes your <b>Complete Channel Kit</b> in 1 click, chats with visitors 24/7, plus <b>Branded QR Codes</b>, WhatsApp CTA &amp; live stats.
-                  </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" data-go-section="ai" class="dash-hub-btn">Open Beeasy AI →</button>
-                  <button type="button" data-go-section="qr" class="dash-hub-btn-ghost">QR Studio</button>
-                </div>
-              </div>
+              <div id="ccActivityTimeline" class="space-y-2 max-h-[210px] overflow-y-auto pr-1"></div>
             </div>
           </div>
         </section>
@@ -1474,66 +1337,68 @@
         </section>
 
         <!-- SECTION: ADVANCED CREATOR ANALYTICS -->
-        <section id="sec-analytics" class="dash-section hidden space-y-6 anim-fade-up">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="font-heading text-2xl font-extrabold text-white">Creator Analytics</h2>
-              <p class="text-sm text-[#94A3B8] mt-0.5">Live profile visitors, link &amp; shop clicks, CTR, country &amp; device insights.</p>
+        <section id="sec-analytics" class="dash-section hidden space-y-5 anim-fade-up">
+          <!-- Clean Header + Timeframe Selector -->
+          <div class="sl-hero-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="sl-hero-pill">📊 Real-Time Stats</span>
+              <h2 class="font-heading text-2xl font-extrabold" style="color:#2D2118;">Creator Analytics</h2>
+              <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Simple, honest numbers — see who visited your page and which links get clicks. Private to you.</p>
             </div>
-            <div class="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-white/5 border border-white/10 self-start sm:self-auto" role="group" aria-label="Analytics timeframe">
-              <button type="button" data-ana-range="daily" class="ana-range-pill active">Daily (7D)</button>
-              <button type="button" data-ana-range="weekly" class="ana-range-pill">Weekly (4W)</button>
-              <button type="button" data-ana-range="monthly" class="ana-range-pill">Monthly (6M)</button>
-            </div>
-          </div>
-
-          <!-- 4 KPI Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="saas-card rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-[#94A3B8]">Total Visitors</span>
-                <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
-              </div>
-              <p id="anaTotalViews" class="font-heading text-2xl sm:text-3xl font-extrabold">0</p>
-              <p id="anaViewsSub" class="text-[11px] text-[#94A3B8] mt-1">Private — only you see this</p>
-            </div>
-
-            <div class="saas-card rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-[#94A3B8]">Total Clicks</span>
-                <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="mouse-pointer-click" class="w-4 h-4"></i></span>
-              </div>
-              <p id="anaTotalClicks" class="font-heading text-2xl sm:text-3xl font-extrabold">0</p>
-              <p id="anaClicksSplit" class="text-[11px] text-[#94A3B8] mt-1">0 Links · 0 Shop</p>
-            </div>
-
-            <div class="saas-card rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-[#94A3B8]">Click-Through (CTR)</span>
-                <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
-              </div>
-              <p id="anaCtrValue" class="font-heading text-2xl sm:text-3xl font-extrabold">0%</p>
-              <p class="text-[11px] text-[#94A3B8] mt-1">Clicks per 100 visitors</p>
-            </div>
-
-            <div class="saas-card rounded-2xl p-4 sm:p-5">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-[#94A3B8]">QR Scans &amp; Leads</span>
-                <span class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center"><i data-lucide="qr-code" class="w-4 h-4"></i></span>
-              </div>
-              <p id="anaQrLeadsValue" class="font-heading text-2xl sm:text-3xl font-extrabold">0</p>
-              <p id="anaQrLeadsSub" class="text-[11px] text-[#94A3B8] mt-1">0 QR scans · 0 leads</p>
+            <div class="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-white/80 border border-[#E5D5C3] self-start sm:self-auto" role="group" aria-label="Analytics timeframe">
+              <button type="button" data-ana-range="daily" class="ana-range-pill active" title="Show last 7 days">7 Days</button>
+              <button type="button" data-ana-range="weekly" class="ana-range-pill" title="Show last 4 weeks">4 Weeks</button>
+              <button type="button" data-ana-range="monthly" class="ana-range-pill" title="Show last 6 months">6 Months</button>
             </div>
           </div>
 
-          <!-- Traffic & Clicks Chart -->
+          <!-- 4 Crystal-Clear Core Stats (With Tiny Plain-Language Explanation Below Each) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="sl-kpi-card sl-kpi-mint">
+              <div class="flex items-center justify-between mb-1">
+                <span class="sl-kpi-label">Total Visitors</span>
+                <i data-lucide="eye" class="w-4 h-4" style="color:#2D6A4F;"></i>
+              </div>
+              <p id="anaTotalViews" class="sl-kpi-val">0</p>
+              <p id="anaViewsSub" class="v91-micro-hint">People who opened your profile link</p>
+            </div>
+
+            <div class="sl-kpi-card sl-kpi-peach">
+              <div class="flex items-center justify-between mb-1">
+                <span class="sl-kpi-label">Total Clicks</span>
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4" style="color:#C96F53;"></i>
+              </div>
+              <p id="anaTotalClicks" class="sl-kpi-val">0</p>
+              <p id="anaClicksSplit" class="v91-micro-hint">0 Links · 0 Shop taps</p>
+            </div>
+
+            <div class="sl-kpi-card sl-kpi-lavender">
+              <div class="flex items-center justify-between mb-1">
+                <span class="sl-kpi-label">Click Rate (CTR)</span>
+                <i data-lucide="trending-up" class="w-4 h-4" style="color:#6D28D9;"></i>
+              </div>
+              <p id="anaCtrValue" class="sl-kpi-val">0%</p>
+              <p class="v91-micro-hint">Out of 100 visitors, how many clicked</p>
+            </div>
+
+            <div class="sl-kpi-card sl-kpi-honey">
+              <div class="flex items-center justify-between mb-1">
+                <span class="sl-kpi-label">QR Scans &amp; Leads</span>
+                <i data-lucide="qr-code" class="w-4 h-4" style="color:#B45309;"></i>
+              </div>
+              <p id="anaQrLeadsValue" class="sl-kpi-val">0</p>
+              <p id="anaQrLeadsSub" class="v91-micro-hint">0 QR scans · 0 leads collected</p>
+            </div>
+          </div>
+
+          <!-- Clean Visitors vs Clicks Chart -->
           <div class="saas-card rounded-2xl p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h3 class="font-heading text-base font-extrabold">Visitors &amp; Clicks Trend</h3>
-                <p id="anaChartSubtitle" class="text-xs text-[#94A3B8] mt-0.5">Last 7 days performance</p>
+                <h3 class="font-heading text-base font-extrabold" style="color:#2D2118;">Visitors &amp; Clicks Chart</h3>
+                <p id="anaChartSubtitle" class="v91-micro-hint">Green bar = people who visited · Orange bar = people who clicked a link</p>
               </div>
-              <div class="flex items-center gap-4 text-xs font-semibold">
+              <div class="flex items-center gap-4 text-xs font-bold" style="color:#4E4035;">
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2F5E4E] inline-block"></span> Visitors</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D97757] inline-block"></span> Clicks</span>
               </div>
@@ -1541,49 +1406,57 @@
             <div id="anaChartContainer" class="ana-chart-wrap"></div>
           </div>
 
-          <!-- Country + Device + Traffic Sources Grid -->
-          <div class="grid lg:grid-cols-3 gap-5">
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-[#2F5E4E]"></i> Top Countries</h3>
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Cloudflare Geo</span>
-              </div>
-              <div id="anaCountriesList" class="space-y-2.5"></div>
+          <!-- Clean 2-Tab Breakdown (Stops Clutter!) -->
+          <div class="space-y-4">
+            <div id="anaSubTabBar" class="flex flex-wrap items-center gap-2">
+              <button type="button" data-ana-subtab="winners" class="sl-filter-pill is-active">🏆 Top Links &amp; Products</button>
+              <button type="button" data-ana-subtab="audience" class="sl-filter-pill">🌍 Audience (Country, Device &amp; Source)</button>
             </div>
 
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-[#D97757]"></i> Devices</h3>
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Visitor Split</span>
+            <!-- Tab 1: Winners (Best-Performing Links & Shop Items) -->
+            <div id="anaPanelWinners" class="grid lg:grid-cols-2 gap-4">
+              <div class="saas-card rounded-2xl p-5 space-y-3">
+                <div>
+                  <h3 class="font-heading text-sm font-extrabold flex items-center gap-2" style="color:#2D2118;"><i data-lucide="award" class="w-4 h-4 text-[#D97757]"></i> Best-Performing Links</h3>
+                  <p class="v91-micro-hint">Links getting the most clicks — pin your top winners to the top.</p>
+                </div>
+                <div id="anaTopLinksList" class="space-y-2"></div>
               </div>
-              <div id="anaDevicesList" class="space-y-3"></div>
+
+              <div class="saas-card rounded-2xl p-5 space-y-3">
+                <div>
+                  <h3 class="font-heading text-sm font-extrabold flex items-center gap-2" style="color:#2D2118;"><i data-lucide="shopping-bag" class="w-4 h-4 text-[#2F5E4E]"></i> Top Shop Products</h3>
+                  <p class="v91-micro-hint">Products and Digital Drops your audience taps the most.</p>
+                </div>
+                <div id="anaTopProductsList" class="space-y-2"></div>
+              </div>
             </div>
 
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="share-2" class="w-4 h-4 text-[#6366F1]"></i> Traffic Sources</h3>
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Referrers</span>
+            <!-- Tab 2: Audience Breakdown (Hidden by default until tapped -> Zero Clutter!) -->
+            <div id="anaPanelAudience" class="hidden grid lg:grid-cols-3 gap-4">
+              <div class="saas-card rounded-2xl p-5 space-y-3">
+                <div>
+                  <h3 class="font-heading text-sm font-extrabold flex items-center gap-2" style="color:#2D2118;"><i data-lucide="globe" class="w-4 h-4 text-[#2F5E4E]"></i> Top Countries</h3>
+                  <p class="v91-micro-hint">Which countries your profile visitors come from.</p>
+                </div>
+                <div id="anaCountriesList" class="space-y-2.5"></div>
               </div>
-              <div id="anaReferrersList" class="space-y-2.5"></div>
-            </div>
-          </div>
 
-          <!-- Best-Performing Links & Shop Items -->
-          <div class="grid lg:grid-cols-2 gap-5">
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-[#D97757]"></i> Best-Performing Links</h3>
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Ranked by Clicks</span>
+              <div class="saas-card rounded-2xl p-5 space-y-3">
+                <div>
+                  <h3 class="font-heading text-sm font-extrabold flex items-center gap-2" style="color:#2D2118;"><i data-lucide="smartphone" class="w-4 h-4 text-[#D97757]"></i> Devices Used</h3>
+                  <p class="v91-micro-hint">Mobile vs. Desktop split of your visitors.</p>
+                </div>
+                <div id="anaDevicesList" class="space-y-3"></div>
               </div>
-              <div id="anaTopLinksList" class="space-y-2"></div>
-            </div>
 
-            <div class="saas-card rounded-2xl p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-heading text-sm font-extrabold flex items-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-[#2F5E4E]"></i> Top Shop Products</h3>
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Buy Clicks</span>
+              <div class="saas-card rounded-2xl p-5 space-y-3">
+                <div>
+                  <h3 class="font-heading text-sm font-extrabold flex items-center gap-2" style="color:#2D2118;"><i data-lucide="share-2" class="w-4 h-4 text-[#6366F1]"></i> Traffic Sources</h3>
+                  <p class="v91-micro-hint">Which app (Instagram, YouTube, Direct, QR) sent visitors.</p>
+                </div>
+                <div id="anaReferrersList" class="space-y-2.5"></div>
               </div>
-              <div id="anaTopProductsList" class="space-y-2"></div>
             </div>
           </div>
         </section>
@@ -2227,7 +2100,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=90"></script>
+  <script src="script.js?v=91"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

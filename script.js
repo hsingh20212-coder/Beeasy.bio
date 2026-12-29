@@ -8095,3 +8095,25 @@ function renderCmdPaletteResults(query) {
     shield.updateUI();
   }
 })();
+
+
+// v91 Analytics 2-Tab Switcher (Top Winners vs Audience Breakdown)
+(function initAnalyticsSubTabs() {
+  if (typeof document === 'undefined' || window._anaSubTabsBound) return;
+  window._anaSubTabsBound = true;
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-ana-subtab]') : null;
+    if (!btn) return;
+    const tab = btn.getAttribute('data-ana-subtab');
+    const bar = document.getElementById('anaSubTabBar');
+    if (bar) {
+      bar.querySelectorAll('[data-ana-subtab]').forEach(function (b) {
+        b.classList.toggle('is-active', b === btn);
+      });
+    }
+    const wPanel = document.getElementById('anaPanelWinners');
+    const aPanel = document.getElementById('anaPanelAudience');
+    if (wPanel) wPanel.classList.toggle('hidden', tab !== 'winners');
+    if (aPanel) aPanel.classList.toggle('hidden', tab !== 'audience');
+  });
+})();
