@@ -7920,3 +7920,163 @@ body.cc-compact .cc-panel-card { padding: 15px; border-radius: 20px; }
   grid-template-columns: 1fr !important;
   gap: 14px !important;
 }
+
+
+/* =========================================================
+   v97 PUBLIC PROFILE PRO — COZY 3D CLAY FUNCTION SECTIONS
+   ========================================================= */
+.bio-v97-section {
+  background: rgba(255, 252, 247, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 26px;
+  padding: 14px;
+  box-shadow:
+    0 12px 28px rgba(56, 38, 24, 0.08),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.bio-v97-section.is-peach { background: linear-gradient(160deg, rgba(255, 249, 244, 0.92) 0%, rgba(252, 236, 224, 0.88) 100%); border-color: rgba(242, 206, 186, 0.85); }
+.bio-v97-section.is-mint { background: linear-gradient(160deg, rgba(244, 252, 247, 0.92) 0%, rgba(224, 244, 232, 0.88) 100%); border-color: rgba(186, 224, 200, 0.85); }
+.bio-v97-section.is-sky { background: linear-gradient(160deg, rgba(244, 251, 255, 0.92) 0%, rgba(224, 243, 255, 0.88) 100%); border-color: rgba(186, 224, 247, 0.85); }
+.bio-v97-section.is-lavender { background: linear-gradient(160deg, rgba(250, 247, 255, 0.92) 0%, rgba(238, 228, 252, 0.88) 100%); border-color: rgba(216, 198, 244, 0.85); }
+.bio-v97-section.is-rose { background: linear-gradient(160deg, rgba(255, 246, 249, 0.92) 0%, rgba(252, 228, 237, 0.88) 100%); border-color: rgba(244, 194, 212, 0.85); }
+.bio-v97-section.is-honey { background: linear-gradient(160deg, rgba(255, 252, 242, 0.94) 0%, rgba(253, 239, 204, 0.90) 100%); border-color: rgba(238, 212, 152, 0.85); }
+
+.bio-v97-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+  padding: 0 2px;
+}
+.bio-v97-sec-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2D2118 !important;
+  text-shadow: none !important;
+}
+.bio-v97-sec-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 4px 10px rgba(74, 53, 37, 0.08);
+}
+.bio-v97-sec-cnt {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #5C4B3E !important;
+  border: 1px solid rgba(74, 53, 37, 0.10);
+  text-shadow: none !important;
+}
+.bio-v97-gal-tile {
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 18px rgba(74, 53, 37, 0.10);
+  transition: transform 0.22s ease;
+}
+.bio-v97-gal-tile:hover { transform: scale(1.025); }
+.bio-v97-shop-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  background: #FEF3C7;
+  color: #92400E !important;
+  border: 1px solid #FDE68A;
+  text-shadow: none !important;
+}
+.bio-v97-stat-btn {
+  background: rgba(255, 252, 247, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  padding: 7px 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(74, 53, 37, 0.07);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.bio-v97-stat-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 18px rgba(74, 53, 37, 0.12);
+}
+
+/* Warm 3D Clay Upgrade for Public Profile 1:1 Bookings Cards (replaces old dark navy) */
+.bio-surface .bio-bento-tab-btn[data-bio-tab="book"].active {
+  background: linear-gradient(145deg, #56B8E6 0%, #2682B5 100%) !important;
+  color: #FFFDF8 !important;
+  box-shadow: 0 8px 18px rgba(38, 130, 181, 0.28) !important;
+}
+.bio-surface .bio-bk-card {
+  border-radius: 22px;
+  padding: 16px;
+  background: linear-gradient(155deg, #FFFDF9 0%, #F5ECE0 100%) !important;
+  border: 2px solid #E5D3BC !important;
+  box-shadow: 0 10px 22px rgba(74, 53, 37, 0.09), inset 0 2px 3px rgba(255, 255, 255, 0.95) !important;
+  color: #2D2118 !important;
+  text-shadow: none !important;
+}
+.bio-surface .bio-bk-meta-pill {
+  background: #E6F4FC !important;
+  color: #0E5A78 !important;
+  border: 1px solid #BCE2F7;
+  text-shadow: none !important;
+}
+.bio-surface .bio-bk-price-pill {
+  background: #DDF3E4 !important;
+  color: #166534 !important;
+  border: 1px solid #B7E4C7;
+  text-shadow: none !important;
+}
+.bio-surface .bio-bk-price-pill.is-paid {
+  background: linear-gradient(145deg, #F5C65E 0%, #DC9624 100%) !important;
+  color: #2D2118 !important;
+  border: 1px solid #FFF8E6;
+}
+.bio-surface .bio-bk-title {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif !important;
+  color: #2D2118 !important;
+  text-shadow: none !important;
+}
+.bio-surface .bio-bk-desc {
+  color: #5C4B3E !important;
+  text-shadow: none !important;
+}
+.bio-surface .bio-bk-cta {
+  background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%) !important;
+  color: #FFFDF8 !important;
+  border: 1.5px solid #EEA68E !important;
+  box-shadow: 0 8px 18px rgba(194, 103, 74, 0.28) !important;
+  text-shadow: none !important;
+}
+.bio-surface .bio-link-cat-pill {
+  background: rgba(255, 252, 247, 0.90) !important;
+  color: #4E4035 !important;
+  border: 1.5px solid rgba(226, 206, 178, 0.90) !important;
+  box-shadow: 0 4px 10px rgba(74, 53, 37, 0.06);
+  text-shadow: none !important;
+}
+.bio-surface .bio-link-cat-pill.is-active {
+  background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%) !important;
+  color: #FFFDF8 !important;
+  border-color: #EEA68E !important;
+  box-shadow: 0 6px 14px rgba(194, 103, 74, 0.28);
+}
