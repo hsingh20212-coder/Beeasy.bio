@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=92" />
+  <link rel="stylesheet" href="style.css?v=93" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -631,18 +631,102 @@
 
         <!-- ===================== 2B. MY SHOP (PURE AFFILIATE PICKS — CLEAN & UNCLUTTERED v68) ===================== -->
         <section id="sec-shop" class="dash-section hidden space-y-5 anim-fade-up">
-          <div class="store-clay-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="ashop-hero-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
-              <span class="store-clay-badge">🛍️ Affiliate &amp; External Picks</span>
-              <h2 class="font-heading text-2xl font-extrabold" style="color:#2D2118;">My Shop</h2>
-              <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Add Amazon, Flipkart, Myntra, Meesho or favorite product links — zero lock, opens directly. Want to sell your own E-books or Coaching? Open <b>Digital Drops</b> →</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="sl-hero-pill">🛍️ Affiliate Mini-Shop Pro</span>
+                <span class="ashop-live-pill">● Live Auto-Sync · Zero Refresh</span>
+              </div>
+              <h2 class="font-heading text-2xl font-extrabold" style="color:#2D2118;">Affiliate Mini-Shop</h2>
+              <p class="text-xs sm:text-sm font-semibold" style="color:#5E4E41;">Curate Amazon, Flipkart, Myntra or favorite finds into stylish collections — opens directly with zero lock. Selling your own E-books? Open <b>Digital Drops</b> →</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" data-go-section="drops" class="ai-clear-pill py-2.5 px-3.5">💎 Open Digital Drops</button>
-              <button id="openAddProductBtn" type="button" class="store-clay-add-btn inline-flex items-center justify-center gap-2">
+              <button id="toggleShopSettingsBtn" type="button" class="sl-ghost-btn inline-flex items-center gap-1.5" title="Storefront layout &amp; affiliate disclosure">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Store Settings
+              </button>
+              <button id="toggleShopCsvBtn" type="button" class="sl-ghost-btn inline-flex items-center gap-1.5" title="Bulk import picks via CSV">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> CSV Import
+              </button>
+              <button id="openAddProductBtn" type="button" class="sl-primary-btn inline-flex items-center justify-center gap-2">
                 <i data-lucide="plus" class="w-4 h-4"></i> Add Pick
               </button>
             </div>
+          </div>
+
+          <!-- Real Affiliate KPI Strip (Zero Fake Commission/Sales) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sl-kpi-card sl-kpi-mint">
+              <span class="sl-kpi-label">Total Picks</span>
+              <strong id="ashopStatTotal" class="sl-kpi-val">0</strong>
+              <span class="v91-micro-hint">All affiliate products saved</span>
+            </div>
+            <div class="sl-kpi-card sl-kpi-peach">
+              <span class="sl-kpi-label">Live in Shop</span>
+              <strong id="ashopStatLive" class="sl-kpi-val">0</strong>
+              <span class="v91-micro-hint">Visible on your public bio</span>
+            </div>
+            <div class="sl-kpi-card sl-kpi-lavender">
+              <span class="sl-kpi-label">Total Shop Clicks</span>
+              <strong id="ashopStatClicks" class="sl-kpi-val">0</strong>
+              <span class="v91-micro-hint">Real outbound taps tracked</span>
+            </div>
+            <div class="sl-kpi-card sl-kpi-honey">
+              <span class="sl-kpi-label">Top Pick</span>
+              <strong id="ashopStatTop" class="text-sm font-extrabold truncate mt-1" style="color:#2D2118;">—</strong>
+              <span id="ashopStatTopSub" class="v91-micro-hint">Awaiting first shop clicks</span>
+            </div>
+          </div>
+
+          <!-- Collapsible Storefront Settings (Layout + Affiliate Disclosure) -->
+          <div id="shopSettingsPanel" class="hidden sl-form-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-heading text-base font-extrabold" style="color:#2D2118;">🎨 Storefront Style &amp; Affiliate Disclosure</h3>
+                <p class="v91-micro-hint">Changes apply immediately to your live shop — no refresh needed.</p>
+              </div>
+              <button id="closeShopSettingsBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#E5D5C3]" style="color:#5C4B3E;">Close</button>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="sl-subbox space-y-2.5">
+                <label class="block text-xs font-extrabold" style="color:#2D2118;">Public Shop Layout</label>
+                <div id="shopLayoutPicker" class="grid grid-cols-3 gap-2">
+                  <button type="button" data-shop-layout="grid" class="ashop-layout-btn is-active">2-Col Grid</button>
+                  <button type="button" data-shop-layout="list" class="ashop-layout-btn">Compact List</button>
+                  <button type="button" data-shop-layout="editorial" class="ashop-layout-btn">Editorial</button>
+                </div>
+                <p class="v91-micro-hint">Choose how your product cards appear to visitors on mobile &amp; desktop.</p>
+              </div>
+              <div class="sl-subbox space-y-2.5">
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="text-xs font-extrabold" style="color:#2D2118;">Show Affiliate Disclosure Banner</span>
+                  <input id="shopDisclosureEnabled" type="checkbox" checked class="w-4 h-4 accent-[#C96F53] cursor-pointer" />
+                </label>
+                <textarea id="shopDisclosureText" rows="2" maxlength="220" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" placeholder="Some links on this page are affiliate links. I may earn a commission at no extra cost to you."></textarea>
+                <div class="flex justify-end">
+                  <button id="saveShopSettingsBtn" type="button" class="sl-primary-btn text-xs py-2 px-4">Save Store Settings</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible CSV Bulk Import Panel -->
+          <div id="shopCsvPanel" class="hidden sl-form-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-heading text-base font-extrabold" style="color:#2D2118;">📥 Bulk CSV Product Import</h3>
+                <p class="v91-micro-hint">Upload a CSV file with columns: <code>title, url, price_inr, category, brand, collection, description</code></p>
+              </div>
+              <button id="closeShopCsvBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#E5D5C3]" style="color:#5C4B3E;">Close</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="sl-ghost-btn cursor-pointer inline-flex items-center gap-2">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4" style="color:#2D6A4F;"></i> Choose CSV File
+                <input id="shopCsvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+              </label>
+              <button id="shopCsvImportRunBtn" type="button" class="sl-primary-btn hidden">Import Parsed Picks</button>
+              <span id="shopCsvStatus" class="text-xs font-bold" style="color:#5E4E41;">Select a .csv file to preview rows before importing.</span>
+            </div>
+            <div id="shopCsvPreviewList" class="hidden max-h-44 overflow-y-auto space-y-1.5 text-xs"></div>
           </div>
 
           <div id="shopFormMount">
@@ -693,8 +777,31 @@
                   </div>
                 </div>
                 <div>
-                  <label for="prodDesc" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Short Description (Optional)</label>
-                  <input id="prodDesc" type="text" maxlength="160" placeholder="Instant access after payment • Auto-unlocked privately" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="prodDesc" class="block text-xs font-medium text-[#94A3B8]">Short Description (Optional)</label>
+                    <button id="aiPolishProdDescBtn" type="button" class="sl-ai-polish-btn" title="Use Beeasy AI to write a crisp product pitch">✨ AI Write Pitch</button>
+                  </div>
+                  <input id="prodDesc" type="text" maxlength="160" placeholder="Why you recommend this pick (1 short line)" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+
+                <!-- Live Affiliate Card Preview (Updates on every keystroke) -->
+                <div id="shopLiveCardWrap" class="sl-preview-wrap">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color:#7C6A5B;">Live Storefront Card Preview</span>
+                    <span id="shopPrevBadgeSlot"></span>
+                  </div>
+                  <div class="ashop-prev-card">
+                    <div id="shopPrevThumb" class="ashop-prev-thumb">🛍️</div>
+                    <div class="flex-1 min-w-0">
+                      <p id="shopPrevBrand" class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color:#C96F53;">Brand / Store</p>
+                      <p id="shopPrevTitle" class="text-sm font-extrabold truncate" style="color:#2D2118;">Your Affiliate Pick Title</p>
+                      <p id="shopPrevDesc" class="text-[11px] font-semibold truncate" style="color:#6B5D52;">Short recommendation line appears here</p>
+                      <div class="flex items-center justify-between gap-2 mt-2">
+                        <span id="shopPrevPrice" class="text-xs font-extrabold" style="color:#166534;">View Price</span>
+                        <span id="shopPrevCta" class="ashop-prev-cta-pill">View Deal →</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div id="prodDeliveryFields" class="hidden store-lock-box space-y-3">
@@ -774,9 +881,48 @@
                       </div>
                     </div>
 
-                    <div id="prodShopProFields">
-                      <label for="prodCouponCode" class="block text-xs font-semibold mb-1" style="color:#4E4035;">🎟️ Brand Coupon Code (1-Click Copy Pill — Optional)</label>
-                      <input id="prodCouponCode" type="text" maxlength="24" placeholder="e.g. NAV20 or SAVE15" class="saas-input w-full px-3 py-2 rounded-xl text-xs uppercase" />
+                    <div id="prodShopProFields" class="space-y-3">
+                      <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <label for="prodShopCollection" class="block text-xs font-semibold mb-1" style="color:#4E4035;">🗂️ Collection (Optional)</label>
+                          <input id="prodShopCollection" type="text" list="shopCollectionPresets" maxlength="36" placeholder="e.g. Best Amazon Finds, Tech Gadgets" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                          <datalist id="shopCollectionPresets">
+                            <option value="Best Amazon Finds"></option>
+                            <option value="Tech Gadgets"></option>
+                            <option value="Beauty Essentials"></option>
+                            <option value="Fashion Picks"></option>
+                            <option value="Budget Finds"></option>
+                            <option value="Creator Tools"></option>
+                            <option value="Home &amp; Living"></option>
+                          </datalist>
+                        </div>
+                        <div>
+                          <label for="prodBrandName" class="block text-xs font-semibold mb-1" style="color:#4E4035;">🏷️ Brand / Store Name (Optional)</label>
+                          <input id="prodBrandName" type="text" maxlength="32" placeholder="e.g. Sony, Minimalist, Amazon" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                        </div>
+                      </div>
+                      <div class="grid sm:grid-cols-3 gap-3">
+                        <div>
+                          <label for="prodSmartBadge" class="block text-xs font-semibold mb-1" style="color:#4E4035;">✨ Product Badge</label>
+                          <select id="prodSmartBadge" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold">
+                            <option value="">None (Clean)</option>
+                            <option value="BEST SELLER">🏆 BEST SELLER</option>
+                            <option value="TOP PICK">⭐ TOP PICK</option>
+                            <option value="EDITOR'S PICK">💎 EDITOR'S PICK</option>
+                            <option value="BUDGET FRIENDLY">💚 BUDGET FRIENDLY</option>
+                            <option value="NEW">✨ NEW</option>
+                            <option value="LIMITED OFFER">⏳ LIMITED OFFER</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label for="prodCtaText" class="block text-xs font-semibold mb-1" style="color:#4E4035;">🔘 Custom Button Text</label>
+                          <input id="prodCtaText" type="text" maxlength="24" placeholder="e.g. Buy on Amazon" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                        </div>
+                        <div>
+                          <label for="prodCouponCode" class="block text-xs font-semibold mb-1" style="color:#4E4035;">🎟️ Coupon Code</label>
+                          <input id="prodCouponCode" type="text" maxlength="24" placeholder="e.g. NAV20" class="saas-input w-full px-3 py-2 rounded-xl text-xs uppercase font-bold" />
+                        </div>
+                      </div>
                     </div>
 
                     <div id="prodDropsProFields" class="hidden space-y-3">
@@ -803,15 +949,35 @@
             </div>
           </div>
 
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-1" style="color:#6B5D52;">
-              <span class="font-bold">🛍️ Your Affiliate Picks (Direct Links · Zero Lock)</span>
-              <div class="flex items-center gap-2.5">
-                <div class="dash-search-bar">
-                  <span class="text-xs opacity-60">🔍</span>
-                  <input id="shopSearchInput" type="search" placeholder="Search picks..." />
+          <div class="space-y-3">
+            <div class="sl-toolbar space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="shopStatusFilterBar" class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-shop-filter="all" class="sl-filter-pill is-active">All</button>
+                  <button type="button" data-shop-filter="live" class="sl-filter-pill">Live</button>
+                  <button type="button" data-shop-filter="featured" class="sl-filter-pill">★ Featured</button>
+                  <button type="button" data-shop-filter="paused" class="sl-filter-pill">Draft / Paused</button>
                 </div>
-                <span id="productsCountLabel" class="font-semibold shrink-0">0 picks</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="shopCollectionFilter" class="sl-select-pill" aria-label="Filter by collection">
+                    <option value="">All Collections</option>
+                  </select>
+                  <select id="shopSortSelect" class="sl-select-pill" aria-label="Sort products">
+                    <option value="featured">Sort: Featured First</option>
+                    <option value="clicks">Sort: Most Clicked</option>
+                    <option value="newest">Sort: Newest</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5" style="color:#6B5D52;">
+                <span class="font-bold">🛍️ Your Affiliate Picks · Instant zero-refresh updates</span>
+                <div class="flex items-center gap-2.5">
+                  <div class="dash-search-bar">
+                    <span class="text-xs opacity-60">🔍</span>
+                    <input id="shopSearchInput" type="search" placeholder="Search title, brand or collection..." />
+                  </div>
+                  <span id="productsCountLabel" class="font-bold shrink-0" style="color:#2D2118;">0 picks</span>
+                </div>
               </div>
             </div>
             <div id="editorProductsList" class="grid sm:grid-cols-2 gap-3.5"></div>
@@ -2100,7 +2266,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=92"></script>
+  <script src="script.js?v=93"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
