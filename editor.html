@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=87" />
+  <link rel="stylesheet" href="style.css?v=88" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -520,39 +520,95 @@
           </div>
         </section>
 
-        <!-- ===================== 2. MY LINKS ===================== -->
-        <section id="sec-links" class="dash-section hidden space-y-6 anim-fade-up">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="font-heading text-2xl font-extrabold text-white">My Links</h2>
-              <p class="text-sm text-[#94A3B8] mt-0.5">Add, edit, feature with a cover photo, and drag to reorder links.</p>
+        <!-- ===================== 2. MY LINKS (v88 SMART LINKS PRO) ===================== -->
+        <section id="sec-links" class="dash-section hidden space-y-5 anim-fade-up">
+          <!-- Hero Header -->
+          <div class="sl-hero-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="sl-hero-pill">⚡ Smart Links Engine</span>
+              <h2 class="font-heading text-2xl font-extrabold" style="color:#2D2118;">My Smart Links</h2>
+              <p class="text-xs sm:text-sm font-semibold" style="color:#6B5D52;">Paste any URL for instant auto-detect. Add schedules, badges, categories &amp; UTM tracking — stays 2-field simple by default.</p>
             </div>
-            <button id="openAddLinkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition shrink-0">
-              <i data-lucide="plus" class="w-4 h-4"></i> Add New Link
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a id="slPreviewProfileBtn" href="#" target="_blank" rel="noopener noreferrer" class="sl-ghost-btn inline-flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Preview Live
+              </a>
+              <button id="openAddLinkBtn" type="button" class="sl-primary-btn inline-flex items-center justify-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add New Link
+              </button>
+            </div>
           </div>
 
-          <!-- Add / Edit Link Form Card -->
-          <div id="linkFormCard" class="hidden saas-card rounded-2xl p-5 sm:p-6 border-[#8B5CF6]/40">
-            <div class="flex items-center justify-between mb-4">
-              <h3 id="linkFormTitle" class="font-heading text-base font-bold text-white">Add New Link</h3>
-              <button id="cancelLinkFormBtn" type="button" class="text-xs text-[#94A3B8] hover:text-white">Cancel</button>
+          <!-- Top KPI Strip (Real Data Only) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sl-kpi-card sl-kpi-mint">
+              <span class="sl-kpi-label">Total Links</span>
+              <strong id="slStatTotal" class="sl-kpi-val">0</strong>
             </div>
+            <div class="sl-kpi-card sl-kpi-peach">
+              <span class="sl-kpi-label">Live Now</span>
+              <strong id="slStatLive" class="sl-kpi-val">0</strong>
+            </div>
+            <div class="sl-kpi-card sl-kpi-lavender">
+              <span class="sl-kpi-label">Scheduled</span>
+              <strong id="slStatScheduled" class="sl-kpi-val">0</strong>
+            </div>
+            <div class="sl-kpi-card sl-kpi-honey">
+              <span class="sl-kpi-label">Total Clicks</span>
+              <strong id="slStatClicks" class="sl-kpi-val">0</strong>
+            </div>
+          </div>
+
+          <!-- Add / Edit Link Form Card (2-Field Easy Default + Live Preview + Collapsible Smart Options) -->
+          <div id="linkFormCard" class="hidden sl-form-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 id="linkFormTitle" class="font-heading text-base font-extrabold" style="color:#2D2118;">Add New Link</h3>
+                <p class="text-[11px] font-semibold" style="color:#7C6A5B;">Paste URL first — we auto-detect platform, title &amp; cover photo via Edge Cache.</p>
+              </div>
+              <button id="cancelLinkFormBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/80 border border-[#E5D5C3] hover:bg-white transition" style="color:#5C4B3E;">Cancel</button>
+            </div>
+
             <form id="addLinkForm" class="space-y-4">
               <input id="editLinkId" type="hidden" value="" />
-              <div class="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="newTitle" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Link Title</label>
-                  <input id="newTitle" type="text" required placeholder="e.g. My latest guide" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+
+              <!-- Live Link Preview -->
+              <div class="sl-preview-wrap">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider" style="color:#7C6A5B;">Live Profile Card Preview</span>
+                  <span id="slPreviewStateBadge" class="sl-mini-chip is-live">● Live on save</span>
                 </div>
-                <div>
-                  <label for="newUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Destination URL</label>
-                  <input id="newUrl" type="text" required placeholder="https://youtube.com/..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                <div id="slLivePreviewCard" class="sl-live-preview-card">
+                  <span id="slPrevIconBox" class="sl-prev-icon"><i data-lucide="link" class="w-4 h-4"></i></span>
+                  <div class="flex-1 min-w-0 text-left">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <p id="slPrevTitle" class="text-sm font-extrabold truncate" style="color:#2D2118;">Your Link Title</p>
+                      <span id="slPrevBadge"></span>
+                    </div>
+                    <p id="slPrevSub" class="text-[11.5px] font-medium truncate" style="color:#6B5D52;">example.com</p>
+                  </div>
+                  <span class="sl-prev-arrow"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
                 </div>
               </div>
+
+              <!-- Essential 2 Fields -->
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="newUrl" class="block text-xs font-bold mb-1.5" style="color:#4E4035;">Destination URL *</label>
+                  <input id="newUrl" type="text" required placeholder="https://youtube.com/..." class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="newTitle" class="block text-xs font-bold" style="color:#4E4035;">Link Title *</label>
+                    <button id="aiPolishLinkTitleBtn" type="button" class="sl-ai-polish-btn" title="Use Beeasy AI to make this title higher-CTR">✨ AI Polish</button>
+                  </div>
+                  <input id="newTitle" type="text" required placeholder="e.g. Watch my latest video" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+
               <div class="grid sm:grid-cols-2 gap-4 items-end">
                 <div>
-                  <label for="newIcon" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Icon</label>
+                  <label for="newIcon" class="block text-xs font-bold mb-1.5" style="color:#4E4035;">Icon</label>
                   <select id="newIcon" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                     <option value="link">Link</option>
                     <option value="sparkles">Featured / Sparkles</option>
@@ -566,63 +622,149 @@
                     <option value="globe">Website</option>
                   </select>
                 </div>
-                <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#080B14] border border-white/10 cursor-pointer">
-                  <input id="newFeatured" type="checkbox" class="accent-[#8B5CF6] w-4 h-4" />
-                  <span class="text-xs font-medium text-white">Mark as Featured Hero Card</span>
+                <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/75 border border-[#E5D5C3] cursor-pointer">
+                  <input id="newFeatured" type="checkbox" class="accent-[#C96F53] w-4 h-4" />
+                  <span class="text-xs font-bold" style="color:#2D2118;">🌟 Mark as Featured Hero Card</span>
                 </label>
               </div>
+
               <div class="grid sm:grid-cols-2 gap-4 items-end">
                 <div>
-                  <label for="newLinkImageUrl" class="block text-xs font-medium text-[#94A3B8] mb-1.5">Cover Photo URL (Optional — makes Featured link a big photo card)</label>
-                  <input id="newLinkImageUrl" type="text" placeholder="Paste image URL or upload →" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                  <label for="newLinkImageUrl" class="block text-xs font-bold mb-1.5" style="color:#4E4035;">Cover Photo URL (Optional)</label>
+                  <input id="newLinkImageUrl" type="text" placeholder="Auto-filled or paste image URL →" class="saas-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
                 </div>
-                <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white cursor-pointer transition">
-                  <i data-lucide="image-plus" class="w-4 h-4 text-[#A78BFA]"></i> Upload Card Photo
+                <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/80 hover:bg-white border border-[#DFCBB0] text-xs font-bold cursor-pointer transition" style="color:#2D2118;">
+                  <i data-lucide="image-plus" class="w-4 h-4" style="color:#C96F53;"></i> Upload Card Photo
                   <input id="newLinkImageFile" type="file" accept="image/*" class="hidden" />
                 </label>
               </div>
+
+              <!-- Collapsible Smart Options (Keeps default form super easy!) -->
               <details id="linkProDetails" class="pro-accordion">
-                <summary><span>⚙️ Pro Options <span class="font-semibold opacity-70">(Pin to Top &amp; Badge)</span></span></summary>
-                <div class="pro-accordion-body grid sm:grid-cols-2 gap-3.5 items-center">
-                  <div>
-                    <label for="newLinkBadge" class="block text-xs font-semibold mb-1" style="color:#4E4035;">Highlight Badge (Optional)</label>
-                    <select id="newLinkBadge" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold">
-                      <option value="">None (Clean)</option>
-                      <option value="NEW">✨ NEW</option>
-                      <option value="HOT">🔥 HOT</option>
-                      <option value="FREE">🎁 FREE</option>
-                      <option value="WATCH">▶ WATCH</option>
-                      <option value="SALE">🏷️ SALE</option>
-                    </select>
+                <summary><span>⚡ Smart Options <span class="font-semibold opacity-70">(Subtitle, Category, Badges, Scheduler &amp; UTM)</span></span></summary>
+                <div class="pro-accordion-body space-y-4">
+                  <!-- Subtitle & Category -->
+                  <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label for="newLinkSubtitle" class="block text-xs font-bold mb-1" style="color:#4E4035;">Short Subtitle (Boosts clicks)</label>
+                      <input id="newLinkSubtitle" type="text" maxlength="80" placeholder="e.g. Free 7-day checklist inside" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                    </div>
+                    <div>
+                      <label for="newLinkCategory" class="block text-xs font-bold mb-1" style="color:#4E4035;">Category / Group (Optional)</label>
+                      <input id="newLinkCategory" type="text" list="linkCategoryPresets" maxlength="28" placeholder="e.g. Videos, Freebies, Collabs" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                      <datalist id="linkCategoryPresets">
+                        <option value="Videos"></option>
+                        <option value="Freebies"></option>
+                        <option value="Collabs"></option>
+                        <option value="Resources"></option>
+                        <option value="Socials"></option>
+                        <option value="Offers"></option>
+                      </datalist>
+                    </div>
                   </div>
-                  <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/70 border border-[#DFCBB0] cursor-pointer select-none">
-                    <input id="newLinkPinned" type="checkbox" class="w-4 h-4 accent-[#C96F53] cursor-pointer" />
-                    <span class="text-xs font-bold" style="color:#2D2118;">⭐ Pin to Top of Profile</span>
-                  </label>
+
+                  <!-- Badge & Pin -->
+                  <div class="grid sm:grid-cols-2 gap-3.5 items-end">
+                    <div>
+                      <label for="newLinkBadge" class="block text-xs font-bold mb-1" style="color:#4E4035;">Highlight Badge (Optional)</label>
+                      <select id="newLinkBadge" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold">
+                        <option value="">None (Clean)</option>
+                        <option value="NEW">✨ NEW</option>
+                        <option value="HOT">🔥 HOT</option>
+                        <option value="POPULAR">⭐ POPULAR</option>
+                        <option value="FREE">🎁 FREE</option>
+                        <option value="SALE">🏷️ SALE</option>
+                        <option value="LIMITED">⏳ LIMITED</option>
+                        <option value="WATCH">▶ WATCH</option>
+                        <option value="EXCLUSIVE">💎 EXCLUSIVE</option>
+                      </select>
+                    </div>
+                    <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/80 border border-[#DFCBB0] cursor-pointer select-none">
+                      <input id="newLinkPinned" type="checkbox" class="w-4 h-4 accent-[#C96F53] cursor-pointer" />
+                      <span class="text-xs font-bold" style="color:#2D2118;">⭐ Pin to Top of Profile</span>
+                    </label>
+                  </div>
+
+                  <!-- Smart Scheduler & Auto-Expiry -->
+                  <div class="sl-subbox">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold" style="color:#2D2118;">⏰ Smart Scheduler &amp; Auto-Expiry</span>
+                      <span class="text-[10.5px] font-semibold" style="color:#7C6A5B;">Uses your local timezone</span>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="newLinkStartAt" class="block text-[11px] font-bold mb-1" style="color:#5C4B3E;">Go Live At (Optional)</label>
+                        <input id="newLinkStartAt" type="datetime-local" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                      </div>
+                      <div>
+                        <label for="newLinkEndAt" class="block text-[11px] font-bold mb-1" style="color:#5C4B3E;">Auto-Expire At (Optional)</label>
+                        <input id="newLinkEndAt" type="datetime-local" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                      </div>
+                    </div>
+                    <div class="mt-2.5">
+                      <label for="newLinkFallbackUrl" class="block text-[11px] font-bold mb-1" style="color:#5C4B3E;">After Expiry Redirect URL (Optional — leave blank to auto-hide)</label>
+                      <input id="newLinkFallbackUrl" type="text" placeholder="https://... (optional backup destination after expiry)" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                    </div>
+                  </div>
+
+                  <!-- Quick UTM Builder -->
+                  <div class="sl-subbox">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold" style="color:#2D2118;">📊 Quick UTM Campaign Tracking</span>
+                      <span class="text-[10.5px] font-semibold" style="color:#7C6A5B;">Auto-appended on click</span>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-2.5">
+                      <input id="newLinkUtmSource" type="text" maxlength="32" placeholder="utm_source (e.g. beeasy)" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                      <input id="newLinkUtmMedium" type="text" maxlength="32" placeholder="utm_medium (e.g. bio)" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                      <input id="newLinkUtmCampaign" type="text" maxlength="40" placeholder="utm_campaign (e.g. launch)" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                    </div>
+                  </div>
                 </div>
               </details>
+
               <div class="flex items-center justify-end gap-2 pt-1">
-                <button id="saveLinkSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold transition">Save Link</button>
+                <button id="saveLinkSubmitBtn" type="submit" class="sl-primary-btn">Save Link</button>
               </div>
             </form>
           </div>
 
-          <!-- Draggable Links List -->
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8] px-1">
-              <span>Drag handle to reorder · ⭐ Pin floats to top</span>
+          <!-- Filter, Category, Sort & Search Toolbar -->
+          <div class="sl-toolbar space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div id="slStatusFilterBar" class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-sl-filter="all" class="sl-filter-pill is-active">All</button>
+                <button type="button" data-sl-filter="live" class="sl-filter-pill">Live</button>
+                <button type="button" data-sl-filter="scheduled" class="sl-filter-pill">⏰ Scheduled</button>
+                <button type="button" data-sl-filter="expired" class="sl-filter-pill">⌛ Expired</button>
+                <button type="button" data-sl-filter="paused" class="sl-filter-pill">Paused</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="slCategoryFilter" class="sl-select-pill" aria-label="Filter by category">
+                  <option value="">All Categories</option>
+                </select>
+                <select id="slSortSelect" class="sl-select-pill" aria-label="Sort links">
+                  <option value="order">Sort: Pinned &amp; Order</option>
+                  <option value="clicks">Sort: Most Clicked</option>
+                  <option value="newest">Sort: Newest</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5" style="color:#6B5D52;">
+              <span class="font-semibold">Drag handle to reorder · ⭐ Pin floats to top</span>
               <div class="flex items-center gap-2.5">
                 <div class="dash-search-bar">
                   <span class="text-xs opacity-60">🔍</span>
-                  <input id="linksSearchInput" type="search" placeholder="Search links..." />
+                  <input id="linksSearchInput" type="search" placeholder="Search title, URL or category..." />
                 </div>
-                <span id="linksCountLabel" class="shrink-0 font-semibold">0 links</span>
+                <span id="linksCountLabel" class="shrink-0 font-bold" style="color:#2D2118;">0 links</span>
               </div>
             </div>
-            <div id="editorLinksList" class="space-y-3"></div>
           </div>
-        </section>
 
+          <!-- Draggable Smart Links List -->
+          <div id="editorLinksList" class="space-y-3"></div>
+        </section>
 
         <!-- ===================== 2B. MY SHOP (PURE AFFILIATE PICKS — CLEAN & UNCLUTTERED v68) ===================== -->
         <section id="sec-shop" class="dash-section hidden space-y-5 anim-fade-up">
@@ -2049,7 +2191,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=87"></script>
+  <script src="script.js?v=88"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

@@ -7437,3 +7437,254 @@ body.cc-compact .cc-panel-card { padding: 15px; border-radius: 20px; }
   transition: background 0.14s ease;
 }
 .cc-cmd-row:hover { background: #F7EFE6; }
+
+/* =========================================================
+   v88 SMART LINKS PRO — WARM 3D CLAY ENGINE
+   ========================================================= */
+.sl-hero-card {
+  background: linear-gradient(135deg, #FFF7EE 0%, #F4ECFF 55%, #EAF7F0 100%);
+  border: 1.5px solid #E8D9C7;
+  border-radius: 26px;
+  padding: 20px 22px;
+  box-shadow: 0 10px 24px rgba(105, 76, 52, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+.sl-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #2D6A4F;
+  background: #DDF3E4;
+  border: 1px solid #B7E4C7;
+}
+.sl-primary-btn {
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #C96F53 0%, #E08A5E 100%);
+  color: #FFFFFF !important;
+  font-size: 13px;
+  font-weight: 800;
+  border: none;
+  box-shadow: 0 6px 16px rgba(201, 111, 83, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.sl-primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 20px rgba(201, 111, 83, 0.34);
+}
+.sl-ghost-btn {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #2D2118 !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1.5px solid #E5D5C3;
+  box-shadow: 0 4px 10px rgba(45, 33, 24, 0.05);
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.sl-ghost-btn:hover {
+  background: #FFFFFF;
+  transform: translateY(-1px);
+}
+.sl-kpi-card {
+  border-radius: 20px;
+  padding: 14px 16px;
+  border: 1.5px solid rgba(45, 33, 24, 0.08);
+  box-shadow: 0 8px 18px rgba(105, 76, 52, 0.06), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sl-kpi-mint { background: linear-gradient(145deg, #EAF7F0, #D9F0E3); }
+.sl-kpi-peach { background: linear-gradient(145deg, #FFF3E8, #FCE4D0); }
+.sl-kpi-lavender { background: linear-gradient(145deg, #F4EEFF, #E8DCFF); }
+.sl-kpi-honey { background: linear-gradient(145deg, #FFF8E3, #FCECC2); }
+.sl-kpi-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6B5D52;
+}
+.sl-kpi-val {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #2D2118;
+}
+.sl-form-card {
+  background: linear-gradient(160deg, #FFFDF9 0%, #FBF4EB 100%);
+  border: 1.5px solid #E5D4C0;
+  box-shadow: 0 14px 32px rgba(105, 76, 52, 0.1), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+.sl-preview-wrap {
+  background: #F4EBE0;
+  border: 1.5px dashed #DFCBB0;
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.sl-live-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1.5px solid #EADBCB;
+  box-shadow: 0 8px 18px rgba(45, 33, 24, 0.07);
+}
+.sl-prev-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FBE9DC, #F2E6FF);
+  color: #C96F53;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.sl-prev-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sl-prev-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: #F7EFE6;
+  color: #5C4B3E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sl-ai-polish-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #6D28D9;
+  background: #EFE7FF;
+  border: 1px solid #D8C4FF;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.sl-ai-polish-btn:hover {
+  background: #E4D5FF;
+  transform: translateY(-1px);
+}
+.sl-ai-polish-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.sl-subbox {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #E5D4C0;
+  border-radius: 14px;
+  padding: 12px;
+}
+.sl-toolbar {
+  background: rgba(255, 252, 247, 0.88);
+  border: 1.5px solid #EAE0D3;
+  border-radius: 20px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 16px rgba(105, 76, 52, 0.05);
+}
+.sl-filter-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #5C4B3E;
+  background: #F5ECE2;
+  border: 1px solid #E5D5C3;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sl-filter-pill:hover {
+  background: #EFE2D2;
+}
+.sl-filter-pill.is-active {
+  background: #2D2118;
+  color: #FFFDF9;
+  border-color: #2D2118;
+}
+.sl-select-pill {
+  padding: 6px 11px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2D2118;
+  background: #FFFFFF;
+  border: 1.5px solid #E5D5C3;
+  outline: none;
+  cursor: pointer;
+}
+.sl-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+.sl-mini-chip.is-live { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+.sl-mini-chip.is-scheduled { background: #EDE9FE; color: #5B21B6; border: 1px solid #DDD6FE; }
+.sl-mini-chip.is-expired { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+.sl-mini-chip.is-fallback { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.sl-mini-chip.is-paused { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+.sl-mini-chip.is-cat { background: #F6EDE3; color: #6B4F3B; border: 1px solid #E3D1BE; }
+.sl-mini-chip.is-utm { background: #E0F2FE; color: #075985; border: 1px solid #BAE6FD; }
+
+/* Extended Smart Badge Pill Variants */
+.bio-link-badge-pill.is-limited {
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  color: #92400E;
+  border-color: #F59E0B;
+}
+.bio-link-badge-pill.is-popular {
+  background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
+  color: #5B21B6;
+  border-color: #A78BFA;
+}
+.bio-link-badge-pill.is-exclusive {
+  background: linear-gradient(135deg, #FCE7F3, #FBCFE8);
+  color: #9D174D;
+  border-color: #F472B6;
+}
+.bio-link-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.bio-link-cat-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.72);
+  color: #4E4035;
+  border: 1px solid rgba(45, 33, 24, 0.12);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.bio-link-cat-pill.is-active {
+  background: #2D2118;
+  color: #FFFDF9;
+  border-color: #2D2118;
+}

@@ -246,8 +246,58 @@ function getLinkMetaMap(profile) {
 function buildLinkBadgeHtml(badge) {
   const b = String(badge || '').trim().toUpperCase();
   if (!b) return '';
-  const cls = b === 'FREE' ? ' is-free' : (b === 'HOT' || b === 'SALE' ? ' is-hot' : (b === 'WATCH' ? ' is-watch' : ''));
+  let cls = '';
+  if (b === 'FREE') cls = ' is-free';
+  else if (b === 'HOT' || b === 'SALE') cls = ' is-hot';
+  else if (b === 'WATCH') cls = ' is-watch';
+  else if (b === 'LIMITED') cls = ' is-limited';
+  else if (b === 'POPULAR') cls = ' is-popular';
+  else if (b === 'EXCLUSIVE') cls = ' is-exclusive';
   return '<span class="bio-link-badge-pill' + cls + '">' + escapeHtml(b) + '</span>';
+}
+
+function getLinkScheduleState(link, lm, nowMs) {
+  const now = typeof nowMs === 'number' ? nowMs : Date.now();
+  if (link && link.active === false) return 'paused';
+  const meta = lm && typeof lm === 'object' ? lm : {};
+  const startMs = meta.startAt ? Date.parse(meta.startAt) : NaN;
+  const endMs = meta.endAt ? Date.parse(meta.endAt) : NaN;
+  if (!isNaN(startMs) && now < startMs) return 'scheduled';
+  if (!isNaN(endMs) && now > endMs) {
+    return (meta.fallbackUrl && String(meta.fallbackUrl).trim()) ? 'fallback' : 'expired';
+  }
+  return 'live';
+}
+
+function formatShortScheduleTime(dtStr) {
+  if (!dtStr) return '';
+  const d = new Date(dtStr);
+  if (isNaN(d.getTime())) return '';
+  try {
+    return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return String(dtStr).replace('T', ' ').slice(0, 16);
+  }
+}
+
+function buildTrackedLinkUrl(rawUrl, lm) {
+  const meta = lm && typeof lm === 'object' ? lm : {};
+  const state = getLinkScheduleState({ active: true }, meta);
+  const baseRaw = (state === 'fallback' && meta.fallbackUrl) ? meta.fallbackUrl : rawUrl;
+  const normalized = normalizeUrl(baseRaw);
+  const src = String(meta.utmSource || '').trim();
+  const med = String(meta.utmMedium || '').trim();
+  const cmp = String(meta.utmCampaign || '').trim();
+  if (!src && !med && !cmp) return normalized;
+  try {
+    const u = new URL(normalized);
+    if (src && !u.searchParams.has('utm_source')) u.searchParams.set('utm_source', src);
+    if (med && !u.searchParams.has('utm_medium')) u.searchParams.set('utm_medium', med);
+    if (cmp && !u.searchParams.has('utm_campaign')) u.searchParams.set('utm_campaign', cmp);
+    return u.toString();
+  } catch (e) {
+    return normalized;
+  }
 }
 
 function computeAutoDiscount(priceInr, mrpInr, priceUsd, mrpUsd, manualDiscount) {
@@ -417,26 +467,55 @@ async function runSmartLinkAutoDetect(rawUrl) {
   const titleEl = document.getElementById('newTitle');
   const iconEl = document.getElementById('newIcon');
   const imgEl = document.getElementById('newLinkImageUrl');
+  const subEl = document.getElementById('newLinkSubtitle');
   if (!titleEl || !iconEl) return;
 
   const mySeq = ++smartDetectSeq;
   iconEl.value = meta.icon;
   if (!titleEl.value.trim()) titleEl.value = meta.suggestedTitle;
   if (meta.thumbnail && imgEl && !imgEl.value.trim()) imgEl.value = meta.thumbnail;
-  showToast('Detected ' + meta.platform + ' — fetching details...');
+  if (typeof updateLinkLivePreview === 'function') updateLinkLivePreview();
+  showToast('Detected ' + meta.platform + ' — scanning via Edge Cache...');
 
+  const applyDetectedData = function (t, img, desc) {
+    if (mySeq !== smartDetectSeq) return;
+    if (t && (!titleEl.value.trim() || titleEl.value.trim() === meta.suggestedTitle)) {
+      const clean = String(t).replace(/\s*[-|•]\s*(YouTube|Instagram|TikTok)$/i, '').trim();
+      if (clean) titleEl.value = clean.slice(0, 72);
+    }
+    if (img && imgEl && !imgEl.value.trim()) imgEl.value = img;
+    if (desc && subEl && !subEl.value.trim()) {
+      const cleanDesc = String(desc).replace(/\s+/g, ' ').trim();
+      if (cleanDesc.length >= 8) subEl.value = cleanDesc.slice(0, 78);
+    }
+    if (typeof updateLinkLivePreview === 'function') updateLinkLivePreview();
+  };
+
+  // 1. Primary: Beeasy Cloudflare Worker /api/scrape Edge Cache (<30ms cached, zero external rate-limit)
+  try {
+    const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+      ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+    const wRes = await fetchWithTimeout(apiBase + '/api/scrape?url=' + encodeURIComponent(meta.url), {}, 7500);
+    if (wRes && wRes.ok) {
+      const wJson = await wRes.json();
+      const wd = wJson && wJson.data;
+      if (wd && (wd.title || wd.image)) {
+        applyDetectedData(wd.title || '', wd.image || '', wd.description || '');
+        showToast('Smart-detected ' + meta.platform + '!');
+        return;
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback: Microlink API
   try {
     const resp = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(meta.url));
     if (!resp.ok) return;
     const json = await resp.json();
     if (mySeq !== smartDetectSeq || !json || !json.data) return;
     const d = json.data;
-    if (d.title && (!titleEl.value.trim() || titleEl.value.trim() === meta.suggestedTitle)) {
-      const clean = String(d.title).replace(/\s*[-|•]\s*(YouTube|Instagram|TikTok)$/i, '').trim();
-      if (clean) titleEl.value = clean.slice(0, 72);
-    }
     const ogImg = (d.image && d.image.url) || (d.logo && d.logo.url) || '';
-    if (ogImg && imgEl && !imgEl.value.trim()) imgEl.value = ogImg;
+    applyDetectedData(d.title || '', ogImg, d.description || '');
     showToast('Smart-detected ' + meta.platform + '!');
   } catch (e) {}
 }
@@ -1822,7 +1901,11 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const isVerified = !!(profile && profile.verified);
   const isPro = profile && profile.plan && profile.plan !== 'free';
   const linkMetaMap = getLinkMetaMap(profile);
-  const activeLinks = (links || []).filter(function (l) { return l.active !== false; }).slice().sort(function (a, b) {
+  const nowLinkMs = Date.now();
+  const activeLinks = (links || []).filter(function (l) {
+    const st = getLinkScheduleState(l, linkMetaMap[l.id], nowLinkMs);
+    return st === 'live' || st === 'fallback';
+  }).slice().sort(function (a, b) {
     const ap = linkMetaMap[a.id] && linkMetaMap[a.id].pinned ? 1 : 0;
     const bp = linkMetaMap[b.id] && linkMetaMap[b.id].pinned ? 1 : 0;
     return bp - ap;
@@ -1850,32 +1933,50 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const regularWithImg = regularLinks.filter(function (l) { return Boolean(linkImages[l.id]); });
   const useVisualGrid = regularLinks.length >= 2 && regularWithImg.length >= 2;
 
+  const linkCats = [];
+  regularLinks.forEach(function (l) {
+    const c = (linkMetaMap[l.id] && linkMetaMap[l.id].category && String(linkMetaMap[l.id].category).trim()) || '';
+    if (c && linkCats.indexOf(c) === -1) linkCats.push(c);
+  });
+  const linkCatBarHtml = (!isPreview && linkCats.length >= 2)
+    ? '<div class="bio-link-cat-bar" data-bio-link-cats>' +
+      '<button type="button" class="bio-link-cat-pill is-active" data-bio-link-cat="">All</button>' +
+      linkCats.map(function (c) { return '<button type="button" class="bio-link-cat-pill" data-bio-link-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; }).join('') +
+      '</div>'
+    : '';
+
   let regularHtml = '';
   if (activeLinks.length === 0 && shopItems.length === 0) {
     regularHtml = '<div class="bio-bento-empty" style="color:#5C4F44 !important;text-shadow:none !important;">No active links yet. Add links or products from your dashboard!</div>';
   } else if (useVisualGrid) {
-    regularHtml = '<div class="bio-link-grid">' + regularLinks.map(function (link) {
-      const href = normalizeUrl(link.url), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
+    regularHtml = linkCatBarHtml + '<div class="bio-link-grid">' + regularLinks.map(function (link) {
+      const lm = linkMetaMap[link.id] || {};
+      const href = buildTrackedLinkUrl(link.url, lm), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
+      const subText = (lm.subtitle && String(lm.subtitle).trim()) || brand.name;
+      const catAttr = lm.category ? ' data-link-cat="' + escapeHtml(lm.category) + '"' : ' data-link-cat=""';
       const clickAttr = isPreview ? '' : ' data-track-link="' + escapeHtml(link.id) + '"';
-      return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + ' class="bio-bento-tile">' +
+      return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + catAttr + ' class="bio-bento-tile">' +
         '<div class="bio-bento-tile-thumb">' + (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' : '<div class="w-full h-full flex items-center justify-center opacity-50"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-6 h-6"></i></div>') + '</div>' +
         '<div class="px-3 py-2.5 flex items-center justify-between gap-1.5"><div class="min-w-0 text-left">' +
-        '<div class="flex items-center gap-1.5 min-w-0"><p class="bio-bento-title truncate" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(link.title) + '</p>' + buildLinkBadgeHtml(linkMetaMap[link.id] && linkMetaMap[link.id].badge) + '</div>' +
-        '<span class="bio-bento-sub" style="color:#6B5D52 !important;text-shadow:none !important;">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(brand.name) + '</span></span>' +
+        '<div class="flex items-center gap-1.5 min-w-0"><p class="bio-bento-title truncate" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(link.title) + '</p>' + buildLinkBadgeHtml(lm.badge) + '</div>' +
+        '<span class="bio-bento-sub" style="color:#6B5D52 !important;text-shadow:none !important;">' + (!lm.subtitle && brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(subText) + '</span></span>' +
         '</div><span class="bio-bento-arrow"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span></div></a>';
     }).join('') + '</div>';
   } else if (regularLinks.length > 0) {
-    regularHtml = '<div class="space-y-2.5">' + regularLinks.map(function (link) {
-      const href = normalizeUrl(link.url), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
+    regularHtml = linkCatBarHtml + '<div class="space-y-2.5">' + regularLinks.map(function (link) {
+      const lm = linkMetaMap[link.id] || {};
+      const href = buildTrackedLinkUrl(link.url, lm), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
+      const subText = (lm.subtitle && String(lm.subtitle).trim()) || brand.name;
+      const catAttr = lm.category ? ' data-link-cat="' + escapeHtml(lm.category) + '"' : ' data-link-cat=""';
       const clickAttr = isPreview ? '' : ' data-track-link="' + escapeHtml(link.id) + '"';
       const thumb = imgUrl
         ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-11 h-11 rounded-2xl object-cover shrink-0 shadow-sm" />'
         : (brand.favicon
           ? '<span class="bio-bento-icon-pod"><img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" class="w-5 h-5 object-contain" onerror="this.style.display=\'none\'" /></span>'
           : '<span class="bio-bento-icon-pod"><i data-lucide="' + escapeHtml(link.icon || 'link') + '" class="w-4 h-4"></i></span>');
-      return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + ' class="bio-bento-link">' +
-        thumb + '<div class="flex-1 min-w-0 text-left"><div class="flex items-center gap-1.5 min-w-0"><p class="bio-bento-title truncate" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(link.title) + '</p>' + buildLinkBadgeHtml(linkMetaMap[link.id] && linkMetaMap[link.id].badge) + '</div>' +
-        '<span class="bio-bento-sub" style="color:#6B5D52 !important;text-shadow:none !important;">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(brand.name) + '</span></span>' +
+      return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + catAttr + ' class="bio-bento-link">' +
+        thumb + '<div class="flex-1 min-w-0 text-left"><div class="flex items-center gap-1.5 min-w-0"><p class="bio-bento-title truncate" style="color:#231D19 !important;text-shadow:none !important;">' + escapeHtml(link.title) + '</p>' + buildLinkBadgeHtml(lm.badge) + '</div>' +
+        '<span class="bio-bento-sub" style="color:#6B5D52 !important;text-shadow:none !important;">' + (!lm.subtitle && brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span class="truncate">' + escapeHtml(subText) + '</span></span>' +
         '</div><span class="bio-bento-arrow"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span></a>';
     }).join('') + '</div>';
   }
@@ -1883,13 +1984,14 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   let featuredHtml = '';
   if (featuredLinks.length > 0) {
     featuredHtml = '<div class="space-y-3 mt-3.5">' + featuredLinks.map(function (link) {
-      const href = normalizeUrl(link.url), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
+      const lm = linkMetaMap[link.id] || {};
+      const href = buildTrackedLinkUrl(link.url, lm), imgUrl = linkImages[link.id] || '', brand = getSiteBrand(href);
       const isVideo = brand.name === 'YouTube' || link.icon === 'youtube';
-      const ctaLabel = isVideo ? 'Watch on YouTube' : 'Open on ' + brand.name;
+      const ctaLabel = (lm.subtitle && String(lm.subtitle).trim()) || (isVideo ? 'Watch on YouTube' : 'Open on ' + brand.name);
       const clickAttr = isPreview ? '' : ' data-track-link="' + escapeHtml(link.id) + '"';
       return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer"' + clickAttr + ' class="bio-featured-banner">' +
         (imgUrl ? '<img src="' + escapeHtml(imgUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="bio-feat-bg" />' : '') +
-        '<div class="bio-feat-content"><span class="bio-feat-pill">Featured</span>' +
+        '<div class="bio-feat-content"><div class="flex items-center gap-1.5"><span class="bio-feat-pill">Featured</span>' + buildLinkBadgeHtml(lm.badge) + '</div>' +
         '<h3 class="bio-serif-heading text-[20px] font-bold leading-tight text-white mt-2 line-clamp-2">' + escapeHtml(link.title) + '</h3>' +
         '<span class="bio-feat-cta">' + (brand.favicon ? '<img src="' + escapeHtml(brand.favicon) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />' : '') + '<span>' + escapeHtml(ctaLabel) + '</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></div>' +
         '<div class="bio-feat-play"><i data-lucide="' + (isVideo ? 'play' : 'arrow-up-right') + '" class="w-5 h-5"></i></div></a>';
@@ -4217,33 +4319,212 @@ function formatCleanUrl(rawUrl) {
   }
 }
 
+let slActiveFilter = 'all';
+
+function readLinkFormProMeta() {
+  const getVal = function (id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const getChk = function (id) { const el = document.getElementById(id); return Boolean(el && el.checked); };
+  return {
+    badge: getVal('newLinkBadge').toUpperCase().slice(0, 12),
+    pinned: getChk('newLinkPinned'),
+    subtitle: getVal('newLinkSubtitle').slice(0, 80),
+    category: getVal('newLinkCategory').slice(0, 28),
+    startAt: getVal('newLinkStartAt'),
+    endAt: getVal('newLinkEndAt'),
+    fallbackUrl: getVal('newLinkFallbackUrl'),
+    utmSource: getVal('newLinkUtmSource').slice(0, 32),
+    utmMedium: getVal('newLinkUtmMedium').slice(0, 32),
+    utmCampaign: getVal('newLinkUtmCampaign').slice(0, 40)
+  };
+}
+
+function updateLinkLivePreview() {
+  const titleEl = document.getElementById('newTitle');
+  const urlEl = document.getElementById('newUrl');
+  const iconEl = document.getElementById('newIcon');
+  const imgEl = document.getElementById('newLinkImageUrl');
+  const prevTitle = document.getElementById('slPrevTitle');
+  const prevSub = document.getElementById('slPrevSub');
+  const prevBadge = document.getElementById('slPrevBadge');
+  const prevIcon = document.getElementById('slPrevIconBox');
+  const prevState = document.getElementById('slPreviewStateBadge');
+  if (!prevTitle || !prevSub) return;
+
+  const meta = readLinkFormProMeta();
+  const titleVal = (titleEl && titleEl.value.trim()) || 'Your Link Title';
+  const rawUrl = (urlEl && urlEl.value.trim()) || 'https://beeasy.bio';
+  const trackedUrl = buildTrackedLinkUrl(rawUrl, meta);
+  const imgVal = (imgEl && imgEl.value.trim()) || '';
+  const iconVal = (iconEl && iconEl.value) || 'link';
+
+  prevTitle.textContent = titleVal;
+  prevSub.textContent = meta.subtitle || formatCleanUrl(trackedUrl);
+  if (prevBadge) prevBadge.innerHTML = buildLinkBadgeHtml(meta.badge);
+  if (prevIcon) {
+    if (imgVal) {
+      prevIcon.innerHTML = '<img src="' + escapeHtml(imgVal) + '" alt="" referrerpolicy="no-referrer" />';
+    } else {
+      prevIcon.innerHTML = '<i data-lucide="' + escapeHtml(iconVal) + '" class="w-4 h-4"></i>';
+      if (window.lucide) window.lucide.createIcons();
+    }
+  }
+  if (prevState) {
+    const st = getLinkScheduleState({ active: true }, meta);
+    if (st === 'scheduled') {
+      prevState.className = 'sl-mini-chip is-scheduled';
+      prevState.textContent = '⏰ Goes live ' + formatShortScheduleTime(meta.startAt);
+    } else if (st === 'expired') {
+      prevState.className = 'sl-mini-chip is-expired';
+      prevState.textContent = '⌛ Expired (auto-hidden)';
+    } else if (st === 'fallback') {
+      prevState.className = 'sl-mini-chip is-fallback';
+      prevState.textContent = '↪ Redirects to fallback';
+    } else {
+      prevState.className = 'sl-mini-chip is-live';
+      prevState.textContent = (meta.utmSource || meta.utmCampaign) ? '● Live + UTM active' : '● Live on save';
+    }
+  }
+}
+
+async function polishLinkTitleWithAI() {
+  const titleEl = document.getElementById('newTitle');
+  const urlEl = document.getElementById('newUrl');
+  const subEl = document.getElementById('newLinkSubtitle');
+  const btn = document.getElementById('aiPolishLinkTitleBtn');
+  if (!titleEl) return;
+  const curTitle = titleEl.value.trim();
+  const curUrl = urlEl ? urlEl.value.trim() : '';
+  if (!curTitle && !curUrl) return showToast('Paste a URL or title first!');
+
+  if (btn) { btn.disabled = true; btn.textContent = '✨ Polishing...'; }
+  const fallbackClean = function () {
+    const base = curTitle || formatCleanUrl(curUrl) || 'Check this out';
+    return base.replace(/\s+/g, ' ').trim().slice(0, 46);
+  };
+
+  try {
+    const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+      ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+    const prompt = 'Rewrite this creator bio link title into ONE short, high-CTR title (max 42 characters, no quotes, no markdown, no explanation). Title: "' + (curTitle || 'Link') + '", URL: "' + curUrl + '". Reply ONLY with the rewritten title.';
+    const payload = typeof buildCreatorLiveAiPayload === 'function'
+      ? buildCreatorLiveAiPayload('chat', prompt, '')
+      : { mode: 'chat', message: prompt, name: (currentProfile && currentProfile.name) || 'Creator' };
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 8000);
+    const res = await fetch(apiBase + '/api/bio-ai', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const rawReply = String((data && (data.reply || data.text || data.result)) || '').split('\n')[0].replace(/^["'•\-*\s]+|["'\s]+$/g, '').trim();
+    if (rawReply && rawReply.length >= 3 && rawReply.length <= 68) {
+      titleEl.value = rawReply;
+      updateLinkLivePreview();
+      showToast('✨ Title polished by Beeasy AI!');
+    } else {
+      titleEl.value = fallbackClean();
+      updateLinkLivePreview();
+      showToast('Title tightened!');
+    }
+  } catch (e) {
+    titleEl.value = fallbackClean();
+    if (subEl && !subEl.value.trim()) subEl.value = 'Tap to explore';
+    updateLinkLivePreview();
+    showToast('Title polished!');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI Polish'; }
+  }
+}
+
 function renderLinksList() {
   const listEl = document.getElementById('editorLinksList');
   const countEl = document.getElementById('linksCountLabel');
   if (!listEl) return;
+
+  const linkImages = getLinkImagesMap(currentProfile);
+  const linkMeta = getLinkMetaMap(currentProfile);
+  const nowMs = Date.now();
+
+  // Update Preview Live link button
+  const prevBtn = document.getElementById('slPreviewProfileBtn');
+  if (prevBtn && currentProfile && currentProfile.handle) {
+    prevBtn.href = buildPublicProfileUrl(currentProfile.handle);
+  }
+
+  // Compute Real Top KPIs
+  let liveCount = 0, schedCount = 0, totalClicks = 0;
+  const catSet = [];
+  currentLinks.forEach(function (l) {
+    const lm = linkMeta[l.id] || {};
+    const st = getLinkScheduleState(l, lm, nowMs);
+    if (st === 'live' || st === 'fallback') liveCount++;
+    if (st === 'scheduled') schedCount++;
+    totalClicks += Number(l.clicks || 0);
+    const c = (lm.category && String(lm.category).trim()) || '';
+    if (c && catSet.indexOf(c) === -1) catSet.push(c);
+  });
+
+  const setTxt = function (id, v) { const e = document.getElementById(id); if (e) e.textContent = String(v); };
+  setTxt('slStatTotal', currentLinks.length);
+  setTxt('slStatLive', liveCount);
+  setTxt('slStatScheduled', schedCount);
+  setTxt('slStatClicks', totalClicks.toLocaleString());
+
+  // Populate Category Filter Dropdown cleanly preserving selection
+  const catSelect = document.getElementById('slCategoryFilter');
+  const selectedCat = catSelect ? catSelect.value : '';
+  if (catSelect) {
+    catSelect.innerHTML = '<option value="">All Categories</option>' + catSet.map(function (c) {
+      return '<option value="' + escapeHtml(c) + '"' + (c === selectedCat ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+    }).join('');
+  }
+
   if (countEl) countEl.textContent = currentLinks.length + (currentLinks.length === 1 ? ' link' : ' links');
 
   if (currentLinks.length === 0) {
-    listEl.innerHTML = '<div class="glass-panel rounded-2xl p-9 text-center flex flex-col items-center"><div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 mb-3"><i data-lucide="link-2" class="w-5 h-5"></i></div><p class="text-sm font-bold text-white mb-1">No links added yet</p><p class="text-xs text-slate-400 max-w-xs">Click "Add New Link" and paste any URL — we auto-detect the platform icon, title &amp; thumbnail.</p></div>';
+    listEl.innerHTML = '<div class="saas-card rounded-2xl p-9 text-center flex flex-col items-center"><div class="w-12 h-12 rounded-2xl bg-[#FBE9DC] border border-[#E5D4C0] flex items-center justify-center mb-3" style="color:#C96F53;"><i data-lucide="link-2" class="w-5 h-5"></i></div><p class="text-sm font-extrabold mb-1" style="color:#2D2118;">No smart links yet</p><p class="text-xs max-w-xs font-medium" style="color:#6B5D52;">Click "Add New Link" and paste any URL — we auto-detect the platform icon, title &amp; cover photo instantly.</p></div>';
     if (window.lucide) lucide.createIcons();
     return;
   }
 
-  const linkImages = getLinkImagesMap(currentProfile);
-  const linkMeta = getLinkMetaMap(currentProfile);
   const qEl = document.getElementById('linksSearchInput');
   const q = qEl ? qEl.value.trim().toLowerCase() : '';
+  const sortEl = document.getElementById('slSortSelect');
+  const sortBy = sortEl ? sortEl.value : 'order';
+
   const filteredLinks = currentLinks.filter(function (l) {
-    if (!q) return true;
-    return String(l.title || '').toLowerCase().includes(q) || String(l.url || '').toLowerCase().includes(q);
+    const lm = linkMeta[l.id] || {};
+    const st = getLinkScheduleState(l, lm, nowMs);
+    if (slActiveFilter === 'live' && st !== 'live' && st !== 'fallback') return false;
+    if (slActiveFilter === 'scheduled' && st !== 'scheduled') return false;
+    if (slActiveFilter === 'expired' && st !== 'expired' && st !== 'fallback') return false;
+    if (slActiveFilter === 'paused' && st !== 'paused') return false;
+    if (selectedCat && String(lm.category || '') !== selectedCat) return false;
+    if (q) {
+      const hay = (String(l.title || '') + ' ' + String(l.url || '') + ' ' + String(lm.subtitle || '') + ' ' + String(lm.category || '')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
   }).slice().sort(function (a, b) {
+    if (sortBy === 'clicks') return Number(b.clicks || 0) - Number(a.clicks || 0);
+    if (sortBy === 'newest') return (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0);
     const ap = linkMeta[a.id] && linkMeta[a.id].pinned ? 1 : 0;
     const bp = linkMeta[b.id] && linkMeta[b.id].pinned ? 1 : 0;
     return bp - ap;
   });
 
+  if (countEl) {
+    countEl.textContent = filteredLinks.length === currentLinks.length
+      ? currentLinks.length + (currentLinks.length === 1 ? ' link' : ' links')
+      : filteredLinks.length + ' of ' + currentLinks.length + ' links';
+  }
+
   if (filteredLinks.length === 0) {
-    listEl.innerHTML = '<div class="saas-card rounded-2xl p-6 text-center text-xs font-semibold" style="color:#6B5D52;">No links match "' + escapeHtml(q) + '".</div>';
+    listEl.innerHTML = '<div class="saas-card rounded-2xl p-6 text-center text-xs font-semibold" style="color:#6B5D52;">No links match this filter or search.</div>';
     return;
   }
 
@@ -4251,9 +4532,18 @@ function renderLinksList() {
     const imgUrl = linkImages[link.id] || '', isActive = link.active !== false;
     const lm = linkMeta[link.id] || {};
     const isPinned = Boolean(lm.pinned);
+    const st = getLinkScheduleState(link, lm, nowMs);
     const brandCls = getLinkBrandAccent(link.icon, link.url);
     const cleanUrl = formatCleanUrl(link.url);
     const clicks = Number(link.clicks || 0);
+    const hasUtm = Boolean(lm.utmSource || lm.utmMedium || lm.utmCampaign);
+
+    let statusChip = '';
+    if (st === 'scheduled') statusChip = '<span class="sl-mini-chip is-scheduled">⏰ ' + escapeHtml(formatShortScheduleTime(lm.startAt)) + '</span>';
+    else if (st === 'expired') statusChip = '<span class="sl-mini-chip is-expired">⌛ EXPIRED</span>';
+    else if (st === 'fallback') statusChip = '<span class="sl-mini-chip is-fallback">↪ FALLBACK</span>';
+    else if (st === 'paused') statusChip = '<span class="sl-mini-chip is-paused">PAUSED</span>';
+
     return '<div class="link-row link-row-pro ' + (isActive ? '' : 'is-paused') + '" draggable="true" data-link-id="' + escapeHtml(link.id) + '">' +
       '<div class="cursor-grab text-slate-500 hover:text-slate-200 shrink-0 pl-1" title="Drag to reorder"><i data-lucide="grip-vertical" class="w-4 h-4"></i></div>' +
       (imgUrl
@@ -4264,10 +4554,13 @@ function renderLinksList() {
           '<p class="text-sm font-bold text-white truncate leading-tight">' + escapeHtml(link.title) + '</p>' +
           (isPinned ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-700 shrink-0">⭐ PINNED</span>' : '') +
           buildLinkBadgeHtml(lm.badge) +
-          (link.featured ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/35 shrink-0">FEATURED</span>' : '') +
-          (!isActive ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-slate-500/20 text-slate-300 border border-slate-400/25 shrink-0">PAUSED</span>' : '') +
+          (link.featured ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-400/20 text-amber-700 border border-amber-400/35 shrink-0">FEATURED</span>' : '') +
+          statusChip +
+          (lm.category ? '<span class="sl-mini-chip is-cat">' + escapeHtml(lm.category) + '</span>' : '') +
+          (hasUtm ? '<span class="sl-mini-chip is-utm" title="UTM tracking enabled">UTM</span>' : '') +
         '</div>' +
-        '<div class="flex items-center gap-2 mt-1.5 min-w-0">' +
+        (lm.subtitle ? '<p class="text-[11.5px] font-medium truncate mt-0.5" style="color:#6B5D52;">' + escapeHtml(lm.subtitle) + '</p>' : '') +
+        '<div class="flex items-center gap-2 mt-1 min-w-0">' +
           '<span class="text-xs text-slate-300/80 truncate">' + escapeHtml(cleanUrl) + '</span>' +
           '<span class="link-clicks-pill"><i data-lucide="mouse-pointer-click" class="w-3 h-3 text-violet-300"></i>' + clicks + '</span>' +
         '</div>' +
@@ -4275,6 +4568,7 @@ function renderLinksList() {
       '<div class="flex items-center gap-1.5 shrink-0">' +
         '<button type="button" data-pin-link="' + escapeHtml(link.id) + '" class="link-action-btn" title="' + (isPinned ? 'Unpin' : 'Pin to top') + '" style="' + (isPinned ? 'background:#FCECC8;color:#9A5B13;border-color:#E5B75C;' : '') + '">⭐</button>' +
         '<button type="button" data-toggle-link="' + escapeHtml(link.id) + '" class="toggle-pill ' + (isActive ? 'active' : '') + '" aria-label="Toggle link"></button>' +
+        '<button type="button" data-dup-link="' + escapeHtml(link.id) + '" class="link-action-btn" title="Duplicate link"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>' +
         '<button type="button" data-edit-link="' + escapeHtml(link.id) + '" class="link-action-btn" title="Edit link"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>' +
         '<button type="button" data-delete-link="' + escapeHtml(link.id) + '" class="link-action-btn is-danger" title="Delete link"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
       '</div>' +
@@ -4283,6 +4577,7 @@ function renderLinksList() {
 
   listEl.querySelectorAll('[data-pin-link]').forEach(function (b) { b.addEventListener('click', function () { toggleLinkPinned(b.getAttribute('data-pin-link')); }); });
   listEl.querySelectorAll('[data-toggle-link]').forEach(function (b) { b.addEventListener('click', function () { toggleLinkActive(b.getAttribute('data-toggle-link')); }); });
+  listEl.querySelectorAll('[data-dup-link]').forEach(function (b) { b.addEventListener('click', function () { duplicateLink(b.getAttribute('data-dup-link')); }); });
   listEl.querySelectorAll('[data-edit-link]').forEach(function (b) { b.addEventListener('click', function () { openEditLinkForm(b.getAttribute('data-edit-link')); }); });
   listEl.querySelectorAll('[data-delete-link]').forEach(function (b) { b.addEventListener('click', function () { deleteLink(b.getAttribute('data-delete-link')); }); });
 
@@ -4321,7 +4616,30 @@ async function toggleLinkActive(linkId) {
   found.active = found.active === false;
   renderLinksList(); renderOverview(); renderLivePreview();
   const { error } = await sb.from('links').update({ active: found.active }).eq('id', found.id);
-  showToast(error ? 'Could not update link' : (found.active ? 'Link enabled' : 'Link hidden'));
+  showToast(error ? 'Could not update link' : (found.active ? 'Link enabled' : 'Link paused'));
+}
+
+async function duplicateLink(linkId) {
+  const found = currentLinks.find(function (l) { return String(l.id) === String(linkId); });
+  if (!found) return;
+  const copyTitle = (String(found.title || 'Link') + ' (Copy)').slice(0, 72);
+  const { data, error } = await sb.from('links').insert({
+    user_id: currentUser.id,
+    title: copyTitle,
+    url: found.url,
+    icon: found.icon || 'link',
+    featured: false,
+    active: found.active !== false,
+    clicks: 0,
+    position: currentLinks.length
+  }).select().single();
+  if (error) return showToast('Could not duplicate link');
+  currentLinks.push(data);
+  const imgUrl = getLinkImagesMap(currentProfile)[found.id] || '';
+  const lm = Object.assign({}, getLinkMetaMap(currentProfile)[found.id] || {}, { pinned: false });
+  await saveLinkImageMeta(data.id, imgUrl, lm);
+  renderLinksList(); renderOverview(); renderLivePreview();
+  showToast('Link duplicated!');
 }
 
 function openEditLinkForm(linkId) {
@@ -4329,7 +4647,7 @@ function openEditLinkForm(linkId) {
   if (!found) return;
   const card = document.getElementById('linkFormCard');
   if (card) card.classList.remove('hidden');
-  document.getElementById('linkFormTitle').textContent = 'Edit Link';
+  document.getElementById('linkFormTitle').textContent = 'Edit Smart Link';
   document.getElementById('saveLinkSubmitBtn').textContent = 'Update Link';
   document.getElementById('editLinkId').value = found.id;
   document.getElementById('newTitle').value = found.title || '';
@@ -4339,12 +4657,22 @@ function openEditLinkForm(linkId) {
   const imgUrlEl = document.getElementById('newLinkImageUrl');
   if (imgUrlEl) imgUrlEl.value = getLinkImagesMap(currentProfile)[found.id] || '';
   const lm = getLinkMetaMap(currentProfile)[found.id] || {};
-  const bEl = document.getElementById('newLinkBadge');
+  const setVal = function (id, val) { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  setVal('newLinkBadge', lm.badge || '');
+  setVal('newLinkSubtitle', lm.subtitle || '');
+  setVal('newLinkCategory', lm.category || '');
+  setVal('newLinkStartAt', lm.startAt || '');
+  setVal('newLinkEndAt', lm.endAt || '');
+  setVal('newLinkFallbackUrl', lm.fallbackUrl || '');
+  setVal('newLinkUtmSource', lm.utmSource || '');
+  setVal('newLinkUtmMedium', lm.utmMedium || '');
+  setVal('newLinkUtmCampaign', lm.utmCampaign || '');
   const pEl = document.getElementById('newLinkPinned');
-  const dEl = document.getElementById('linkProDetails');
-  if (bEl) bEl.value = lm.badge || '';
   if (pEl) pEl.checked = Boolean(lm.pinned);
-  if (dEl) dEl.open = Boolean(lm.badge || lm.pinned);
+  const dEl = document.getElementById('linkProDetails');
+  if (dEl) dEl.open = Boolean(lm.badge || lm.pinned || lm.subtitle || lm.category || lm.startAt || lm.endAt || lm.fallbackUrl || lm.utmSource || lm.utmMedium || lm.utmCampaign);
+  updateLinkLivePreview();
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function resetLinkForm() {
@@ -4360,6 +4688,7 @@ function resetLinkForm() {
   if (dEl) dEl.open = false;
   const card = document.getElementById('linkFormCard');
   if (card) card.classList.add('hidden');
+  updateLinkLivePreview();
 }
 
 async function saveLinkImageMeta(linkId, imgDataUrl, proMeta) {
@@ -4373,11 +4702,28 @@ async function saveLinkImageMeta(linkId, imgDataUrl, proMeta) {
     if (proMeta === null) {
       delete lm[linkId];
     } else if (proMeta && typeof proMeta === 'object') {
-      const cleaned = {
-        badge: String(proMeta.badge || '').trim().toUpperCase().slice(0, 10),
-        pinned: Boolean(proMeta.pinned)
-      };
-      if (cleaned.badge || cleaned.pinned) lm[linkId] = cleaned;
+      const cleaned = {};
+      const badge = String(proMeta.badge || '').trim().toUpperCase().slice(0, 12);
+      if (badge) cleaned.badge = badge;
+      if (proMeta.pinned) cleaned.pinned = true;
+      const subtitle = String(proMeta.subtitle || '').trim().slice(0, 80);
+      if (subtitle) cleaned.subtitle = subtitle;
+      const category = String(proMeta.category || '').trim().slice(0, 28);
+      if (category) cleaned.category = category;
+      const startAt = String(proMeta.startAt || '').trim();
+      if (startAt) cleaned.startAt = startAt;
+      const endAt = String(proMeta.endAt || '').trim();
+      if (endAt) cleaned.endAt = endAt;
+      const fallbackUrl = String(proMeta.fallbackUrl || '').trim();
+      if (fallbackUrl) cleaned.fallbackUrl = normalizeUrl(fallbackUrl);
+      const utmSource = String(proMeta.utmSource || '').trim().slice(0, 32);
+      if (utmSource) cleaned.utmSource = utmSource;
+      const utmMedium = String(proMeta.utmMedium || '').trim().slice(0, 32);
+      if (utmMedium) cleaned.utmMedium = utmMedium;
+      const utmCampaign = String(proMeta.utmCampaign || '').trim().slice(0, 40);
+      if (utmCampaign) cleaned.utmCampaign = utmCampaign;
+
+      if (Object.keys(cleaned).length > 0) lm[linkId] = cleaned;
       else delete lm[linkId];
     }
     socials._linkMeta = lm;
@@ -4387,12 +4733,12 @@ async function saveLinkImageMeta(linkId, imgDataUrl, proMeta) {
 }
 
 async function toggleLinkPinned(linkId) {
-  const lm = getLinkMetaMap(currentProfile)[linkId] || {};
-  const nextPinned = !lm.pinned;
+  const lm = Object.assign({}, getLinkMetaMap(currentProfile)[linkId] || {});
+  lm.pinned = !lm.pinned;
   const imgUrl = getLinkImagesMap(currentProfile)[linkId] || '';
-  await saveLinkImageMeta(linkId, imgUrl, { badge: lm.badge || '', pinned: nextPinned });
+  await saveLinkImageMeta(linkId, imgUrl, lm);
   renderLinksList(); renderLivePreview();
-  showToast(nextPinned ? 'Link pinned to top!' : 'Link unpinned');
+  showToast(lm.pinned ? 'Link pinned to top!' : 'Link unpinned');
 }
 
 async function deleteLink(linkId) {
@@ -5689,6 +6035,7 @@ function bindDashboardEvents() {
       const dataUrl = await compressImageFile(f, 800, 0.8);
       const imgUrlEl = document.getElementById('newLinkImageUrl');
       if (imgUrlEl) imgUrlEl.value = dataUrl;
+      updateLinkLivePreview();
       showToast('Cover photo ready!');
     });
   }
@@ -5710,21 +6057,48 @@ function bindDashboardEvents() {
         if (error) return showToast('Error updating link: ' + error.message);
         const idx = currentLinks.findIndex(function (l) { return String(l.id) === String(editId); });
         if (idx >= 0) currentLinks[idx] = data;
-        await saveLinkImageMeta(editId, imgUrl, { badge: (document.getElementById('newLinkBadge') && document.getElementById('newLinkBadge').value) || '', pinned: Boolean(document.getElementById('newLinkPinned') && document.getElementById('newLinkPinned').checked) });
-        showToast('Link updated!');
+        const linkProPayload = readLinkFormProMeta();
+        await saveLinkImageMeta(editId, imgUrl, linkProPayload);
+        showToast('Smart link updated!');
       } else {
         const { data, error } = await sb.from('links').insert({
           user_id: currentUser.id, title: title, url: url, icon: icon, featured: featured, active: true, clicks: 0, position: currentLinks.length
         }).select().single();
         if (error) return showToast('Error adding link: ' + error.message);
         currentLinks.push(data);
-        const linkProPayload = { badge: (document.getElementById('newLinkBadge') && document.getElementById('newLinkBadge').value) || '', pinned: Boolean(document.getElementById('newLinkPinned') && document.getElementById('newLinkPinned').checked) };
-        if (imgUrl || linkProPayload.badge || linkProPayload.pinned) await saveLinkImageMeta(data.id, imgUrl, linkProPayload);
-        showToast('Link added!');
+        const linkProPayload = readLinkFormProMeta();
+        if (imgUrl || Object.values(linkProPayload).some(Boolean)) await saveLinkImageMeta(data.id, imgUrl, linkProPayload);
+        showToast('Smart link added!');
       }
       resetLinkForm(); renderLinksList(); renderOverview(); renderLivePreview();
     });
   }
+
+  // v88 Smart Links Pro live preview, AI polish, filter & sort bindings
+  ['newTitle', 'newUrl', 'newIcon', 'newLinkImageUrl', 'newLinkSubtitle', 'newLinkCategory', 'newLinkBadge', 'newLinkStartAt', 'newLinkEndAt', 'newLinkFallbackUrl', 'newLinkUtmSource', 'newLinkUtmMedium', 'newLinkUtmCampaign'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', updateLinkLivePreview);
+      el.addEventListener('change', updateLinkLivePreview);
+    }
+  });
+  const aiPolishBtn = document.getElementById('aiPolishLinkTitleBtn');
+  if (aiPolishBtn) aiPolishBtn.addEventListener('click', polishLinkTitleWithAI);
+
+  const slFilterBar = document.getElementById('slStatusFilterBar');
+  if (slFilterBar) {
+    slFilterBar.querySelectorAll('[data-sl-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        slActiveFilter = btn.getAttribute('data-sl-filter') || 'all';
+        slFilterBar.querySelectorAll('[data-sl-filter]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        renderLinksList();
+      });
+    });
+  }
+  const slCatSel = document.getElementById('slCategoryFilter');
+  if (slCatSel) slCatSel.addEventListener('change', renderLinksList);
+  const slSortSel = document.getElementById('slSortSelect');
+  if (slSortSel) slSortSel.addEventListener('change', renderLinksList);
 
   const avatarFile = document.getElementById('avatarFileInput');
   if (avatarFile) {
