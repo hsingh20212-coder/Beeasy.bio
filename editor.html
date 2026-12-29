@@ -8,11 +8,12 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=81" />
+  <link rel="stylesheet" href="style.css?v=82" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body class="min-h-screen bg-[#080B14] text-[#F8FAFC] relative dash-nature-clay3d">
   <div class="saas-ambient"></div>
@@ -58,6 +59,11 @@
         <button type="button" data-section="ai" class="sidebar-link">
           <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Beeasy AI</span>
+        </button>
+        <button type="button" data-section="importer" class="sidebar-link sidebar-link-importer">
+          <i data-lucide="wand-2" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">AI Importer</span>
+          <span class="importer-nav-pill">AI</span>
         </button>
         <button type="button" data-section="links" class="sidebar-link">
           <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
@@ -1444,6 +1450,148 @@
           </div>
         </section>
 
+        <section id="sec-importer" class="dash-section hidden space-y-5 anim-fade-up">
+          <!-- Distinct Ocean-Teal x Cyber-Mint x Indigo 3D Clay AI Importer Studio (v82) -->
+          <div class="importer-hero-card">
+            <div class="importer-hero-top">
+              <div class="importer-badge-row">
+                <span class="importer-live-pill">⚡ 5-Second AI Migration</span>
+                <span class="importer-free-pill">100% Free · Global</span>
+              </div>
+              <h2 class="importer-hero-title">Import Your Old Bio Page with AI</h2>
+              <p class="importer-hero-sub">Paste your Linktree, Beacons, Stan Store, Bento, Carrd, or any website link — our AI reads your profile, polishes your bio, picks your best 3D Clay World, and imports all your links in 1 click.</p>
+            </div>
+
+            <form id="aiImporterForm" class="importer-search-bar">
+              <div class="importer-input-wrap">
+                <span class="importer-input-icon">🔗</span>
+                <input id="aiImporterUrlInput" type="text" required autocomplete="off" placeholder="Paste https://linktr.ee/username or any bio link..." class="importer-url-input" />
+              </div>
+              <button id="aiImporterScanBtn" type="submit" class="importer-scan-btn">
+                <span>⚡</span>
+                <span id="aiImporterScanBtnText">AI Scan &amp; Import</span>
+              </button>
+            </form>
+
+            <div class="importer-platform-chips">
+              <span class="importer-chips-label">Works with:</span>
+              <button type="button" class="importer-plat-chip" data-importer-prefix="https://linktr.ee/">🌳 Linktree</button>
+              <button type="button" class="importer-plat-chip" data-importer-prefix="https://beacons.ai/">📡 Beacons</button>
+              <button type="button" class="importer-plat-chip" data-importer-prefix="https://stan.store/">🏪 Stan Store</button>
+              <button type="button" class="importer-plat-chip" data-importer-prefix="https://bento.me/">🍱 Bento.me</button>
+              <button type="button" class="importer-plat-chip" data-importer-prefix="https://bio.site/">🌐 Bio.site / Any URL</button>
+            </div>
+
+            <!-- Live AI Step Progress -->
+            <div id="aiImporterProgress" class="importer-progress-box hidden">
+              <div class="importer-progress-steps">
+                <span id="impStep1" class="importer-step is-active">1. Reading Page</span>
+                <span id="impStep2" class="importer-step">2. AI Polishing Bio &amp; Theme</span>
+                <span id="impStep3" class="importer-step">3. Ready to Apply</span>
+              </div>
+              <div class="importer-progress-track"><div id="aiImporterProgressBar" class="importer-progress-fill"></div></div>
+              <p id="aiImporterStatusMsg" class="importer-status-msg">Connecting to Beeasy AI Engine...</p>
+            </div>
+          </div>
+
+          <!-- Empty / Feature Highlights Row (hidden once results arrive) -->
+          <div id="aiImporterEmptyGuide" class="importer-features-grid">
+            <div class="importer-feat-card is-teal">
+              <div class="importer-feat-icon">🤖</div>
+              <h3 class="importer-feat-title">Pure AI Bio Polish</h3>
+              <p class="importer-feat-desc">Automatically cleans messy titles, writes a crisp global bio, and adds smart HOT / NEW / SHOP tags.</p>
+            </div>
+            <div class="importer-feat-card is-indigo">
+              <div class="importer-feat-icon">🎨</div>
+              <h3 class="importer-feat-title">Smart 3D Clay Theme Match</h3>
+              <p class="importer-feat-desc">AI reads your creator niche and automatically suggests the best matching 3D Clay World for your brand.</p>
+            </div>
+            <div class="importer-feat-card is-mint">
+              <div class="importer-feat-icon">⚡</div>
+              <h3 class="importer-feat-title">1-Click Safe Sync</h3>
+              <p class="importer-feat-desc">Preview every link before saving, uncheck anything you don't need, and skip duplicates automatically.</p>
+            </div>
+          </div>
+
+          <!-- AI Scan Preview & 1-Click Apply Card -->
+          <div id="aiImporterResultCard" class="importer-result-card hidden space-y-5">
+            <div class="importer-result-header">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <img id="impPreviewAvatar" src="" alt="Avatar" class="importer-preview-avatar hidden" />
+                <div id="impPreviewAvatarFallback" class="importer-preview-avatar-fallback">🐝</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="impSourcePlatformPill" class="importer-source-pill">Detected Page</span>
+                    <span id="impAiPoweredPill" class="importer-ai-badge">✨ AI Enhanced</span>
+                  </div>
+                  <input id="impEditName" type="text" class="importer-inline-name mt-1.5" placeholder="Creator Name" />
+                </div>
+              </div>
+              <button type="button" id="impResetBtn" class="importer-reset-btn">Scan Another</button>
+            </div>
+
+            <div class="importer-bio-theme-grid">
+              <div class="importer-sub-panel">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="impEditBio" class="importer-panel-label">✨ AI-Polished Bio</label>
+                  <label class="importer-check-toggle">
+                    <input id="impApplyProfileChk" type="checkbox" checked />
+                    <span>Apply Profile &amp; Bio</span>
+                  </label>
+                </div>
+                <textarea id="impEditBio" rows="2" class="importer-bio-textarea" placeholder="Your AI-polished creator bio..."></textarea>
+              </div>
+
+              <div class="importer-sub-panel is-theme-box">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="importer-panel-label">🎨 AI Recommended 3D World</span>
+                  <label class="importer-check-toggle">
+                    <input id="impApplyThemeChk" type="checkbox" checked />
+                    <span>Apply Theme</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-2.5 mt-1">
+                  <span id="impThemeSwatch" class="importer-theme-swatch"></span>
+                  <div class="min-w-0">
+                    <p id="impThemeName" class="importer-theme-name">Peach Cozy Clay</p>
+                    <p id="impThemeReason" class="importer-theme-reason">Warm &amp; friendly creator vibe</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="impSocialsWrap" class="hidden">
+              <div class="flex items-center justify-between mb-2">
+                <span class="importer-panel-label">🌐 Detected Social Profiles</span>
+                <label class="importer-check-toggle">
+                  <input id="impApplySocialsChk" type="checkbox" checked />
+                  <span>Import Socials</span>
+                </label>
+              </div>
+              <div id="impSocialsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                <span class="importer-panel-label">🔗 Detected Links (<span id="impLinksCount">0</span>)</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="impSelectAllBtn" class="importer-mini-btn">Select All</button>
+                  <button type="button" id="impSelectNoneBtn" class="importer-mini-btn">Unselect All</button>
+                </div>
+              </div>
+              <div id="impLinksList" class="importer-links-list"></div>
+            </div>
+
+            <div class="importer-apply-footer">
+              <p id="impApplyHint" class="importer-apply-hint">Existing links with the same URL will be skipped automatically.</p>
+              <button type="button" id="impApplyBtn" class="importer-apply-btn">
+                <span>✨</span>
+                <span id="impApplyBtnText">Import Selected to My Beeasy.bio</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
         <section id="sec-qr" class="dash-section hidden space-y-6 anim-fade-up">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1753,7 +1901,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=81"></script>
+  <script src="script.js?v=82"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

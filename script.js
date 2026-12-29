@@ -4065,6 +4065,7 @@ const SECTION_META = {
   overview: { title: 'Overview', sub: 'Your live creator hub & real-time stats' },
   analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
   ai: { title: 'Beeasy AI · Creator Studio', sub: 'Cute robot copilot — channel wizard, live stats, bio & growth' },
+  importer: { title: '⚡ 5-Second AI Bio Importer', sub: 'Migrate your Linktree, Beacons, Stan Store or any bio page with AI in 1 click' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
   shop: { title: 'My Shop', sub: 'Curated affiliate & external product picks — zero lock' },
   drops: { title: 'Digital Drops 💎', sub: 'Sell your own E-books, PDFs, Templates, Coaching & Services — Auto-Lock & Auto-Unlock' },
@@ -5287,7 +5288,7 @@ async function initDashboard() {
   const loader = document.getElementById('dashboardLoader');
   if (loader) loader.classList.add('hidden');
 
-  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
+  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindAiBioImporter(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
 
   const socials = getSocialsObj(currentProfile);
   if (!currentProfile.handle || socials._usernameClaimed === false) {
@@ -6588,3 +6589,319 @@ document.addEventListener('click', function (ev) {
     if (u) window.open(u, '_blank', 'noopener,noreferrer');
   }
 });
+
+
+// ============================================================
+// v82: 5-SECOND AI BIO IMPORTER (Linktree, Beacons, Stan, Any URL)
+// ============================================================
+let lastImportedBioData = null;
+
+const IMPORTER_THEME_META = {
+  'clay-peach': { name: 'Peach Cozy Clay', swatch: 'linear-gradient(135deg,#FBC2A4,#F59E7B)' },
+  'clay-sakura': { name: 'Sakura Blossom Clay', swatch: 'linear-gradient(135deg,#FBCFE8,#F472B6)' },
+  'clay-ocean': { name: 'Ocean Breeze Clay', swatch: 'linear-gradient(135deg,#7DD3FC,#38BDF8)' },
+  'clay-lavender': { name: 'Lavender Dream Clay', swatch: 'linear-gradient(135deg,#DDD6FE,#A78BFA)' },
+  'clay-mint': { name: 'Fresh Mint Clay', swatch: 'linear-gradient(135deg,#A7F3D0,#34D399)' },
+  'clay-midnight': { name: 'Midnight Studio Clay', swatch: 'linear-gradient(135deg,#475569,#1E293B)' },
+  'clay-strawberry': { name: 'Strawberry Cream Clay', swatch: 'linear-gradient(135deg,#FDA4AF,#FB7185)' },
+  'clay-castle': { name: 'Royal Castle Clay', swatch: 'linear-gradient(135deg,#FDE68A,#C084FC)' }
+};
+
+function bindAiBioImporter() {
+  const form = document.getElementById('aiImporterForm');
+  if (!form || form.dataset.bound === '1') return;
+  form.dataset.bound = '1';
+
+  const urlInput = document.getElementById('aiImporterUrlInput');
+  document.querySelectorAll('[data-importer-prefix]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      const pref = chip.getAttribute('data-importer-prefix') || '';
+      if (urlInput) {
+        urlInput.value = pref;
+        urlInput.focus();
+      }
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    runAiBioImport();
+  });
+
+  const resetBtn = document.getElementById('impResetBtn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      lastImportedBioData = null;
+      const rc = document.getElementById('aiImporterResultCard');
+      const eg = document.getElementById('aiImporterEmptyGuide');
+      if (rc) rc.classList.add('hidden');
+      if (eg) eg.classList.remove('hidden');
+      if (urlInput) { urlInput.value = ''; urlInput.focus(); }
+    });
+  }
+
+  const selAll = document.getElementById('impSelectAllBtn');
+  const selNone = document.getElementById('impSelectNoneBtn');
+  if (selAll) selAll.addEventListener('click', function () {
+    document.querySelectorAll('.imp-link-chk').forEach(function (c) { c.checked = true; });
+  });
+  if (selNone) selNone.addEventListener('click', function () {
+    document.querySelectorAll('.imp-link-chk').forEach(function (c) { c.checked = false; });
+  });
+
+  const applyBtn = document.getElementById('impApplyBtn');
+  if (applyBtn) applyBtn.addEventListener('click', applyAiImportedBio);
+}
+
+async function runAiBioImport() {
+  const urlInput = document.getElementById('aiImporterUrlInput');
+  const rawUrl = (urlInput && urlInput.value || '').trim();
+  if (!rawUrl) { showToast('Paste a Linktree or bio URL first!'); return; }
+
+  const scanBtn = document.getElementById('aiImporterScanBtn');
+  const scanBtnText = document.getElementById('aiImporterScanBtnText');
+  const progBox = document.getElementById('aiImporterProgress');
+  const progBar = document.getElementById('aiImporterProgressBar');
+  const statusMsg = document.getElementById('aiImporterStatusMsg');
+  const s1 = document.getElementById('impStep1');
+  const s2 = document.getElementById('impStep2');
+  const s3 = document.getElementById('impStep3');
+  const resCard = document.getElementById('aiImporterResultCard');
+  const emptyGuide = document.getElementById('aiImporterEmptyGuide');
+
+  if (scanBtn) scanBtn.disabled = true;
+  if (scanBtnText) scanBtnText.textContent = 'AI Scanning...';
+  if (progBox) progBox.classList.remove('hidden');
+  if (resCard) resCard.classList.add('hidden');
+  if (progBar) progBar.style.width = '32%';
+  if (s1) s1.className = 'importer-step is-active';
+  if (s2) s2.className = 'importer-step';
+  if (s3) s3.className = 'importer-step';
+  if (statusMsg) statusMsg.textContent = 'Reading bio page & extracting links...';
+
+  const stepTimer = setTimeout(function () {
+    if (progBar) progBar.style.width = '72%';
+    if (s1) s1.className = 'importer-step is-done';
+    if (s2) s2.className = 'importer-step is-active';
+    if (statusMsg) statusMsg.textContent = 'AI is polishing your bio, badges & picking your best 3D Clay World...';
+  }, 1100);
+
+  try {
+    const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+      ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+    const ctrl = new AbortController();
+    const tid = setTimeout(function () { ctrl.abort(); }, 18000);
+    const resp = await fetch(apiBase + '/api/import-bio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: rawUrl }),
+      signal: ctrl.signal
+    });
+    clearTimeout(tid);
+    clearTimeout(stepTimer);
+    const json = await resp.json().catch(function () { return null; });
+    if (!resp.ok || !json || !json.ok || !json.data) {
+      throw new Error((json && json.error) || 'Could not read that bio page.');
+    }
+
+    lastImportedBioData = json.data;
+    if (progBar) progBar.style.width = '100%';
+    if (s1) s1.className = 'importer-step is-done';
+    if (s2) s2.className = 'importer-step is-done';
+    if (s3) s3.className = 'importer-step is-active';
+    if (statusMsg) statusMsg.textContent = 'Done! Review your AI-upgraded profile below and click Import.';
+    if (emptyGuide) emptyGuide.classList.add('hidden');
+    renderAiImportPreview(json.data);
+  } catch (err) {
+    clearTimeout(stepTimer);
+    if (statusMsg) statusMsg.textContent = '⚠️ ' + (err && err.message ? err.message : 'Scan failed — check the URL and try again.');
+    if (progBar) progBar.style.width = '0%';
+    showToast((err && err.message) || 'Could not scan that URL');
+  } finally {
+    if (scanBtn) scanBtn.disabled = false;
+    if (scanBtnText) scanBtnText.textContent = 'AI Scan & Import';
+  }
+}
+
+function renderAiImportPreview(data) {
+  const resCard = document.getElementById('aiImporterResultCard');
+  if (!resCard || !data) return;
+
+  const avImg = document.getElementById('impPreviewAvatar');
+  const avFb = document.getElementById('impPreviewAvatarFallback');
+  if (data.avatar && avImg) {
+    avImg.src = data.avatar;
+    avImg.classList.remove('hidden');
+    if (avFb) avFb.classList.add('hidden');
+  } else {
+    if (avImg) avImg.classList.add('hidden');
+    if (avFb) avFb.classList.remove('hidden');
+  }
+
+  const platPill = document.getElementById('impSourcePlatformPill');
+  if (platPill) platPill.textContent = 'From ' + (data.sourcePlatform || 'Bio Page');
+  const aiPill = document.getElementById('impAiPoweredPill');
+  if (aiPill) aiPill.textContent = data.aiPowered ? '✨ AI Polished' : '⚡ Smart Extracted';
+
+  const nameInp = document.getElementById('impEditName');
+  const bioInp = document.getElementById('impEditBio');
+  if (nameInp) nameInp.value = data.name || '';
+  if (bioInp) bioInp.value = data.bio || '';
+
+  const themeKey = IMPORTER_THEME_META[data.recommendedTheme] ? data.recommendedTheme : 'clay-ocean';
+  const tm = IMPORTER_THEME_META[themeKey];
+  const sw = document.getElementById('impThemeSwatch');
+  const tn = document.getElementById('impThemeName');
+  const tr = document.getElementById('impThemeReason');
+  if (sw) sw.style.background = tm.swatch;
+  if (tn) tn.textContent = tm.name;
+  if (tr) tr.textContent = data.themeReason || 'Matched to your creator vibe';
+
+  const socWrap = document.getElementById('impSocialsWrap');
+  const socList = document.getElementById('impSocialsList');
+  const socEntries = Object.entries(data.socials || {}).filter(function (kv) { return Boolean(kv[1]); });
+  if (socWrap && socList) {
+    if (socEntries.length) {
+      socWrap.classList.remove('hidden');
+      socList.innerHTML = socEntries.map(function (kv) {
+        return '<span class="importer-social-chip">✓ ' + escapeHtml(kv[0].toUpperCase()) + '</span>';
+      }).join('');
+    } else {
+      socWrap.classList.add('hidden');
+      socList.innerHTML = '';
+    }
+  }
+
+  const links = Array.isArray(data.links) ? data.links : [];
+  const cntEl = document.getElementById('impLinksCount');
+  const listEl = document.getElementById('impLinksList');
+  if (cntEl) cntEl.textContent = String(links.length);
+  if (listEl) {
+    if (!links.length) {
+      listEl.innerHTML = '<div class="importer-empty-links">No public links were detected on that page, but you can still apply your AI-polished Name, Bio &amp; 3D Clay Theme!</div>';
+    } else {
+      listEl.innerHTML = links.map(function (lnk, idx) {
+        const bHtml = lnk.badge ? '<span class="importer-link-badge">' + escapeHtml(lnk.badge) + '</span>' : '';
+        return (
+          '<label class="importer-link-row">' +
+            '<input type="checkbox" class="imp-link-chk" data-imp-idx="' + idx + '" checked />' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="importer-link-title">' + escapeHtml(lnk.title || 'Link') + '</span>' +
+                bHtml +
+              '</div>' +
+              '<p class="importer-link-url truncate">' + escapeHtml(lnk.url || '') + '</p>' +
+            '</div>' +
+          '</label>'
+        );
+      }).join('');
+    }
+  }
+
+  resCard.classList.remove('hidden');
+  resCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function applyAiImportedBio() {
+  if (!lastImportedBioData || !currentUser || !currentProfile) return;
+  const applyBtn = document.getElementById('impApplyBtn');
+  const applyBtnText = document.getElementById('impApplyBtnText');
+  if (applyBtn) applyBtn.disabled = true;
+  if (applyBtnText) applyBtnText.textContent = 'Importing...';
+
+  try {
+    const applyProfile = Boolean(document.getElementById('impApplyProfileChk')?.checked);
+    const applyTheme = Boolean(document.getElementById('impApplyThemeChk')?.checked);
+    const applySocials = Boolean(document.getElementById('impApplySocialsChk')?.checked);
+
+    const nextName = (document.getElementById('impEditName')?.value || '').trim();
+    const nextBio = (document.getElementById('impEditBio')?.value || '').trim();
+    const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+    const profPatch = {};
+
+    if (applyProfile) {
+      if (nextName) profPatch.name = nextName;
+      if (nextBio) profPatch.bio = nextBio;
+      if (lastImportedBioData.avatar && !currentProfile.avatar_url) {
+        profPatch.avatar_url = lastImportedBioData.avatar;
+      }
+    }
+    if (applyTheme && lastImportedBioData.recommendedTheme) {
+      const curStyle = Object.assign({}, getStyleConfig(currentProfile));
+      curStyle.theme = lastImportedBioData.recommendedTheme;
+      nextSoc._style = curStyle;
+      profPatch.socials = nextSoc;
+    }
+    if (applySocials && lastImportedBioData.socials) {
+      Object.keys(lastImportedBioData.socials).forEach(function (k) {
+        if (lastImportedBioData.socials[k] && !nextSoc[k]) {
+          nextSoc[k] = lastImportedBioData.socials[k];
+        }
+      });
+      profPatch.socials = nextSoc;
+    }
+
+    // Collect checked links & skip duplicate URLs already in currentLinks
+    const existingUrlSet = new Set((currentLinks || []).map(function (l) {
+      return String(l.url || '').replace(/\/+$/, '').toLowerCase();
+    }));
+    const allDetected = Array.isArray(lastImportedBioData.links) ? lastImportedBioData.links : [];
+    const selectedLinks = [];
+    document.querySelectorAll('.imp-link-chk').forEach(function (chk) {
+      if (!chk.checked) return;
+      const idx = Number(chk.getAttribute('data-imp-idx'));
+      const item = allDetected[idx];
+      if (!item || !item.url) return;
+      const norm = String(item.url).replace(/\/+$/, '').toLowerCase();
+      if (existingUrlSet.has(norm)) return;
+      existingUrlSet.add(norm);
+      selectedLinks.push(item);
+    });
+
+    let addedCount = 0;
+    if (selectedLinks.length) {
+      const startPos = (currentLinks || []).length;
+      const rowsToInsert = selectedLinks.map(function (lnk, i) {
+        return {
+          user_id: currentUser.id,
+          title: (lnk.title || 'Link').slice(0, 80),
+          url: lnk.url,
+          active: true,
+          position: startPos + i
+        };
+      });
+      const { data: insertedRows, error: insErr } = await sb.from('links').insert(rowsToInsert).select();
+      if (insErr) throw insErr;
+      if (Array.isArray(insertedRows) && insertedRows.length) {
+        addedCount = insertedRows.length;
+        currentLinks = (currentLinks || []).concat(insertedRows);
+        const lMeta = Object.assign({}, nextSoc._linkMeta || {});
+        insertedRows.forEach(function (row, idx) {
+          const b = selectedLinks[idx] && selectedLinks[idx].badge;
+          if (b) lMeta[row.id] = Object.assign({}, lMeta[row.id] || {}, { badge: b });
+        });
+        nextSoc._linkMeta = lMeta;
+        profPatch.socials = nextSoc;
+      }
+    }
+
+    if (Object.keys(profPatch).length) {
+      const { data: updProf, error: pErr } = await sb.from('profiles').update(profPatch).eq('id', currentUser.id).select().single();
+      if (pErr) throw pErr;
+      if (updProf) currentProfile = updProf;
+    }
+
+    renderOverview();
+    renderLinksList();
+    populateProfileForm();
+    renderAppearanceControls();
+    renderLivePreview();
+    showToast('🎉 Imported ' + addedCount + ' link' + (addedCount === 1 ? '' : 's') + ' + AI profile upgrades!');
+    switchSection('preview');
+  } catch (err) {
+    showToast('Import error: ' + ((err && err.message) || 'Please try again'));
+  } finally {
+    if (applyBtn) applyBtn.disabled = false;
+    if (applyBtnText) applyBtnText.textContent = 'Import Selected to My Beeasy.bio';
+  }
+}
