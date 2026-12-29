@@ -2092,6 +2092,15 @@ export default {
     }
 
     if (url.pathname === '/api/scrape') {
+      // v81 Turbo Edge Cache (beeasy_scrape_cache_v81): instant <30ms repeat auto-detection
+      const scrapeCacheKey = new Request(url.toString(), { method: 'GET' });
+      const edgeCache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
+      if (edgeCache && url.searchParams.get('nocache') !== '1') {
+        try {
+          const cachedScrape = await edgeCache.match(scrapeCacheKey);
+          if (cachedScrape) return cachedScrape;
+        } catch (e) {}
+      }
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
       const target = sanitizeTargetUrl(url.searchParams.get('url') || '');
       if (!target || !/^https?:\/\//i.test(target)) {
@@ -2142,7 +2151,14 @@ export default {
       const merged = mergeByQuality(collected, can);
       if (!merged.title) merged.title = slugTitle(merged.finalUrl);
 
-      return new Response(JSON.stringify({ ok: true, data: merged, version: 'v13' }), { status: 200, headers: CORS });
+      const scrapeRes = new Response(JSON.stringify({ ok: true, data: merged, version: 'v14-turbo' }), {
+        status: 200,
+        headers: Object.assign({}, CORS, { 'Cache-Control': 'public, max-age=900, s-maxage=900' })
+      });
+      if (edgeCache && merged && (merged.title || merged.image)) {
+        try { edgeCache.put(scrapeCacheKey, scrapeRes.clone()); } catch (e) {}
+      }
+      return scrapeRes;
     }
     // Dynamic OpenGraph & Clean /@username Short Links (v23)
     if (request.method === 'GET') {
@@ -2155,6 +2171,16 @@ export default {
         return serveCreatorBioWithOG(request, env, url, shortHandle);
       }
     }
-    return env.ASSETS.fetch(request);
+    const assetResp = await env.ASSETS.fetch(request);
+    if (request.method === 'GET' && assetResp && assetResp.status === 200) {
+      const hasVer = url.searchParams.has('v');
+      const isStaticAsset = /\.(css|js|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname);
+      if (isStaticAsset) {
+        const hdrs = new Headers(assetResp.headers);
+        hdrs.set('Cache-Control', hasVer ? 'public, max-age=31536000, immutable' : 'public, max-age=3600, stale-while-revalidate=86400');
+        return new Response(assetResp.body, { status: assetResp.status, statusText: assetResp.statusText, headers: hdrs });
+      }
+    }
+    return assetResp;
   }
 };

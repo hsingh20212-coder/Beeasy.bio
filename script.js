@@ -2232,7 +2232,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       '</a>';
 
     const rightVisualInner = d2.img
-      ? '<img src="' + escapeHtml(d2.img) + '" alt="' + escapeHtml(d2.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="bio-v79-media-img" />'
+      ? '<img src="' + escapeHtml(d2.img) + '" alt="' + escapeHtml(d2.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="bio-v79-media-img" loading="lazy" decoding="async" />'
       : '<div class="bio-v79-media-icon">💎</div>';
 
     const rightTile =
@@ -2929,13 +2929,57 @@ async function initPublicBioPage() {
     return;
   }
 
+  // v81 Turbo SWR Cache: paint instant cached snapshot (<5m) while refreshing live data in background
+  const swrKey = 'be_bio_swr_v81_' + handle.toLowerCase();
+  let swrPainted = false;
+  function sanitizeProfileForCache(prof) {
+    if (!prof || typeof prof !== 'object') return prof;
+    const copy = Object.assign({}, prof);
+    if (copy.socials && typeof copy.socials === 'object') {
+      const sCopy = Object.assign({}, copy.socials);
+      if (sCopy._productMeta && typeof sCopy._productMeta === 'object') {
+        const pmCopy = {};
+        Object.keys(sCopy._productMeta).forEach(function (k) {
+          const item = Object.assign({}, sCopy._productMeta[k] || {});
+          delete item.deliveryUrl;
+          delete item.deliveryNote;
+          pmCopy[k] = item;
+        });
+        sCopy._productMeta = pmCopy;
+      }
+      copy.socials = sCopy;
+    }
+    return copy;
+  }
+  function paintBioSnapshot(prof, lnks, prods) {
+    document.title = (prof.name || '@' + prof.handle) + ' — Beeasy.bio';
+    const st = getStyleConfig(prof);
+    page.className = 'bio-surface bio-is-nature ' + getThemeClass(st.theme) + ' ' + getFontClass(st.font) + ' ' + getBtnSurfaceClass(st.btnSurface) + ' ' + getBgEffectClass(st.bgEffect) + (st.animationsEnabled === false ? ' bio-anim-off' : '') + ' flex-1 min-h-[100dvh] w-full flex flex-col p-0 m-0';
+    card.innerHTML = buildPublicBioHTML(prof, lnks, false, prods);
+    bindInteractiveGlow(card);
+    bindBioTabs(card);
+    bindPublicShopAi(card, prof, lnks, prods);
+    if (window.lucide) window.lucide.createIcons();
+  }
+  try {
+    const rawCache = localStorage.getItem(swrKey);
+    if (rawCache) {
+      const parsed = JSON.parse(rawCache);
+      if (parsed && parsed.ts && (Date.now() - parsed.ts) < 300000 && parsed.profile) {
+        paintBioSnapshot(parsed.profile, parsed.links || [], parsed.products || []);
+        swrPainted = true;
+      }
+    }
+  } catch (e) {}
+
   const { data: profile, error } = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle();
   if (error || !profile) {
-    card.innerHTML = '<div class="text-center py-20 px-6"><h1 class="text-2xl font-bold mb-2">@' + escapeHtml(handle) + '</h1><p class="text-sm opacity-70 mb-6">This Beeasy.bio profile was not found.</p><a href="index.html?home=1" class="inline-flex px-5 py-2.5 rounded-full bg-[#8B5CF6] text-white text-sm font-semibold">Claim this username</a></div>';
+    if (!swrPainted) {
+      card.innerHTML = '<div class="text-center py-20 px-6"><h1 class="text-2xl font-bold mb-2">@' + escapeHtml(handle) + '</h1><p class="text-sm opacity-70 mb-6">This Beeasy.bio profile was not found.</p><a href="index.html?home=1" class="inline-flex px-5 py-2.5 rounded-full bg-[#8B5CF6] text-white text-sm font-semibold">Claim this username</a></div>';
+    }
     return;
   }
 
-  document.title = (profile.name || '@' + profile.handle) + ' — Beeasy.bio';
   const [linksRes, productsRes] = await Promise.all([
     sb.from('links').select('*').eq('user_id', profile.id).eq('active', true).order('position', { ascending: true }),
     sb.from('products').select('*').eq('user_id', profile.id).order('created_at', { ascending: false })
@@ -2943,13 +2987,15 @@ async function initPublicBioPage() {
   const links = (linksRes && linksRes.data) || [];
   const products = (productsRes && productsRes.data) || [];
 
-  const style = getStyleConfig(profile);
-  page.className = 'bio-surface bio-is-nature ' + getThemeClass(style.theme) + ' ' + getFontClass(style.font) + ' ' + getBtnSurfaceClass(style.btnSurface) + ' ' + getBgEffectClass(style.bgEffect) + (style.animationsEnabled === false ? ' bio-anim-off' : '') + ' flex-1 min-h-[100dvh] w-full flex flex-col p-0 m-0';
-  card.innerHTML = buildPublicBioHTML(profile, links, false, products);
-  bindInteractiveGlow(card);
-  bindBioTabs(card);
-  bindPublicShopAi(card, profile, links, products);
-  if (window.lucide) window.lucide.createIcons();
+  paintBioSnapshot(profile, links, products);
+  try {
+    localStorage.setItem(swrKey, JSON.stringify({
+      ts: Date.now(),
+      profile: sanitizeProfileForCache(profile),
+      links: links,
+      products: products
+    }));
+  } catch (e) {}
 
   const viewKey = 'be_viewed_' + profile.id;
   const isQrVisit = (params.get('src') || '').toLowerCase() === 'qr';
@@ -3215,13 +3261,81 @@ async function initPublicBioPage() {
   const shareBtn = document.getElementById('publicShareBtn');
   if (shareBtn) {
     shareBtn.addEventListener('click', function () {
-      if (navigator.share) navigator.share({ title: profile.name || 'Beeasy.bio', url: window.location.href }).catch(function () {});
-      else copyText(window.location.href);
+      openPublicShareQrSheet(profile);
     });
   }
 }
 
 // ============================================================
+
+// v81: Vibrant 3D Clay QR & Share Sheet Modal for Public Profiles
+function openPublicShareQrSheet(profile) {
+  const existing = document.getElementById('bePublicShareModal');
+  if (existing) existing.remove();
+  const cleanHandle = sanitizeHandle((profile && profile.handle) || '') || 'creator';
+  const cleanOrigin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+    ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+  const shareUrl = cleanOrigin + '/@' + encodeURIComponent(cleanHandle);
+  const qrUrl = shareUrl + '?src=qr';
+  const displayName = (profile && profile.name) || ('@' + cleanHandle);
+
+  let qrSvgHtml = '<div class="be-share-qr-fallback">🐝</div>';
+  try {
+    if (typeof window.qrcode === 'function') {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(qrUrl);
+      qr.make();
+      qrSvgHtml = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+    }
+  } catch (e) {}
+
+  const overlay = document.createElement('div');
+  overlay.id = 'bePublicShareModal';
+  overlay.className = 'be-share-sheet-overlay';
+  overlay.innerHTML =
+    '<div class="be-share-sheet-card" role="dialog" aria-modal="true" aria-label="Share Profile">' +
+      '<button type="button" class="be-share-sheet-close" id="beShareCloseBtn" aria-label="Close">&times;</button>' +
+      '<div class="be-share-sheet-badge">✨ Share Profile</div>' +
+      '<h3 class="be-share-sheet-title">' + escapeHtml(displayName) + '</h3>' +
+      '<p class="be-share-sheet-sub">@' + escapeHtml(cleanHandle) + ' · Scan QR or share in 1 tap</p>' +
+      '<div class="be-share-qr-box">' + qrSvgHtml + '</div>' +
+      '<div class="be-share-actions-grid">' +
+        '<button type="button" class="be-share-pill is-copy" id="beShareCopyBtn">📋 Copy Link</button>' +
+        '<a class="be-share-pill is-wa" href="https://wa.me/?text=' + encodeURIComponent('Check out ' + displayName + ' on Beeasy.bio: ' + shareUrl) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
+        '<a class="be-share-pill is-x" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent('Check out ' + displayName + ' on Beeasy.bio ✨') + '&url=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener">🐦 Share X</a>' +
+        '<button type="button" class="be-share-pill is-native" id="beShareNativeBtn">🚀 More Apps</button>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  function closeSheet() {
+    overlay.classList.remove('is-open');
+    setTimeout(function () { overlay.remove(); }, 180);
+  }
+  requestAnimationFrame(function () { overlay.classList.add('is-open'); });
+  overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeSheet(); });
+  const cBtn = document.getElementById('beShareCloseBtn');
+  if (cBtn) cBtn.addEventListener('click', closeSheet);
+  const cpBtn = document.getElementById('beShareCopyBtn');
+  if (cpBtn) {
+    cpBtn.addEventListener('click', function () {
+      copyText(shareUrl);
+      cpBtn.textContent = '✓ Copied!';
+      setTimeout(function () { cpBtn.textContent = '📋 Copy Link'; }, 1600);
+    });
+  }
+  const natBtn = document.getElementById('beShareNativeBtn');
+  if (natBtn) {
+    natBtn.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: displayName + ' — Beeasy.bio', url: shareUrl }).catch(function () {});
+      } else {
+        copyText(shareUrl);
+      }
+    });
+  }
+}
+
 // 6. PRIVATE CREATOR DASHBOARD (editor.html)
 // ============================================================
 let activeAnalyticsRange = 'daily';

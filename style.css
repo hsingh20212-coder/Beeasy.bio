@@ -6217,3 +6217,313 @@ body.dash-nature-clay3d .profile-sec-order-row {
   text-shadow: none !important;
   box-shadow: 0 3px 8px rgba(43, 33, 27, 0.22);
 }
+
+
+/* ============================================================
+   v81 — TURBO SPEED + VIBRANT COLORFUL 3D POLYMER CLAY UPGRADE
+   (Preserves Warm 3D Clay Linen, Espresso Text & All 8 Worlds)
+   ============================================================ */
+
+/* GPU-accelerated smooth card rendering */
+.bio-shop-card,
+.bio-link-card,
+.bio-drop-card,
+.bio-v79-bento-card {
+  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+/* 1. COLORFUL PUBLIC PROFILE SEGMENTED TABS (Each tab has its own joyful 3D Clay color!) */
+.bio-surface .bio-tab-btn[data-bio-tab="links"].active,
+.bio-surface .bio-tab-btn[data-bio-tab="links"].is-active {
+  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.35) !important;
+}
+.bio-surface .bio-tab-btn[data-bio-tab="shop"].active,
+.bio-surface .bio-tab-btn[data-bio-tab="shop"].is-active {
+  background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px rgba(234, 88, 12, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.35) !important;
+}
+.bio-surface .bio-tab-btn[data-bio-tab="digital"].active,
+.bio-surface .bio-tab-btn[data-bio-tab="digital"].is-active {
+  background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px rgba(124, 58, 237, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.35) !important;
+}
+.bio-surface .bio-tab-btn.active .bio-tab-count,
+.bio-surface .bio-tab-btn.is-active .bio-tab-count {
+  background: rgba(255, 255, 255, 0.26) !important;
+  color: #FFFFFF !important;
+}
+
+/* Vibrant multi-tone Bento Spotlight Glow & Hover Lift */
+.bio-surface .bio-v79-bento-card:first-child {
+  background: linear-gradient(155deg, #FFFDF9 0%, #F5EEFF 52%, #E8FAF0 100%) !important;
+  border: 1.5px solid rgba(139, 92, 246, 0.22) !important;
+  box-shadow: 0 14px 30px rgba(109, 40, 217, 0.10), inset 0 2px 4px rgba(255, 255, 255, 0.9) !important;
+}
+.bio-surface .bio-v79-bento-card:last-child {
+  background: linear-gradient(155deg, #FFFDF9 0%, #FFF1E6 55%, #FFE8F3 100%) !important;
+  border: 1.5px solid rgba(236, 72, 153, 0.20) !important;
+  box-shadow: 0 14px 30px rgba(219, 39, 119, 0.10), inset 0 2px 4px rgba(255, 255, 255, 0.9) !important;
+}
+.bio-surface .bio-v79-bento-card:hover {
+  transform: translateY(-4px) scale(1.012);
+}
+
+/* Colorful Social Dock Hover Halos */
+.bio-surface .bio-v79-social-dock a:hover {
+  transform: translateY(-4px) scale(1.1);
+  background: linear-gradient(135deg, #FFE4D6 0%, #EDE4FF 50%, #DCFCE7 100%) !important;
+  box-shadow: 0 10px 20px rgba(124, 58, 237, 0.22), inset 0 2px 3px rgba(255, 255, 255, 0.9) !important;
+}
+
+/* 2. VIBRANT 3D CLAY QR & SHARE SHEET MODAL (Public Profiles) */
+.be-share-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(34, 24, 18, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.be-share-sheet-overlay.is-open {
+  opacity: 1;
+}
+.be-share-sheet-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  border-radius: 30px;
+  padding: 26px 22px 22px;
+  text-align: center;
+  background: linear-gradient(160deg, #FFFDF8 0%, #FFF1E6 48%, #F3EBFF 100%);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 28px 60px rgba(45, 33, 24, 0.26), inset 0 3px 6px rgba(255, 255, 255, 0.95);
+  color: #2D2118;
+  transform: translateY(14px) scale(0.96);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.be-share-sheet-overlay.is-open .be-share-sheet-card {
+  transform: translateY(0) scale(1);
+}
+.be-share-sheet-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(45, 33, 24, 0.12);
+  background: #FFFFFF;
+  color: #2D2118;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(45, 33, 24, 0.08);
+}
+.be-share-sheet-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: linear-gradient(135deg, #FDE68A 0%, #FBCFE8 55%, #DDD6FE 100%);
+  color: #3B1D5A;
+  margin-bottom: 10px;
+}
+.be-share-sheet-title {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #2D2118;
+  margin: 0 0 4px;
+}
+.be-share-sheet-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6B5849;
+  margin: 0 0 16px;
+}
+.be-share-qr-box {
+  width: 178px;
+  height: 178px;
+  margin: 0 auto 18px;
+  padding: 12px;
+  border-radius: 24px;
+  background: #FFFFFF;
+  border: 2px solid rgba(139, 92, 246, 0.22);
+  box-shadow: 0 12px 26px rgba(109, 40, 217, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.be-share-qr-box svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+.be-share-qr-fallback {
+  font-size: 48px;
+}
+.be-share-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.be-share-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.be-share-pill:hover {
+  transform: translateY(-2px);
+}
+.be-share-pill.is-copy {
+  background: linear-gradient(135deg, #2D2118 0%, #4A3528 100%);
+  color: #FFFDF8;
+  box-shadow: 0 8px 18px rgba(45, 33, 24, 0.22);
+}
+.be-share-pill.is-wa {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.26);
+}
+.be-share-pill.is-x {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.26);
+}
+.be-share-pill.is-native {
+  background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(139, 92, 246, 0.26);
+}
+
+/* 3. COLORFUL CREATOR DASHBOARD SIDEBAR & KPI CARDS (editor.html) */
+.sidebar-link[data-section="overview"].active {
+  background: linear-gradient(135deg, #FFE6D8 0%, #FFD4BE 100%) !important;
+  color: #7C2D12 !important;
+  border-color: rgba(201, 111, 83, 0.35) !important;
+}
+.sidebar-link[data-section="analytics"].active {
+  background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%) !important;
+  color: #14532D !important;
+  border-color: rgba(22, 163, 74, 0.32) !important;
+}
+.sidebar-link[data-section="ai"].active {
+  background: linear-gradient(135deg, #EDE9FE 0%, #D8F5E5 100%) !important;
+  color: #4C1D95 !important;
+  border-color: rgba(124, 58, 237, 0.34) !important;
+}
+.sidebar-link[data-section="links"].active {
+  background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%) !important;
+  color: #1E3A8A !important;
+  border-color: rgba(59, 130, 246, 0.34) !important;
+}
+.sidebar-link[data-section="shop"].active {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%) !important;
+  color: #78350F !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+}
+.sidebar-link[data-section="drops"].active {
+  background: linear-gradient(135deg, #F3E8FF 0%, #FBCFE8 100%) !important;
+  color: #581C87 !important;
+  border-color: rgba(168, 85, 247, 0.36) !important;
+}
+.sidebar-link[data-section="profile"].active {
+  background: linear-gradient(135deg, #FCE7F3 0%, #FFE4E6 100%) !important;
+  color: #831843 !important;
+  border-color: rgba(236, 72, 153, 0.32) !important;
+}
+.sidebar-link[data-section="appearance"].active {
+  background: linear-gradient(135deg, #FFE4E6 0%, #EDE9FE 55%, #E0F2FE 100%) !important;
+  color: #4C1D95 !important;
+  border-color: rgba(139, 92, 246, 0.32) !important;
+}
+.sidebar-link[data-section="qr"].active {
+  background: linear-gradient(135deg, #CCFBF1 0%, #A7F3D0 100%) !important;
+  color: #134E4A !important;
+  border-color: rgba(20, 184, 166, 0.34) !important;
+}
+.sidebar-link[data-section="growth"].active {
+  background: linear-gradient(135deg, #FEF9C3 0%, #DCFCE7 100%) !important;
+  color: #3F6212 !important;
+  border-color: rgba(132, 204, 22, 0.34) !important;
+}
+
+/* Vibrant Pastel Clay KPI Cards on Dashboard Overview */
+#sec-overview .grid > .glass-panel:nth-child(4n+1) {
+  background: linear-gradient(145deg, #FFFDF9 0%, #E8FAF0 100%) !important;
+  border-color: rgba(16, 185, 129, 0.22) !important;
+}
+#sec-overview .grid > .glass-panel:nth-child(4n+2) {
+  background: linear-gradient(145deg, #FFFDF9 0%, #E6F2FF 100%) !important;
+  border-color: rgba(59, 130, 246, 0.22) !important;
+}
+#sec-overview .grid > .glass-panel:nth-child(4n+3) {
+  background: linear-gradient(145deg, #FFFDF9 0%, #FFF4D9 100%) !important;
+  border-color: rgba(245, 158, 11, 0.24) !important;
+}
+#sec-overview .grid > .glass-panel:nth-child(4n+4) {
+  background: linear-gradient(145deg, #FFFDF9 0%, #F3EBFF 100%) !important;
+  border-color: rgba(139, 92, 246, 0.24) !important;
+}
+
+/* 4. COLORFUL LANDING PAGE & PRICING CARDS (Multi-Tone Warm 3D Clay) */
+.clay-landing-card:nth-child(6n+1),
+.feature-card:nth-child(6n+1),
+.bento-card:nth-child(6n+1) {
+  background: linear-gradient(155deg, #FFFDF9 0%, #FFECE0 100%) !important;
+  border-color: rgba(201, 111, 83, 0.24) !important;
+}
+.clay-landing-card:nth-child(6n+2),
+.feature-card:nth-child(6n+2),
+.bento-card:nth-child(6n+2) {
+  background: linear-gradient(155deg, #FFFDF9 0%, #E4F9EE 100%) !important;
+  border-color: rgba(16, 185, 129, 0.24) !important;
+}
+.clay-landing-card:nth-child(6n+3),
+.feature-card:nth-child(6n+3),
+.bento-card:nth-child(6n+3) {
+  background: linear-gradient(155deg, #FFFDF9 0%, #F2EAFF 100%) !important;
+  border-color: rgba(139, 92, 246, 0.24) !important;
+}
+.clay-landing-card:nth-child(6n+4),
+.feature-card:nth-child(6n+4),
+.bento-card:nth-child(6n+4) {
+  background: linear-gradient(155deg, #FFFDF9 0%, #FFF3D1 100%) !important;
+  border-color: rgba(245, 158, 11, 0.26) !important;
+}
+.clay-landing-card:nth-child(6n+5),
+.feature-card:nth-child(6n+5),
+.bento-card:nth-child(6n+5) {
+  background: linear-gradient(155deg, #FFFDF9 0%, #E3F2FF 100%) !important;
+  border-color: rgba(59, 130, 246, 0.24) !important;
+}
+.clay-landing-card:nth-child(6n+6),
+.feature-card:nth-child(6n+6),
+.bento-card:nth-child(6n+6) {
+  background: linear-gradient(155deg, #FFFDF9 0%, #FFE8F3 100%) !important;
+  border-color: rgba(236, 72, 153, 0.24) !important;
+}
