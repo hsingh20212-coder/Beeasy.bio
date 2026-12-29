@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=82" />
+  <link rel="stylesheet" href="style.css?v=83" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -64,6 +64,11 @@
           <i data-lucide="wand-2" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">AI Importer</span>
           <span class="importer-nav-pill">AI</span>
+        </button>
+        <button type="button" data-section="storycard" class="sidebar-link sidebar-link-storycard">
+          <i data-lucide="image" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Story Card</span>
+          <span class="storycard-nav-pill">HOT</span>
         </button>
         <button type="button" data-section="links" class="sidebar-link">
           <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
@@ -1592,6 +1597,64 @@
           </div>
         </section>
 
+        <section id="sec-storycard" class="dash-section hidden space-y-5 anim-fade-up">
+          <!-- v83: 3D Clay Shareable Story Card Studio (Spotify Wrapped Style) -->
+          <div class="storycard-hero-card">
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+              <span class="storycard-hot-pill">🃏 Spotify Wrapped Style</span>
+              <span class="storycard-free-pill">HD PNG · 100% Free</span>
+            </div>
+            <h2 class="storycard-hero-title">3D Clay Creator Story Card</h2>
+            <p class="storycard-hero-sub">Generate a viral HD creator flex card with your photo, live stats &amp; scannable QR code — download or share straight to Instagram Stories, TikTok, Snapchat, WhatsApp Status &amp; X in 1 tap.</p>
+          </div>
+
+          <div class="storycard-workspace-grid">
+            <!-- Left Controls -->
+            <div class="storycard-controls-card space-y-4">
+              <div>
+                <label class="storycard-label">1. Choose Format</label>
+                <div class="storycard-format-row">
+                  <button type="button" class="storycard-fmt-btn is-active" data-sc-format="story">📱 9:16 Story (1080×1920)</button>
+                  <button type="button" class="storycard-fmt-btn" data-sc-format="post">🟦 1:1 Post (1080×1080)</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="storycard-label">2. Pick 3D Clay Wrapped Palette</label>
+                <div class="storycard-palette-grid">
+                  <button type="button" class="storycard-pal-btn is-active" data-sc-palette="peach">🍑 Sunset Peach</button>
+                  <button type="button" class="storycard-pal-btn" data-sc-palette="berry">💜 Neon Berry</button>
+                  <button type="button" class="storycard-pal-btn" data-sc-palette="mint">🌿 Emerald Mint</button>
+                  <button type="button" class="storycard-pal-btn" data-sc-palette="midnight">🌙 Midnight Luxe</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="scTaglineInput" class="storycard-label">3. Custom Headline Badge</label>
+                <input id="scTaglineInput" type="text" maxlength="36" value="✨ MY CREATOR HUB" class="storycard-input" placeholder="e.g. ✨ MY CREATOR HUB" />
+              </div>
+
+              <label class="storycard-toggle-row">
+                <input id="scShowViewsChk" type="checkbox" />
+                <span>Show total profile views on card (off by default for privacy)</span>
+              </label>
+
+              <div class="storycard-action-stack">
+                <button type="button" id="scDownloadBtn" class="storycard-btn-primary">⬇️ Download HD PNG</button>
+                <button type="button" id="scShareBtn" class="storycard-btn-secondary">🚀 Share to Story / Apps</button>
+              </div>
+              <p class="storycard-tip">💡 Every Story you post includes your scannable QR code &amp; short link — bringing new followers straight to your Beeasy.bio!</p>
+            </div>
+
+            <!-- Right Live HD Preview -->
+            <div class="storycard-preview-stage">
+              <div class="storycard-canvas-frame">
+                <canvas id="storyCardCanvas" width="1080" height="1920"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="sec-qr" class="dash-section hidden space-y-6 anim-fade-up">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1901,7 +1964,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=82"></script>
+  <script src="script.js?v=83"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

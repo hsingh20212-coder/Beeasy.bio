@@ -4066,6 +4066,7 @@ const SECTION_META = {
   analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
   ai: { title: 'Beeasy AI · Creator Studio', sub: 'Cute robot copilot — channel wizard, live stats, bio & growth' },
   importer: { title: '⚡ 5-Second AI Bio Importer', sub: 'Migrate your Linktree, Beacons, Stan Store or any bio page with AI in 1 click' },
+  storycard: { title: '🃏 3D Clay Story Card', sub: 'Spotify Wrapped style HD PNG creator cards for IG Stories, TikTok & X' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
   shop: { title: 'My Shop', sub: 'Curated affiliate & external product picks — zero lock' },
   drops: { title: 'Digital Drops 💎', sub: 'Sell your own E-books, PDFs, Templates, Coaching & Services — Auto-Lock & Auto-Unlock' },
@@ -4089,6 +4090,7 @@ function switchSection(sectionKey) {
   if (key === 'growth') renderGrowthTools();
   if (key === 'analytics') renderAnalyticsSection();
   if (key === 'ai') renderAiAssistantSection();
+  if (key === 'storycard') renderStoryCardCanvas();
 }
 
 function renderOverview() {
@@ -5288,7 +5290,7 @@ async function initDashboard() {
   const loader = document.getElementById('dashboardLoader');
   if (loader) loader.classList.add('hidden');
 
-  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindAiBioImporter(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
+  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindAiBioImporter(); bindStoryCardStudio(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
 
   const socials = getSocialsObj(currentProfile);
   if (!currentProfile.handle || socials._usernameClaimed === false) {
@@ -6904,4 +6906,376 @@ async function applyAiImportedBio() {
     if (applyBtn) applyBtn.disabled = false;
     if (applyBtnText) applyBtnText.textContent = 'Import Selected to My Beeasy.bio';
   }
+}
+
+
+// ============================================================
+// v83: 3D CLAY SHAREABLE STORY CARD STUDIO (HD PNG CANVAS)
+// ============================================================
+let scState = { format: 'story', palette: 'peach', tagline: '✨ MY CREATOR HUB', showViews: false };
+
+const SC_PALETTES = {
+  peach: {
+    bg1: '#FFDFC8', bg2: '#FFF3E4', bg3: '#FBCFE8',
+    blob1: 'rgba(249, 115, 22, 0.28)', blob2: 'rgba(236, 72, 153, 0.24)', blob3: 'rgba(245, 158, 11, 0.22)',
+    cardBg: 'rgba(255, 253, 249, 0.94)', cardBorder: 'rgba(255, 255, 255, 0.98)',
+    pillBg1: '#EA580C', pillBg2: '#F59E0B', pillText: '#FFFFFF',
+    titleColor: '#2D2118', subColor: '#6B5849', statBg: '#FFF4E8', statText: '#2D2118',
+    footerBg: '#2D2118', footerText: '#FFFDF8'
+  },
+  berry: {
+    bg1: '#E9D5FF', bg2: '#FCE7F3', bg3: '#DBEAFE',
+    blob1: 'rgba(139, 92, 246, 0.30)', blob2: 'rgba(236, 72, 153, 0.26)', blob3: 'rgba(59, 130, 246, 0.20)',
+    cardBg: 'rgba(255, 253, 255, 0.94)', cardBorder: 'rgba(255, 255, 255, 0.98)',
+    pillBg1: '#7C3AED', pillBg2: '#EC4899', pillText: '#FFFFFF',
+    titleColor: '#2E1065', subColor: '#5B4B6B', statBg: '#F5F0FF', statText: '#2E1065',
+    footerBg: '#3B0764', footerText: '#FFFFFF'
+  },
+  mint: {
+    bg1: '#CCFBF1', bg2: '#ECFDF5', bg3: '#E0F2FE',
+    blob1: 'rgba(16, 185, 129, 0.28)', blob2: 'rgba(6, 182, 212, 0.25)', blob3: 'rgba(52, 211, 153, 0.22)',
+    cardBg: 'rgba(255, 255, 255, 0.94)', cardBorder: 'rgba(255, 255, 255, 0.98)',
+    pillBg1: '#059669', pillBg2: '#0891B2', pillText: '#FFFFFF',
+    titleColor: '#064E3B', subColor: '#335C52', statBg: '#ECFDF5', statText: '#064E3B',
+    footerBg: '#064E3B', footerText: '#FFFFFF'
+  },
+  midnight: {
+    bg1: '#1E1B4B', bg2: '#0F172A', bg3: '#312E81',
+    blob1: 'rgba(139, 92, 246, 0.35)', blob2: 'rgba(236, 72, 153, 0.26)', blob3: 'rgba(245, 158, 11, 0.24)',
+    cardBg: 'rgba(30, 41, 59, 0.92)', cardBorder: 'rgba(255, 255, 255, 0.16)',
+    pillBg1: '#F59E0B', pillBg2: '#EC4899', pillText: '#FFFFFF',
+    titleColor: '#F8FAFC', subColor: '#CBD5E1', statBg: 'rgba(255,255,255,0.08)', statText: '#F8FAFC',
+    footerBg: '#F59E0B', footerText: '#1E1B4B'
+  }
+};
+
+function bindStoryCardStudio() {
+  const dlBtn = document.getElementById('scDownloadBtn');
+  if (!dlBtn || dlBtn.dataset.bound === '1') return;
+  dlBtn.dataset.bound = '1';
+
+  document.querySelectorAll('[data-sc-format]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      scState.format = btn.getAttribute('data-sc-format') || 'story';
+      document.querySelectorAll('[data-sc-format]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      renderStoryCardCanvas();
+    });
+  });
+
+  document.querySelectorAll('[data-sc-palette]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      scState.palette = btn.getAttribute('data-sc-palette') || 'peach';
+      document.querySelectorAll('[data-sc-palette]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      renderStoryCardCanvas();
+    });
+  });
+
+  const tagInp = document.getElementById('scTaglineInput');
+  if (tagInp) {
+    tagInp.addEventListener('input', function () {
+      scState.tagline = tagInp.value || '✨ MY CREATOR HUB';
+      renderStoryCardCanvas();
+    });
+  }
+
+  const viewsChk = document.getElementById('scShowViewsChk');
+  if (viewsChk) {
+    viewsChk.addEventListener('change', function () {
+      scState.showViews = Boolean(viewsChk.checked);
+      renderStoryCardCanvas();
+    });
+  }
+
+  dlBtn.addEventListener('click', downloadStoryCardPng);
+  const shBtn = document.getElementById('scShareBtn');
+  if (shBtn) shBtn.addEventListener('click', shareStoryCardPng);
+}
+
+function scRoundRect(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+function scWrapText(ctx, text, maxW, maxLines) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = '';
+  for (let i = 0; i < words.length; i++) {
+    const test = cur ? (cur + ' ' + words[i]) : words[i];
+    if (ctx.measureText(test).width > maxW && cur) {
+      lines.push(cur);
+      cur = words[i];
+      if (lines.length >= maxLines) break;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  return lines;
+}
+
+async function renderStoryCardCanvas() {
+  const canvas = document.getElementById('storyCardCanvas');
+  if (!canvas || !currentProfile) return;
+  const isPost = scState.format === 'post';
+  const W = 1080;
+  const H = isPost ? 1080 : 1920;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const pal = SC_PALETTES[scState.palette] || SC_PALETTES.peach;
+  const handle = sanitizeHandle(currentProfile.handle || '') || 'creator';
+  const displayName = (currentProfile.name || ('@' + handle)).slice(0, 28);
+  const bioText = (currentProfile.bio || 'All my links, shop picks & exclusive digital drops in one place.').slice(0, 110);
+  const liveLinksCount = (currentLinks || []).filter(function (l) { return l.active !== false; }).length;
+  const liveItemsCount = (currentProducts || []).length;
+  const totalViews = Number(currentProfile.views || 0);
+  const cleanOrigin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+    ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+  const qrLink = cleanOrigin + '/@' + encodeURIComponent(handle) + '?src=qr';
+
+  // 1. Rich Multi-Tone Background Gradient
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, pal.bg1);
+  bgGrad.addColorStop(0.5, pal.bg2);
+  bgGrad.addColorStop(1, pal.bg3);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Soft 3D Clay Ambient Blobs
+  function drawBlob(cx, cy, r, col) {
+    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+    g.addColorStop(0, col);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  drawBlob(W * 0.16, H * 0.14, 380, pal.blob1);
+  drawBlob(W * 0.86, H * 0.30, 420, pal.blob2);
+  drawBlob(W * 0.22, H * 0.82, 420, pal.blob3);
+
+  // 3. Main Sculpted 3D Clay Center Card
+  const padX = isPost ? 74 : 84;
+  const cardX = padX;
+  const cardY = isPost ? 74 : 185;
+  const cardW = W - padX * 2;
+  const cardH = isPost ? (H - 148) : (H - 370);
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(45, 33, 24, 0.18)';
+  ctx.shadowBlur = 60;
+  ctx.shadowOffsetY = 26;
+  scRoundRect(ctx, cardX, cardY, cardW, cardH, 64);
+  ctx.fillStyle = pal.cardBg;
+  ctx.fill();
+  ctx.restore();
+
+  scRoundRect(ctx, cardX, cardY, cardW, cardH, 64);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = pal.cardBorder;
+  ctx.stroke();
+
+  // 4. Top Tagline Pill
+  const pillText = (scState.tagline || '✨ MY CREATOR HUB').toUpperCase();
+  ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+  const pillW = Math.min(cardW - 100, Math.max(320, ctx.measureText(pillText).width + 76));
+  const pillH = 66;
+  const pillX = (W - pillW) / 2;
+  const pillY = cardY + (isPost ? 44 : 74);
+  const pillG = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+  pillG.addColorStop(0, pal.pillBg1);
+  pillG.addColorStop(1, pal.pillBg2);
+  scRoundRect(ctx, pillX, pillY, pillW, pillH, 999);
+  ctx.fillStyle = pillG;
+  ctx.fill();
+  ctx.fillStyle = pal.pillText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(pillText, W / 2, pillY + pillH / 2 + 2);
+
+  // 5. Avatar Circle with Gradient Halo
+  const avR = isPost ? 84 : 112;
+  const avCX = W / 2;
+  const avCY = pillY + pillH + (isPost ? 114 : 158);
+  const haloG = ctx.createLinearGradient(avCX - avR, avCY - avR, avCX + avR, avCY + avR);
+  haloG.addColorStop(0, pal.pillBg1);
+  haloG.addColorStop(1, pal.pillBg2);
+  ctx.beginPath();
+  ctx.arc(avCX, avCY, avR + 10, 0, Math.PI * 2);
+  ctx.fillStyle = haloG;
+  ctx.fill();
+
+  let avatarDrawn = false;
+  if (currentProfile.avatar_url) {
+    try {
+      const img = await new Promise(function (resolve, reject) {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = function () { resolve(im); };
+        im.onerror = reject;
+        im.src = currentProfile.avatar_url;
+      });
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(avCX, avCY, avR, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(img, avCX - avR, avCY - avR, avR * 2, avR * 2);
+      ctx.restore();
+      avatarDrawn = true;
+    } catch (e) {}
+  }
+  if (!avatarDrawn) {
+    ctx.beginPath();
+    ctx.arc(avCX, avCY, avR, 0, Math.PI * 2);
+    ctx.fillStyle = pal.statBg;
+    ctx.fill();
+    ctx.fillStyle = pal.titleColor;
+    ctx.font = '700 ' + (isPost ? '68px' : '84px') + ' "Fredoka", sans-serif';
+    ctx.fillText((displayName[0] || 'B').toUpperCase(), avCX, avCY + 4);
+  }
+
+  // 6. Creator Name + Handle + Bio
+  const nameY = avCY + avR + (isPost ? 56 : 74);
+  ctx.fillStyle = pal.titleColor;
+  ctx.font = '700 ' + (isPost ? '54px' : '66px') + ' "Fredoka", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(displayName, W / 2, nameY);
+
+  const handleY = nameY + (isPost ? 48 : 58);
+  ctx.fillStyle = pal.pillBg1;
+  ctx.font = '700 ' + (isPost ? '30px' : '34px') + ' "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('@' + handle, W / 2, handleY);
+
+  ctx.fillStyle = pal.subColor;
+  ctx.font = '600 ' + (isPost ? '26px' : '32px') + ' "Plus Jakarta Sans", sans-serif';
+  const bioLines = scWrapText(ctx, bioText, cardW - 130, 2);
+  let curY = handleY + (isPost ? 46 : 60);
+  bioLines.forEach(function (ln) {
+    ctx.fillText(ln, W / 2, curY);
+    curY += (isPost ? 36 : 44);
+  });
+
+  // 7. Real Bento Stat Pills Row
+  const stats = [
+    { val: String(liveLinksCount), lbl: 'LINKS' },
+    { val: String(liveItemsCount), lbl: 'DROPS & SHOP' }
+  ];
+  if (scState.showViews) {
+    stats.push({ val: String(totalViews), lbl: 'VIEWS' });
+  } else {
+    stats.push({ val: '24/7', lbl: 'AI ASSIST' });
+  }
+  const statGap = 22;
+  const statW = (cardW - 120 - statGap * (stats.length - 1)) / stats.length;
+  const statH = isPost ? 110 : 136;
+  const statY = curY + (isPost ? 22 : 46);
+  stats.forEach(function (st, idx) {
+    const sx = cardX + 60 + idx * (statW + statGap);
+    scRoundRect(ctx, sx, statY, statW, statH, 30);
+    ctx.fillStyle = pal.statBg;
+    ctx.fill();
+    ctx.fillStyle = pal.statText;
+    ctx.font = '700 ' + (isPost ? '42px' : '50px') + ' "Fredoka", sans-serif';
+    ctx.fillText(st.val, sx + statW / 2, statY + statH * 0.40);
+    ctx.fillStyle = pal.subColor;
+    ctx.font = '700 ' + (isPost ? '19px' : '22px') + ' "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(st.lbl, sx + statW / 2, statY + statH * 0.74);
+  });
+
+  // 8. Scannable Live QR Code Box
+  const qrSize = isPost ? 170 : 280;
+  const qrX = (W - qrSize) / 2;
+  const qrY = statY + statH + (isPost ? 28 : 66);
+  scRoundRect(ctx, qrX - 18, qrY - 18, qrSize + 36, qrSize + 36, 36);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = pal.pillBg1;
+  ctx.stroke();
+
+  try {
+    if (typeof window.qrcode === 'function') {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(qrLink);
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = qrSize / count;
+      ctx.fillStyle = '#1E1B4B';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(qrX + c * cell, qrY + r * cell, Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+    }
+  } catch (e) {}
+
+  if (!isPost) {
+    ctx.fillStyle = pal.subColor;
+    ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Scan to visit my Beeasy.bio', W / 2, qrY + qrSize + 54);
+  }
+
+  // 9. Viral Bottom Branding Pill
+  const footW = Math.min(cardW - 100, 620);
+  const footH = isPost ? 64 : 78;
+  const footX = (W - footW) / 2;
+  const footY = cardY + cardH - footH - (isPost ? 28 : 54);
+  scRoundRect(ctx, footX, footY, footW, footH, 999);
+  ctx.fillStyle = pal.footerBg;
+  ctx.fill();
+  ctx.fillStyle = pal.footerText;
+  ctx.font = '700 ' + (isPost ? '26px' : '30px') + ' "Fredoka", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('🐝 beeasy.bio/@' + handle, W / 2, footY + footH / 2 + 2);
+}
+
+function downloadStoryCardPng() {
+  const canvas = document.getElementById('storyCardCanvas');
+  if (!canvas) return;
+  try {
+    const handle = sanitizeHandle((currentProfile && currentProfile.handle) || '') || 'creator';
+    const link = document.createElement('a');
+    link.download = 'beeasy-' + handle + '-' + scState.format + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('🎉 HD Story Card PNG downloaded!');
+  } catch (e) {
+    showToast('Could not export PNG — try again.');
+  }
+}
+
+async function shareStoryCardPng() {
+  const canvas = document.getElementById('storyCardCanvas');
+  if (!canvas) return;
+  const handle = sanitizeHandle((currentProfile && currentProfile.handle) || '') || 'creator';
+  const cleanOrigin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+    ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+  const shareUrl = cleanOrigin + '/@' + encodeURIComponent(handle);
+  try {
+    const blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); });
+    const file = blob ? new File([blob], 'beeasy-' + handle + '-card.png', { type: 'image/png' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: (currentProfile.name || '@' + handle) + ' — Beeasy.bio',
+        text: 'Check out my Beeasy.bio creator hub! ' + shareUrl,
+        files: [file]
+      });
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({ title: 'My Beeasy.bio', url: shareUrl });
+      return;
+    }
+  } catch (e) {}
+  downloadStoryCardPng();
 }
