@@ -4452,7 +4452,7 @@ function renderLinksList() {
   // Update Preview Live link button
   const prevBtn = document.getElementById('slPreviewProfileBtn');
   if (prevBtn && currentProfile && currentProfile.handle) {
-    prevBtn.href = buildPublicProfileUrl(currentProfile.handle);
+    prevBtn.href = getPublicProfileUrl(currentProfile.handle);
   }
 
   // Compute Real Top KPIs
@@ -5661,7 +5661,14 @@ async function initDashboard() {
   const loader = document.getElementById('dashboardLoader');
   if (loader) loader.classList.add('hidden');
 
-  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindBookingsStudio(); bindCommandCenter(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
+  [
+    renderOverview, renderLinksList, renderProductsList, populateProfileForm,
+    renderAppearanceControls, renderSettings, renderLivePreview,
+    bindDashboardEvents, bindBookingsStudio, bindCommandCenter,
+    bindDashboardPlansModal, handleIncomingGrabbedProduct
+  ].forEach(function (fn) {
+    try { if (typeof fn === 'function') fn(); } catch (e) { console.error('[Beeasy init]', fn && fn.name, e); }
+  });
 
   const socials = getSocialsObj(currentProfile);
   if (!currentProfile.handle || socials._usernameClaimed === false) {
@@ -7864,3 +7871,22 @@ function renderCmdPaletteResults(query) {
     });
   });
 }
+
+// v89 Public Profile Link Category Pill Filter Delegation
+(function () {
+  if (typeof document === 'undefined' || window._bioLinkCatDelegated) return;
+  window._bioLinkCatDelegated = true;
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-bio-link-cat]') : null;
+    if (!btn) return;
+    const bar = btn.closest('[data-bio-link-cats]');
+    if (!bar) return;
+    const chosen = btn.getAttribute('data-bio-link-cat') || '';
+    bar.querySelectorAll('[data-bio-link-cat]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+    const scope = bar.parentElement || document;
+    scope.querySelectorAll('[data-link-cat]').forEach(function (card) {
+      const c = card.getAttribute('data-link-cat') || '';
+      card.style.display = (!chosen || c === chosen) ? '' : 'none';
+    });
+  });
+})();
