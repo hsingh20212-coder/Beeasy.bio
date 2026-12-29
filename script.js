@@ -2310,6 +2310,29 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   if (hasLinksContent) tabItems.push({ key: 'links', icon: 'link-2', label: 'Links', cnt: activeLinks.length, html: orderedMainHtml });
   if (hasAffShop) tabItems.push({ key: 'shop', icon: 'shopping-bag', label: 'Shop', cnt: (typeof __affCount === 'number' ? __affCount : shopItems.length), html: shopHtml });
   if (hasDigStore) tabItems.push({ key: 'digital', icon: 'gem', label: 'Drops', cnt: (typeof __digCount === 'number' ? __digCount : 0), html: __digitalStoreHtml });
+  // v86: Futuristic 1:1 Bookings Tab on Public Profile (only when creator has active services)
+  const __bkCfg = (socials && socials._bookingsConfig && Array.isArray(socials._bookingsConfig.services)) ? socials._bookingsConfig.services : [];
+  const __activeBookings = __bkCfg.filter(function (s) { return s && s.active !== false; });
+  if (__activeBookings.length > 0) {
+    const __bkHtml = '<div class="bio-bk-grid">' + __activeBookings.map(function (srv) {
+      const priceLabel = (srv.price && String(srv.price).trim()) ? String(srv.price).trim() : 'Free';
+      const isPaid = priceLabel.toLowerCase() !== 'free';
+      return (
+        '<div class="bio-bk-card">' +
+          '<div class="bio-bk-top">' +
+            '<span class="bio-bk-meta-pill">⏱ ' + escapeHtml(srv.duration || '30 min') + ' · ' + escapeHtml(srv.mode || 'Google Meet') + '</span>' +
+            '<span class="bio-bk-price-pill' + (isPaid ? ' is-paid' : '') + '">' + escapeHtml(priceLabel) + '</span>' +
+          '</div>' +
+          '<h4 class="bio-bk-title">' + escapeHtml(srv.title || '1:1 Session') + '</h4>' +
+          (srv.desc ? '<p class="bio-bk-desc">' + escapeHtml(srv.desc) + '</p>' : '') +
+          '<button type="button" class="bio-bk-cta" data-open-booking="' + escapeHtml(srv.id) + '">' +
+            '<span>📅 Book 1:1 Slot</span><span>→</span>' +
+          '</button>' +
+        '</div>'
+      );
+    }).join('') + '</div>';
+    tabItems.push({ key: 'book', icon: 'calendar-clock', label: 'Book', cnt: __activeBookings.length, html: __bkHtml });
+  }
 
   let bodyTabsHtml = '';
   if (tabItems.length >= 2) {
@@ -2937,6 +2960,7 @@ async function initPublicBioPage() {
     const copy = Object.assign({}, prof);
     if (copy.socials && typeof copy.socials === 'object') {
       const sCopy = Object.assign({}, copy.socials);
+      delete sCopy._bookingRequests;
       if (sCopy._productMeta && typeof sCopy._productMeta === 'object') {
         const pmCopy = {};
         Object.keys(sCopy._productMeta).forEach(function (k) {
@@ -2959,6 +2983,7 @@ async function initPublicBioPage() {
     bindInteractiveGlow(card);
     bindBioTabs(card);
     bindPublicShopAi(card, prof, lnks, prods);
+    bindPublicBookingButtons(card, prof);
     if (window.lucide) window.lucide.createIcons();
   }
   try {
@@ -4062,12 +4087,13 @@ function renderAiAssistantSection() {
 }
 
 const SECTION_META = {
-  overview: { title: 'Overview', sub: 'Your live creator hub & real-time stats' },
+  overview: { title: 'Command Center', sub: 'Your live creator business overview & daily briefing' },
   analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
   ai: { title: 'Beeasy AI · Creator Studio', sub: 'Cute robot copilot — channel wizard, live stats, bio & growth' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
   shop: { title: 'My Shop', sub: 'Curated affiliate & external product picks — zero lock' },
   drops: { title: 'Digital Drops 💎', sub: 'Sell your own E-books, PDFs, Templates, Coaching & Services — Auto-Lock & Auto-Unlock' },
+  bookings: { title: '📅 1:1 Bookings Engine', sub: 'Offer free or paid 1:1 calls, audits & coaching directly from your Beeasy.bio' },
   profile: { title: 'My Profile', sub: 'Photo, bio, social icons & photo showcase' },
   appearance: { title: 'Appearance', sub: '8 handcrafted 3D Clay profile worlds' },
   qr: { title: 'Smart QR Studio', sub: 'Custom branded QR codes, PNG/SVG download & scan tracking' },
@@ -4088,6 +4114,7 @@ function switchSection(sectionKey) {
   if (key === 'growth') renderGrowthTools();
   if (key === 'analytics') renderAnalyticsSection();
   if (key === 'ai') renderAiAssistantSection();
+  if (key === 'bookings') renderBookingsStudio();
 }
 
 function renderOverview() {
@@ -4126,6 +4153,7 @@ function renderOverview() {
   setTxt('hubLinksCount', activeCount + (activeCount === 1 ? ' Live Link' : ' Live Links'));
   setTxt('hubShopCount', affHubCnt + (affHubCnt === 1 ? ' Affiliate Pick' : ' Affiliate Picks'));
   setTxt('hubDropsCount', dropHubCnt + (dropHubCnt === 1 ? ' Digital Drop' : ' Digital Drops'));
+  if (typeof renderCommandCenter === 'function') renderCommandCenter();
   setTxt('statLinksSub', activeCount > 0 ? 'Visible on your public profile' : 'Add your first link to go live');
 
   const items = [
@@ -5287,7 +5315,7 @@ async function initDashboard() {
   const loader = document.getElementById('dashboardLoader');
   if (loader) loader.classList.add('hidden');
 
-  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
+  renderOverview(); renderLinksList(); renderProductsList(); populateProfileForm(); renderAppearanceControls(); renderSettings(); renderLivePreview(); bindDashboardEvents(); bindBookingsStudio(); bindCommandCenter(); bindDashboardPlansModal(); handleIncomingGrabbedProduct();
 
   const socials = getSocialsObj(currentProfile);
   if (!currentProfile.handle || socials._usernameClaimed === false) {
@@ -6590,3 +6618,875 @@ document.addEventListener('click', function (ev) {
 });
 
 
+
+
+// ============================================================
+// v86: FUTURISTIC 1:1 BOOKINGS STUDIO (CREATOR + PUBLIC MODAL)
+// ============================================================
+function getBookingsConfig(prof) {
+  const s = getSocialsObj(prof);
+  const cfg = (s && s._bookingsConfig && typeof s._bookingsConfig === 'object') ? s._bookingsConfig : {};
+  return { services: Array.isArray(cfg.services) ? cfg.services : [] };
+}
+
+function getBookingRequests(prof) {
+  const s = getSocialsObj(prof);
+  return (s && Array.isArray(s._bookingRequests)) ? s._bookingRequests : [];
+}
+
+function bindBookingsStudio() {
+  const form = document.getElementById('bkServiceForm');
+  if (!form || form.dataset.bound === '1') return;
+  form.dataset.bound = '1';
+
+  document.querySelectorAll('[data-bk-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const tab = btn.getAttribute('data-bk-tab') || 'services';
+      document.querySelectorAll('[data-bk-tab]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      const pSrv = document.getElementById('bkPanelServices');
+      const pInb = document.getElementById('bkPanelInbox');
+      if (pSrv) pSrv.classList.toggle('hidden', tab !== 'services');
+      if (pInb) pInb.classList.toggle('hidden', tab !== 'inbox');
+    });
+  });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!currentUser || !currentProfile) return;
+    const title = (document.getElementById('bkTitleInput')?.value || '').trim();
+    if (!title) return;
+    const duration = document.getElementById('bkDurationSelect')?.value || '30 min';
+    const mode = document.getElementById('bkModeSelect')?.value || 'Google Meet';
+    const price = (document.getElementById('bkPriceInput')?.value || '').trim() || 'Free';
+    const payUrl = (document.getElementById('bkPayUrlInput')?.value || '').trim();
+    const desc = (document.getElementById('bkDescInput')?.value || '').trim();
+    const rawSlots = (document.getElementById('bkSlotsInput')?.value || '10:00 AM, 12:00 PM, 4:00 PM, 7:00 PM');
+    const slots = rawSlots.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 10);
+
+    const btn = document.getElementById('bkSaveServiceBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+    try {
+      const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+      const cfg = getBookingsConfig(currentProfile);
+      const nextServices = cfg.services.concat([{
+        id: 'bk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        title: title,
+        duration: duration,
+        mode: mode,
+        price: price,
+        payUrl: payUrl,
+        desc: desc,
+        slots: slots.length ? slots : ['10:00 AM', '4:00 PM', '7:00 PM'],
+        active: true
+      }]);
+      nextSoc._bookingsConfig = { services: nextServices };
+      const { data: upd, error } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentUser.id).select().single();
+      if (error) throw error;
+      if (upd) currentProfile = upd;
+      form.reset();
+      const slotsEl = document.getElementById('bkSlotsInput');
+      if (slotsEl) slotsEl.value = '10:00 AM, 12:00 PM, 4:00 PM, 7:00 PM';
+      renderBookingsStudio();
+      renderLivePreview();
+      showToast('⚡ 1:1 Booking service is now live on your page!');
+    } catch (err) {
+      showToast('Save error: ' + ((err && err.message) || 'Try again'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⚡ Publish 1:1 Booking Service'; }
+    }
+  });
+}
+
+function renderBookingsStudio() {
+  if (!currentProfile) return;
+  const cfg = getBookingsConfig(currentProfile);
+  const reqs = getBookingRequests(currentProfile);
+  const pendingCount = reqs.filter(function (r) { return (r.status || 'pending') === 'pending'; }).length;
+
+  const sEl = document.getElementById('bkStatServices');
+  const tEl = document.getElementById('bkStatTotal');
+  const pEl = document.getElementById('bkStatPending');
+  const bEl = document.getElementById('bkInboxBadge');
+  if (sEl) sEl.textContent = String(cfg.services.filter(function (x) { return x.active !== false; }).length);
+  if (tEl) tEl.textContent = String(reqs.length);
+  if (pEl) pEl.textContent = String(pendingCount);
+  if (bEl) bEl.textContent = String(pendingCount || reqs.length);
+
+  const listEl = document.getElementById('bkServicesList');
+  if (listEl) {
+    if (!cfg.services.length) {
+      listEl.innerHTML = '<div class="bk-empty-box">No 1:1 services yet. Add your first Free or Paid call on the left — a sleek <b>Book</b> tab will appear automatically on your live Beeasy.bio!</div>';
+    } else {
+      listEl.innerHTML = cfg.services.map(function (srv) {
+        const isActive = srv.active !== false;
+        return (
+          '<div class="bk-service-item' + (isActive ? '' : ' is-paused') + '">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="bk-srv-title">' + escapeHtml(srv.title) + '</span>' +
+                  '<span class="bk-srv-price">' + escapeHtml(srv.price || 'Free') + '</span>' +
+                '</div>' +
+                '<p class="bk-srv-meta">⏱ ' + escapeHtml(srv.duration || '30 min') + ' · ' + escapeHtml(srv.mode || 'Google Meet') + ' · ' + escapeHtml((srv.slots || []).join(', ')) + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" class="bk-mini-btn" data-bk-toggle="' + escapeHtml(srv.id) + '">' + (isActive ? 'Pause' : 'Enable') + '</button>' +
+                '<button type="button" class="bk-mini-btn is-danger" data-bk-del="' + escapeHtml(srv.id) + '">Delete</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      listEl.querySelectorAll('[data-bk-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () { toggleBookingService(btn.getAttribute('data-bk-toggle')); });
+      });
+      listEl.querySelectorAll('[data-bk-del]').forEach(function (btn) {
+        btn.addEventListener('click', function () { deleteBookingService(btn.getAttribute('data-bk-del')); });
+      });
+    }
+  }
+
+  const inboxEl = document.getElementById('bkInboxList');
+  if (inboxEl) {
+    if (!reqs.length) {
+      inboxEl.innerHTML = '<div class="bk-empty-box">No booking requests yet. Share your Beeasy.bio link and incoming 1:1 bookings will show up right here!</div>';
+    } else {
+      inboxEl.innerHTML = reqs.slice().reverse().map(function (r) {
+        const st = r.status || 'pending';
+        const contact = String(r.contact || '').trim();
+        const isPhone = /^\+?\d[\d\s-]{7,}$/.test(contact);
+        const cleanDigits = contact.replace(/[^\d]/g, '');
+        const waMsg = encodeURIComponent('Hi ' + (r.visitorName || '') + '! Your 1:1 booking for "' + (r.serviceTitle || 'Session') + '" on ' + (r.date || '') + ' at ' + (r.slot || '') + ' is CONFIRMED! Looking forward to speaking with you.');
+        const replyLink = isPhone
+          ? '<a class="bk-reply-btn is-wa" href="https://wa.me/' + cleanDigits + '?text=' + waMsg + '" target="_blank" rel="noopener">💬 WhatsApp Confirm</a>'
+          : (contact.includes('@') ? '<a class="bk-reply-btn is-mail" href="mailto:' + encodeURIComponent(contact) + '?subject=' + encodeURIComponent('Booking Confirmed: ' + (r.serviceTitle || '1:1 Session')) + '&body=' + waMsg + '">✉️ Email Confirm</a>' : '');
+        return (
+          '<div class="bk-req-card">' +
+            '<div class="flex items-start justify-between gap-3 flex-wrap">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="bk-req-name">' + escapeHtml(r.visitorName || 'Guest') + '</span>' +
+                  '<span class="bk-req-status is-' + escapeHtml(st) + '">' + escapeHtml(st.toUpperCase()) + '</span>' +
+                '</div>' +
+                '<p class="bk-req-meta">📅 <b>' + escapeHtml(r.serviceTitle || '1:1 Session') + '</b> · ' + escapeHtml(r.date || '') + ' at ' + escapeHtml(r.slot || '') + '</p>' +
+                '<p class="bk-req-contact">📬 ' + escapeHtml(contact || 'No contact') + (r.note ? ' · “' + escapeHtml(r.note) + '”' : '') + '</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 flex-wrap">' +
+                replyLink +
+                (st !== 'confirmed' ? '<button type="button" class="bk-mini-btn is-confirm" data-bk-status="' + escapeHtml(r.id) + '" data-next-st="confirmed">✓ Confirm</button>' : '') +
+                (st !== 'done' ? '<button type="button" class="bk-mini-btn" data-bk-status="' + escapeHtml(r.id) + '" data-next-st="done">Mark Done</button>' : '') +
+                '<button type="button" class="bk-mini-btn is-danger" data-bk-rmreq="' + escapeHtml(r.id) + '">×</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      inboxEl.querySelectorAll('[data-bk-status]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          updateBookingReqStatus(btn.getAttribute('data-bk-status'), btn.getAttribute('data-next-st'));
+        });
+      });
+      inboxEl.querySelectorAll('[data-bk-rmreq]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          deleteBookingReq(btn.getAttribute('data-bk-rmreq'));
+        });
+      });
+    }
+  }
+}
+
+async function toggleBookingService(srvId) {
+  if (!currentUser || !currentProfile) return;
+  const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+  const cfg = getBookingsConfig(currentProfile);
+  nextSoc._bookingsConfig = {
+    services: cfg.services.map(function (s) { return s.id === srvId ? Object.assign({}, s, { active: s.active === false }) : s; })
+  };
+  const { data: upd } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentUser.id).select().single();
+  if (upd) currentProfile = upd;
+  renderBookingsStudio();
+  renderLivePreview();
+}
+
+async function deleteBookingService(srvId) {
+  if (!currentUser || !currentProfile) return;
+  const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+  const cfg = getBookingsConfig(currentProfile);
+  nextSoc._bookingsConfig = { services: cfg.services.filter(function (s) { return s.id !== srvId; }) };
+  const { data: upd } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentUser.id).select().single();
+  if (upd) currentProfile = upd;
+  renderBookingsStudio();
+  renderLivePreview();
+  showToast('Service removed.');
+}
+
+async function updateBookingReqStatus(reqId, nextStatus) {
+  if (!currentUser || !currentProfile) return;
+  const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+  const reqs = getBookingRequests(currentProfile);
+  nextSoc._bookingRequests = reqs.map(function (r) { return r.id === reqId ? Object.assign({}, r, { status: nextStatus }) : r; });
+  const { data: upd } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentUser.id).select().single();
+  if (upd) currentProfile = upd;
+  renderBookingsStudio();
+  showToast('Booking marked as ' + nextStatus + '!');
+}
+
+async function deleteBookingReq(reqId) {
+  if (!currentUser || !currentProfile) return;
+  const nextSoc = Object.assign({}, getSocialsObj(currentProfile));
+  const reqs = getBookingRequests(currentProfile);
+  nextSoc._bookingRequests = reqs.filter(function (r) { return r.id !== reqId; });
+  const { data: upd } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentUser.id).select().single();
+  if (upd) currentProfile = upd;
+  renderBookingsStudio();
+}
+
+// Public Profile 1:1 Booking Modal (bio.html)
+function bindPublicBookingButtons(rootEl, profile) {
+  if (!rootEl || !profile) return;
+  const cfg = getBookingsConfig(profile);
+  rootEl.querySelectorAll('[data-open-booking]').forEach(function (btn) {
+    if (btn.dataset.bkBound === '1') return;
+    btn.dataset.bkBound = '1';
+    btn.addEventListener('click', function () {
+      const id = btn.getAttribute('data-open-booking');
+      const srv = cfg.services.find(function (s) { return s.id === id; });
+      if (srv) openPublicBookingModal(profile, srv);
+    });
+  });
+}
+
+function openPublicBookingModal(profile, srv) {
+  const existing = document.getElementById('bePublicBookingModal');
+  if (existing) existing.remove();
+
+  const slots = (Array.isArray(srv.slots) && srv.slots.length) ? srv.slots : ['10:00 AM', '12:00 PM', '4:00 PM', '7:00 PM'];
+  let chosenSlot = slots[0];
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+  const overlay = document.createElement('div');
+  overlay.id = 'bePublicBookingModal';
+  overlay.className = 'bk-modal-overlay';
+  overlay.innerHTML =
+    '<div class="bk-modal-card" role="dialog" aria-modal="true">' +
+      '<button type="button" class="bk-modal-close" id="bkModalCloseBtn">&times;</button>' +
+      '<div class="bk-modal-badge">⚡ 1:1 BOOKING · ' + escapeHtml(srv.duration || '30 min') + ' · ' + escapeHtml(srv.price || 'Free') + '</div>' +
+      '<h3 class="bk-modal-title">' + escapeHtml(srv.title || '1:1 Session') + '</h3>' +
+      '<p class="bk-modal-sub">With ' + escapeHtml(profile.name || '@' + profile.handle) + ' via ' + escapeHtml(srv.mode || 'Google Meet') + '</p>' +
+      '<form id="bkPublicSubmitForm" class="space-y-3 text-left">' +
+        '<div><label class="bk-m-label">Pick Date</label><input id="bkPubDate" type="date" required value="' + tomorrow + '" min="' + new Date().toISOString().slice(0, 10) + '" class="bk-m-input" /></div>' +
+        '<div><label class="bk-m-label">Pick Time Slot</label><div class="bk-m-slots">' +
+          slots.map(function (sl, i) { return '<button type="button" class="bk-m-slot-pill' + (i === 0 ? ' is-selected' : '') + '" data-slot-val="' + escapeHtml(sl) + '">' + escapeHtml(sl) + '</button>'; }).join('') +
+        '</div></div>' +
+        '<div><label class="bk-m-label">Your Name</label><input id="bkPubName" type="text" required maxlength="60" class="bk-m-input" placeholder="Your full name" /></div>' +
+        '<div><label class="bk-m-label">Email or WhatsApp Number</label><input id="bkPubContact" type="text" required maxlength="80" class="bk-m-input" placeholder="you@email.com or +91 98..." /></div>' +
+        '<div><label class="bk-m-label">Topic / Note (Optional)</label><input id="bkPubNote" type="text" maxlength="120" class="bk-m-input" placeholder="What would you like to discuss?" /></div>' +
+        '<button type="submit" id="bkPubSubmitBtn" class="bk-cyber-btn w-full">' +
+          (srv.payUrl ? '⚡ Reserve Slot &amp; Pay (' + escapeHtml(srv.price || '') + ') →' : '⚡ Confirm Free 1:1 Booking →') +
+        '</button>' +
+      '</form>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  requestAnimationFrame(function () { overlay.classList.add('is-open'); });
+  function closeM() { overlay.classList.remove('is-open'); setTimeout(function () { overlay.remove(); }, 180); }
+  overlay.addEventListener('click', function (ev) { if (ev.target === overlay) closeM(); });
+  document.getElementById('bkModalCloseBtn')?.addEventListener('click', closeM);
+
+  overlay.querySelectorAll('[data-slot-val]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      chosenSlot = btn.getAttribute('data-slot-val') || slots[0];
+      overlay.querySelectorAll('[data-slot-val]').forEach(function (b) { b.classList.toggle('is-selected', b === btn); });
+    });
+  });
+
+  document.getElementById('bkPublicSubmitForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const sBtn = document.getElementById('bkPubSubmitBtn');
+    const vName = (document.getElementById('bkPubName')?.value || '').trim();
+    const vContact = (document.getElementById('bkPubContact')?.value || '').trim();
+    const vDate = document.getElementById('bkPubDate')?.value || tomorrow;
+    const vNote = (document.getElementById('bkPubNote')?.value || '').trim();
+    if (!vName || !vContact) return;
+    if (sBtn) { sBtn.disabled = true; sBtn.textContent = 'Reserving slot...'; }
+
+    try {
+      const nextSoc = Object.assign({}, getSocialsObj(profile));
+      const existingReqs = Array.isArray(nextSoc._bookingRequests) ? nextSoc._bookingRequests.slice(-49) : [];
+      existingReqs.push({
+        id: 'req_' + Date.now().toString(36),
+        serviceId: srv.id,
+        serviceTitle: srv.title || '1:1 Session',
+        price: srv.price || 'Free',
+        date: vDate,
+        slot: chosenSlot,
+        visitorName: vName,
+        contact: vContact,
+        note: vNote,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      });
+      nextSoc._bookingRequests = existingReqs;
+      profile.socials = nextSoc;
+      await sb.rpc('record_bio_event', { p_profile_id: profile.id, p_inc_views: 0, p_socials: nextSoc });
+
+      showToast('🎉 Slot requested for ' + vDate + ' at ' + chosenSlot + '!');
+      closeM();
+      if (srv.payUrl && /^https?:\/\//i.test(srv.payUrl)) {
+        window.open(srv.payUrl, '_blank', 'noopener');
+      }
+    } catch (err) {
+      showToast('Could not submit booking — please try again.');
+      if (sBtn) { sBtn.disabled = false; sBtn.textContent = '⚡ Confirm 1:1 Booking →'; }
+    }
+  });
+}
+
+
+// ============================================================
+// v87: PREMIUM CREATOR COMMAND CENTER ENGINE (100% REAL DATA)
+// ============================================================
+let ccPeriod = '7d';
+let ccActFilter = 'all';
+let ccOrdersCache = [];
+let ccOrdersLoaded = false;
+
+function bindCommandCenter() {
+  if (document.body.dataset.ccBound === '1') return;
+  document.body.dataset.ccBound = '1';
+
+  // Period filter pills
+  document.querySelectorAll('[data-cc-period]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ccPeriod = btn.getAttribute('data-cc-period') || '7d';
+      document.querySelectorAll('[data-cc-period]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      renderCommandCenter();
+    });
+  });
+
+  // Activity filter pills
+  document.querySelectorAll('[data-act-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      ccActFilter = btn.getAttribute('data-act-filter') || 'all';
+      document.querySelectorAll('[data-act-filter]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      renderCcActivityTimeline();
+    });
+  });
+
+  // Refresh AI Daily Briefing
+  const refBtn = document.getElementById('ccRefreshBriefingBtn');
+  if (refBtn) {
+    refBtn.addEventListener('click', function () {
+      renderCcDailyBriefing(true);
+    });
+  }
+
+  // Edit Goals toggle & save
+  const editGoalsBtn = document.getElementById('ccEditGoalsBtn');
+  const goalsForm = document.getElementById('ccGoalsEditForm');
+  if (editGoalsBtn && goalsForm) {
+    editGoalsBtn.addEventListener('click', function () {
+      goalsForm.classList.toggle('hidden');
+    });
+    goalsForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) return;
+      const gViews = Math.max(10, Number(document.getElementById('ccGoalViewsInp')?.value) || 500);
+      const gClicks = Math.max(5, Number(document.getElementById('ccGoalClicksInp')?.value) || 100);
+      const gOrders = Math.max(1, Number(document.getElementById('ccGoalOrdersInp')?.value) || 10);
+      try {
+        const nextSoc = Object.assign({}, getSocialsObj(currentProfile), {
+          _goals: { views: gViews, clicks: gClicks, orders: gOrders }
+        });
+        const { data: upd, error } = await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentUser.id).select().single();
+        if (error) throw error;
+        if (upd) currentProfile = upd;
+        goalsForm.classList.add('hidden');
+        renderCommandCenter();
+        showToast('🎯 Monthly goals saved!');
+      } catch (err) {
+        showToast('Could not save goals — try again.');
+      }
+    });
+  }
+
+  // Compact / Comfortable Density Toggle
+  const densBtn = document.getElementById('toggleDensityBtn');
+  try {
+    const savedDens = localStorage.getItem('be_cc_density');
+    if (savedDens === 'compact') document.body.classList.add('cc-compact');
+  } catch (e) {}
+  if (densBtn) {
+    densBtn.addEventListener('click', function () {
+      const isComp = document.body.classList.toggle('cc-compact');
+      try { localStorage.setItem('be_cc_density', isComp ? 'compact' : 'comfortable'); } catch (e) {}
+      showToast(isComp ? 'Compact layout enabled' : 'Comfortable layout enabled');
+    });
+  }
+
+  // Notification Center Dropdown
+  const notifBtn = document.getElementById('notifBtn');
+  const notifDrop = document.getElementById('notifDropdown');
+  if (notifBtn && notifDrop) {
+    notifBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      notifDrop.classList.toggle('hidden');
+      renderCcNotifications();
+    });
+    document.addEventListener('click', function (e) {
+      if (!notifDrop.contains(e.target) && e.target !== notifBtn) notifDrop.classList.add('hidden');
+    });
+  }
+  const markAllBtn = document.getElementById('notifMarkAllBtn');
+  if (markAllBtn) {
+    markAllBtn.addEventListener('click', function () {
+      try { localStorage.setItem('be_notif_seen_ts', String(Date.now())); } catch (e) {}
+      renderCcNotifications();
+      showToast('All notifications marked as read');
+    });
+  }
+
+  // Global Search & Ctrl+K / Cmd+K Command Palette
+  const openCmdBtn = document.getElementById('openCmdPaletteBtn');
+  const cmdModal = document.getElementById('cmdPaletteModal');
+  const cmdInput = document.getElementById('cmdPaletteInput');
+  const cmdClose = document.getElementById('cmdPaletteCloseBtn');
+
+  function openCmdPalette() {
+    if (!cmdModal) return;
+    cmdModal.classList.remove('hidden');
+    if (cmdInput) { cmdInput.value = ''; setTimeout(function () { cmdInput.focus(); }, 40); }
+    renderCmdPaletteResults('');
+  }
+  function closeCmdPalette() {
+    if (cmdModal) cmdModal.classList.add('hidden');
+  }
+  if (openCmdBtn) openCmdBtn.addEventListener('click', openCmdPalette);
+  if (cmdClose) cmdClose.addEventListener('click', closeCmdPalette);
+  if (cmdModal) cmdModal.addEventListener('click', function (e) { if (e.target === cmdModal) closeCmdPalette(); });
+  if (cmdInput) cmdInput.addEventListener('input', function () { renderCmdPaletteResults(cmdInput.value); });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdModal && !cmdModal.classList.contains('hidden')) closeCmdPalette();
+      else openCmdPalette();
+    } else if (e.key === 'Escape' && cmdModal && !cmdModal.classList.contains('hidden')) {
+      closeCmdPalette();
+    }
+  });
+
+  // Load real store_orders once for Command Center revenue & activity
+  loadCcRealOrders().then(function () {
+    renderCommandCenter();
+    renderCcNotifications();
+  });
+}
+
+async function loadCcRealOrders() {
+  if (!currentUser) return [];
+  try {
+    const { data, error } = await sb.from('store_orders').select('*').eq('creator_id', currentUser.id).order('created_at', { ascending: false }).limit(60);
+    if (!error && Array.isArray(data)) {
+      ccOrdersCache = data;
+      ccOrdersLoaded = true;
+    }
+  } catch (e) {}
+  return ccOrdersCache;
+}
+
+function getCcGoals() {
+  const s = getSocialsObj(currentProfile);
+  const g = (s && s._goals && typeof s._goals === 'object') ? s._goals : {};
+  return {
+    views: Math.max(10, Number(g.views) || 500),
+    clicks: Math.max(5, Number(g.clicks) || 100),
+    orders: Math.max(1, Number(g.orders) || 10)
+  };
+}
+
+function renderCommandCenter() {
+  if (!currentProfile) return;
+  const soc = getSocialsObj(currentProfile);
+  const ana = (soc && soc._analytics && typeof soc._analytics === 'object') ? soc._analytics : {};
+  const daily = (ana && ana.daily && typeof ana.daily === 'object') ? ana.daily : {};
+
+  // Compute real period stats
+  const daysLimit = ccPeriod === '7d' ? 7 : (ccPeriod === '30d' ? 30 : 9999);
+  const today = new Date();
+  const cutoffTs = daysLimit < 9999 ? (Date.now() - daysLimit * 86400000) : 0;
+
+  let periodViews = 0;
+  let periodClicks = 0;
+  if (ccPeriod === 'all') {
+    periodViews = Math.max(Number(currentProfile.views) || 0, Number(ana.totalViews) || 0);
+    periodClicks = Math.max(
+      (currentLinks || []).reduce(function (acc, l) { return acc + (Number(l.clicks) || 0); }, 0),
+      Number(ana.totalLinkClicks) || 0
+    );
+  } else {
+    Object.keys(daily).forEach(function (dk) {
+      const dt = new Date(dk + 'T00:00:00');
+      if (!isNaN(dt.getTime()) && dt.getTime() >= cutoffTs) {
+        periodViews += Number(daily[dk]?.views) || 0;
+        periodClicks += Number(daily[dk]?.clicks) || 0;
+      }
+    });
+  }
+
+  const ctr = periodViews > 0 ? ((periodClicks / periodViews) * 100).toFixed(1) + '%' : '0%';
+  const shopClicks = Number(ana.totalShopClicks) || 0;
+  const filteredOrders = (ccOrdersCache || []).filter(function (o) {
+    if (ccPeriod === 'all') return true;
+    const t = o.created_at ? new Date(o.created_at).getTime() : 0;
+    return t >= cutoffTs;
+  });
+  const paidOrders = filteredOrders.filter(function (o) {
+    return ['paid', 'completed', 'unlocked'].includes(String(o.status || '').toLowerCase());
+  });
+  let totalInr = 0;
+  let totalUsd = 0;
+  paidOrders.forEach(function (o) {
+    const amt = Number(o.amount || o.price || 0) || 0;
+    const cur = String(o.currency || 'INR').toUpperCase();
+    if (cur === 'USD') totalUsd += amt;
+    else totalInr += amt;
+  });
+  const revText = totalUsd > 0 && totalInr > 0
+    ? ('₹' + totalInr.toLocaleString() + ' + $' + totalUsd.toLocaleString())
+    : (totalUsd > 0 ? ('$' + totalUsd.toLocaleString()) : ('₹' + totalInr.toLocaleString()));
+
+  const setT = function (id, val) { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setT('ccStatCtr', ctr);
+  setT('ccStatCtrSub', periodViews > 0 ? (periodClicks + ' clicks / ' + periodViews + ' views') : 'Awaiting first visits');
+  setT('ccStatShopClicks', String(shopClicks));
+  setT('ccStatOrders', String(filteredOrders.length));
+  setT('ccStatOrdersSub', paidOrders.length + ' paid · ' + Math.max(0, filteredOrders.length - paidOrders.length) + ' pending');
+  setT('ccStatRevenue', revText);
+  setT('ccSparkRangeLbl', ccPeriod === '7d' ? 'Last 7 days' : (ccPeriod === '30d' ? 'Last 30 days' : 'Last 14 active days'));
+
+  // Render real sparkline bars
+  const sparkEl = document.getElementById('ccSparkBars');
+  if (sparkEl) {
+    const numBars = ccPeriod === '30d' ? 14 : 7;
+    const barPoints = [];
+    for (let i = numBars - 1; i >= 0; i--) {
+      const d = new Date(today.getTime() - i * 86400000);
+      const dk = d.toISOString().slice(0, 10);
+      const v = Number(daily[dk]?.views) || 0;
+      const c = Number(daily[dk]?.clicks) || 0;
+      barPoints.push({ label: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), views: v, clicks: c, total: v + c });
+    }
+    const maxVal = Math.max(1, Math.max.apply(null, barPoints.map(function (b) { return b.total; })));
+    sparkEl.innerHTML = barPoints.map(function (bp) {
+      const hPct = Math.max(10, Math.round((bp.total / maxVal) * 100));
+      return (
+        '<div class="cc-spark-col" title="' + escapeHtml(bp.label + ': ' + bp.views + ' views, ' + bp.clicks + ' clicks') + '">' +
+          '<div class="cc-spark-track"><div class="cc-spark-fill" style="height:' + hPct + '%"></div></div>' +
+          '<span class="cc-spark-lbl">' + escapeHtml(bp.label.split(' ')[1] || bp.label) + '</span>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  // Render Growth Score (0-100) + Smart Recommendations
+  const activeLinksCnt = (currentLinks || []).filter(function (l) { return l.active !== false; }).length;
+  const totalProdsCnt = (currentProducts || []).length;
+  const activeBkCnt = (typeof getBookingsConfig === 'function' ? getBookingsConfig(currentProfile).services.filter(function (s) { return s.active !== false; }).length : 0);
+  const socialCount = ['instagram', 'youtube', 'tiktok', 'whatsapp', 'snapchat'].filter(function (k) { return Boolean(soc[k]); }).length;
+  const allViews = Math.max(Number(currentProfile.views) || 0, Number(ana.totalViews) || 0);
+
+  const pProfile = (currentProfile.name ? 8 : 0) + (currentProfile.bio ? 9 : 0) + (currentProfile.avatar_url ? 8 : 0);
+  const pLinks = Math.min(20, activeLinksCnt * 7);
+  const pMonetize = Math.min(25, (totalProdsCnt > 0 ? 15 : 0) + (activeBkCnt > 0 ? 10 : 0));
+  const pSocials = Math.min(15, socialCount * 5);
+  const pEngage = Math.min(15, (allViews > 0 ? 8 : 0) + (periodClicks > 0 ? 7 : 0));
+  const growthScore = Math.min(100, pProfile + pLinks + pMonetize + pSocials + pEngage);
+
+  setT('ccGrowthScoreNum', String(growthScore));
+  const bkEl = document.getElementById('ccGrowthBreakdown');
+  if (bkEl) {
+    const pillars = [
+      { lbl: 'Profile Identity', pts: pProfile, max: 25 },
+      { lbl: 'Active Links', pts: pLinks, max: 20 },
+      { lbl: 'Monetization (Shop/Drops/1:1)', pts: pMonetize, max: 25 },
+      { lbl: 'Socials & Engagement', pts: pSocials + pEngage, max: 30 }
+    ];
+    bkEl.innerHTML = pillars.map(function (pl) {
+      const pct = Math.round((pl.pts / pl.max) * 100);
+      return (
+        '<div>' +
+          '<div class="flex justify-between text-[11px] font-bold mb-1" style="color:#2D2118;"><span>' + pl.lbl + '</span><span>' + pl.pts + '/' + pl.max + '</span></div>' +
+          '<div class="cc-mini-bar"><div class="cc-mini-bar-fill" style="width:' + pct + '%"></div></div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  const recsEl = document.getElementById('ccSmartRecs');
+  if (recsEl) {
+    const recs = [];
+    if (!currentProfile.bio) recs.push({ lbl: '✏️ Write Bio', sec: 'profile' });
+    if (!currentProfile.avatar_url) recs.push({ lbl: '📸 Add Photo', sec: 'profile' });
+    if (activeLinksCnt === 0) recs.push({ lbl: '🔗 Add First Link', sec: 'links' });
+    if (totalProdsCnt === 0) recs.push({ lbl: '💎 Launch Digital Drop', sec: 'drops' });
+    if (activeBkCnt === 0) recs.push({ lbl: '📅 Add 1:1 Call', sec: 'bookings' });
+    if (socialCount === 0) recs.push({ lbl: '🌐 Connect Socials', sec: 'profile' });
+    if (!recs.length) recs.push({ lbl: '🚀 Share QR Code', sec: 'qr' }, { lbl: '📊 Check Analytics', sec: 'analytics' });
+    recsEl.innerHTML = recs.slice(0, 4).map(function (r) {
+      return '<button type="button" class="cc-rec-chip" data-go-section="' + r.sec + '">' + r.lbl + ' →</button>';
+    }).join('');
+    recsEl.querySelectorAll('[data-go-section]').forEach(function (b) {
+      b.addEventListener('click', function () { switchSection(b.getAttribute('data-go-section')); });
+    });
+  }
+
+  // Render Goals & Badges
+  const goals = getCcGoals();
+  const gvInp = document.getElementById('ccGoalViewsInp');
+  const gcInp = document.getElementById('ccGoalClicksInp');
+  const goInp = document.getElementById('ccGoalOrdersInp');
+  if (gvInp && document.activeElement !== gvInp) gvInp.value = goals.views;
+  if (gcInp && document.activeElement !== gcInp) gcInp.value = goals.clicks;
+  if (goInp && document.activeElement !== goInp) goInp.value = goals.orders;
+
+  const totalAllClicks = (currentLinks || []).reduce(function (a, l) { return a + (Number(l.clicks) || 0); }, 0);
+  const totalAllOrders = (ccOrdersCache || []).length;
+  const goalsBarsEl = document.getElementById('ccGoalsBars');
+  if (goalsBarsEl) {
+    const gItems = [
+      { lbl: 'Profile Views', cur: allViews, target: goals.views },
+      { lbl: 'Link Clicks', cur: totalAllClicks, target: goals.clicks },
+      { lbl: 'Digital Drop Orders', cur: totalAllOrders, target: goals.orders }
+    ];
+    goalsBarsEl.innerHTML = gItems.map(function (g) {
+      const pct = Math.min(100, Math.round((g.cur / Math.max(1, g.target)) * 100));
+      return (
+        '<div>' +
+          '<div class="flex justify-between text-xs font-bold mb-1" style="color:#2D2118;"><span>' + g.lbl + '</span><span>' + g.cur + ' / ' + g.target + ' (' + pct + '%)</span></div>' +
+          '<div class="cc-mini-bar is-peach"><div class="cc-mini-bar-fill is-peach" style="width:' + pct + '%"></div></div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  const badgesEl = document.getElementById('ccBadgesRow');
+  if (badgesEl) {
+    const badges = [
+      { ok: activeLinksCnt > 0, txt: '🔗 First Link Live' },
+      { ok: totalProdsCnt > 0, txt: '💎 Creator Store Active' },
+      { ok: activeBkCnt > 0, txt: '📅 1:1 Bookings Live' },
+      { ok: allViews >= 10, txt: '🔥 10+ Real Views' },
+      { ok: totalAllOrders > 0, txt: '🏆 First Sale' }
+    ];
+    badgesEl.innerHTML = badges.map(function (b) {
+      return '<span class="cc-badge-chip' + (b.ok ? ' is-earned' : '') + '">' + b.txt + '</span>';
+    }).join('');
+  }
+
+  renderCcDailyBriefing(false);
+  renderCcActivityTimeline();
+  renderCcNotifications();
+}
+
+function renderCcDailyBriefing(withToast) {
+  const el = document.getElementById('ccBriefingList');
+  if (!el || !currentProfile) return;
+  const sortedLinks = (currentLinks || []).slice().sort(function (a, b) { return (Number(b.clicks) || 0) - (Number(a.clicks) || 0); });
+  const topLink = sortedLinks[0];
+  const topProd = (currentProducts || [])[0];
+  const reqs = typeof getBookingRequests === 'function' ? getBookingRequests(currentProfile) : [];
+  const pendingBk = reqs.filter(function (r) { return (r.status || 'pending') === 'pending'; }).length;
+  const views = Number(currentProfile.views) || 0;
+
+  const insights = [];
+  insights.push({
+    icon: '📈',
+    title: views > 0 ? ('Your hub has ' + views + ' total profile views') : 'Your page is live & ready for its first visitors',
+    sub: views > 0 ? 'Keep sharing your /@' + (currentProfile.handle || 'creator') + ' link on Stories & bios.' : 'Copy your short link above and paste it in your Instagram & YouTube bio.'
+  });
+  if (topLink) {
+    insights.push({
+      icon: '🔗',
+      title: 'Top Link: ' + topLink.title,
+      sub: (Number(topLink.clicks) || 0) + ' total clicks recorded so far.'
+    });
+  } else {
+    insights.push({ icon: '➕', title: 'No active links yet', sub: 'Add your YouTube, Instagram, or portfolio link to start capturing clicks.' });
+  }
+  if (pendingBk > 0) {
+    insights.push({ icon: '📅', title: pendingBk + ' pending 1:1 booking request' + (pendingBk === 1 ? '' : 's'), sub: 'Open 1:1 Bookings Inbox to confirm with 1 tap.' });
+  } else if (topProd) {
+    insights.push({ icon: '💎', title: 'Featured Item: ' + topProd.title, sub: 'Highlight this in your bio or Reels to drive direct conversions.' });
+  } else {
+    insights.push({ icon: '💡', title: 'Next Revenue Step: Add a Digital Drop or 1:1 Call', sub: 'Turn profile visitors into paying customers with zero commission.' });
+  }
+
+  el.innerHTML = insights.map(function (ins) {
+    return (
+      '<div class="cc-brief-row">' +
+        '<span class="cc-brief-icon">' + ins.icon + '</span>' +
+        '<div class="min-w-0">' +
+          '<p class="text-xs font-extrabold" style="color:#2D2118;">' + escapeHtml(ins.title) + '</p>' +
+          '<p class="text-[11px] font-medium mt-0.5" style="color:#5B4B6B;">' + escapeHtml(ins.sub) + '</p>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+  if (withToast) showToast('🤖 Daily Briefing refreshed from live data!');
+}
+
+function renderCcActivityTimeline() {
+  const el = document.getElementById('ccActivityTimeline');
+  if (!el || !currentProfile) return;
+  const events = [];
+
+  (ccOrdersCache || []).slice(0, 12).forEach(function (o) {
+    events.push({
+      type: 'orders',
+      icon: '💎',
+      title: 'Digital Drop Order · ' + (o.product_title || 'Product'),
+      meta: (o.status || 'pending').toUpperCase() + (o.amount ? (' · ' + (o.currency === 'USD' ? '$' : '₹') + o.amount) : ''),
+      ts: o.created_at ? new Date(o.created_at).getTime() : 0
+    });
+  });
+
+  const reqs = typeof getBookingRequests === 'function' ? getBookingRequests(currentProfile) : [];
+  reqs.slice(-12).forEach(function (r) {
+    events.push({
+      type: 'bookings',
+      icon: '📅',
+      title: '1:1 Booking: ' + (r.serviceTitle || 'Session'),
+      meta: (r.date || '') + ' · ' + (r.slot || '') + ' (' + (r.status || 'pending') + ')',
+      ts: r.createdAt ? new Date(r.createdAt).getTime() : 0
+    });
+  });
+
+  const filtered = events
+    .filter(function (ev) { return ccActFilter === 'all' || ev.type === ccActFilter; })
+    .sort(function (a, b) { return b.ts - a.ts; })
+    .slice(0, 10);
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="cc-empty-mini">No recorded orders or bookings in this filter yet. Real events will appear here automatically!</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(function (ev) {
+    const when = ev.ts ? new Date(ev.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Recent';
+    return (
+      '<div class="cc-act-row">' +
+        '<span class="cc-act-ic">' + ev.icon + '</span>' +
+        '<div class="min-w-0 flex-1">' +
+          '<p class="text-xs font-bold truncate" style="color:#2D2118;">' + escapeHtml(ev.title) + '</p>' +
+          '<p class="text-[11px] font-medium" style="color:#6B5849;">' + escapeHtml(ev.meta) + '</p>' +
+        '</div>' +
+        '<span class="text-[10.5px] font-bold shrink-0" style="color:#8D7B6C;">' + escapeHtml(when) + '</span>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function renderCcNotifications() {
+  const listEl = document.getElementById('notifList');
+  const badgeEl = document.getElementById('notifUnreadBadge');
+  if (!listEl || !currentProfile) return;
+
+  const seenTs = Number(localStorage.getItem('be_notif_seen_ts') || 0);
+  const items = [];
+  const reqs = typeof getBookingRequests === 'function' ? getBookingRequests(currentProfile) : [];
+  reqs.filter(function (r) { return (r.status || 'pending') === 'pending'; }).forEach(function (r) {
+    items.push({
+      title: 'New 1:1 Booking: ' + (r.serviceTitle || 'Call'),
+      sub: (r.date || '') + ' at ' + (r.slot || ''),
+      sec: 'bookings',
+      ts: r.createdAt ? new Date(r.createdAt).getTime() : Date.now()
+    });
+  });
+  (ccOrdersCache || []).slice(0, 5).forEach(function (o) {
+    items.push({
+      title: 'Order (' + (o.status || 'pending') + '): ' + (o.product_title || 'Digital Drop'),
+      sub: o.amount ? ((o.currency === 'USD' ? '$' : '₹') + o.amount) : 'Check Digital Drops orders',
+      sec: 'drops',
+      ts: o.created_at ? new Date(o.created_at).getTime() : Date.now()
+    });
+  });
+
+  const unread = items.filter(function (it) { return it.ts > seenTs; }).length;
+  if (badgeEl) {
+    badgeEl.textContent = String(unread);
+    badgeEl.classList.toggle('hidden', unread === 0);
+  }
+
+  if (!items.length) {
+    listEl.innerHTML = '<div class="p-4 text-center text-xs font-semibold" style="color:#6B5849;">You’re all caught up! Real bookings &amp; orders will appear here.</div>';
+    return;
+  }
+  listEl.innerHTML = items.slice(0, 8).map(function (it) {
+    return (
+      '<button type="button" class="cc-notif-item" data-notif-sec="' + it.sec + '">' +
+        '<p class="text-xs font-bold text-left" style="color:#2D2118;">' + escapeHtml(it.title) + '</p>' +
+        '<p class="text-[11px] text-left" style="color:#6B5849;">' + escapeHtml(it.sub) + '</p>' +
+      '</button>'
+    );
+  }).join('');
+  listEl.querySelectorAll('[data-notif-sec]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchSection(btn.getAttribute('data-notif-sec'));
+      document.getElementById('notifDropdown')?.classList.add('hidden');
+    });
+  });
+}
+
+function renderCmdPaletteResults(query) {
+  const resEl = document.getElementById('cmdPaletteResults');
+  if (!resEl) return;
+  const q = String(query || '').trim().toLowerCase();
+  const actions = [
+    { icon: '➕', title: 'Add New Link', sub: 'Open My Links', sec: 'links' },
+    { icon: '🛍️', title: 'Add Affiliate Shop Pick', sub: 'Open Affiliate Shop', sec: 'shop' },
+    { icon: '💎', title: 'Create Digital Drop', sub: 'Open Digital Drops Studio', sec: 'drops' },
+    { icon: '📅', title: 'Manage 1:1 Bookings', sub: 'Calls, Coaching & Inbox', sec: 'bookings' },
+    { icon: '📊', title: 'View Full Analytics', sub: 'Visitors, CTR, Countries & Devices', sec: 'analytics' },
+    { icon: '🤖', title: 'Open Beeasy AI Studio', sub: 'AI Bio, Growth & Multilingual Copilot', sec: 'ai' },
+    { icon: '📱', title: 'Open Smart QR Studio', sub: 'Download branded QR code', sec: 'qr' },
+    { icon: '🎨', title: 'Customize 3D Clay Theme', sub: 'Switch between 8 Clay Worlds', sec: 'appearance' },
+    { icon: '⚙️', title: 'Account Settings', sub: 'Handle, verification & preferences', sec: 'settings' }
+  ];
+  (currentLinks || []).slice(0, 10).forEach(function (l) {
+    actions.push({ icon: '🔗', title: l.title || 'Link', sub: l.url || '', sec: 'links' });
+  });
+  (currentProducts || []).slice(0, 10).forEach(function (p) {
+    actions.push({ icon: '📦', title: p.title || 'Product', sub: 'Product in Shop / Drops', sec: 'drops' });
+  });
+
+  const matches = actions.filter(function (a) {
+    return !q || a.title.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q);
+  }).slice(0, 10);
+
+  if (!matches.length) {
+    resEl.innerHTML = '<div class="p-4 text-center text-xs font-semibold" style="color:#6B5849;">No matching commands or items found.</div>';
+    return;
+  }
+  resEl.innerHTML = matches.map(function (m) {
+    return (
+      '<button type="button" class="cc-cmd-row" data-cmd-sec="' + m.sec + '">' +
+        '<span class="text-base">' + m.icon + '</span>' +
+        '<div class="min-w-0 flex-1 text-left">' +
+          '<p class="text-xs font-bold truncate" style="color:#2D2118;">' + escapeHtml(m.title) + '</p>' +
+          '<p class="text-[11px] truncate" style="color:#6B5849;">' + escapeHtml(m.sub) + '</p>' +
+        '</div>' +
+        '<span class="text-[11px] font-bold" style="color:#7C3AED;">↵</span>' +
+      '</button>'
+    );
+  }).join('');
+
+  resEl.querySelectorAll('[data-cmd-sec]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchSection(btn.getAttribute('data-cmd-sec'));
+      document.getElementById('cmdPaletteModal')?.classList.add('hidden');
+    });
+  });
+}

@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=85" />
+  <link rel="stylesheet" href="style.css?v=87" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -48,33 +48,30 @@
       </div>
 
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scroll">
+        <div class="cc-nav-group-lbl">OVERVIEW</div>
         <button type="button" data-section="overview" class="sidebar-link active">
           <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Overview</span>
+          <span class="nav-label">Command Center</span>
         </button>
+
+        <div class="cc-nav-group-lbl">GROWTH</div>
         <button type="button" data-section="analytics" class="sidebar-link">
           <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Analytics</span>
         </button>
-        <button type="button" data-section="ai" class="sidebar-link">
-          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Beeasy AI</span>
+        <button type="button" data-section="growth" class="sidebar-link">
+          <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Growth Tools</span>
+        </button>
+
+        <div class="cc-nav-group-lbl">CREATE</div>
+        <button type="button" data-section="profile" class="sidebar-link">
+          <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">My Profile</span>
         </button>
         <button type="button" data-section="links" class="sidebar-link">
           <i data-lucide="link" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">My Links</span>
-        </button>
-        <button type="button" data-section="shop" class="sidebar-link">
-          <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">My Shop</span>
-        </button>
-        <button type="button" data-section="drops" class="sidebar-link sidebar-link-drops">
-          <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Digital Drops</span>
-        </button>
-        <button type="button" data-section="profile" class="sidebar-link">
-          <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">My Profile</span>
         </button>
         <button type="button" data-section="appearance" class="sidebar-link">
           <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
@@ -84,22 +81,39 @@
           <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">QR Studio</span>
         </button>
-        <button type="button" data-section="growth" class="sidebar-link">
-          <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Growth Tools</span>
+        <button type="button" data-section="ai" class="sidebar-link">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Beeasy AI</span>
         </button>
         <button type="button" data-section="preview" class="sidebar-link">
           <i data-lucide="eye" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Live Preview</span>
         </button>
+
+        <div class="cc-nav-group-lbl">MONETIZE</div>
+        <button type="button" data-section="shop" class="sidebar-link">
+          <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Affiliate Shop</span>
+        </button>
+        <button type="button" data-section="drops" class="sidebar-link sidebar-link-drops">
+          <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Digital Drops</span>
+        </button>
+        <button type="button" data-section="bookings" class="sidebar-link sidebar-link-bookings">
+          <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">1:1 Bookings</span>
+          <span class="bk-nav-pill">1:1</span>
+        </button>
+
+        <div class="cc-nav-group-lbl">ACCOUNT</div>
         <button type="button" data-section="settings" class="sidebar-link">
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Settings</span>
         </button>
-            <button id="openPlansSidebarBtn" type="button" class="dash-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
-              <i data-lucide="crown" class="w-4 h-4"></i>
-              <span>Plans &amp; Pro</span>
-            </button>
+        <button id="openPlansSidebarBtn" type="button" class="dash-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span>Plans &amp; Pro</span>
+        </button>
       </nav>
 
       <div class="p-3 border-t border-white/10">
@@ -137,9 +151,29 @@
             <span class="sm:hidden">Live Bio</span>
           </a>
 
-          <button id="notifBtn" type="button" title="Notifications" class="p-2 rounded-xl bg-[#111827] border border-white/10 text-[#94A3B8] hover:text-white transition relative">
-            <i data-lucide="bell" class="w-4 h-4"></i>
+          <button id="openCmdPaletteBtn" type="button" title="Search &amp; Quick Commands (Ctrl+K)" class="cc-cmd-trigger">
+            <i data-lucide="search" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="hidden md:inline">Search or Command...</span>
+            <kbd class="cc-kbd hidden sm:inline">⌘K</kbd>
           </button>
+
+          <button id="toggleDensityBtn" type="button" title="Switch Compact / Comfortable Layout" class="cc-icon-btn hidden sm:inline-flex">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+
+          <div class="relative">
+            <button id="notifBtn" type="button" title="Notifications" class="p-2 rounded-xl bg-[#111827] border border-white/10 text-[#94A3B8] hover:text-white transition relative">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notifUnreadBadge" class="cc-notif-dot hidden">0</span>
+            </button>
+            <div id="notifDropdown" class="cc-notif-dropdown hidden">
+              <div class="cc-notif-head">
+                <span class="font-bold text-xs">Notifications</span>
+                <button type="button" id="notifMarkAllBtn" class="cc-notif-mark-btn">Mark all read</button>
+              </div>
+              <div id="notifList" class="cc-notif-list"></div>
+            </div>
+          </div>
 
           <!-- Account Menu -->
           <div class="relative">
@@ -249,6 +283,153 @@
               </div>
               <p id="statActiveLinks" class="font-heading text-3xl font-extrabold text-white mt-3">0</p>
               <p id="statLinksSub" class="text-xs text-[#94A3B8] mt-1">Visible on your public profile</p>
+            </div>
+          </div>
+
+          <!-- v87: Creator Command Center — Quick Actions Strip -->
+          <div class="cc-quick-actions-strip">
+            <button type="button" class="cc-qa-pill is-sky" data-go-section="links"><span>➕</span><span>New Link</span></button>
+            <button type="button" class="cc-qa-pill is-honey" data-go-section="shop"><span>🛍️</span><span>Add Pick</span></button>
+            <button type="button" class="cc-qa-pill is-lavender" data-go-section="drops"><span>💎</span><span>New Drop</span></button>
+            <button type="button" class="cc-qa-pill is-cyan" data-go-section="bookings"><span>📅</span><span>1:1 Call</span></button>
+            <button type="button" class="cc-qa-pill is-mint" data-go-section="ai"><span>🤖</span><span>AI Studio</span></button>
+            <button type="button" class="cc-qa-pill is-peach" data-go-section="appearance"><span>🎨</span><span>Customize</span></button>
+          </div>
+
+          <!-- v87: Business Performance Control Panel (Real Data + Period Filter + Sparkline) -->
+          <div class="cc-panel-card space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="cc-eyebrow">📊 BUSINESS PERFORMANCE</span>
+                <h2 class="cc-section-title">Live Revenue &amp; Engagement Telemetry</h2>
+              </div>
+              <div class="cc-period-pills" role="tablist">
+                <button type="button" class="cc-period-btn is-active" data-cc-period="7d">7 Days</button>
+                <button type="button" class="cc-period-btn" data-cc-period="30d">30 Days</button>
+                <button type="button" class="cc-period-btn" data-cc-period="all">All Time</button>
+              </div>
+            </div>
+
+            <div class="cc-biz-grid">
+              <div class="cc-biz-tile is-mint">
+                <span class="cc-biz-lbl">Click-Through Rate</span>
+                <strong id="ccStatCtr" class="cc-biz-val">0%</strong>
+                <span id="ccStatCtrSub" class="cc-biz-sub">Clicks ÷ Views</span>
+              </div>
+              <div class="cc-biz-tile is-honey">
+                <span class="cc-biz-lbl">Affiliate Shop Clicks</span>
+                <strong id="ccStatShopClicks" class="cc-biz-val">0</strong>
+                <span class="cc-biz-sub">External store taps</span>
+              </div>
+              <div class="cc-biz-tile is-lavender">
+                <span class="cc-biz-lbl">Digital Drop Orders</span>
+                <strong id="ccStatOrders" class="cc-biz-val">0</strong>
+                <span id="ccStatOrdersSub" class="cc-biz-sub">Real verified orders</span>
+              </div>
+              <div class="cc-biz-tile is-peach">
+                <span class="cc-biz-lbl">Verified Revenue</span>
+                <strong id="ccStatRevenue" class="cc-biz-val">₹0</strong>
+                <span id="ccStatRevenueSub" class="cc-biz-sub">Paid Digital Drops</span>
+              </div>
+            </div>
+
+            <div class="cc-sparkline-box">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold" style="color:#4E4035;">Real Activity Trend (Views &amp; Clicks)</span>
+                <span id="ccSparkRangeLbl" class="text-[11px] font-semibold" style="color:#7A6A5C;">Last 7 days</span>
+              </div>
+              <div id="ccSparkBars" class="cc-spark-bars"></div>
+            </div>
+          </div>
+
+          <!-- v87: Creator Growth Score (0-100) + AI Daily Creator Briefing -->
+          <div class="cc-two-col-grid">
+            <!-- Growth Score Widget -->
+            <div class="cc-panel-card is-mint-tint space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="cc-eyebrow">⚡ CREATOR GROWTH SCORE</span>
+                  <h3 class="cc-section-title">Hub Health &amp; Readiness</h3>
+                </div>
+                <div class="cc-score-ring">
+                  <span id="ccGrowthScoreNum" class="cc-score-num">0</span>
+                  <span class="cc-score-max">/100</span>
+                </div>
+              </div>
+              <p id="ccGrowthScoreDesc" class="text-xs font-semibold" style="color:#4E4035;">Calculated transparently from your real profile, links, products, socials &amp; engagement.</p>
+              <div id="ccGrowthBreakdown" class="space-y-2"></div>
+              <div class="pt-1">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:#2E5238;">Recommended Next Actions</span>
+                <div id="ccSmartRecs" class="flex flex-wrap gap-2 mt-2"></div>
+              </div>
+            </div>
+
+            <!-- AI Daily Creator Briefing -->
+            <div class="cc-panel-card is-lavender-tint space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="cc-eyebrow">🤖 AI DAILY BRIEFING</span>
+                  <h3 class="cc-section-title">Today’s Real Insights</h3>
+                </div>
+                <button type="button" id="ccRefreshBriefingBtn" class="cc-mini-action-btn">🔄 Refresh</button>
+              </div>
+              <div id="ccBriefingList" class="space-y-2.5"></div>
+              <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-semibold" style="color:#5B4B6B;">100% grounded in your live data</span>
+                <button type="button" data-go-section="ai" class="cc-mini-action-btn is-plum">Ask Beeasy AI →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- v87: Creator Monthly Goals + Recent Activity Timeline -->
+          <div class="cc-two-col-grid">
+            <!-- Creator Goals & Achievements -->
+            <div class="cc-panel-card is-peach-tint space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <span class="cc-eyebrow">🎯 CREATOR GOALS</span>
+                  <h3 class="cc-section-title">Targets &amp; Milestones</h3>
+                </div>
+                <button type="button" id="ccEditGoalsBtn" class="cc-mini-action-btn">✏️ Set Targets</button>
+              </div>
+
+              <form id="ccGoalsEditForm" class="hidden grid grid-cols-3 gap-2 p-3 rounded-2xl" style="background:rgba(255,255,255,0.75);border:1px solid rgba(45,33,24,0.10);">
+                <div>
+                  <label class="block text-[10px] font-bold mb-1" style="color:#6B5849;">Views Goal</label>
+                  <input id="ccGoalViewsInp" type="number" min="10" max="1000000" class="cc-goal-inp" value="500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold mb-1" style="color:#6B5849;">Clicks Goal</label>
+                  <input id="ccGoalClicksInp" type="number" min="5" max="500000" class="cc-goal-inp" value="100" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold mb-1" style="color:#6B5849;">Orders Goal</label>
+                  <input id="ccGoalOrdersInp" type="number" min="1" max="50000" class="cc-goal-inp" value="10" />
+                </div>
+                <button type="submit" class="col-span-3 cc-mini-action-btn is-plum w-full justify-center py-2">Save Monthly Targets</button>
+              </form>
+
+              <div id="ccGoalsBars" class="space-y-3"></div>
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:#8D3F27;">Earned Badges</span>
+                <div id="ccBadgesRow" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+            </div>
+
+            <!-- Recent Activity Timeline -->
+            <div class="cc-panel-card is-cream-tint space-y-4">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div>
+                  <span class="cc-eyebrow">🕒 LIVE TIMELINE</span>
+                  <h3 class="cc-section-title">Recent Activity</h3>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="cc-act-filter is-active" data-act-filter="all">All</button>
+                  <button type="button" class="cc-act-filter" data-act-filter="orders">Orders</button>
+                  <button type="button" class="cc-act-filter" data-act-filter="bookings">Bookings</button>
+                </div>
+              </div>
+              <div id="ccActivityTimeline" class="space-y-2.5 max-h-[270px] overflow-y-auto pr-1"></div>
             </div>
           </div>
 
@@ -1445,6 +1626,120 @@
           </div>
         </section>
 
+        <section id="sec-bookings" class="dash-section hidden space-y-5 anim-fade-up">
+          <!-- v86: Futuristic 1:1 Bookings & Consultations Studio -->
+          <div class="bk-futuristic-hero">
+            <div class="bk-hero-glow-orb bk-orb-1"></div>
+            <div class="bk-hero-glow-orb bk-orb-2"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span class="bk-cyber-badge">⚡ 1:1 BOOKING ENGINE</span>
+                  <span class="bk-status-pill">● LIVE · 0% COMMISSION</span>
+                </div>
+                <h2 class="bk-hero-title">1:1 Calls, Coaching &amp; Consultations</h2>
+                <p class="bk-hero-sub">Let clients &amp; followers book free or paid 1:1 sessions directly from your Beeasy.bio page — instant slot picker, zero monthly fees, and 1-tap WhatsApp/Email confirmations.</p>
+              </div>
+              <div class="bk-kpi-row">
+                <div class="bk-kpi-chip">
+                  <span id="bkStatServices" class="bk-kpi-num">0</span>
+                  <span class="bk-kpi-lbl">Services</span>
+                </div>
+                <div class="bk-kpi-chip is-cyan">
+                  <span id="bkStatTotal" class="bk-kpi-num">0</span>
+                  <span class="bk-kpi-lbl">Bookings</span>
+                </div>
+                <div class="bk-kpi-chip is-mint">
+                  <span id="bkStatPending" class="bk-kpi-num">0</span>
+                  <span class="bk-kpi-lbl">Pending</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Futuristic Sub-Tabs -->
+          <div class="bk-subtabs">
+            <button type="button" class="bk-subtab-btn is-active" data-bk-tab="services">⚡ My 1:1 Services</button>
+            <button type="button" class="bk-subtab-btn" data-bk-tab="inbox">📥 Booking Inbox <span id="bkInboxBadge" class="bk-inbox-badge">0</span></button>
+          </div>
+
+          <!-- Panel 1: Create & Manage 1:1 Services -->
+          <div id="bkPanelServices" class="bk-workspace-grid">
+            <form id="bkServiceForm" class="bk-glass-card space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="bk-card-heading">Create a 1:1 Session</h3>
+                <span class="bk-mini-tag">Instant Live</span>
+              </div>
+
+              <div>
+                <label for="bkTitleInput" class="bk-label">Session Title</label>
+                <input id="bkTitleInput" type="text" required maxlength="64" class="bk-input" placeholder="e.g. 30-Min 1:1 Growth &amp; Audit Call" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="bkDurationSelect" class="bk-label">Duration</label>
+                  <select id="bkDurationSelect" class="bk-input">
+                    <option value="15 min">15 min</option>
+                    <option value="30 min" selected>30 min</option>
+                    <option value="45 min">45 min</option>
+                    <option value="60 min">60 min</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="bkModeSelect" class="bk-label">Call Platform</label>
+                  <select id="bkModeSelect" class="bk-input">
+                    <option value="Google Meet">Google Meet</option>
+                    <option value="Zoom">Zoom</option>
+                    <option value="WhatsApp Call">WhatsApp Call</option>
+                    <option value="Instagram Call">Instagram Call</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="bkPriceInput" class="bk-label">Price (Leave blank for Free)</label>
+                  <input id="bkPriceInput" type="text" maxlength="20" class="bk-input" placeholder="Free, ₹499, or $15" />
+                </div>
+                <div>
+                  <label for="bkPayUrlInput" class="bk-label">Payment Link (Optional)</label>
+                  <input id="bkPayUrlInput" type="url" class="bk-input" placeholder="https://rzp.io/... (if paid)" />
+                </div>
+              </div>
+
+              <div>
+                <label for="bkDescInput" class="bk-label">Short Description</label>
+                <textarea id="bkDescInput" rows="2" maxlength="140" class="bk-input" placeholder="What will they get in this 1:1 call?"></textarea>
+              </div>
+
+              <div>
+                <label for="bkSlotsInput" class="bk-label">Available Time Slots (comma separated)</label>
+                <input id="bkSlotsInput" type="text" class="bk-input" value="10:00 AM, 12:00 PM, 4:00 PM, 7:00 PM" placeholder="10:00 AM, 2:00 PM, 6:00 PM" />
+              </div>
+
+              <button type="submit" id="bkSaveServiceBtn" class="bk-cyber-btn w-full">⚡ Publish 1:1 Booking Service</button>
+            </form>
+
+            <div class="bk-glass-card space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="bk-card-heading">Active Services on Your Page</h3>
+                <span class="bk-mini-tag">Public Tab: Book</span>
+              </div>
+              <div id="bkServicesList" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Incoming Visitor Bookings Inbox -->
+          <div id="bkPanelInbox" class="bk-glass-card hidden space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="bk-card-heading">Incoming 1:1 Booking Requests</h3>
+              <p class="text-xs font-semibold" style="color:#94A3B8;">Private to you — never shown publicly on your profile.</p>
+            </div>
+            <div id="bkInboxList" class="space-y-3"></div>
+          </div>
+        </section>
+
         <section id="sec-qr" class="dash-section hidden space-y-6 anim-fade-up">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1754,7 +2049,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=85"></script>
+  <script src="script.js?v=87"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
@@ -1864,5 +2159,17 @@
     </div>
   </div>
 
+
+  <!-- v87: Global Search & Quick Command Palette (Ctrl+K / Cmd+K) -->
+  <div id="cmdPaletteModal" class="cc-cmd-overlay hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cc-cmd-card">
+      <div class="cc-cmd-search-row">
+        <i data-lucide="search" class="w-4 h-4 shrink-0" style="color:#7C3AED;"></i>
+        <input id="cmdPaletteInput" type="text" autocomplete="off" placeholder="Search your links, products, bookings, or jump to any tool..." class="cc-cmd-input" />
+        <button type="button" id="cmdPaletteCloseBtn" class="cc-kbd">ESC</button>
+      </div>
+      <div id="cmdPaletteResults" class="cc-cmd-results"></div>
+    </div>
+  </div>
 </body>
 </html>
