@@ -4,18 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>Beeasy.bio — Sign In &amp; Claim Your 3D Clay Hub</title>
-  <meta name="description" content="Sign in to Beeasy.bio, claim your username, and launch your cozy 3D Clay creator page with Mini-Shop & its bee AI." />
+  <meta name="description" content="Sign in to Beeasy.bio, claim your username, and launch your cozy 3D Clay creator page with Smart Links, Affiliate Mini-Shop, Digital Drops, 1:1 Bookings &amp; Free AI." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="style.css?v=94" />
+  <link rel="stylesheet" href="style.css?v=95" />
   <style>
     :root {
       --bg-main: #F5EBDC !important;
       --text-primary: #2D2118 !important;
     }
     *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     html, body {
       background-color: #F5EBDC !important;
       width: 100%;
@@ -25,8 +26,8 @@
     body.clay-login {
       background-color: #F5EBDC !important;
       background-image:
-        radial-gradient(760px 520px at 8% 6%, rgba(242, 193, 102, 0.34), transparent 62%),
-        radial-gradient(740px 520px at 94% 12%, rgba(224, 134, 104, 0.25), transparent 60%),
+        radial-gradient(760px 520px at 8% 4%, rgba(242, 193, 102, 0.34), transparent 62%),
+        radial-gradient(740px 520px at 94% 10%, rgba(224, 134, 104, 0.25), transparent 60%),
         radial-gradient(720px 520px at 50% 98%, rgba(132, 174, 142, 0.22), transparent 65%) !important;
       color: #2D2118 !important;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
@@ -37,12 +38,19 @@
     .clay-auth-card {
       background: linear-gradient(180deg, #FCF7EF 0%, #EFE2CE 100%);
       border: 3px solid #E1CCB0;
-      border-radius: 36px;
+      border-radius: 34px;
       box-shadow:
         0 26px 58px rgba(74, 53, 37, 0.14),
         0 8px 18px rgba(74, 53, 37, 0.07),
         inset 0 3px 5px rgba(255, 253, 248, 0.96),
         inset 0 -5px 10px rgba(173, 145, 112, 0.18);
+      transition: box-shadow 0.28s ease, transform 0.28s ease;
+    }
+    .clay-auth-card.clay-pulse-focus {
+      box-shadow:
+        0 0 0 5px rgba(201, 111, 83, 0.28),
+        0 26px 58px rgba(74, 53, 37, 0.18),
+        inset 0 3px 5px rgba(255, 253, 248, 0.96);
     }
     .clay-medallion {
       background: linear-gradient(145deg, #F5C65E 0%, #DC9624 100%);
@@ -96,21 +104,15 @@
       background: transparent;
       color: #655548 !important;
     }
-    .clay-badge-pill {
-      background: linear-gradient(180deg, #FFFBF4 0%, #EFE1CD 100%);
-      border: 1.5px solid #DFCBB0;
-      color: #3C2E23;
-      box-shadow: 0 6px 14px rgba(74, 53, 37, 0.08);
-    }
 
-    /* === 4 Sculpted 3D Clay Feature Showcase Cards (v70) === */
+    /* === Sculpted 3D Clay Feature Showcase (v95) === */
     @keyframes clayCardRise {
-      0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes clayOrbDrift {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(8px, -10px) scale(1.05); }
+      50% { transform: translate(6px, -8px) scale(1.05); }
     }
     .clay-hero-brand {
       background: linear-gradient(145deg, #FFFDF8 0%, #F4E6D2 100%);
@@ -121,32 +123,55 @@
         inset 0 2px 3px rgba(255, 255, 255, 0.96),
         inset 0 -3px 6px rgba(173, 145, 112, 0.16);
     }
+    .clay-filter-pill {
+      background: rgba(255, 253, 248, 0.86);
+      border: 1.5px solid #E2CEB2;
+      color: #5C4B3E;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: 0 4px 10px rgba(74, 53, 37, 0.06);
+    }
+    .clay-filter-pill:hover {
+      transform: translateY(-1px);
+      border-color: #C96F53;
+      color: #2D2118;
+    }
+    .clay-filter-pill.is-active {
+      background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%);
+      border-color: #EEA68E;
+      color: #FFFDF8;
+      box-shadow: 0 6px 14px rgba(194, 103, 74, 0.28);
+    }
     .clay-feat-card {
       position: relative;
       overflow: hidden;
-      border-radius: 28px;
-      padding: 18px 18px 16px;
-      border-width: 2.5px;
+      border-radius: 24px;
+      padding: 15px 15px 14px;
+      border-width: 2px;
       border-style: solid;
-      transition: transform 0.24s cubic-bezier(.22,1,.36,1), box-shadow 0.24s ease;
-      animation: clayCardRise 0.55s cubic-bezier(.22,1,.36,1) both;
+      transition: transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s ease;
+      animation: clayCardRise 0.45s cubic-bezier(.22,1,.36,1) both;
     }
     .clay-feat-card:hover {
-      transform: translateY(-6px) scale(1.015);
+      transform: translateY(-4px) scale(1.012);
     }
     .clay-feat-card:hover .clay-feat-icon {
-      transform: translateY(-3px) rotate(-6deg) scale(1.08);
+      transform: translateY(-2px) rotate(-5deg) scale(1.07);
     }
     .clay-feat-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      border: 2.5px solid rgba(255, 255, 255, 0.92);
-      transition: transform 0.24s cubic-bezier(.22,1,.36,1);
+      font-size: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      transition: transform 0.22s cubic-bezier(.22,1,.36,1);
       flex-shrink: 0;
     }
     .clay-feat-stamp {
@@ -154,136 +179,128 @@
       align-items: center;
       gap: 4px;
       font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.01em;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(255, 253, 248, 0.85);
+      background: rgba(255, 253, 248, 0.88);
       border: 1.5px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 3px 8px rgba(74, 53, 37, 0.08);
+      box-shadow: 0 3px 8px rgba(74, 53, 37, 0.07);
     }
     .clay-feat-blob {
       position: absolute;
-      width: 88px;
-      height: 88px;
+      width: 78px;
+      height: 78px;
       border-radius: 999px;
-      top: -28px;
-      right: -24px;
+      top: -26px;
+      right: -22px;
       opacity: 0.55;
       pointer-events: none;
       animation: clayOrbDrift 7s ease-in-out infinite;
     }
+    .clay-feat-bullets {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(74, 53, 37, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .clay-feat-bullet {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #4A3B30;
+    }
+    .clay-feat-bullet span.chk {
+      font-size: 10px;
+      line-height: 1.5;
+      flex-shrink: 0;
+    }
 
-    /* Card 1: Warm Peach Terracotta Clay */
+    /* Pastel 3D Polymer Clay Card Palettes */
     .clay-feat-peach {
       background: linear-gradient(155deg, #FFF7F2 0%, #FCE5D8 100%);
       border-color: #EFC6B1;
-      box-shadow:
-        0 14px 30px rgba(194, 103, 74, 0.14),
-        inset 0 3px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -5px 10px rgba(201, 111, 83, 0.16);
+      box-shadow: 0 12px 24px rgba(194, 103, 74, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(201, 111, 83, 0.14);
     }
-    .clay-feat-peach:hover {
-      box-shadow: 0 20px 38px rgba(194, 103, 74, 0.22), inset 0 3px 5px rgba(255,255,255,0.96);
-    }
-    .clay-feat-peach .clay-feat-icon {
-      background: linear-gradient(145deg, #EA9A7F 0%, #C96F53 100%);
-      box-shadow: 0 8px 16px rgba(201, 111, 83, 0.30), inset 0 2px 3px rgba(255,255,255,0.45);
-    }
+    .clay-feat-peach .clay-feat-icon { background: linear-gradient(145deg, #EA9A7F 0%, #C96F53 100%); box-shadow: 0 6px 14px rgba(201, 111, 83, 0.28); }
     .clay-feat-peach .clay-feat-blob { background: radial-gradient(circle, #F5BBA4 0%, transparent 70%); }
 
-    /* Card 2: Soft Lavender Plum Clay */
-    .clay-feat-lavender {
-      background: linear-gradient(155deg, #FAF6FF 0%, #ECE0FA 100%);
-      border-color: #D6C0F0;
-      box-shadow:
-        0 14px 30px rgba(110, 79, 163, 0.14),
-        inset 0 3px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -5px 10px rgba(110, 79, 163, 0.15);
-    }
-    .clay-feat-lavender:hover {
-      box-shadow: 0 20px 38px rgba(110, 79, 163, 0.22), inset 0 3px 5px rgba(255,255,255,0.96);
-    }
-    .clay-feat-lavender .clay-feat-icon {
-      background: linear-gradient(145deg, #A986DF 0%, #7C58B8 100%);
-      box-shadow: 0 8px 16px rgba(110, 79, 163, 0.30), inset 0 2px 3px rgba(255,255,255,0.45);
-    }
-    .clay-feat-lavender .clay-feat-blob { background: radial-gradient(circle, #D3B7F5 0%, transparent 70%); }
-
-    /* Card 3: Fresh Mint Sage Clay */
     .clay-feat-mint {
       background: linear-gradient(155deg, #F3FBF6 0%, #DCF0E3 100%);
       border-color: #B7D9C2;
-      box-shadow:
-        0 14px 30px rgba(78, 117, 89, 0.14),
-        inset 0 3px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -5px 10px rgba(78, 117, 89, 0.15);
+      box-shadow: 0 12px 24px rgba(78, 117, 89, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(78, 117, 89, 0.13);
     }
-    .clay-feat-mint:hover {
-      box-shadow: 0 20px 38px rgba(78, 117, 89, 0.22), inset 0 3px 5px rgba(255,255,255,0.96);
-    }
-    .clay-feat-mint .clay-feat-icon {
-      background: linear-gradient(145deg, #74A682 0%, #4E7559 100%);
-      box-shadow: 0 8px 16px rgba(78, 117, 89, 0.30), inset 0 2px 3px rgba(255,255,255,0.45);
-    }
+    .clay-feat-mint .clay-feat-icon { background: linear-gradient(145deg, #74A682 0%, #4E7559 100%); box-shadow: 0 6px 14px rgba(78, 117, 89, 0.28); }
     .clay-feat-mint .clay-feat-blob { background: radial-gradient(circle, #A9D6B7 0%, transparent 70%); }
 
-    /* Card 4: Warm Honey Gold Clay */
-    .clay-feat-honey {
-      background: linear-gradient(155deg, #FFFBF0 0%, #FCEAC2 100%);
-      border-color: #EBD094;
-      box-shadow:
-        0 14px 30px rgba(196, 132, 26, 0.15),
-        inset 0 3px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -5px 10px rgba(196, 132, 26, 0.16);
+    .clay-feat-lavender {
+      background: linear-gradient(155deg, #FAF6FF 0%, #ECE0FA 100%);
+      border-color: #D6C0F0;
+      box-shadow: 0 12px 24px rgba(110, 79, 163, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(110, 79, 163, 0.13);
     }
-    .clay-feat-honey:hover {
-      box-shadow: 0 20px 38px rgba(196, 132, 26, 0.23), inset 0 3px 5px rgba(255,255,255,0.96);
-    }
-    .clay-feat-honey .clay-feat-icon {
-      background: linear-gradient(145deg, #F5C65E 0%, #DC9624 100%);
-      box-shadow: 0 8px 16px rgba(196, 132, 26, 0.30), inset 0 2px 3px rgba(255,255,255,0.50);
-    }
-    .clay-feat-honey .clay-feat-blob { background: radial-gradient(circle, #F5CF7A 0%, transparent 70%); }
+    .clay-feat-lavender .clay-feat-icon { background: linear-gradient(145deg, #A986DF 0%, #7C58B8 100%); box-shadow: 0 6px 14px rgba(110, 79, 163, 0.28); }
+    .clay-feat-lavender .clay-feat-blob { background: radial-gradient(circle, #D3B7F5 0%, transparent 70%); }
 
-
-    /* Card 5: Soft Sky Blue Clay */
     .clay-feat-sky {
       background: linear-gradient(155deg, #F2FBFF 0%, #DCF3FF 100%);
       border-color: #B4E0F7;
-      box-shadow:
-        0 12px 26px rgba(14, 116, 144, 0.12),
-        inset 0 3px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -4px 8px rgba(14, 116, 144, 0.12);
+      box-shadow: 0 12px 24px rgba(14, 116, 144, 0.11), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(14, 116, 144, 0.11);
     }
-    .clay-feat-sky .clay-feat-icon {
-      background: linear-gradient(145deg, #56B8E6 0%, #2682B5 100%);
-      box-shadow: 0 7px 14px rgba(38, 130, 181, 0.28), inset 0 2px 3px rgba(255,255,255,0.45);
-    }
+    .clay-feat-sky .clay-feat-icon { background: linear-gradient(145deg, #56B8E6 0%, #2682B5 100%); box-shadow: 0 6px 14px rgba(38, 130, 181, 0.28); }
     .clay-feat-sky .clay-feat-blob { background: radial-gradient(circle, #9FDDFB 0%, transparent 70%); }
 
-    /* Card 6: Soft Berry Rose Clay */
+    .clay-feat-honey {
+      background: linear-gradient(155deg, #FFFBF0 0%, #FCEAC2 100%);
+      border-color: #EBD094;
+      box-shadow: 0 12px 24px rgba(196, 132, 26, 0.13), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(196, 132, 26, 0.14);
+    }
+    .clay-feat-honey .clay-feat-icon { background: linear-gradient(145deg, #F5C65E 0%, #DC9624 100%); box-shadow: 0 6px 14px rgba(196, 132, 26, 0.28); }
+    .clay-feat-honey .clay-feat-blob { background: radial-gradient(circle, #F5CF7A 0%, transparent 70%); }
+
     .clay-feat-rose {
       background: linear-gradient(155deg, #FFF5F8 0%, #FBE0EA 100%);
       border-color: #F2BBD0;
-      box-shadow:
-        0 12px 26px rgba(190, 24, 93, 0.11),
-        inset 0 3px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -4px 8px rgba(190, 24, 93, 0.11);
+      box-shadow: 0 12px 24px rgba(190, 24, 93, 0.11), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(190, 24, 93, 0.11);
     }
-    .clay-feat-rose .clay-feat-icon {
-      background: linear-gradient(145deg, #EC7CA6 0%, #C64677 100%);
-      box-shadow: 0 7px 14px rgba(198, 70, 119, 0.28), inset 0 2px 3px rgba(255,255,255,0.45);
-    }
+    .clay-feat-rose .clay-feat-icon { background: linear-gradient(145deg, #EC7CA6 0%, #C64677 100%); box-shadow: 0 6px 14px rgba(198, 70, 119, 0.28); }
     .clay-feat-rose .clay-feat-blob { background: radial-gradient(circle, #F9B8D0 0%, transparent 70%); }
 
-    .clay-whats-new-bar {
-      background: rgba(255, 253, 248, 0.88);
-      border: 1.5px solid #E3CEB1;
-      border-radius: 20px;
-      padding: 10px 14px;
-      box-shadow: 0 8px 18px rgba(74, 53, 37, 0.07), inset 0 2px 0 #FFFFFF;
+    .clay-feat-sage {
+      background: linear-gradient(155deg, #F4FAF7 0%, #DFEFE8 100%);
+      border-color: #B9DACD;
+      box-shadow: 0 12px 24px rgba(15, 118, 110, 0.11), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(15, 118, 110, 0.11);
+    }
+    .clay-feat-sage .clay-feat-icon { background: linear-gradient(145deg, #4AB5A8 0%, #1E8277 100%); box-shadow: 0 6px 14px rgba(30, 130, 119, 0.28); }
+    .clay-feat-sage .clay-feat-blob { background: radial-gradient(circle, #9ADCD3 0%, transparent 70%); }
+
+    .clay-feat-apricot {
+      background: linear-gradient(155deg, #FFF9F2 0%, #FDE8D2 100%);
+      border-color: #F2CFA8;
+      box-shadow: 0 12px 24px rgba(217, 119, 6, 0.11), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(217, 119, 6, 0.12);
+    }
+    .clay-feat-apricot .clay-feat-icon { background: linear-gradient(145deg, #F4A259 0%, #D97724 100%); box-shadow: 0 6px 14px rgba(217, 119, 36, 0.28); }
+    .clay-feat-apricot .clay-feat-blob { background: radial-gradient(circle, #FACCA0 0%, transparent 70%); }
+
+    .clay-feat-indigo {
+      background: linear-gradient(155deg, #F5F7FF 0%, #E2E8FD 100%);
+      border-color: #C3CEF7;
+      box-shadow: 0 12px 24px rgba(79, 70, 229, 0.11), inset 0 3px 5px rgba(255, 255, 255, 0.95), inset 0 -4px 8px rgba(79, 70, 229, 0.11);
+    }
+    .clay-feat-indigo .clay-feat-icon { background: linear-gradient(145deg, #7E8FF0 0%, #4F5FD5 100%); box-shadow: 0 6px 14px rgba(79, 95, 213, 0.28); }
+    .clay-feat-indigo .clay-feat-blob { background: radial-gradient(circle, #B9C4FA 0%, transparent 70%); }
+
+    .clay-value-strip {
+      background: linear-gradient(145deg, #FFFDF8 0%, #F3E5D1 100%);
+      border: 2px solid #E3CEB1;
+      border-radius: 24px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 22px rgba(74, 53, 37, 0.08), inset 0 2px 0 #FFFFFF;
     }
     .clay-new-pill {
       display: inline-flex;
@@ -296,16 +313,6 @@
       background: #DDF3E4;
       color: #166534;
       border: 1px solid #B7E4C7;
-    }
-    .clay-feat-card-compact {
-      padding: 15px 15px 14px;
-      border-radius: 24px;
-    }
-    .clay-feat-card-compact .clay-feat-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 14px;
-      font-size: 20px;
     }
 
     #googleGisBtnWrap {
@@ -322,8 +329,8 @@
         border-width: 2.5px;
       }
       .clay-feat-card {
-        border-radius: 24px;
-        padding: 16px;
+        border-radius: 22px;
+        padding: 14px;
       }
     }
   </style>
@@ -333,7 +340,7 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://mewtjfwjrwahtxmvzyxg.supabase.co" crossorigin />
 </head>
-<body class="clay-login min-h-screen flex items-start lg:items-center justify-center px-3.5 py-4 sm:p-6 relative overflow-x-hidden">
+<body class="clay-login min-h-screen flex items-start justify-center px-3.5 py-5 sm:p-6 lg:py-8 relative overflow-x-hidden">
 
   <!-- Auto-login spinner overlay -->
   <div id="authCheckOverlay" class="fixed inset-0 z-50 hidden items-center justify-center" style="background:rgba(245,235,220,0.92);backdrop-filter:blur(8px);">
@@ -343,139 +350,203 @@
     </div>
   </div>
 
-  <main class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center my-1 sm:my-4 min-w-0">
+  <main class="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start min-w-0">
 
-    <!-- Left Showcase: Beeasy.bio Brand + What's New + 6 Well-Managed 3D Clay Feature Cards -->
-    <div class="order-2 lg:order-1 lg:col-span-7 flex flex-col space-y-4 lg:pr-3 min-w-0 w-full">
-      <!-- Top Brand Pill & Headline -->
+    <!-- Left Complete Feature Tour: Explains ALL 9 Beeasy.bio Functions Clearly -->
+    <div id="allToolsShowcase" class="order-2 lg:order-1 lg:col-span-7 flex flex-col space-y-4 lg:pr-2 min-w-0 w-full">
+
+      <!-- Top Brand Pill & Magnetic Headline -->
       <div class="space-y-2.5 text-center lg:text-left">
         <div class="clay-hero-brand inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 mx-auto lg:mx-0 max-w-full">
           <span class="clay-medallion w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0">🐝</span>
           <span class="font-clay-display text-base font-bold tracking-tight" style="color:#2D2118;">Beeasy.bio</span>
-          <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:#DDF3E4;color:#166534;">✨ All-New 2026 Studio</span>
+          <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:#DDF3E4;color:#166534;">✨ 9-in-1 Creator Studio</span>
         </div>
 
         <h1 class="font-clay-display text-3xl sm:text-4xl xl:text-[40px] font-bold leading-[1.12]" style="color:#2D2118;">
-          Your cozy <span style="color:#C96F53;">3D Clay</span> creator hub — built to <span style="color:#4E7559;">grow &amp; earn</span> effortlessly.
+          One cozy <span style="color:#C96F53;">3D Clay</span> link. Every tool to <span style="color:#4E7559;">grow, sell &amp; earn</span>.
         </h1>
 
         <p class="text-xs sm:text-[14.5px] font-semibold leading-relaxed max-w-xl mx-auto lg:mx-0" style="color:#5B4C3F;">
-          Links, Affiliate Shop, Digital Drops, 1:1 Bookings &amp; Free AI in one clean dashboard — with instant live updates and zero coding.
+          Why juggle 6 expensive apps? Inside Beeasy.bio you get Smart Links, Affiliate Mini-Shop, Digital Drops, 1:1 Bookings, Free AI, 3D Themes, QR Studio &amp; Real Analytics — <strong>free to start, zero coding.</strong>
         </p>
       </div>
 
-      <!-- What's New Highlight Strip (Shows New Users Latest Site Upgrades Clearly) -->
-      <div class="clay-whats-new-bar flex flex-wrap items-center justify-center lg:justify-start gap-2 text-[11px] font-bold" style="color:#4E4035;">
-        <span class="clay-new-pill">🚀 NEW</span>
-        <span>Zero-Refresh Live Sync</span>
-        <span class="opacity-40">•</span>
-        <span>Smart Link Scheduler</span>
-        <span class="opacity-40">•</span>
-        <span>1:1 Call Bookings</span>
-        <span class="opacity-40">•</span>
-        <span>Affiliate Shop Collections</span>
+      <!-- Interactive Category Filter Pills -->
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5" role="tablist" aria-label="Filter Beeasy.bio features">
+        <button type="button" class="clay-filter-pill is-active" data-feat-filter="all">✨ All 9 Tools</button>
+        <button type="button" class="clay-filter-pill" data-feat-filter="earn">💸 Earn &amp; Sell</button>
+        <button type="button" class="clay-filter-pill" data-feat-filter="grow">🎨 Grow &amp; Design</button>
+        <button type="button" class="clay-filter-pill" data-feat-filter="smart">🤖 AI &amp; Smart Tech</button>
       </div>
 
-      <!-- 6 Well-Managed, Stylish 3D Polymer Clay Cards -->
-      <div class="grid sm:grid-cols-2 gap-3">
+      <!-- ALL 9 BEEASY.BIO FUNCTIONS — Clear, Appetizing 3D Polymer Clay Cards -->
+      <div id="loginFeatureGrid" class="grid sm:grid-cols-2 gap-3">
 
-        <!-- Card 1: Smart Links Pro -->
-        <article class="clay-feat-card clay-feat-card-compact clay-feat-peach" style="animation-delay:0.04s">
+        <!-- 1. Smart Links Pro -->
+        <article class="clay-feat-card clay-feat-peach" data-feat-cat="grow" style="animation-delay:0.03s">
           <div class="clay-feat-blob" aria-hidden="true"></div>
-          <div class="relative z-10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <div class="clay-feat-icon" aria-hidden="true">🔗</div>
               <span class="clay-feat-stamp" style="color:#8D3F27;">Scheduler + AI</span>
             </div>
-            <div>
-              <h3 class="font-clay-display text-[16px] font-bold leading-snug" style="color:#2D2118;">Smart Links Pro</h3>
-              <p class="text-[11.5px] font-semibold leading-relaxed mt-0.5" style="color:#5E4B3E;">
-                Auto-detect titles &amp; covers, set launch/expiry timers, pin winners &amp; polish titles with 1-click AI.
-              </p>
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#2D2118;">1. Smart Links Pro</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#5E4B3E;">
+              Paste any URL — Beeasy auto-grabs the title &amp; thumbnail in 1 second.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Schedule launch &amp; auto-expiry timers + fallback links</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Pin top links, add 8 smart badges &amp; 1-click ✨ AI titles</span></div>
             </div>
           </div>
         </article>
 
-        <!-- Card 2: Affiliate Mini-Shop Pro -->
-        <article class="clay-feat-card clay-feat-card-compact clay-feat-mint" style="animation-delay:0.09s">
+        <!-- 2. Affiliate Mini-Shop Pro -->
+        <article class="clay-feat-card clay-feat-mint" data-feat-cat="earn" style="animation-delay:0.06s">
           <div class="clay-feat-blob" aria-hidden="true"></div>
-          <div class="relative z-10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <div class="clay-feat-icon" aria-hidden="true">🛍️</div>
-              <span class="clay-feat-stamp" style="color:#2E5238;">Zero-Refresh</span>
+              <span class="clay-feat-stamp" style="color:#2E5238;">Affiliate Ready</span>
             </div>
-            <div>
-              <h3 class="font-clay-display text-[16px] font-bold leading-snug" style="color:#1F3526;">Affiliate Mini-Shop Pro</h3>
-              <p class="text-[11.5px] font-semibold leading-relaxed mt-0.5" style="color:#455C4B;">
-                Paste Amazon, Flipkart or Myntra links — auto photo &amp; price, custom collections, coupons &amp; layouts.
-              </p>
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#1F3526;">2. Affiliate Mini-Shop Pro</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#455C4B;">
+              Turn Amazon, Flipkart or Myntra picks into a clean storefront that converts.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Auto photo &amp; price fetch, Collections &amp; 3 store layouts</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Coupon codes, 1-click ✨ AI Pitch Writer &amp; CSV import</span></div>
             </div>
           </div>
         </article>
 
-        <!-- Card 3: Digital Drops Studio -->
-        <article class="clay-feat-card clay-feat-card-compact clay-feat-lavender" style="animation-delay:0.14s">
+        <!-- 3. Digital Drops Studio -->
+        <article class="clay-feat-card clay-feat-lavender" data-feat-cat="earn" style="animation-delay:0.09s">
           <div class="clay-feat-blob" aria-hidden="true"></div>
-          <div class="relative z-10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <div class="clay-feat-icon" aria-hidden="true">💎</div>
-              <span class="clay-feat-stamp" style="color:#593B8E;">🔒 Auto-Lock</span>
+              <span class="clay-feat-stamp" style="color:#593B8E;">🔒 Auto-Unlock</span>
             </div>
-            <div>
-              <h3 class="font-clay-display text-[16px] font-bold leading-snug" style="color:#2D1F3D;">Digital Drops Studio</h3>
-              <p class="text-[11.5px] font-semibold leading-relaxed mt-0.5" style="color:#57486B;">
-                Sell E-books, PDFs &amp; templates — files stay 100% locked until paid, then auto-unlock privately.
-              </p>
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#2D1F3D;">3. Digital Drops Studio</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#57486B;">
+              Sell E-books, PDFs, Notion templates, presets &amp; guides right on your bio.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Files stay 100% locked until paid — zero link leaks</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Auto-unlocks privately via Razorpay, Lemon Squeezy or UPI</span></div>
             </div>
           </div>
         </article>
 
-        <!-- Card 4: 1:1 Bookings Studio -->
-        <article class="clay-feat-card clay-feat-card-compact clay-feat-sky" style="animation-delay:0.19s">
+        <!-- 4. 1:1 Call Bookings -->
+        <article class="clay-feat-card clay-feat-sky" data-feat-cat="earn" style="animation-delay:0.12s">
           <div class="clay-feat-blob" aria-hidden="true"></div>
-          <div class="relative z-10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <div class="clay-feat-icon" aria-hidden="true">📅</div>
               <span class="clay-feat-stamp" style="color:#0E7490;">0% Commission</span>
             </div>
-            <div>
-              <h3 class="font-clay-display text-[16px] font-bold leading-snug" style="color:#16384C;">1:1 Call Bookings</h3>
-              <p class="text-[11.5px] font-semibold leading-relaxed mt-0.5" style="color:#38596E;">
-                Let fans book free or paid coaching &amp; collab slots right from your bio, with 1-tap WhatsApp confirm.
-              </p>
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#16384C;">4. 1:1 Call Bookings</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#38596E;">
+              Let followers &amp; brands book free or paid coaching, audits or collabs.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Live slot picker tab right on your Beeasy.bio page</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Keep 100% of earnings + 1-tap WhatsApp/Email confirm</span></div>
             </div>
           </div>
         </article>
 
-        <!-- Card 5: Free Multilingual AI -->
-        <article class="clay-feat-card clay-feat-card-compact clay-feat-honey" style="animation-delay:0.24s">
+        <!-- 5. Free Multilingual AI -->
+        <article class="clay-feat-card clay-feat-honey" data-feat-cat="smart" style="animation-delay:0.15s">
           <div class="clay-feat-blob" aria-hidden="true"></div>
-          <div class="relative z-10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <div class="clay-feat-icon" aria-hidden="true">🤖</div>
               <span class="clay-feat-stamp" style="color:#7C4E12;">10+ Languages</span>
             </div>
-            <div>
-              <h3 class="font-clay-display text-[16px] font-bold leading-snug" style="color:#2D2118;">Simple Free AI Bot</h3>
-              <p class="text-[11.5px] font-semibold leading-relaxed mt-0.5" style="color:#5F4D37;">
-                Guides you in simple everyday language, writes product pitches &amp; chats with your visitors 24/7.
-              </p>
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#2D2118;">5. Free Creator &amp; Public AI</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#5F4D37;">
+              Your built-in smart assistant — plus a 24/7 AI bot for your visitors.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Writes bios, link titles &amp; pitches in simple everyday words</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Public bot answers fan questions while hiding private data</span></div>
             </div>
           </div>
         </article>
 
-        <!-- Card 6: 8 3D Clay Worlds & Real Analytics -->
-        <article class="clay-feat-card clay-feat-card-compact clay-feat-rose" style="animation-delay:0.29s">
+        <!-- 6. 8 3D Clay Worlds & Live Preview -->
+        <article class="clay-feat-card clay-feat-rose" data-feat-cat="grow" style="animation-delay:0.18s">
           <div class="clay-feat-blob" aria-hidden="true"></div>
-          <div class="relative z-10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
               <div class="clay-feat-icon" aria-hidden="true">🎨</div>
               <span class="clay-feat-stamp" style="color:#9D174D;">8 Clay Worlds</span>
             </div>
-            <div>
-              <h3 class="font-clay-display text-[16px] font-bold leading-snug" style="color:#3D1828;">3D Themes, QR &amp; Stats</h3>
-              <p class="text-[11.5px] font-semibold leading-relaxed mt-0.5" style="color:#6E4355;">
-                Handcrafted pastel clay themes, Branded QR Studio, clean real-time analytics &amp; Self-Healing Shield.
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#3D1828;">6. 3D Clay Themes &amp; Profile</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#6E4355;">
+              Stand out from boring flat link pages with handcrafted 3D Clay worlds.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Peach, Sakura, Ocean, Lavender, Mint, Midnight &amp; more</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Social icons, photo gallery &amp; instant Live Phone Preview</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Real-Time Analytics & Growth -->
+        <article class="clay-feat-card clay-feat-sage" data-feat-cat="smart" style="animation-delay:0.21s">
+          <div class="clay-feat-blob" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="clay-feat-icon" aria-hidden="true">📊</div>
+              <span class="clay-feat-stamp" style="color:#115E59;">100% Real Data</span>
+            </div>
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#143B37;">7. Clean Real Analytics</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#375E59;">
+              See what actually works — zero fake numbers, zero confusing charts.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Live profile views, link clicks, shop clicks &amp; CTR</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Top Links &amp; Products leaderboard + Audience device stats</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8. Branded 3D Clay QR Studio -->
+        <article class="clay-feat-card clay-feat-apricot" data-feat-cat="grow" style="animation-delay:0.24s">
+          <div class="clay-feat-blob" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="clay-feat-icon" aria-hidden="true">📱</div>
+              <span class="clay-feat-stamp" style="color:#9A3412;">Print &amp; Share</span>
+            </div>
+            <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#3D210B;">8. Branded QR Studio</h3>
+            <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#6B492C;">
+              Turn your Beeasy.bio/@you into a stylish scannable QR card in 1 tap.
+            </p>
+            <div class="clay-feat-bullets">
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Download crisp PNG QR for Reels, cards, posters &amp; shops</span></div>
+              <div class="clay-feat-bullet"><span class="chk">✓</span><span>Matches your 3D Clay brand vibe automatically</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9. Zero-Refresh Sync + Self-Healing Shield (Full Width Highlight Card) -->
+        <article class="clay-feat-card clay-feat-indigo sm:col-span-2" data-feat-cat="smart" style="animation-delay:0.27s">
+          <div class="clay-feat-blob" aria-hidden="true"></div>
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="clay-feat-icon" aria-hidden="true">🛡️</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-clay-display text-[15.5px] font-bold leading-snug" style="color:#1E245C;">9. Zero-Refresh Live Sync &amp; Self-Healing Shield</h3>
+                <span class="clay-new-pill">🚀 Built-In</span>
+              </div>
+              <p class="text-[11.5px] font-semibold leading-snug mt-0.5" style="color:#444B7A;">
+                Every edit updates live without refreshing the browser. Clicks, views &amp; bookings sync automatically every 25 seconds — protected by 1-click Auto-Repair &amp; Cloudflare global speed.
               </p>
             </div>
           </div>
@@ -483,30 +554,54 @@
 
       </div>
 
-      <!-- 3-Step Visual Journey -->
-      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs font-extrabold pt-0.5" style="color:#6B5B4E;">
-        <span class="px-3.5 py-1.5 rounded-full" style="background:#F3D8CC;color:#8D3F27;">1. Sign In Free</span>
-        <span>→</span>
-        <span class="px-3.5 py-1.5 rounded-full" style="background:#F9E7BE;color:#7C4E12;">2. Claim Beeasy.bio/@you</span>
-        <span>→</span>
-        <span class="px-3.5 py-1.5 rounded-full" style="background:#D8E9DD;color:#2E5238;">3. Go Live &amp; Earn!</span>
+      <!-- Why Creators Switch Value Strip + 3-Step Journey -->
+      <div class="clay-value-strip space-y-3">
+        <div class="grid sm:grid-cols-3 gap-2.5 text-center sm:text-left">
+          <div class="rounded-2xl px-3 py-2" style="background:rgba(255,253,248,0.85);border:1px solid #E8D7BE;">
+            <p class="font-clay-display text-sm font-bold" style="color:#C96F53;">₹0 / $0 to Start</p>
+            <p class="text-[11px] font-semibold" style="color:#5B4C3F;">Replaces 5+ paid creator tools</p>
+          </div>
+          <div class="rounded-2xl px-3 py-2" style="background:rgba(255,253,248,0.85);border:1px solid #E8D7BE;">
+            <p class="font-clay-display text-sm font-bold" style="color:#4E7559;">Live in 60 Seconds</p>
+            <p class="text-[11px] font-semibold" style="color:#5B4C3F;">Claim Beeasy.bio/@yourname</p>
+          </div>
+          <div class="rounded-2xl px-3 py-2" style="background:rgba(255,253,248,0.85);border:1px solid #E8D7BE;">
+            <p class="font-clay-display text-sm font-bold" style="color:#7C58B8;">0% Platform Cut</p>
+            <p class="text-[11px] font-semibold" style="color:#5B4C3F;">Keep 100% of your sales &amp; calls</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold" style="color:#6B5B4E;">
+            <span class="px-3 py-1 rounded-full" style="background:#F3D8CC;color:#8D3F27;">1. Sign In Free</span>
+            <span>→</span>
+            <span class="px-3 py-1 rounded-full" style="background:#F9E7BE;color:#7C4E12;">2. Pick @username</span>
+            <span>→</span>
+            <span class="px-3 py-1 rounded-full" style="background:#D8E9DD;color:#2E5238;">3. Go Live &amp; Earn!</span>
+          </div>
+          <button type="button" id="scrollToLoginBtn"
+            class="clay-terra-btn px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer">
+            Claim My Free Hub ↑
+          </button>
+        </div>
       </div>
+
     </div>
 
-    <!-- Right Sculpted 3D Clay Login Card -->
-    <div class="order-1 lg:order-2 lg:col-span-5 w-full max-w-md mx-auto min-w-0">
-      <div class="clay-auth-card p-5 sm:p-8 space-y-4 sm:space-y-5 w-full max-w-full overflow-hidden">
+    <!-- Right Sculpted 3D Clay Login Card (Sticky on Desktop so Sign-In is Always 1 Click Away) -->
+    <div id="loginCardAnchor" class="order-1 lg:order-2 lg:col-span-5 lg:sticky lg:top-6 w-full max-w-md mx-auto min-w-0">
+      <div id="clayAuthCardBox" class="clay-auth-card p-5 sm:p-7 space-y-4 sm:space-y-4.5 w-full max-w-full overflow-hidden">
         <!-- Brand Header -->
-        <div class="flex flex-col items-center text-center space-y-2.5">
+        <div class="flex flex-col items-center text-center space-y-2">
           <div class="clay-medallion w-14 h-14 rounded-full flex items-center justify-center text-3xl">🐝</div>
           <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold" style="background:#F7E7C8;border:1.5px solid #E5C484;color:#7C4E12;">
-            Beeasy.bio · Creator Studio
+            Beeasy.bio · Free Forever to Start
           </span>
-          <h2 class="font-clay-display text-2xl sm:text-3xl font-bold tracking-tight" style="color:#2D2118;">
-            Welcome to Beeasy.bio
+          <h2 class="font-clay-display text-2xl sm:text-[28px] font-bold tracking-tight leading-tight" style="color:#2D2118;">
+            Claim Your Creator Hub
           </h2>
-          <p class="text-xs sm:text-sm font-semibold leading-relaxed" style="color:#67584C;">
-            Sign in to claim your username and launch your 3D Clay creator hub in 60 seconds.
+          <p class="text-xs sm:text-[13.5px] font-semibold leading-relaxed" style="color:#67584C;">
+            Sign in to unlock all <strong>9 tools</strong> &amp; launch your 3D Clay page in 60 seconds.
           </p>
         </div>
 
@@ -541,7 +636,7 @@
         </div>
 
         <!-- Email + Password Form -->
-        <form id="emailAuthForm" class="space-y-3.5">
+        <form id="emailAuthForm" class="space-y-3">
           <div>
             <label for="authEmail" class="block text-xs font-extrabold mb-1" style="color:#4E4035;">Email</label>
             <input id="authEmail" type="email" required placeholder="you@example.com"
@@ -558,9 +653,20 @@
           </button>
         </form>
 
-        <p class="text-[11px] font-semibold text-center" style="color:#7A695B;">
-          Stays signed in automatically — next visit opens your dashboard directly.
-        </p>
+        <!-- Trust Micro-Strip -->
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-bold pt-0.5" style="color:#5B4C3F;">
+          <span>✓ Free to start</span>
+          <span>✓ 0% commission</span>
+          <span>✓ Stays signed in</span>
+        </div>
+
+        <!-- Mobile Quick-Peek Link to Explore All 9 Features -->
+        <div class="lg:hidden text-center pt-1 border-t" style="border-color:#E5D4BD;">
+          <a href="#allToolsShowcase" class="inline-flex items-center gap-1.5 text-xs font-extrabold" style="color:#C96F53;">
+            <span>👀 See all 9 tools you unlock inside</span>
+            <span>↓</span>
+          </a>
+        </div>
       </div>
     </div>
   </main>
@@ -568,6 +674,35 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
+      // Interactive Feature Filter Pills + Smooth Scroll to Login
+      const filterBtns = document.querySelectorAll('[data-feat-filter]');
+      const featCards = document.querySelectorAll('#loginFeatureGrid [data-feat-cat]');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cat = btn.getAttribute('data-feat-filter');
+          filterBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+          featCards.forEach(function (card) {
+            const match = cat === 'all' || card.getAttribute('data-feat-cat') === cat;
+            card.style.display = match ? '' : 'none';
+          });
+        });
+      });
+
+      const scrollBtn = document.getElementById('scrollToLoginBtn');
+      if (scrollBtn) {
+        scrollBtn.addEventListener('click', function () {
+          const anchor = document.getElementById('loginCardAnchor');
+          const box = document.getElementById('clayAuthCardBox');
+          if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (box) {
+            box.classList.add('clay-pulse-focus');
+            setTimeout(function () { box.classList.remove('clay-pulse-focus'); }, 1200);
+          }
+          const emailInput = document.getElementById('authEmail');
+          if (emailInput) setTimeout(function () { emailInput.focus(); }, 450);
+        });
+      }
+
       const SUPABASE_URL = 'https://mewtjfwjrwahtxmvzyxg.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_vDtGKMf4y52Twng9Qqm_5Q_yc6orzd6';
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
