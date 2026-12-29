@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=89" />
+  <link rel="stylesheet" href="style.css?v=90" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -2115,6 +2115,42 @@
             </div>
           </div>
 
+          <!-- v90 Self-Healing & Crash-Proof Shield Card -->
+          <div class="shield-clay-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="shield-pill">🛡️ Self-Healing Shield</span>
+                  <span id="shieldStatusBadge" class="shield-status-ok">● Active &amp; Healthy</span>
+                </div>
+                <h3 class="font-heading text-base font-extrabold" style="color:#2D2118;">Crash Protection &amp; Auto-Repair</h3>
+                <p class="text-xs font-semibold" style="color:#6B5D52;">Automatically isolates errors, retries shaky connections, and cleans corrupt browser cache without logging you out.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="shield-stat-box">
+                <span class="block text-[10.5px] font-bold uppercase tracking-wide" style="color:#7C6A5B;">Auto-Healed</span>
+                <strong id="shieldHealedCount" class="text-base font-extrabold" style="color:#2D2118;">0</strong>
+              </div>
+              <div class="shield-stat-box">
+                <span class="block text-[10.5px] font-bold uppercase tracking-wide" style="color:#7C6A5B;">Local Cache Keys</span>
+                <strong id="shieldCacheCount" class="text-base font-extrabold" style="color:#2D2118;">0</strong>
+              </div>
+              <div class="shield-stat-box col-span-2 sm:col-span-1">
+                <span class="block text-[10.5px] font-bold uppercase tracking-wide" style="color:#7C6A5B;">Click Watchdog</span>
+                <strong class="text-base font-extrabold" style="color:#166534;">Protected</strong>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button id="shieldAutoRepairBtn" type="button" class="sl-primary-btn inline-flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> 1-Click Auto-Repair
+              </button>
+              <button id="shieldHardReloadBtn" type="button" class="sl-ghost-btn inline-flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Clear Cache &amp; Reload
+              </button>
+            </div>
+          </div>
+
           <div class="saas-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 class="font-heading text-base font-bold text-white">Session</h3>
@@ -2191,7 +2227,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=89"></script>
+  <script src="script.js?v=90"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

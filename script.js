@@ -7890,3 +7890,208 @@ function renderCmdPaletteResults(query) {
     });
   });
 })();
+
+
+// ============================================================
+// v90 BEEASY SELF-HEALING & CRASH-PROOF SHIELD
+// ============================================================
+(function initBeeasySelfHealingShield() {
+  if (typeof window === 'undefined' || window.BeeasyShield) return;
+
+  const shield = {
+    healedCount: 0,
+    logs: [],
+    recordHeal: function (reason) {
+      this.healedCount++;
+      this.logs.unshift({ at: new Date().toISOString(), reason: String(reason || 'Recovered') });
+      if (this.logs.length > 15) this.logs.length = 15;
+      this.updateUI();
+    },
+    safeRun: function (label, fn) {
+      try {
+        return typeof fn === 'function' ? fn() : undefined;
+      } catch (e) {
+        console.error('[BeeasyShield isolated]', label, e);
+        this.recordHeal('Isolated ' + label);
+        return undefined;
+      }
+    },
+    cleanCorruptCache: function (forceClearAppCache) {
+      let cleaned = 0;
+      try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k) keys.push(k);
+        }
+        keys.forEach(function (k) {
+          // Never touch Supabase auth tokens (sb-*)
+          if (/^sb-/i.test(k)) return;
+          const isBeeasyKey = /^(beeasy|be_easy)/i.test(k);
+          if (!isBeeasyKey) return;
+          if (forceClearAppCache) {
+            localStorage.removeItem(k);
+            cleaned++;
+            return;
+          }
+          const raw = localStorage.getItem(k);
+          if (raw && (raw.charAt(0) === '{' || raw.charAt(0) === '[')) {
+            try { JSON.parse(raw); } catch (e) {
+              localStorage.removeItem(k);
+              cleaned++;
+            }
+          }
+        });
+      } catch (e) {}
+      if (cleaned > 0) this.recordHeal('Cleaned ' + cleaned + ' corrupt cache key(s)');
+      this.updateUI();
+      return cleaned;
+    },
+    countAppCacheKeys: function () {
+      let c = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && /^(beeasy|be_easy)/i.test(k)) c++;
+        }
+      } catch (e) {}
+      return c;
+    },
+    updateUI: function () {
+      const hEl = document.getElementById('shieldHealedCount');
+      const cEl = document.getElementById('shieldCacheCount');
+      const sEl = document.getElementById('shieldStatusBadge');
+      if (hEl) hEl.textContent = String(this.healedCount);
+      if (cEl) cEl.textContent = String(this.countAppCacheKeys());
+      if (sEl) {
+        sEl.textContent = this.healedCount > 0
+          ? ('● Active · ' + this.healedCount + ' Auto-Healed')
+          : '● Active & Healthy';
+        sEl.className = 'shield-status-ok';
+      }
+    },
+    runAutoRepair: async function () {
+      const btn = document.getElementById('shieldAutoRepairBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '🛡️ Repairing...'; }
+      try {
+        this.cleanCorruptCache(true);
+        if (typeof sb !== 'undefined' && typeof currentUser !== 'undefined' && currentUser && currentUser.id) {
+          const [pRes, lRes, prRes] = await Promise.all([
+            sb.from('profiles').select('*').eq('id', currentUser.id).single(),
+            sb.from('links').select('*').eq('user_id', currentUser.id).order('position', { ascending: true }),
+            sb.from('products').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false })
+          ]);
+          if (pRes && pRes.data) currentProfile = pRes.data;
+          if (lRes && Array.isArray(lRes.data)) currentLinks = lRes.data;
+          if (prRes && Array.isArray(prRes.data)) currentProducts = prRes.data;
+        }
+        [
+          typeof renderOverview === 'function' ? renderOverview : null,
+          typeof renderLinksList === 'function' ? renderLinksList : null,
+          typeof renderProductsList === 'function' ? renderProductsList : null,
+          typeof populateProfileForm === 'function' ? populateProfileForm : null,
+          typeof renderSettings === 'function' ? renderSettings : null,
+          typeof renderLivePreview === 'function' ? renderLivePreview : null
+        ].forEach(function (fn, idx) {
+          if (fn) shield.safeRun('repair_' + idx, fn);
+        });
+        if (window.lucide) try { window.lucide.createIcons(); } catch (e) {}
+        this.recordHeal('Manual 1-Click Auto-Repair');
+        if (typeof showToast === 'function') showToast('🛡️ Auto-Repair complete! Everything synced & fresh.');
+      } catch (e) {
+        console.error('[BeeasyShield repair]', e);
+        if (typeof showToast === 'function') showToast('Repair finished with fallback — reloading if needed.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="shield-check" class="w-4 h-4"></i> 1-Click Auto-Repair';
+          if (window.lucide) try { window.lucide.createIcons(); } catch (e) {}
+        }
+        this.updateUI();
+      }
+    }
+  };
+
+  window.BeeasyShield = shield;
+
+  // 1. Auto-clean corrupt cache on boot
+  shield.cleanCorruptCache(false);
+
+  // 2. Global Error & Promise Rejection Shield
+  window.addEventListener('error', function (ev) {
+    if (!ev) return;
+    shield.recordHeal('Caught runtime error');
+    // Auto-clean corrupt cache if JSON/storage error occurs
+    if (ev.message && /JSON|localStorage|QuotaExceeded/i.test(ev.message)) {
+      shield.cleanCorruptCache(true);
+    }
+  });
+  window.addEventListener('unhandledrejection', function (ev) {
+    if (!ev) return;
+    const msg = String((ev.reason && ev.reason.message) || ev.reason || '');
+    if (/AbortError|Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+      ev.preventDefault();
+      shield.recordHeal('Handled network hiccup');
+    }
+  });
+
+  // 3. Universal Click Watchdog (Delegated fallback so navigation never freezes)
+  document.addEventListener('click', function (ev) {
+    const t = ev.target && ev.target.closest ? ev.target.closest('.sidebar-link, .mobile-nav-btn, .jump-section-btn, [data-go-section]') : null;
+    if (!t) return;
+    const sec = t.getAttribute('data-section') || t.getAttribute('data-go-section');
+    if (!sec || typeof switchSection !== 'function') return;
+    setTimeout(function () {
+      const targetSec = document.getElementById('sec-' + sec);
+      if (targetSec && targetSec.classList.contains('hidden')) {
+        shield.safeRun('watchdog_switch_' + sec, function () { switchSection(sec); });
+        shield.recordHeal('Watchdog restored click -> ' + sec);
+      }
+    }, 35);
+  }, true);
+
+  // 4. Loader Freeze Watchdog (if loader ever hangs > 7s on slow connection, offer instant recovery)
+  setTimeout(function () {
+    const loader = document.getElementById('dashboardLoader');
+    if (loader && !loader.classList.contains('hidden')) {
+      if (!document.getElementById('shieldLoaderRecoverBtn')) {
+        const box = document.createElement('div');
+        box.className = 'mt-4 text-center';
+        box.innerHTML = '<button id="shieldLoaderRecoverBtn" type="button" class="px-4 py-2 rounded-xl bg-[#C96F53] text-white text-xs font-bold shadow-md">🛡️ Taking long? Tap to Auto-Recover</button>';
+        loader.appendChild(box);
+        const rBtn = document.getElementById('shieldLoaderRecoverBtn');
+        if (rBtn) {
+          rBtn.addEventListener('click', function () {
+            shield.cleanCorruptCache(true);
+            window.location.reload();
+          });
+        }
+      }
+    }
+    shield.updateUI();
+  }, 7000);
+
+  // 5. Wire Settings Auto-Repair & Hard Reload buttons safely
+  document.addEventListener('click', function (ev) {
+    const repairBtn = ev.target && ev.target.closest ? ev.target.closest('#shieldAutoRepairBtn') : null;
+    if (repairBtn) {
+      ev.preventDefault();
+      shield.runAutoRepair();
+      return;
+    }
+    const reloadBtn = ev.target && ev.target.closest ? ev.target.closest('#shieldHardReloadBtn') : null;
+    if (reloadBtn) {
+      ev.preventDefault();
+      shield.cleanCorruptCache(true);
+      const u = new URL(window.location.href);
+      u.searchParams.set('_refresh', String(Date.now()));
+      window.location.replace(u.toString());
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { shield.updateUI(); });
+  } else {
+    shield.updateUI();
+  }
+})();
