@@ -9371,99 +9371,164 @@ function closeWelcomeTourModal() {
 })();
 
 // ============================================================
-// v102 30-SECOND LEFT-SIDE 3D CLAY HELPER CARD (ALL SECTIONS)
+// v104 DEEP-EXPLAIN UNDERLINED 3D CLAY AI COACH CARD (ALL SECTIONS)
 // ============================================================
 const LEFT_HELPER_GUIDES = {
   overview: {
     ico: '🏠',
     title: 'Your Home Hub',
-    how: 'Copy your live Beeasy.bio link at the top and follow the 3 simple steps on the left menu: Build Page → Earn Money → Grow.',
-    what: 'Shows your real visitors, clicks, and quick shortcuts in one calm view without clutter.',
-    love: 'Visitors see one clean, fast 3D Clay link in your bio instead of hunting across 5 different apps!'
+    target: '#copyUrlTopBtn',
+    steps: [
+      '<strong>Copy your live link</strong> at the top and paste it into your Instagram, YouTube &amp; WhatsApp bio.',
+      'Follow the <strong>3 simple left-menu steps</strong>: Build My Page → Earn Money → Grow &amp; AI.',
+      'Check your <strong>real-time views &amp; clicks</strong> here anytime without refreshing.'
+    ],
+    what: 'Connects every link, shop pick, digital drop &amp; booking into one fast 3D Clay page.',
+    love: 'Your audience stops searching across 5 apps — they find everything you offer in 1 cozy tap!'
   },
   profile: {
     ico: '✨',
     title: 'My Profile & Bio',
-    how: 'Add your photo, a short 1-line bio, and paste your Instagram, YouTube, Snapchat or WhatsApp handles.',
-    what: 'Updates your live /@username page instantly — zero page refresh needed.',
-    love: 'A warm photo + clear 1-line bio builds instant trust so new followers click your links right away!'
+    target: '#inpBio',
+    steps: [
+      '<strong>Upload a clear photo</strong> so fans recognize you in 1 second.',
+      'Write a <strong>short 1-line bio</strong> saying who you are &amp; what value you share.',
+      'Paste your <strong>Instagram, YouTube, Snapchat &amp; WhatsApp</strong> handles and hit Save.'
+    ],
+    what: 'Updates your live /@username header, social icons &amp; preview immediately.',
+    love: 'A real face + warm bio builds instant trust — new visitors feel connected and click 2x more!'
   },
   links: {
     ico: '🔗',
     title: 'My Smart Links',
-    how: 'Just paste any URL — title, icon & cover auto-fill. Add badges like NEW or HOT and Pin your #1 link to the top.',
-    what: 'Organizes all your videos, socials & offers into neat auto-grouped 3D Clay cards.',
-    love: 'People love clean, tappable cards with eye-catching thumbnails — they click 2x more than plain text links!'
+    target: '#newLinkUrl',
+    steps: [
+      '<strong>Paste any URL</strong> — Beeasy auto-fills the title, platform icon &amp; cover photo.',
+      'Add a <strong>Badge (NEW / HOT / SALE)</strong> or tap <strong>✨ AI Polish</strong> for a higher-click title.',
+      '<strong>Pin your #1 link</strong> to the top so everyone sees your most important offer first.'
+    ],
+    what: 'Auto-groups your links into neat 3D Clay sections (Videos, Socials, Shopping &amp; Quick Links).',
+    love: 'Fans love visual thumbnail cards over boring text links — they spot your latest video or deal immediately!'
   },
   appearance: {
     ico: '🎨',
     title: '8 3D Clay Worlds',
-    how: 'Tap any of the 8 handcrafted 3D Clay worlds (Peach, Sakura, Ocean, Lavender, Mint, Midnight, Strawberry or Castle).',
-    what: 'Transforms your entire public page look & colors in 1 click.',
-    love: 'Your page feels like a cute, handcrafted brand instead of a boring flat list — followers remember it!'
+    target: '#sec-appearance',
+    steps: [
+      '<strong>Preview all 8 Clay Worlds</strong> (Peach, Sakura, Ocean, Lavender, Mint, Midnight, Strawberry, Castle).',
+      'Tap your favorite world to <strong>apply it in 1 click</strong> with zero coding.',
+      'Check <strong>Live Preview</strong> to see how your page shines on phones.'
+    ],
+    what: 'Styles your entire public profile with tactile 3D Clay colors, shadows &amp; matching buttons.',
+    love: 'Your page looks like a handcrafted personal brand instead of a generic list — followers remember you!'
   },
   shop: {
     ico: '🛍️',
     title: 'Affiliate Mini-Shop',
-    how: 'Paste any Amazon, Flipkart, Meesho or Myntra link — photo & price fill automatically. Add coupon codes if you have them.',
-    what: 'Creates a zero-lock curated storefront that opens your affiliate link directly so you earn commission.',
-    love: 'Followers never have to ask "link please?" in comments — they grab your exact picks in 1 tap!'
+    target: '#prodUrl',
+    steps: [
+      '<strong>Paste any Amazon, Flipkart, Meesho or Myntra link</strong> — photo &amp; price auto-fill.',
+      'Add a <strong>Brand name, Coupon Code</strong> or tap <strong>✨ AI Write Pitch</strong> for an honest 1-liner.',
+      'Mark your best pick <strong>★ Featured</strong> so it sits right at the top of your Shop tab.'
+    ],
+    what: 'Creates a zero-lock curated storefront that opens your affiliate link directly so you keep 100% commission.',
+    love: 'Followers never have to comment "link please?" — they copy your coupon &amp; buy in 1 tap!'
   },
   drops: {
     ico: '💎',
     title: 'Digital Drops Studio',
-    how: 'Add your E-Book, PDF, Template, Preset or Guide, set a price, and paste your secret download link.',
-    what: 'Keeps your file 100% locked until the buyer pays, then unlocks their private copy automatically (0% platform cut).',
-    love: 'Fans get instant, safe delivery right after paying — and you can even offer Discount Coupons & Bundles!'
+    target: '#sec-drops [data-quick-prod="ebook"]',
+    steps: [
+      'Pick a format (<strong>E-Book, PDF, Template, Preset or Service</strong>) and set your price.',
+      'Paste your <strong>secret download link</strong> — Auto-Lock keeps it 100% hidden until payment succeeds.',
+      'Add <strong>Discount Coupons &amp; Value Bundles</strong> in the tabs to double your sales (0% platform fee).'
+    ],
+    what: 'Turns your bio into a Mini-Gumroad store with automatic buyer unlocks &amp; revenue tracking in your currency.',
+    love: 'Buyers get safe, instant access right after paying — and feel confident with your support &amp; refund note!'
   },
   bookings: {
     ico: '📅',
     title: '1:1 Bookings Studio',
-    how: 'Create a free or paid 1:1 call, audit or coaching slot with your duration and price.',
-    what: 'Adds a Book tab to your public page; every request lands privately in your inbox for 1-tap WhatsApp/Email confirm.',
-    love: 'Fans & brands love booking a session with you in 10 seconds without endless back-and-forth DMs!'
+    target: '#sec-bookings',
+    steps: [
+      'Create a <strong>free or paid 1:1 session</strong> (call, audit, coaching or consulting).',
+      'Set your <strong>duration, price &amp; available days</strong> — it goes live on your public Book tab.',
+      'Confirm incoming requests from your private <strong>Booking Inbox in 1 tap</strong> via WhatsApp or Email.'
+    ],
+    what: 'Lets fans &amp; brands book your time directly without messy DM back-and-forth.',
+    love: 'Clients love picking a slot in 10 seconds and getting a fast, personal confirmation from you!'
   },
   ai: {
     ico: '🤖',
     title: 'Beeasy AI Brain',
-    how: 'Ask anything in English, Punjabi or Hindi — or tap any Studio card to write bios, Reel hooks, sales copy or brand emails.',
-    what: 'Uses your real links, shop, drops & saved Brand Voice so you save hours every week.',
-    love: 'Better bios, punchier titles & smarter hooks make your profile look pro and bring more clicks!'
+    target: '#aiDashChatInput',
+    steps: [
+      'Ask anything in <strong>English, Punjabi or Hindi</strong> — or tap a <strong>Creator Studio card</strong>.',
+      'Save your <strong>Brand Voice</strong> once so AI always writes in your exact style &amp; local currency.',
+      'Tap <strong>💾 Save</strong> on your favorite reply or <strong>✨ Apply as Bio</strong> with 1 click.'
+    ],
+    what: 'Reads your real links, shop, drops, revenue &amp; country to write bios, Reel hooks, pitches &amp; growth plans.',
+    love: 'Sharper bios, punchier titles &amp; clearer offers make your whole page feel pro and boost audience clicks!'
   },
   analytics: {
     ico: '📊',
     title: 'Live Analytics',
-    how: 'Check your real visitors, link clicks, shop clicks, top countries and devices — everything updates automatically.',
-    what: 'Shows which links and products actually perform best so you know what to Pin or promote next.',
-    love: 'When you promote what your audience already clicks most, your followers get more of what they truly want!'
+    target: '#sec-analytics',
+    steps: [
+      'Check your <strong>real Visitors, Link Clicks &amp; Shop Clicks</strong> in the top cards.',
+      'See your <strong>Top Countries &amp; Devices</strong> to understand who watches you most.',
+      'Spot your <strong>#1 clicked link/product</strong> and Pin it higher for even more conversions.'
+    ],
+    what: 'Tracks every real visit &amp; click automatically every 25 seconds — zero fake numbers.',
+    love: 'When you highlight what your audience already clicks most, they get more of what they genuinely want!'
   },
   qr: {
     ico: '📱',
     title: 'Smart QR Studio',
-    how: 'Pick your style and download your crisp branded 3D Clay QR code PNG in 1 click.',
-    what: 'Lets anyone scan and open your Beeasy.bio page directly from Reels, YouTube banners, posters or cards.',
-    love: 'People love scanning a cute branded QR in 1 second instead of typing long usernames!'
+    target: '#sec-qr',
+    steps: [
+      'Customize your <strong>branded 3D Clay QR card</strong> with your live handle.',
+      'Tap <strong>Download PNG</strong> to save a crisp, print-ready code.',
+      'Drop it into <strong>Reels, YouTube outros, visiting cards or shop counters</strong>.'
+    ],
+    what: 'Turns offline viewers &amp; TV/desktop watchers into instant mobile visitors.',
+    love: 'People love scanning a cute QR in 1 second instead of spelling out long usernames!'
   },
   growth: {
     ico: '📣',
     title: 'Growth Tools',
-    how: 'Turn on your top Announcement Banner, floating WhatsApp button, or email lead capture.',
-    what: 'Highlights your newest drop or offer right at the top of your page and collects real fan leads.',
-    love: 'Visitors immediately spot your latest offer or reach you on WhatsApp with zero friction!'
+    target: '#sec-growth',
+    steps: [
+      'Turn on your <strong>Top Announcement Banner</strong> for new drops, sales or videos.',
+      'Enable the <strong>WhatsApp Button</strong> for fast fan or brand inquiries.',
+      'Activate <strong>Lead Capture</strong> to collect real fan emails right on your page.'
+    ],
+    what: 'Captures attention the moment someone lands and builds your own direct audience list.',
+    love: 'Visitors immediately see your newest update and can message you in 1 tap with zero friction!'
   },
   preview: {
     ico: '👀',
     title: 'Live Preview',
-    how: 'Preview how your public page looks on mobile & desktop before sharing it with your audience.',
-    what: 'Shows your real live themes, links, shop, drops & bookings exactly as fans see them.',
-    love: 'Double-checking your page guarantees every visitor gets a smooth, bug-free experience!'
+    target: '#sec-preview',
+    steps: [
+      'Inspect your <strong>exact public page</strong> in mobile &amp; desktop view.',
+      'Test your <strong>Links, Shop, Digital Drops &amp; Book tabs</strong> just like a fan.',
+      'Tap <strong>Open Live</strong> to view your real public URL.'
+    ],
+    what: 'Shows every edit in real time before you announce your link to followers.',
+    love: 'A polished, tested page ensures every visitor gets a smooth, delightful first impression!'
   },
   settings: {
     ico: '⚙️',
     title: 'Settings & Auto-Repair',
-    how: 'Manage your account, handle, or tap 1-Click Auto-Repair if anything ever feels stuck.',
-    what: 'Keeps your Beeasy.bio workspace healthy, fast, and synced cleanly.',
-    love: 'A fast, reliable page means fans never hit broken links or slow loading!'
+    target: '#sec-settings',
+    steps: [
+      'Manage your <strong>@username handle</strong> &amp; account details cleanly.',
+      'Switch your <strong>preferred currency</strong> anytime from the top bar.',
+      'Use <strong>1-Click Auto-Repair</strong> if anything ever feels out of sync.'
+    ],
+    what: 'Keeps your workspace fast, secure, and self-healing on Cloudflare global edge.',
+    love: 'Fast loading and zero broken links keep your audience happy every single time they tap!'
   }
 };
 
@@ -9478,6 +9543,18 @@ function hideLeftSectionHelper() {
   }
 }
 
+function spotlightCurrentSectionTarget(sectionKey) {
+  const g = LEFT_HELPER_GUIDES[sectionKey] || LEFT_HELPER_GUIDES.overview;
+  if (!g || !g.target) return;
+  const el = document.querySelector(g.target);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('clay-spotlight-ring');
+  void el.offsetWidth;
+  el.classList.add('clay-spotlight-ring');
+  setTimeout(function () { el.classList.remove('clay-spotlight-ring'); }, 3500);
+}
+
 function showLeftSectionHelper(sectionKey) {
   const card = document.getElementById('clayLeftHelperCard');
   if (!card) return;
@@ -9490,10 +9567,16 @@ function showLeftSectionHelper(sectionKey) {
   const setT = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
   setT('clayLhIcon', g.ico);
   setT('clayLhTitle', g.title);
-  setT('clayLhHow', g.how);
   setT('clayLhWhat', g.what);
   setT('clayLhLove', g.love);
   setT('clayLhTimer', '30s');
+
+  const stepsEl = document.getElementById('clayLhSteps');
+  if (stepsEl) {
+    stepsEl.innerHTML = (g.steps || []).map(function (st) { return '<li>' + st + '</li>'; }).join('');
+  }
+  const aiBox = document.getElementById('clayLhAiBox');
+  if (aiBox) aiBox.classList.add('hidden');
 
   const bar = document.getElementById('clayLhProgressBar');
   if (bar) {
@@ -9519,15 +9602,58 @@ function showLeftSectionHelper(sectionKey) {
   }, 1000);
 }
 
-(function initLeftHelperV102() {
-  if (typeof document === 'undefined' || window._v102LeftHelperBound) return;
-  window._v102LeftHelperBound = true;
+async function runLeftHelperAiCoach() {
+  const btn = document.getElementById('clayLhAiBtn');
+  const box = document.getElementById('clayLhAiBox');
+  const txtEl = document.getElementById('clayLhAiText');
+  const key = window._clayLhState.currentKey || 'overview';
+  const g = LEFT_HELPER_GUIDES[key] || LEFT_HELPER_GUIDES.overview;
+  window._clayLhState.paused = true;
+  if (btn) { btn.disabled = true; btn.textContent = '✨ Thinking...'; }
+  if (box) box.classList.remove('hidden');
+  if (txtEl) txtEl.textContent = 'Analyzing your live account for ' + g.title + '...';
+  try {
+    const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+      ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+    const curInfo = (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo() : { code: 'USD', sym: '$' };
+    const prompt = 'Give ONE super specific, practical 2-sentence action tip for my "' + g.title + '" section right now based on my real live account stats, links, shop, drops & currency (' + curInfo.sym + ' ' + curInfo.code + '). Also tell me how my audience will react when I do it. Keep it warm and super simple.';
+    const payload = (typeof buildCreatorLiveAiPayload === 'function')
+      ? buildCreatorLiveAiPayload('copy', prompt, '')
+      : { mode: 'copy', prompt: prompt, name: (currentProfile && currentProfile.name) || 'Creator' };
+    const res = await fetch(apiBase + '/api/bio-ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    const reply = (data && data.reply) ? String(data.reply).trim() : '';
+    if (txtEl) txtEl.textContent = reply || ('Start by completing Step 1 above in ' + g.title + ' — your audience will notice the upgrade right away!');
+  } catch (_) {
+    if (txtEl) txtEl.textContent = 'Start with Step 1 above in ' + g.title + ' — it takes 30 seconds and makes your live page way more engaging for your audience!';
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ AI Tip for Me'; }
+    window._clayLhState.secsLeft = Math.max(window._clayLhState.secsLeft, 20);
+    window._clayLhState.paused = false;
+  }
+}
+
+(function initLeftHelperV104() {
+  if (typeof document === 'undefined' || window._v104LeftHelperBound) return;
+  window._v104LeftHelperBound = true;
 
   document.addEventListener('click', function (ev) {
     const t = ev.target;
     if (!t) return;
     if (t.id === 'closeClayLeftHelperBtn') {
       hideLeftSectionHelper();
+      return;
+    }
+    if (t.id === 'clayLhSpotBtn') {
+      spotlightCurrentSectionTarget(window._clayLhState.currentKey || 'overview');
+      return;
+    }
+    if (t.id === 'clayLhAiBtn') {
+      runLeftHelperAiCoach();
       return;
     }
     const tipBtn = t.closest ? t.closest('#showLeftHelperTipBtn') : null;

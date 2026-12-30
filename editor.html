@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=103" />
+  <link rel="stylesheet" href="style.css?v=104" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -2541,7 +2541,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=103"></script>
+  <script src="script.js?v=104"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
@@ -2754,32 +2754,41 @@
     </div>
   </div>
 
-  <!-- v102: 30-Second Left-Side Floating 3D Clay Helper Card (Explains How It Works + Benefit + Why People Love It) -->
-  <aside id="clayLeftHelperCard" class="clay-left-helper hidden" role="status" aria-live="polite" aria-label="Section quick guide">
+  <!-- v104: 30-Second Left-Side Deep-Explain Underlined 3D Clay AI Coach Card -->
+  <aside id="clayLeftHelperCard" class="clay-left-helper hidden" role="status" aria-live="polite" aria-label="Deep section guide">
     <div class="clay-lh-head">
       <div class="flex items-center gap-2 min-w-0">
         <span id="clayLhIcon" class="clay-lh-ico">🐝</span>
         <div class="min-w-0">
-          <p class="clay-lh-kicker">Beeasy Guide · <span id="clayLhTimer">30s</span></p>
+          <p class="clay-lh-kicker">Beeasy AI Coach · <span id="clayLhTimer">30s</span></p>
           <h3 id="clayLhTitle" class="clay-lh-title truncate">Getting Started</h3>
         </div>
       </div>
-      <button type="button" id="closeClayLeftHelperBtn" class="clay-lh-close" title="Close tip" aria-label="Close guide">✕</button>
+      <button type="button" id="closeClayLeftHelperBtn" class="clay-lh-close" title="Close guide" aria-label="Close guide">✕</button>
     </div>
 
     <div class="clay-lh-body">
       <div class="clay-lh-row clay-lh-how">
-        <span class="clay-lh-lbl">🛠️ How it works</span>
-        <p id="clayLhHow" class="clay-lh-txt"></p>
+        <span class="clay-lh-lbl clay-lh-ul-peach">🛠️ Step-by-Step: How to Use Every Part</span>
+        <ol id="clayLhSteps" class="clay-lh-steps"></ol>
       </div>
       <div class="clay-lh-row clay-lh-what">
-        <span class="clay-lh-lbl">✨ What happens</span>
+        <span class="clay-lh-lbl clay-lh-ul-mint">✨ What Happens on Your Live Site</span>
         <p id="clayLhWhat" class="clay-lh-txt"></p>
       </div>
       <div class="clay-lh-row clay-lh-love">
-        <span class="clay-lh-lbl">💛 Why people love it</span>
+        <span class="clay-lh-lbl clay-lh-ul-lav">💛 Impact on Your Audience (Why They Love It)</span>
         <p id="clayLhLove" class="clay-lh-txt"></p>
       </div>
+      <div id="clayLhAiBox" class="clay-lh-ai-box hidden">
+        <span class="clay-lh-lbl clay-lh-ul-honey">🤖 Beeasy AI Live Tip for Your Account</span>
+        <p id="clayLhAiText" class="clay-lh-txt"></p>
+      </div>
+    </div>
+
+    <div class="clay-lh-actions">
+      <button type="button" id="clayLhSpotBtn" class="clay-lh-act-btn clay-lh-act-spot">🎯 Show Me Where</button>
+      <button type="button" id="clayLhAiBtn" class="clay-lh-act-btn clay-lh-act-ai">✨ AI Tip for Me</button>
     </div>
 
     <div class="clay-lh-bar-track" aria-hidden="true">

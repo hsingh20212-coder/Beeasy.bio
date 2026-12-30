@@ -8701,3 +8701,106 @@ body.dash-nature-clay3d [data-section="ai"] svg {
     animation: none !important;
   }
 }
+
+/* ==================== v104 DEEP UNDERLINED AI COACH CARD & ELEMENT SPOTLIGHT ==================== */
+.clay-left-helper {
+  width: 344px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+}
+.clay-lh-ul-peach {
+  display: inline-block !important;
+  text-decoration: underline;
+  text-decoration-color: #C96F53;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 3px;
+  margin-bottom: 5px !important;
+}
+.clay-lh-ul-mint {
+  display: inline-block !important;
+  text-decoration: underline;
+  text-decoration-color: #4E7559;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 3px;
+  margin-bottom: 4px !important;
+}
+.clay-lh-ul-lav {
+  display: inline-block !important;
+  text-decoration: underline;
+  text-decoration-color: #7C58B8;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 3px;
+  margin-bottom: 4px !important;
+}
+.clay-lh-ul-honey {
+  display: inline-block !important;
+  text-decoration: underline;
+  text-decoration-color: #D4901E;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 3px;
+  margin-bottom: 4px !important;
+}
+.clay-lh-steps {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.2px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #3F3025;
+}
+.clay-lh-steps li strong {
+  color: #2D2118;
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 111, 83, 0.55);
+  text-decoration-thickness: 1.8px;
+  text-underline-offset: 2px;
+}
+.clay-lh-ai-box {
+  border-radius: 15px;
+  padding: 8px 10px;
+  background: linear-gradient(155deg, #FFFBF0 0%, #FBE9C0 100%);
+  border: 1.5px solid #ECCE8A;
+}
+.clay-lh-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 9px;
+}
+.clay-lh-act-btn {
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.clay-lh-act-btn:hover {
+  transform: translateY(-1.5px);
+}
+.clay-lh-act-spot {
+  background: linear-gradient(180deg, #FFFDF8 0%, #EFE1CE 100%);
+  border-color: #DEC5A6;
+  color: #2D2118;
+  box-shadow: 0 4px 10px rgba(74, 53, 37, 0.10);
+}
+.clay-lh-act-ai {
+  background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%);
+  border-color: #EEA68E;
+  color: #FFFDF8;
+  box-shadow: 0 6px 14px rgba(194, 103, 74, 0.28);
+}
+@keyframes claySpotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(201, 111, 83, 0.42), 0 0 0 8px rgba(229, 169, 60, 0.22); }
+  50% { box-shadow: 0 0 0 6px rgba(201, 111, 83, 0.65), 0 0 0 14px rgba(229, 169, 60, 0.12); }
+}
+.clay-spotlight-ring {
+  position: relative;
+  border-bottom: 3px solid #C96F53 !important;
+  border-radius: 16px !important;
+  animation: claySpotPulse 1.1s ease-in-out 3;
+}
