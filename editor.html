@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=98" />
+  <link rel="stylesheet" href="style.css?v=99" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -1814,10 +1814,10 @@
               <span class="bio-ai-avatar bot-avatar-lg"><svg class="cute-bot-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="bot-antenna"><rect x="30" y="6" width="4" height="11" rx="2" fill="#7C5CE6"/><circle cx="32" cy="6.5" r="4.5" fill="#F6C453" stroke="#FFFDF9" stroke-width="1.5"/></g><rect x="6" y="27" width="8" height="16" rx="4" fill="#32A885" stroke="#FFF7EE" stroke-width="1.5"/><rect x="50" y="27" width="8" height="16" rx="4" fill="#32A885" stroke="#FFF7EE" stroke-width="1.5"/><rect x="11" y="16" width="42" height="36" rx="16" fill="#FFFBF4" stroke="#DCECE4" stroke-width="2"/><ellipse cx="22" cy="20" rx="6" ry="2.2" fill="#FFFFFF" opacity="0.9"/><rect x="17" y="24" width="30" height="19" rx="9.5" fill="#2D2118"/><g class="bot-eyes"><circle cx="25.5" cy="33" r="3.4" fill="#7BE7C4"/><circle cx="26.5" cy="31.8" r="1.1" fill="#FFFFFF"/><circle cx="38.5" cy="33" r="3.4" fill="#7BE7C4"/><circle cx="39.5" cy="31.8" r="1.1" fill="#FFFFFF"/></g><path d="M28.5 38.2C30.2 39.8 33.8 39.8 35.5 38.2" stroke="#7BE7C4" stroke-width="2" stroke-linecap="round"/><ellipse cx="19" cy="45" rx="3.8" ry="2.1" fill="#F3A791" opacity="0.65"/><ellipse cx="45" cy="45" rx="3.8" ry="2.1" fill="#F3A791" opacity="0.65"/></svg></span>
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h2 class="font-heading text-xl sm:text-2xl font-extrabold" style="color:#241B15;">Beeasy AI · Creator Studio</h2>
-                  <span class="ai-pill-pro">GLOBAL AI</span>
+                  <h2 class="font-heading text-xl sm:text-2xl font-extrabold" style="color:#241B15;">Meet Beeasy AI</h2>
+                  <span class="ai-pill-pro">by DeepNav</span>
                 </div>
-                <p class="text-xs sm:text-sm font-semibold mt-0.5" style="color:#584B42;">Auto-detects your country &amp; language — chats, audits &amp; builds your channel kit in 1 click.</p>
+                <p class="text-xs sm:text-sm font-semibold mt-0.5" style="color:#584B42;">Your cute, smart Creator Business Assistant — knows your real links, shop, drops &amp; clicks.</p>
               </div>
             </div>
             <div class="flex items-center gap-2 flex-wrap self-start sm:self-auto">
@@ -1849,7 +1849,25 @@
             </div>
           </div>
 
-          <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <!-- Live Workspace Brain Bar (100% Real Authorized Stats) -->
+          <div class="ai-v99-brain-strip flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold" style="color:#4E4035;">
+              <span class="px-2.5 py-1 rounded-full" style="background:#DDF3E4;color:#166534;">🧠 Connected to Your Hub</span>
+              <span id="aiBrainLinksPill" class="ai-v99-ctx-pill">🔗 0 Links</span>
+              <span id="aiBrainShopPill" class="ai-v99-ctx-pill">🛍️ 0 Shop</span>
+              <span id="aiBrainDropsPill" class="ai-v99-ctx-pill">💎 0 Drops</span>
+              <span id="aiBrainClicksPill" class="ai-v99-ctx-pill">👆 0 Clicks</span>
+              <span id="aiBrainVoicePill" class="ai-v99-ctx-pill" style="background:#FAF6FF;color:#5B3DC4;border-color:#DFCEF5;">🎭 Voice: Default</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Beeasy AI Workspace Modes">
+              <button type="button" data-ai-studio-tab="chat" class="ai-v99-tab-btn is-active">💬 AI Copilot</button>
+              <button type="button" data-ai-studio-tab="templates" class="ai-v99-tab-btn">🎯 Creator Studio</button>
+              <button type="button" data-ai-studio-tab="voice" class="ai-v99-tab-btn">🎭 Brand Voice &amp; Saved</button>
+            </div>
+          </div>
+
+          <!-- MODE 1: AI COPILOT & 1-CLICK KIT BUILDER (Default) -->
+          <div data-ai-studio-panel="chat" class="grid lg:grid-cols-12 gap-5 items-start">
             <!-- Left: Mint 3D Clay Chat Panel (Neat & Clean) -->
             <div class="lg:col-span-6 ai-clay-panel ai-panel-mint overflow-hidden flex flex-col" style="min-height:540px;">
               <div class="ai-panel-head ai-head-mint flex items-center justify-between gap-2">
@@ -1860,19 +1878,24 @@
                     <p class="text-[11px] font-semibold truncate" style="color:#4B6E60;">Replies automatically in your country’s language</p>
                   </div>
                 </div>
-                <button id="aiClearChatBtn" type="button" class="ai-clear-pill">Clear</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="aiSaveLastReplyBtn" type="button" class="ai-clear-pill" title="Save last AI reply to Saved Drafts">💾 Save</button>
+                  <button id="aiClearChatBtn" type="button" class="ai-clear-pill">Clear</button>
+                </div>
               </div>
 
               <div id="aiDashChatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto ai-chat-canvas" style="max-height:365px;">
                 <div id="aiDashWelcomeBubble" class="bio-ai-bubble is-bot">Hi! I’m <b>its bee</b> 🐝 — ask me anything in simple language! I can explain <b>Smart Links</b>, <b>Affiliate Shop</b>, <b>Digital Drops</b>, <b>1:1 Bookings</b>, or help grow your clicks.</div>
               </div>
 
-              <!-- 4 Clean Color-Coded Quick Chips (Simple & Well-Managed) -->
-              <div class="px-4 pb-2.5 pt-2 flex flex-wrap gap-2">
-                <button type="button" id="aiExplainAllChip" class="bio-ai-chip ai-chip-lav" data-dash-chat="Explain all Beeasy.bio features in super simple words">✨ Explain Everything</button>
-                <button type="button" class="bio-ai-chip ai-chip-mint" data-dash-chat="How do Affiliate Shop and 1:1 Bookings work in simple steps?">🛍️ Shop &amp; Bookings</button>
-                <button type="button" class="bio-ai-chip ai-chip-peach" data-dash-chat="Check my page and tell me 3 simple fixes to get more clicks">🩺 Quick Page Check</button>
-                <button type="button" class="bio-ai-chip ai-chip-honey" data-dash-chat="Give me a simple plan to get my first 100 clicks and sales">🚀 Grow Faster</button>
+              <!-- 6 Cute Color-Coded Quick Workflow Chips -->
+              <div class="px-4 pb-2.5 pt-2 flex flex-wrap gap-1.5">
+                <button type="button" id="aiExplainAllChip" class="bio-ai-chip ai-chip-lav" data-dash-chat="Improve my creator bio in 3 short, friendly options based on my profile">✨ Improve Bio</button>
+                <button type="button" class="bio-ai-chip ai-chip-peach" data-dash-chat="Write a viral 30-second Instagram Reel script & hook to promote my Beeasy.bio page">🎬 Reel Script</button>
+                <button type="button" class="bio-ai-chip ai-chip-mint" data-dash-chat="Suggest better titles & a short pitch for my shop or digital drop products">🛍️ Product Pitch</button>
+                <button type="button" class="bio-ai-chip ai-chip-honey" data-dash-chat="Write a short, polite Brand Collaboration outreach email I can send to sponsors">📧 Brand Email</button>
+                <button type="button" class="bio-ai-chip ai-chip-lav" data-dash-chat="Audit my real Beeasy.bio profile, links and clicks and give me 3 simple fixes">🩺 Page Audit</button>
+                <button type="button" class="bio-ai-chip ai-chip-mint" data-dash-chat="Create a simple 30-day weekly creator growth plan for my Beeasy.bio hub">📅 30-Day Plan</button>
               </div>
 
               <form id="aiDashChatForm" class="ai-panel-foot ai-foot-mint flex gap-2">
@@ -1946,6 +1969,91 @@
               <div id="aiSuggestionsList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
                 <div class="ana-empty-box">Your personalized Bios, Banner CTAs &amp; Link Titles will appear right here.</div>
               </div>
+            </div>
+          </div>
+
+          <!-- MODE 2: CREATOR STUDIO TEMPLATES (6 Cute Pastel 3D Clay Cards) -->
+          <div data-ai-studio-panel="templates" class="hidden space-y-4">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <button type="button" data-ai-tpl="Write 3 catchy, human creator bios (Short, Friendly, Pro) for my Beeasy.bio profile based on my niche." class="ai-v99-tpl-card is-peach text-left">
+                <div class="flex items-center justify-between mb-2"><span class="ai-v99-tpl-ico">✍️</span><span class="ai-v99-tpl-tag">Profile</span></div>
+                <h4 class="font-heading text-sm font-extrabold" style="color:#2D2118;">Bio &amp; Profile Writer</h4>
+                <p class="text-[11.5px] font-semibold mt-1" style="color:#5E4B3E;">Crafts clean, scroll-stopping bios for Beeasy, Instagram &amp; YouTube in your brand voice.</p>
+              </button>
+              <button type="button" data-ai-tpl="Give me 5 viral Reel / Short video hooks + 1 full 30-second script to drive followers to my Beeasy.bio link." class="ai-v99-tpl-card is-rose text-left">
+                <div class="flex items-center justify-between mb-2"><span class="ai-v99-tpl-ico">🎬</span><span class="ai-v99-tpl-tag">Content</span></div>
+                <h4 class="font-heading text-sm font-extrabold" style="color:#3D1828;">Reels &amp; Hooks Studio</h4>
+                <p class="text-[11.5px] font-semibold mt-1" style="color:#6E4355;">Generates viral hooks, captions &amp; short video scripts tailored to your niche.</p>
+              </button>
+              <button type="button" data-ai-tpl="Write a high-converting Digital Drop sales page draft: Headline, 1-line intro, 4 What is Included bullets, and 2 FAQs for my next product." class="ai-v99-tpl-card is-lavender text-left">
+                <div class="flex items-center justify-between mb-2"><span class="ai-v99-tpl-ico">💎</span><span class="ai-v99-tpl-tag">Sales Page</span></div>
+                <h4 class="font-heading text-sm font-extrabold" style="color:#2D1F3D;">Digital Drop Sales Writer</h4>
+                <p class="text-[11.5px] font-semibold mt-1" style="color:#57486B;">Writes Gumroad-style headlines, benefits, FAQs &amp; launch copy for E-books &amp; templates.</p>
+              </button>
+              <button type="button" data-ai-tpl="Suggest 3 Affiliate Mini-Shop collection names + catchy product descriptions and CTAs that feel honest and helpful." class="ai-v99-tpl-card is-mint text-left">
+                <div class="flex items-center justify-between mb-2"><span class="ai-v99-tpl-ico">🛍️</span><span class="ai-v99-tpl-tag">Affiliate</span></div>
+                <h4 class="font-heading text-sm font-extrabold" style="color:#1F3526;">Affiliate Shop Assistant</h4>
+                <p class="text-[11.5px] font-semibold mt-1" style="color:#455C4B;">Creates collection ideas, honest product pitches &amp; high-CTR call-to-action buttons.</p>
+              </button>
+              <button type="button" data-ai-tpl="Write a short, confident Brand Collaboration & Sponsorship pitch email I can send to brands, using only my real Beeasy.bio profile." class="ai-v99-tpl-card is-sky text-left">
+                <div class="flex items-center justify-between mb-2"><span class="ai-v99-tpl-ico">📧</span><span class="ai-v99-tpl-tag">Outreach</span></div>
+                <h4 class="font-heading text-sm font-extrabold" style="color:#16384C;">Brand Collab Pitch Email</h4>
+                <p class="text-[11.5px] font-semibold mt-1" style="color:#38596E;">Drafts polite, ready-to-send brand deal emails &amp; follow-ups (never sends automatically).</p>
+              </button>
+              <button type="button" data-ai-tpl="Do a friendly Business Audit of my real Beeasy.bio workspace and give me a clear 4-week (30-Day) Creator Growth Plan." class="ai-v99-tpl-card is-honey text-left">
+                <div class="flex items-center justify-between mb-2"><span class="ai-v99-tpl-ico">🚀</span><span class="ai-v99-tpl-tag">Growth Coach</span></div>
+                <h4 class="font-heading text-sm font-extrabold" style="color:#2D2118;">Audit &amp; 30-Day Growth Plan</h4>
+                <p class="text-[11.5px] font-semibold mt-1" style="color:#5F4D37;">Reviews your real links, shop &amp; clicks to build a simple week-by-week action plan.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- MODE 3: BRAND VOICE MEMORY & SAVED DRAFTS -->
+          <div data-ai-studio-panel="voice" class="hidden grid lg:grid-cols-12 gap-5 items-start">
+            <form id="aiBrandVoiceForm" class="lg:col-span-5 saas-card rounded-3xl p-5 space-y-3.5" style="background:linear-gradient(155deg,#FAF6FF,#FFFDF9);border-color:#DFCEF5;">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="store-kpi-label" style="color:#6E4FA3;">🎭 Personalization</span>
+                  <h3 class="font-heading text-base font-extrabold mt-0.5" style="color:#2D1F3D;">Your Brand Voice Memory</h3>
+                </div>
+                <button id="aiClearVoiceBtn" type="button" class="ai-clear-pill text-[11px]">Reset</button>
+              </div>
+              <p class="text-[11px] font-semibold" style="color:#5B4B6B;">Save once — Beeasy AI automatically matches your style in every chat, bio &amp; pitch.</p>
+              <div>
+                <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Your Niche / Topic</label>
+                <input id="aiBvNiche" type="text" maxlength="80" placeholder="e.g. Tech Reviews, Fitness, Health Education" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Writing Tone</label>
+                  <select id="aiBvTone" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold">
+                    <option value="Warm & Friendly">😊 Warm &amp; Friendly</option>
+                    <option value="Clean & Professional">✨ Professional</option>
+                    <option value="Fun & Gen-Z">🔥 Fun &amp; Bold</option>
+                    <option value="Simple & Direct">🎯 Simple &amp; Direct</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Target Audience</label>
+                  <input id="aiBvAudience" type="text" maxlength="80" placeholder="e.g. Students, Creators" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Main Goal Right Now</label>
+                <input id="aiBvGoal" type="text" maxlength="100" placeholder="e.g. Grow clicks &amp; sell my first Digital Drop" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-semibold" />
+              </div>
+              <button type="submit" class="drops-cta-btn w-full py-2.5 text-xs">💾 Save Brand Voice</button>
+            </form>
+
+            <div class="lg:col-span-7 saas-card rounded-3xl p-5 space-y-3" style="background:linear-gradient(155deg,#F3FBF6,#FFFDF9);border-color:#C5E2CE;">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="store-kpi-label" style="color:#256A46;">📌 Saved AI Library</span>
+                  <h3 class="font-heading text-base font-extrabold mt-0.5" style="color:#1F3526;">Saved Bios, Scripts &amp; Pitches</h3>
+                </div>
+                <span id="aiSavedCountPill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold" style="background:#DDF3E4;color:#166534;">0 saved</span>
+              </div>
+              <div id="aiSavedDraftsList" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
             </div>
           </div>
         </section>
@@ -2409,7 +2517,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=98"></script>
+  <script src="script.js?v=99"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

@@ -8168,3 +8168,78 @@ body.cc-compact .cc-panel-card { padding: 15px; border-radius: 20px; }
   color: #4A3B5C !important;
   text-shadow: none !important;
 }
+
+
+/* =========================================================
+   v99 BEEASY AI BRAIN STUDIO — CUTE, NEAT & WELL-MANAGED
+   ========================================================= */
+.ai-v99-brain-strip {
+  background: linear-gradient(145deg, #FFFDF9 0%, #F7EDE0 100%);
+  border: 2px solid #E6D5BE;
+  border-radius: 22px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 20px rgba(74, 53, 37, 0.07), inset 0 2px 0 #FFFFFF;
+}
+.ai-v99-ctx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid #E6D5BE;
+  color: #4E4035;
+}
+.ai-v99-tab-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.85);
+  color: #5C4B3E;
+  border: 1.5px solid #E3CEB1;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.ai-v99-tab-btn:hover { transform: translateY(-1px); border-color: #C96F53; color: #2D2118; }
+.ai-v99-tab-btn.is-active {
+  background: linear-gradient(180deg, #DC8467 0%, #C2674A 100%);
+  color: #FFFDF8;
+  border-color: #EEA68E;
+  box-shadow: 0 6px 14px rgba(194, 103, 74, 0.26);
+}
+.ai-v99-tpl-card {
+  border-radius: 24px;
+  padding: 16px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(.22,1,.36,1), box-shadow 0.2s ease;
+}
+.ai-v99-tpl-card:hover { transform: translateY(-4px) scale(1.01); }
+.ai-v99-tpl-card.is-peach { background: linear-gradient(155deg, #FFF7F2, #FCE5D8); border-color: #EFC6B1; box-shadow: 0 10px 22px rgba(194, 103, 74, 0.12), inset 0 2px 3px #FFF; }
+.ai-v99-tpl-card.is-rose { background: linear-gradient(155deg, #FFF5F8, #FBE0EA); border-color: #F2BBD0; box-shadow: 0 10px 22px rgba(190, 24, 93, 0.10), inset 0 2px 3px #FFF; }
+.ai-v99-tpl-card.is-lavender { background: linear-gradient(155deg, #FAF6FF, #ECE0FA); border-color: #D6C0F0; box-shadow: 0 10px 22px rgba(110, 79, 163, 0.11), inset 0 2px 3px #FFF; }
+.ai-v99-tpl-card.is-mint { background: linear-gradient(155deg, #F3FBF6, #DCF0E3); border-color: #B7D9C2; box-shadow: 0 10px 22px rgba(78, 117, 89, 0.11), inset 0 2px 3px #FFF; }
+.ai-v99-tpl-card.is-sky { background: linear-gradient(155deg, #F2FBFF, #DCF3FF); border-color: #B4E0F7; box-shadow: 0 10px 22px rgba(14, 116, 144, 0.10), inset 0 2px 3px #FFF; }
+.ai-v99-tpl-card.is-honey { background: linear-gradient(155deg, #FFFBF0, #FCEAC2); border-color: #EBD094; box-shadow: 0 10px 22px rgba(196, 132, 26, 0.12), inset 0 2px 3px #FFF; }
+.ai-v99-tpl-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 5px 12px rgba(74, 53, 37, 0.08);
+}
+.ai-v99-tpl-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #4E4035;
+  border: 1px solid rgba(74, 53, 37, 0.10);
+}

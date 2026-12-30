@@ -4490,7 +4490,8 @@ async function polishLinkTitleWithAI() {
     const prompt = 'Rewrite this creator bio link title into ONE short, high-CTR title (max 42 characters, no quotes, no markdown, no explanation). Title: "' + (curTitle || 'Link') + '", URL: "' + curUrl + '". Reply ONLY with the rewritten title.';
     const payload = typeof buildCreatorLiveAiPayload === 'function'
       ? buildCreatorLiveAiPayload('chat', prompt, '')
-      : { mode: 'chat', message: prompt, name: (currentProfile && currentProfile.name) || 'Creator' };
+      : { mode: 'chat',
+          brandVoice: (typeof getAiBrandVoice === 'function' ? getAiBrandVoice() : null), message: prompt, name: (currentProfile && currentProfile.name) || 'Creator' };
     const ctrl = new AbortController();
     const timer = setTimeout(function () { ctrl.abort(); }, 8000);
     const res = await fetch(apiBase + '/api/bio-ai', {
@@ -9007,6 +9008,208 @@ function openPublicDropDetailsModal(prodId) {
         if (t && idea) t.value = idea;
         if (d && txt) d.value = txt.slice(0, 220);
       }, 120);
+    }
+  });
+})();
+
+
+// ============================================================
+// v99 BEEASY AI BRAIN STUDIO — CUTE, NEAT & CONTEXT-AWARE
+// ============================================================
+function getAiPrefsObj() {
+  const s = getSocialsObj(currentProfile);
+  const p = (s && s._aiPrefs && typeof s._aiPrefs === 'object') ? s._aiPrefs : {};
+  return {
+    voice: (p.voice && typeof p.voice === 'object') ? p.voice : {},
+    saved: Array.isArray(p.saved) ? p.saved : []
+  };
+}
+
+function getAiBrandVoice() {
+  return getAiPrefsObj().voice || {};
+}
+
+async function saveAiPrefsObj(nextPrefs) {
+  if (!currentProfile || !currentUser) return false;
+  const socials = Object.assign({}, getSocialsObj(currentProfile));
+  socials._aiPrefs = nextPrefs;
+  const { error } = await sb.from('profiles').update({ socials: socials }).eq('id', currentUser.id);
+  if (error) {
+    showToast('Could not save AI preferences: ' + error.message);
+    return false;
+  }
+  currentProfile.socials = socials;
+  updateAiWorkspaceContextBar();
+  return true;
+}
+
+function updateAiWorkspaceContextBar() {
+  const linksCnt = Array.isArray(currentLinks) ? currentLinks.length : 0;
+  const pMeta = getProductMetaMap(currentProfile);
+  const prods = Array.isArray(currentProducts) ? currentProducts : [];
+  const dropsCnt = prods.filter(function (p) {
+    const m = pMeta[p.id] || {};
+    return isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
+  }).length;
+  const shopCnt = Math.max(0, prods.length - dropsCnt);
+  const clicksTot = (Array.isArray(currentLinks) ? currentLinks : []).reduce(function (acc, l) { return acc + (Number(l.clicks) || 0); }, 0);
+  const v = getAiBrandVoice();
+  const setT = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setT('aiBrainLinksPill', '🔗 ' + linksCnt + (linksCnt === 1 ? ' Link' : ' Links'));
+  setT('aiBrainShopPill', '🛍️ ' + shopCnt + ' Shop');
+  setT('aiBrainDropsPill', '💎 ' + dropsCnt + (dropsCnt === 1 ? ' Drop' : ' Drops'));
+  setT('aiBrainClicksPill', '👆 ' + clicksTot + ' Clicks');
+  setT('aiBrainVoicePill', '🎭 Voice: ' + (v.niche ? v.niche.slice(0, 18) : 'Default'));
+}
+
+function loadAiBrandVoiceForm() {
+  const v = getAiBrandVoice();
+  const setV = function (id, val) { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  setV('aiBvNiche', v.niche || '');
+  setV('aiBvTone', v.tone || 'Warm & Friendly');
+  setV('aiBvAudience', v.audience || '');
+  setV('aiBvGoal', v.goal || '');
+}
+
+function renderSavedAiDrafts() {
+  const el = document.getElementById('aiSavedDraftsList');
+  const cntEl = document.getElementById('aiSavedCountPill');
+  const saved = getAiPrefsObj().saved || [];
+  if (cntEl) cntEl.textContent = saved.length + ' saved';
+  if (!el) return;
+  if (!saved.length) {
+    el.innerHTML = '<div class="rounded-2xl p-6 text-center text-xs font-semibold" style="background:rgba(255,255,255,0.75);color:#5B4C3F;border:1.5px dashed #C5E2CE;">No saved AI drafts yet. Tap <b>💾 Save</b> in AI Copilot to keep your favorite bios, scripts or emails here!</div>';
+    return;
+  }
+  el.innerHTML = saved.map(function (item, idx) {
+    return '<div class="rounded-2xl p-3.5 space-y-2" style="background:rgba(255,255,255,0.92);border:1.5px solid #D8EBDD;">' +
+      '<div class="flex items-center justify-between gap-2">' +
+        '<span class="text-[10.5px] font-extrabold" style="color:#256A46;">📌 ' + escapeHtml(item.label || 'Saved Draft') + '</span>' +
+        '<span class="text-[10px] font-semibold" style="color:#7C6A5B;">' + escapeHtml(item.date || '') + '</span>' +
+      '</div>' +
+      '<p class="text-xs font-semibold whitespace-pre-wrap leading-relaxed" style="color:#2D2118;">' + escapeHtml(item.text || '') + '</p>' +
+      '<div class="flex flex-wrap items-center gap-1.5 pt-1">' +
+        '<button type="button" data-copy-ai-draft="' + idx + '" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer" style="background:#EFE2CE;color:#2D2118;">📋 Copy</button>' +
+        '<button type="button" data-apply-ai-bio="' + idx + '" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer" style="background:#DDF3E4;color:#166534;">✨ Apply as Bio</button>' +
+        '<button type="button" data-del-ai-draft="' + idx + '" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer" style="background:#FCE8E6;color:#991B1B;">Delete</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+(function () {
+  if (typeof document === 'undefined' || window._v99AiStudioBound) return;
+  window._v99AiStudioBound = true;
+
+  document.addEventListener('click', async function (ev) {
+    // 1. Switch 3-Mode Cute AI Studio Tabs
+    const tabBtn = ev.target && ev.target.closest ? ev.target.closest('[data-ai-studio-tab]') : null;
+    if (tabBtn) {
+      const target = tabBtn.getAttribute('data-ai-studio-tab');
+      document.querySelectorAll('[data-ai-studio-tab]').forEach(function (b) { b.classList.toggle('is-active', b === tabBtn); });
+      document.querySelectorAll('[data-ai-studio-panel]').forEach(function (p) {
+        p.classList.toggle('hidden', p.getAttribute('data-ai-studio-panel') !== target);
+      });
+      updateAiWorkspaceContextBar();
+      if (target === 'voice') { loadAiBrandVoiceForm(); renderSavedAiDrafts(); }
+      return;
+    }
+
+    // 2. Click any of the 6 Creator Studio Template Cards -> Jump cleanly to AI Copilot & run prompt
+    const tplBtn = ev.target && ev.target.closest ? ev.target.closest('[data-ai-tpl]') : null;
+    if (tplBtn) {
+      const promptTxt = tplBtn.getAttribute('data-ai-tpl') || '';
+      const chatTab = document.querySelector('[data-ai-studio-tab="chat"]');
+      if (chatTab) chatTab.click();
+      const inp = document.getElementById('aiDashChatInput');
+      const form = document.getElementById('aiDashChatForm');
+      if (inp && form && promptTxt) {
+        inp.value = promptTxt;
+        form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+      return;
+    }
+
+    // 3. Save Last Bot Reply to Saved AI Drafts
+    if (ev.target && ev.target.id === 'aiSaveLastReplyBtn') {
+      const bubbles = document.querySelectorAll('#aiDashChatMessages .bio-ai-bubble.is-bot');
+      const last = bubbles.length ? bubbles[bubbles.length - 1] : null;
+      const txt = last ? (last.innerText || last.textContent || '').trim() : '';
+      if (!txt || txt.length < 15) return showToast('Ask Beeasy AI something first to save a reply!');
+      const prefs = getAiPrefsObj();
+      prefs.saved.unshift({ label: 'AI Copilot Draft', text: txt.slice(0, 900), date: new Date().toLocaleDateString() });
+      prefs.saved = prefs.saved.slice(0, 20);
+      if (await saveAiPrefsObj(prefs)) {
+        renderSavedAiDrafts();
+        showToast('💾 Saved to Brand Voice & Saved!');
+      }
+      return;
+    }
+
+    // 4. Reset Brand Voice
+    if (ev.target && ev.target.id === 'aiClearVoiceBtn') {
+      const prefs = getAiPrefsObj();
+      prefs.voice = {};
+      if (await saveAiPrefsObj(prefs)) {
+        loadAiBrandVoiceForm();
+        showToast('Brand Voice reset to default');
+      }
+      return;
+    }
+
+    // 5. Saved Draft Actions (Copy / Apply as Bio with confirmation / Delete)
+    const copyD = ev.target && ev.target.closest ? ev.target.closest('[data-copy-ai-draft]') : null;
+    if (copyD) {
+      const idx = Number(copyD.getAttribute('data-copy-ai-draft'));
+      const item = (getAiPrefsObj().saved || [])[idx];
+      if (item && navigator.clipboard) navigator.clipboard.writeText(item.text || '').catch(function () {});
+      showToast('Copied to clipboard!');
+      return;
+    }
+    const applyBio = ev.target && ev.target.closest ? ev.target.closest('[data-apply-ai-bio]') : null;
+    if (applyBio) {
+      const idx = Number(applyBio.getAttribute('data-apply-ai-bio'));
+      const item = (getAiPrefsObj().saved || [])[idx];
+      if (!item || !currentUser) return;
+      const cleanBio = String(item.text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (!window.confirm('Apply this text as your live Beeasy.bio profile bio?\n\n"' + cleanBio + '"')) return;
+      const { error } = await sb.from('profiles').update({ bio: cleanBio }).eq('id', currentUser.id);
+      if (error) return showToast('Could not update bio: ' + error.message);
+      currentProfile.bio = cleanBio;
+      const bioInp = document.getElementById('inpBio');
+      if (bioInp) bioInp.value = cleanBio;
+      renderLivePreview();
+      showToast('✨ Live profile bio updated!');
+      return;
+    }
+    const delD = ev.target && ev.target.closest ? ev.target.closest('[data-del-ai-draft]') : null;
+    if (delD) {
+      const idx = Number(delD.getAttribute('data-del-ai-draft'));
+      const prefs = getAiPrefsObj();
+      prefs.saved.splice(idx, 1);
+      if (await saveAiPrefsObj(prefs)) {
+        renderSavedAiDrafts();
+        showToast('Draft deleted');
+      }
+      return;
+    }
+
+    // Refresh brain pills whenever user opens Beeasy AI sidebar section
+    const navAi = ev.target && ev.target.closest ? ev.target.closest('[data-section="ai"]') : null;
+    if (navAi) setTimeout(updateAiWorkspaceContextBar, 80);
+  });
+
+  document.addEventListener('submit', async function (ev) {
+    if (ev.target && ev.target.id === 'aiBrandVoiceForm') {
+      ev.preventDefault();
+      const prefs = getAiPrefsObj();
+      prefs.voice = {
+        niche: (document.getElementById('aiBvNiche')?.value || '').trim(),
+        tone: (document.getElementById('aiBvTone')?.value || 'Warm & Friendly').trim(),
+        audience: (document.getElementById('aiBvAudience')?.value || '').trim(),
+        goal: (document.getElementById('aiBvGoal')?.value || '').trim()
+      };
+      if (await saveAiPrefsObj(prefs)) showToast('🎭 Brand Voice saved!');
     }
   });
 })();

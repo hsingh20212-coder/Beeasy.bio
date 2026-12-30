@@ -1748,7 +1748,11 @@ export default {
         const name = String(body.name || 'Creator').trim().slice(0, 60);
         const handle = String(body.handle || 'creator').trim().slice(0, 40);
         const niche = String(body.niche || body.bio || '').trim().slice(0, 200);
-        const prompt = String(body.prompt || '').trim().slice(0, 300);
+        const prompt = String(body.prompt || body.message || '').trim().slice(0, 600);
+        const bv = (body.brandVoice && typeof body.brandVoice === 'object') ? body.brandVoice : null;
+        const brandVoiceLine = (bv && (bv.niche || bv.tone || bv.audience || bv.goal))
+          ? `\nSAVED BRAND VOICE: Niche=${String(bv.niche||'').slice(0,80)} | Tone=${String(bv.tone||'').slice(0,40)} | Audience=${String(bv.audience||'').slice(0,80)} | Goal=${String(bv.goal||'').slice(0,80)}. Respect this brand voice naturally.`
+          : '';
         const cf = request.cf || {};
         const geoLang = body.geoLang || langFromGeo(cf.country, cf.region, cf.city || '');
         const lang = detectLanguage(prompt || niche, body.lang, geoLang);
