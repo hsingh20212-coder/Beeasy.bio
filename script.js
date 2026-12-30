@@ -3845,6 +3845,10 @@ function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
     mode: mode,
     lang: dashLang,
     geoLang: dashGeoLang,
+    creatorCountry: (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo().countryName : 'Global',
+    creatorCurrency: (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo().code : 'USD',
+    creatorCurrencySymbol: (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo().sym : '$',
+    verifiedRevenueDisplay: (document.getElementById('storeKpiRevenue') && document.getElementById('storeKpiRevenue').textContent) || '',
     name: currentProfile.name || 'Creator',
     handle: currentProfile.handle || 'creator',
     bio: currentProfile.bio || '',
@@ -4883,7 +4887,28 @@ function parseOrderAmountNum(str) {
   const s = String(str || '').replace(/,/g, '');
   const m = s.match(/([0-9]+(?:\.[0-9]+)?)/);
   const n = m ? Number(m[1]) : 0;
-  return { num: isFinite(n) ? n : 0, isUsd: s.indexOf('$') !== -1 && s.indexOf('₹') === -1 };
+  const up = s.toUpperCase();
+  let cur = 'INR';
+  if (s.indexOf('₹') !== -1 || up.indexOf('INR') !== -1) cur = 'INR';
+  else if (s.indexOf('£') !== -1 || up.indexOf('GBP') !== -1) cur = 'GBP';
+  else if (s.indexOf('€') !== -1 || up.indexOf('EUR') !== -1) cur = 'EUR';
+  else if (up.indexOf('C$') !== -1 || up.indexOf('CAD') !== -1) cur = 'CAD';
+  else if (up.indexOf('A$') !== -1 || up.indexOf('AUD') !== -1) cur = 'AUD';
+  else if (up.indexOf('S$') !== -1 || up.indexOf('SGD') !== -1) cur = 'SGD';
+  else if (up.indexOf('AED') !== -1) cur = 'AED';
+  else if (up.indexOf('SAR') !== -1) cur = 'SAR';
+  else if (up.indexOf('R$') !== -1 || up.indexOf('BRL') !== -1) cur = 'BRL';
+  else if (up.indexOf('MX$') !== -1 || up.indexOf('MXN') !== -1) cur = 'MXN';
+  else if (up.indexOf('PKR') !== -1) cur = 'PKR';
+  else if (s.indexOf('৳') !== -1 || up.indexOf('BDT') !== -1) cur = 'BDT';
+  else if (up.indexOf('NPR') !== -1) cur = 'NPR';
+  else if (up.indexOf('IDR') !== -1 || up.indexOf('RP') !== -1) cur = 'IDR';
+  else if (s.indexOf('₱') !== -1 || up.indexOf('PHP') !== -1) cur = 'PHP';
+  else if (up.indexOf('MYR') !== -1 || up.indexOf('RM') !== -1) cur = 'MYR';
+  else if (s.indexOf('¥') !== -1 || up.indexOf('JPY') !== -1) cur = 'JPY';
+  else if (s.indexOf('$') !== -1 || up.indexOf('USD') !== -1) cur = 'USD';
+  else if (typeof getActiveCurrencyInfo === 'function') cur = getActiveCurrencyInfo().code;
+  return { num: isFinite(n) ? n : 0, currency: cur, isUsd: cur === 'USD' };
 }
 
 function updateStoreKpis() {
@@ -4896,15 +4921,15 @@ function updateStoreKpis() {
   const pend = currentOrders.filter(function (o) { return o.status === 'pending'; }).length;
   const paidOrders = currentOrders.filter(function (o) { return o.status === 'paid'; });
   const refunded = currentOrders.filter(function (o) { return o.status === 'refunded'; }).length;
-  let revInr = 0, revUsd = 0;
+  let totalInTarget = 0;
+  const targetCur = (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo() : { code: 'INR', sym: '₹' };
   paidOrders.forEach(function (o) {
     const p = parseOrderAmountNum(o.amount_display);
-    if (p.isUsd) revUsd += p.num;
-    else revInr += p.num;
+    totalInTarget += (typeof convertMoneyAmount === 'function') ? convertMoneyAmount(p.num, p.currency, targetCur.code) : p.num;
   });
-  const revLabel = (revInr > 0 && revUsd > 0)
-    ? ('₹' + Math.round(revInr).toLocaleString() + ' + $' + Math.round(revUsd).toLocaleString())
-    : (revUsd > 0 ? ('$' + Math.round(revUsd).toLocaleString()) : ('₹' + Math.round(revInr).toLocaleString()));
+  const revLabel = (typeof formatCreatorMoney === 'function')
+    ? formatCreatorMoney(totalInTarget, targetCur.code)
+    : (targetCur.sym + Math.round(totalInTarget).toLocaleString());
   const uniqueCusts = new Set(currentOrders.map(function (o) { return String(o.buyer_email || '').toLowerCase().trim(); }).filter(Boolean)).size;
   const setTxt = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = String(v); };
   setTxt('storeKpiTotal', liveDrops.length);
@@ -8713,7 +8738,8 @@ function renderDropsCustomersList() {
     if (o.status === 'paid') {
       c.paidCount += 1;
       const p = parseOrderAmountNum(o.amount_display);
-      if (p.isUsd) c.revUsd += p.num; else c.revInr += p.num;
+      const tgtCode = (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo().code : 'INR';
+      c.revTarget = (c.revTarget || 0) + ((typeof convertMoneyAmount === 'function') ? convertMoneyAmount(p.num, p.currency, tgtCode) : p.num);
     }
     if (o.product_title && c.products.indexOf(o.product_title) === -1) c.products.push(o.product_title);
     if (o.created_at && (!c.lastAt || o.created_at > c.lastAt)) c.lastAt = o.created_at;
@@ -8729,7 +8755,7 @@ function renderDropsCustomersList() {
     return;
   }
   el.innerHTML = list.map(function (c) {
-    const spent = c.revUsd > 0 && c.revInr > 0 ? ('₹' + Math.round(c.revInr) + ' + $' + Math.round(c.revUsd)) : (c.revUsd > 0 ? ('$' + Math.round(c.revUsd)) : ('₹' + Math.round(c.revInr)));
+    const spent = (typeof formatCreatorMoney === 'function') ? formatCreatorMoney(c.revTarget || 0) : ('$' + Math.round(c.revTarget || 0));
     return '<div class="saas-card rounded-2xl p-4 space-y-2">' +
       '<div class="flex items-start justify-between gap-2">' +
         '<div class="min-w-0">' +
@@ -9517,4 +9543,197 @@ function showLeftSectionHelper(sectionKey) {
     card.addEventListener('mouseenter', function () { window._clayLhState.paused = true; });
     card.addEventListener('mouseleave', function () { window._clayLhState.paused = false; });
   }
+})();
+
+// ============================================================
+// v103 GLOBAL AUTO-CURRENCY, COUNTRY & EMAIL DETECTION ENGINE
+// ============================================================
+const GLOBAL_CURRENCIES = {
+  INR: { code: 'INR', sym: '₹', flag: '🇮🇳', countryName: 'India', ratePerUsd: 84, free: '₹0', pro: '₹199', zeroDec: true },
+  USD: { code: 'USD', sym: '$', flag: '🇺🇸', countryName: 'United States', ratePerUsd: 1, free: '$0', pro: '$5', zeroDec: false },
+  GBP: { code: 'GBP', sym: '£', flag: '🇬🇧', countryName: 'United Kingdom', ratePerUsd: 0.79, free: '£0', pro: '£4', zeroDec: false },
+  EUR: { code: 'EUR', sym: '€', flag: '🇪🇺', countryName: 'Europe', ratePerUsd: 0.92, free: '€0', pro: '€5', zeroDec: false },
+  CAD: { code: 'CAD', sym: 'C$', flag: '🇨🇦', countryName: 'Canada', ratePerUsd: 1.38, free: 'C$0', pro: 'C$7', zeroDec: false },
+  AUD: { code: 'AUD', sym: 'A$', flag: '🇦🇺', countryName: 'Australia', ratePerUsd: 1.53, free: 'A$0', pro: 'A$8', zeroDec: false },
+  AED: { code: 'AED', sym: 'AED ', flag: '🇦🇪', countryName: 'UAE', ratePerUsd: 3.67, free: 'AED 0', pro: 'AED 19', zeroDec: true },
+  SAR: { code: 'SAR', sym: 'SAR ', flag: '🇸🇦', countryName: 'Saudi Arabia', ratePerUsd: 3.75, free: 'SAR 0', pro: 'SAR 19', zeroDec: true },
+  SGD: { code: 'SGD', sym: 'S$', flag: '🇸🇬', countryName: 'Singapore', ratePerUsd: 1.34, free: 'S$0', pro: 'S$7', zeroDec: false },
+  PKR: { code: 'PKR', sym: 'Rs ', flag: '🇵🇰', countryName: 'Pakistan', ratePerUsd: 278, free: 'Rs 0', pro: 'Rs 599', zeroDec: true },
+  BDT: { code: 'BDT', sym: '৳', flag: '🇧🇩', countryName: 'Bangladesh', ratePerUsd: 119, free: '৳0', pro: '৳299', zeroDec: true },
+  NPR: { code: 'NPR', sym: 'NPR ', flag: '🇳🇵', countryName: 'Nepal', ratePerUsd: 134, free: 'NPR 0', pro: 'NPR 299', zeroDec: true },
+  BRL: { code: 'BRL', sym: 'R$', flag: '🇧🇷', countryName: 'Brazil', ratePerUsd: 5.7, free: 'R$0', pro: 'R$25', zeroDec: false },
+  MXN: { code: 'MXN', sym: 'MX$', flag: '🇲🇽', countryName: 'Mexico', ratePerUsd: 20, free: 'MX$0', pro: 'MX$99', zeroDec: true },
+  IDR: { code: 'IDR', sym: 'Rp ', flag: '🇮🇩', countryName: 'Indonesia', ratePerUsd: 15700, free: 'Rp 0', pro: 'Rp 49,000', zeroDec: true },
+  PHP: { code: 'PHP', sym: '₱', flag: '🇵🇭', countryName: 'Philippines', ratePerUsd: 58, free: '₱0', pro: '₱199', zeroDec: true },
+  MYR: { code: 'MYR', sym: 'RM ', flag: '🇲🇾', countryName: 'Malaysia', ratePerUsd: 4.4, free: 'RM 0', pro: 'RM 19', zeroDec: false },
+  JPY: { code: 'JPY', sym: '¥', flag: '🇯🇵', countryName: 'Japan', ratePerUsd: 153, free: '¥0', pro: '¥750', zeroDec: true }
+};
+
+function inferCurrencyFromEmailDomain(email) {
+  const em = String(email || '').toLowerCase().trim();
+  if (!em || em.indexOf('@') === -1) return '';
+  const dom = em.split('@')[1] || '';
+  if (/\.in$/.test(dom)) return 'INR';
+  if (/\.uk$|\.co\.uk$/.test(dom)) return 'GBP';
+  if (/\.ca$/.test(dom)) return 'CAD';
+  if (/\.au$|\.com\.au$/.test(dom)) return 'AUD';
+  if (/\.ae$/.test(dom)) return 'AED';
+  if (/\.sa$/.test(dom)) return 'SAR';
+  if (/\.sg$/.test(dom)) return 'SGD';
+  if (/\.pk$/.test(dom)) return 'PKR';
+  if (/\.bd$/.test(dom)) return 'BDT';
+  if (/\.np$/.test(dom)) return 'NPR';
+  if (/\.br$|\.com\.br$/.test(dom)) return 'BRL';
+  if (/\.mx$/.test(dom)) return 'MXN';
+  if (/\.id$/.test(dom)) return 'IDR';
+  if (/\.ph$/.test(dom)) return 'PHP';
+  if (/\.my$/.test(dom)) return 'MYR';
+  if (/\.jp$/.test(dom)) return 'JPY';
+  if (/\.(de|fr|es|it|nl|pt|be|at|ie|fi|gr|se)$/.test(dom)) return 'EUR';
+  return '';
+}
+
+function inferCurrencyFromTimezone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/Kolkata|Calcutta|Asia\/India/i.test(tz)) return 'INR';
+    if (/Europe\/London/i.test(tz)) return 'GBP';
+    if (/^Europe\//i.test(tz)) return 'EUR';
+    if (/Toronto|Vancouver|Edmonton|Winnipeg|Halifax/i.test(tz)) return 'CAD';
+    if (/Sydney|Melbourne|Brisbane|Perth|Adelaide/i.test(tz)) return 'AUD';
+    if (/Dubai/i.test(tz)) return 'AED';
+    if (/Riyadh/i.test(tz)) return 'SAR';
+    if (/Singapore/i.test(tz)) return 'SGD';
+    if (/Karachi/i.test(tz)) return 'PKR';
+    if (/Dhaka/i.test(tz)) return 'BDT';
+    if (/Kathmandu/i.test(tz)) return 'NPR';
+    if (/Sao_Paulo|Brazil/i.test(tz)) return 'BRL';
+    if (/Mexico_City/i.test(tz)) return 'MXN';
+    if (/Jakarta/i.test(tz)) return 'IDR';
+    if (/Manila/i.test(tz)) return 'PHP';
+    if (/Kuala_Lumpur/i.test(tz)) return 'MYR';
+    if (/Tokyo/i.test(tz)) return 'JPY';
+  } catch (_) {}
+  return 'USD';
+}
+
+window._beeasyCurrencyState = {
+  autoCode: inferCurrencyFromTimezone(),
+  autoCountryName: '',
+  selectedCode: (function () {
+    try { return localStorage.getItem('beeasy_currency_pref') || 'auto'; } catch (_) { return 'auto'; }
+  })()
+};
+
+function getActiveCurrencyInfo() {
+  const st = window._beeasyCurrencyState || { autoCode: 'USD', selectedCode: 'auto' };
+  const emailHint = (typeof currentUser !== 'undefined' && currentUser && currentUser.email) ? inferCurrencyFromEmailDomain(currentUser.email) : '';
+  const code = (st.selectedCode && st.selectedCode !== 'auto' && GLOBAL_CURRENCIES[st.selectedCode])
+    ? st.selectedCode
+    : (GLOBAL_CURRENCIES[st.autoCode] ? st.autoCode : (GLOBAL_CURRENCIES[emailHint] ? emailHint : 'USD'));
+  const base = GLOBAL_CURRENCIES[code] || GLOBAL_CURRENCIES.USD;
+  return Object.assign({}, base, {
+    countryName: (st.selectedCode === 'auto' && st.autoCountryName) ? st.autoCountryName : base.countryName,
+    isAuto: !st.selectedCode || st.selectedCode === 'auto'
+  });
+}
+
+function convertMoneyAmount(amount, fromCode, toCode) {
+  const val = Number(amount) || 0;
+  if (val === 0) return 0;
+  const f = GLOBAL_CURRENCIES[fromCode] || GLOBAL_CURRENCIES.USD;
+  const t = GLOBAL_CURRENCIES[toCode] || GLOBAL_CURRENCIES.USD;
+  if (f.code === t.code) return val;
+  const usd = val / (f.ratePerUsd || 1);
+  return usd * (t.ratePerUsd || 1);
+}
+
+function formatCreatorMoney(amount, forceCode) {
+  const info = (forceCode && GLOBAL_CURRENCIES[forceCode]) ? GLOBAL_CURRENCIES[forceCode] : getActiveCurrencyInfo();
+  const n = Number(amount) || 0;
+  if (info.zeroDec || n === 0) {
+    return info.sym + Math.round(n).toLocaleString();
+  }
+  return info.sym + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function syncAllDashboardCurrencyDisplays() {
+  const info = getActiveCurrencyInfo();
+  const sel = document.getElementById('dashCurrencySelect');
+  if (sel) {
+    const autoOpt = sel.querySelector('option[value="auto"]');
+    if (autoOpt) {
+      const autoBase = GLOBAL_CURRENCIES[window._beeasyCurrencyState.autoCode] || GLOBAL_CURRENCIES.USD;
+      autoOpt.textContent = autoBase.flag + ' Auto (' + autoBase.sym.trim() + ' ' + autoBase.code + ')';
+    }
+    sel.value = window._beeasyCurrencyState.selectedCode || 'auto';
+  }
+  // Update Plans modal prices immediately to match selected/auto country currency
+  const freeEl = document.getElementById('modalFreePrice');
+  const proEl = document.getElementById('modalProPrice');
+  const geoBadge = document.getElementById('modalGeoBadge');
+  if (freeEl) freeEl.textContent = info.free;
+  if (proEl) proEl.textContent = info.pro;
+  if (geoBadge) {
+    geoBadge.textContent = info.flag + ' ' + info.countryName + ' pricing (' + info.code + ')' + (info.isAuto ? ' · Auto-Detected' : '');
+  }
+  if (typeof updateStoreKpis === 'function') updateStoreKpis();
+  if (typeof renderDropsCustomersList === 'function') renderDropsCustomersList();
+}
+
+(function initGlobalCurrencyV103() {
+  if (typeof document === 'undefined' || window._v103CurrencyBound) return;
+  window._v103CurrencyBound = true;
+
+  // 1. Live Cloudflare Edge Geo auto-detect (plus email domain fallback)
+  const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+    ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+  fetch(apiBase + '/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+    if (g && g.pricing && g.pricing.currency && GLOBAL_CURRENCIES[g.pricing.currency]) {
+      window._beeasyCurrencyState.autoCode = g.pricing.currency;
+      if (g.countryName && g.countryName !== 'Direct / Unknown') {
+        window._beeasyCurrencyState.autoCountryName = g.countryName;
+      }
+    }
+    syncAllDashboardCurrencyDisplays();
+  }).catch(function () {
+    syncAllDashboardCurrencyDisplays();
+  });
+
+  // 2. Bind manual currency selector in header (saves to localStorage + Supabase profile socials._currencyPref)
+  document.addEventListener('change', async function (ev) {
+    if (ev.target && ev.target.id === 'dashCurrencySelect') {
+      const nextVal = ev.target.value || 'auto';
+      window._beeasyCurrencyState.selectedCode = nextVal;
+      try { localStorage.setItem('beeasy_currency_pref', nextVal); } catch (_) {}
+      syncAllDashboardCurrencyDisplays();
+      const info = getActiveCurrencyInfo();
+      showToast(info.flag + ' Currency set to ' + info.code + ' (' + info.sym.trim() + ') — revenue & plans updated!');
+      if (currentProfile && currentUser && typeof sb !== 'undefined') {
+        try {
+          const socials = Object.assign({}, getSocialsObj(currentProfile));
+          socials._currencyPref = nextVal;
+          await sb.from('profiles').update({ socials: socials }).eq('id', currentUser.id);
+          currentProfile.socials = socials;
+        } catch (_) {}
+      }
+    }
+  });
+
+  // 3. Load saved currency preference from Supabase profile once loaded
+  let curTries = 0;
+  const curPoll = setInterval(function () {
+    curTries++;
+    if (typeof currentProfile !== 'undefined' && currentProfile) {
+      clearInterval(curPoll);
+      const soc = getSocialsObj(currentProfile);
+      if (soc && soc._currencyPref && (soc._currencyPref === 'auto' || GLOBAL_CURRENCIES[soc._currencyPref])) {
+        window._beeasyCurrencyState.selectedCode = soc._currencyPref;
+        try { localStorage.setItem('beeasy_currency_pref', soc._currencyPref); } catch (_) {}
+      }
+      syncAllDashboardCurrencyDisplays();
+    } else if (curTries >= 40) {
+      clearInterval(curPoll);
+    }
+  }, 250);
 })();

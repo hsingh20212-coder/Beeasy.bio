@@ -8641,3 +8641,63 @@ body.cc-compact .cc-panel-card { padding: 15px; border-radius: 20px; }
   background: linear-gradient(90deg, #4E7559 0%, #E5A93C 55%, #C96F53 100%);
   transition: width 1s linear;
 }
+
+/* ==================== v103 GLOBAL CURRENCY PILL & CUTE 3D CLAY DASHBOARD ANIMATIONS ==================== */
+.cc-currency-pill {
+  background: linear-gradient(180deg, #F3FBF6 0%, #DCF0E3 100%) !important;
+  border: 1.5px solid #B5D9C1 !important;
+  color: #1F5733 !important;
+  box-shadow: 0 5px 12px rgba(78, 117, 89, 0.14), inset 0 1.5px 1px rgba(255, 255, 255, 0.94) !important;
+  max-width: 152px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.cc-currency-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(78, 117, 89, 0.20) !important;
+}
+@keyframes clayCuteFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(1.2deg); }
+}
+@keyframes clayCuteSectionIn {
+  0% { opacity: 0; transform: translateY(12px) scale(0.992); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes claySoftPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.9; }
+}
+body.dash-nature-clay3d .clay-hero-mascot {
+  animation: clayCuteFloat 4.2s ease-in-out infinite;
+}
+body.dash-nature-clay3d .dash-section:not(.hidden) {
+  animation: clayCuteSectionIn 0.34s cubic-bezier(.22,1,.36,1) both;
+}
+body.dash-nature-clay3d .saas-card {
+  transition: transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s ease;
+}
+body.dash-nature-clay3d .saas-card:hover {
+  transform: translateY(-2px);
+}
+body.dash-nature-clay3d .sidebar-link {
+  transition: transform 0.16s cubic-bezier(.22,1,.36,1), background-color 0.18s ease, box-shadow 0.18s ease;
+}
+body.dash-nature-clay3d .sidebar-link:hover {
+  transform: translateX(3px);
+}
+body.dash-nature-clay3d .clay-sidebar-avatar-ring {
+  transition: transform 0.24s cubic-bezier(.22,1,.36,1);
+}
+body.dash-nature-clay3d .clay-sidebar-avatar-ring:hover {
+  transform: scale(1.07) rotate(-3deg);
+}
+body.dash-nature-clay3d [data-section="ai"] svg {
+  animation: claySoftPulse 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.dash-nature-clay3d .clay-hero-mascot,
+  body.dash-nature-clay3d .dash-section:not(.hidden),
+  body.dash-nature-clay3d [data-section="ai"] svg {
+    animation: none !important;
+  }
+}

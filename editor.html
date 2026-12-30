@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=102" />
+  <link rel="stylesheet" href="style.css?v=103" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -158,6 +158,28 @@
             <span class="hidden md:inline">Search or Command...</span>
             <kbd class="cc-kbd hidden sm:inline">⌘K</kbd>
           </button>
+
+          <select id="dashCurrencySelect" title="Auto-detected country currency (tap to change anytime)" aria-label="Creator currency" class="cc-currency-pill text-xs font-extrabold rounded-xl px-2.5 py-1.5 cursor-pointer focus:outline-none">
+            <option value="auto">🌍 Auto Currency</option>
+            <option value="INR">🇮🇳 ₹ INR</option>
+            <option value="USD">🇺🇸 $ USD</option>
+            <option value="GBP">🇬🇧 £ GBP</option>
+            <option value="EUR">🇪🇺 € EUR</option>
+            <option value="CAD">🇨🇦 C$ CAD</option>
+            <option value="AUD">🇦🇺 A$ AUD</option>
+            <option value="AED">🇦🇪 AED</option>
+            <option value="SAR">🇸🇦 SAR</option>
+            <option value="SGD">🇸🇬 S$ SGD</option>
+            <option value="PKR">🇵🇰 Rs PKR</option>
+            <option value="BDT">🇧🇩 ৳ BDT</option>
+            <option value="NPR">🇳🇵 NPR</option>
+            <option value="BRL">🇧🇷 R$ BRL</option>
+            <option value="MXN">🇲🇽 MX$ MXN</option>
+            <option value="IDR">🇮🇩 Rp IDR</option>
+            <option value="PHP">🇵🇭 ₱ PHP</option>
+            <option value="MYR">🇲🇾 RM MYR</option>
+            <option value="JPY">🇯🇵 ¥ JPY</option>
+          </select>
 
           <button id="showLeftHelperTipBtn" type="button" title="Show 30-second guide for this page" class="cc-tip-trigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">
             <span>💡</span><span class="hidden sm:inline">How it works</span>
@@ -2519,7 +2541,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=102"></script>
+  <script src="script.js?v=103"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
