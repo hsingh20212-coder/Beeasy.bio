@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="style.css?v=104" />
+  <link rel="stylesheet" href="style.css?v=105" />
   <style>
     :root {
       --bg-main: #F5EBDC !important;
@@ -475,15 +475,24 @@
               ✨ Simple Creator Plans
             </span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background:#FCE5D8;border:1px solid #EBBAA1;color:#8D3F27;">
-              🎁 90 Days Pro Free Trial
+              🎁 30 Days All Pro Features Free
             </span>
           </div>
           <h2 class="font-clay-display text-lg sm:text-xl font-bold leading-snug" style="color:#2D2118;">
             What's in Free Plan vs Pro Plan? 🐝
           </h2>
           <p class="text-[11.5px] font-semibold" style="color:#655446;">
-            Start ₹0 forever — upgrade only when you want all 8 Clay Worlds &amp; unlimited shop items.
+            Try EVERY Pro feature free for 30 days. After 30 days, your data stays 100% safe — only Pro features pause until you upgrade.
           </p>
+        </div>
+
+        <!-- v105: Monthly / Yearly Billing Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center p-1 rounded-full" style="background:#EAE0D0;border:1.5px solid #DAC5A8;">
+            <button type="button" id="loginBillMoBtn" class="px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer text-white" style="background:linear-gradient(180deg,#DC8467,#C2674A);">Monthly</button>
+            <button type="button" id="loginBillYrBtn" class="px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer" style="color:#655446;">Yearly (1 Mo Free)</button>
+          </div>
+          <span id="loginGeoPlanNote" class="text-[10.5px] font-extrabold" style="color:#4E7559;">🌍 Auto-local pricing</span>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-3">
@@ -496,9 +505,9 @@
               </div>
               <ul class="space-y-1.5 text-[11px] font-bold leading-snug" style="color:#2F543B;">
                 <li class="flex items-start gap-1.5"><span>✓</span><span>Unlimited Smart Links + 3D Clay Bio Page</span></li>
-                <li class="flex items-start gap-1.5"><span>✓</span><span>Affiliate Mini-Shop (up to 5 picks) &amp; Digital Drops</span></li>
-                <li class="flex items-start gap-1.5"><span>✓</span><span>1:1 Bookings + Public &amp; Creator <b>Beeasy AI 🐝</b></span></li>
-                <li class="flex items-start gap-1.5"><span>✓</span><span>Smart QR Studio &amp; Live Views/Clicks</span></li>
+                <li class="flex items-start gap-1.5"><span>✓</span><span>2 Cute 3D Clay Worlds + Affiliate Shop (3 picks)</span></li>
+                <li class="flex items-start gap-1.5"><span>✓</span><span>Smart QR Studio + Basic Beeasy AI 🐝</span></li>
+                <li class="flex items-start gap-1.5"><span>✓</span><span>Live Views &amp; Clicks Counter (Never Expires)</span></li>
               </ul>
             </div>
             <button type="button" data-plan-pick="free" class="w-full py-2 rounded-full text-[11.5px] font-extrabold cursor-pointer transition hover:opacity-95" style="background:linear-gradient(180deg,#FFFFFF 0%,#EAF7EE 100%);border:1.5px solid #A8D4B7;color:#1E4E2E;box-shadow:0 4px 10px rgba(30,78,46,0.10);">
@@ -512,7 +521,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 font-clay-display text-[15px] font-bold" style="color:#7C381C;">👑 Creator Pro</span>
-                <span id="loginProPrice" class="font-clay-display text-lg font-bold" style="color:#7C381C;">₹199<span class="text-[10.5px] font-bold">/mo</span></span>
+                <span id="loginProPrice" class="font-clay-display text-lg font-bold" style="color:#7C381C;">₹99<span class="text-[10.5px] font-bold">/mo</span></span>
               </div>
               <ul class="space-y-1.5 text-[11px] font-bold leading-snug" style="color:#5D3822;">
                 <li class="flex items-start gap-1.5"><span style="color:#C96F53;">★</span><span>All <b>8 Pure 3D Clay Worlds</b> unlocked</span></li>
@@ -522,7 +531,7 @@
               </ul>
             </div>
             <button type="button" data-plan-pick="pro" class="clay-terra-btn w-full py-2 rounded-full text-[11.5px] font-extrabold cursor-pointer">
-              Try 90 Days Pro Free ✨
+              Start 30 Days Pro Free ✨
             </button>
           </div>
         </div>
@@ -883,13 +892,36 @@
         });
       });
 
-      // Auto-detect local country pricing for Free & Pro cards
-      fetch('/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
-        if (!g || !g.pricing) return;
+      // v105: Auto-detect local country pricing + Monthly / Yearly toggle
+      let loginPricingObj = { flag: '🇮🇳', currency: 'INR', free: '₹0', pro: '₹99', proYearly: '₹1,099' };
+      let loginBillCycle = 'mo';
+      function renderLoginPlanPrices() {
         const fEl = document.getElementById('loginFreePrice');
         const pEl = document.getElementById('loginProPrice');
-        if (fEl && g.pricing.free) fEl.innerHTML = g.pricing.free + '<span class="text-[10.5px] font-bold">/mo</span>';
-        if (pEl && g.pricing.pro) pEl.innerHTML = g.pricing.pro + '<span class="text-[10.5px] font-bold">/mo</span>';
+        const noteEl = document.getElementById('loginGeoPlanNote');
+        const moBtn = document.getElementById('loginBillMoBtn');
+        const yrBtn = document.getElementById('loginBillYrBtn');
+        if (fEl) fEl.innerHTML = loginPricingObj.free + '<span class="text-[10.5px] font-bold">/mo</span>';
+        if (pEl) {
+          pEl.innerHTML = (loginBillCycle === 'yr')
+            ? (loginPricingObj.proYearly + '<span class="text-[10.5px] font-bold">/yr</span>')
+            : (loginPricingObj.pro + '<span class="text-[10.5px] font-bold">/mo</span>');
+        }
+        if (noteEl) noteEl.textContent = (loginPricingObj.flag || '🌍') + ' ' + (loginPricingObj.currency || 'USD') + ' local pricing';
+        if (moBtn && yrBtn) {
+          moBtn.style.background = loginBillCycle === 'mo' ? 'linear-gradient(180deg,#DC8467,#C2674A)' : 'transparent';
+          moBtn.style.color = loginBillCycle === 'mo' ? '#FFFDF8' : '#655446';
+          yrBtn.style.background = loginBillCycle === 'yr' ? 'linear-gradient(180deg,#DC8467,#C2674A)' : 'transparent';
+          yrBtn.style.color = loginBillCycle === 'yr' ? '#FFFDF8' : '#655446';
+        }
+      }
+      document.getElementById('loginBillMoBtn')?.addEventListener('click', function () { loginBillCycle = 'mo'; renderLoginPlanPrices(); });
+      document.getElementById('loginBillYrBtn')?.addEventListener('click', function () { loginBillCycle = 'yr'; renderLoginPlanPrices(); });
+      fetch('/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+        if (g && g.pricing) {
+          loginPricingObj = Object.assign(loginPricingObj, g.pricing);
+          renderLoginPlanPrices();
+        }
       }).catch(function () {});
 
       // Interactive Feature Filter Pills + Smooth Scroll to Login

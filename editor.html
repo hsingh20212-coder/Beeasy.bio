@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=104" />
+  <link rel="stylesheet" href="style.css?v=105" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -226,6 +226,8 @@
 
       <!-- Workspace Sections -->
       <main class="dashboard-main-pad flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- v105: Dynamic 30-Day Trial / Safe Pro Soft-Lock Status Banner -->
+        <div id="dashTrialStatusBanner" class="hidden mb-4"></div>
 
         <!-- ===================== 1. OVERVIEW ===================== -->
         <section id="sec-overview" class="dash-section space-y-5 anim-fade-up">
@@ -2541,7 +2543,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=104"></script>
+  <script src="script.js?v=105"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
@@ -2591,7 +2593,7 @@
             </div>
             <ul class="space-y-1.5 text-xs font-semibold" style="color:#4E4035;">
               <li>✓ Unlimited links &amp; Bento profile</li>
-              <li>✓ Mini-Shop (up to 5 products)</li>
+              <li>✓ Affiliate Shop (up to 3 picks)</li>
               <li>✓ Public <b>its bee 🐝 AI</b> (10+ langs)</li>
               <li>✓ Smart QR &amp; Live Views</li>
             </ul>
@@ -2609,9 +2611,15 @@
               <p class="text-[11px] font-black uppercase tracking-wider" style="color:#C96F53;">Creator Pro</p>
               <h3 class="text-xl font-black" style="color:#2D2118;">Pro Plan</h3>
             </div>
-            <div class="flex items-baseline gap-1">
-              <span id="modalProPrice" class="text-3xl font-black" style="color:#2D2118;">₹199</span>
-              <span class="text-xs font-bold" style="color:#6B5B4E;">/ month</span>
+            <div class="space-y-2">
+              <div class="inline-flex items-center p-0.5 rounded-full" style="background:#EAE0D0;border:1px solid #DAC5A8;">
+                <button type="button" id="modalBillMoBtn" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold cursor-pointer text-white" style="background:linear-gradient(180deg,#DC8467,#C2674A);">Monthly</button>
+                <button type="button" id="modalBillYrBtn" class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold cursor-pointer" style="color:#655446;">Yearly</button>
+              </div>
+              <div class="flex items-baseline gap-1">
+                <span id="modalProPrice" class="text-3xl font-black" style="color:#2D2118;">₹99</span>
+                <span id="modalProPeriod" class="text-xs font-bold" style="color:#6B5B4E;">/ month</span>
+              </div>
             </div>
             <ul class="space-y-1.5 text-xs font-semibold" style="color:#4E4035;">
               <li>✓ All <b>8 Pure 3D Clay Worlds</b></li>
@@ -2625,7 +2633,7 @@
           </a>
         </div>
 
-        <!-- Founding Creator 90-Day Free -->
+        <!-- Founding Creator 30-Day Free -->
         <div class="rounded-[26px] p-5 flex flex-col justify-between space-y-4" style="background:linear-gradient(180deg,#F2F8F4 0%,#E2EFE6 100%);border:2px solid #B5D2BE;box-shadow:0 10px 22px rgba(78,117,89,0.10);">
           <div class="space-y-3">
             <div>
@@ -2634,17 +2642,17 @@
             </div>
             <div class="flex items-baseline gap-1">
               <span class="text-3xl font-black" style="color:#4E7559;">Free</span>
-              <span class="text-xs font-bold" style="color:#4E7559;">for 90 days</span>
+              <span class="text-xs font-bold" style="color:#4E7559;">for 30 days</span>
             </div>
             <ul class="space-y-1.5 text-xs font-semibold" style="color:#35523D;">
-              <li>★ All Pro features unlocked 3 months</li>
+              <li>★ All Pro features unlocked for 30 days</li>
               <li>★ Permanent Founding badge</li>
               <li>★ Zero credit card required</li>
               <li>★ First 200 creators only</li>
             </ul>
           </div>
           <button id="modalClaimFoundingBtn" type="button" class="w-full py-2.5 rounded-full text-xs font-extrabold text-white cursor-pointer" style="background:linear-gradient(180deg,#6B8B73 0%,#53715B 100%);border:1.5px solid #88A890;box-shadow:0 6px 14px rgba(83,113,91,0.26);">
-            Claim 90 Days Free ✨
+            Claim 30 Days Free ✨
           </button>
         </div>
       </div>

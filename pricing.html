@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=104" />
+  <link rel="stylesheet" href="style.css?v=105" />
   <style>
     :root {
       --bg-main: #F4E9DA !important;
@@ -113,7 +113,7 @@
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
     <div class="text-center max-w-2xl mx-auto space-y-4">
       <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold" style="background:#D9E8DD;border:1.5px solid #B0CEBA;color:#2E5238;">
-        <span>✨</span> Founding Creator Launch — 90 Days Pro Free
+        <span>✨</span> Founding Creator Launch — 30 Days Pro Free
       </span>
       <h1 class="font-clay-display text-3xl sm:text-5xl font-bold tracking-tight" style="color:#2D2118;">
         Simple pricing built for creators
@@ -147,7 +147,7 @@
           </div>
           <ul class="space-y-2.5 text-xs sm:text-sm font-semibold" style="color:#4E4035;">
             <li class="flex items-start gap-2"><span style="color:#4E7559;">✓</span> Unlimited links &amp; Bento clay profile</li>
-            <li class="flex items-start gap-2"><span style="color:#4E7559;">✓</span> Mini-Shop auto-scraper (up to 5 items)</li>
+            <li class="flex items-start gap-2"><span style="color:#4E7559;">✓</span> Mini-Shop auto-scraper (up to 3 items)</li>
             <li class="flex items-start gap-2"><span style="color:#4E7559;">✓</span> Public <b>its bee 🐝 AI</b> (10+ languages)</li>
             <li class="flex items-start gap-2"><span style="color:#4E7559;">✓</span> Live views, clicks &amp; Smart QR PNG</li>
           </ul>
@@ -163,7 +163,7 @@
             <h2 class="font-clay-display text-2xl font-bold mt-1" style="color:#2D2118;">Pro Plan</h2>
           </div>
           <div class="flex items-baseline gap-1">
-            <span id="proPriceText" class="font-clay-display text-4xl font-bold" style="color:#2D2118;">₹199</span>
+            <span id="proPriceText" class="font-clay-display text-4xl font-bold" style="color:#2D2118;">₹99</span>
             <span class="text-xs font-bold" style="color:#67584C;">/ month</span>
           </div>
           <ul class="space-y-2.5 text-xs sm:text-sm font-semibold" style="color:#4E4035;">
@@ -174,7 +174,7 @@
             <li class="flex items-start gap-2"><span style="color:#C96F53;">✓</span> Verified gold badge + Remove branding</li>
           </ul>
         </div>
-        <a href="login.html" class="clay-btn-terra w-full py-3 rounded-full text-center text-sm font-extrabold">Claim 90-Day Free Trial →</a>
+        <a href="login.html" class="clay-btn-terra w-full py-3 rounded-full text-center text-sm font-extrabold">Claim 30-Day Free Trial →</a>
       </div>
 
       <div class="clay-card rounded-[32px] p-6 sm:p-7 flex flex-col justify-between space-y-6">
@@ -230,7 +230,7 @@
     let detected = (function () {
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        if (/Kolkata|Calcutta|Asia\/India/i.test(tz)) return { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹199' };
+        if (/Kolkata|Calcutta|Asia\/India/i.test(tz)) return { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹99' };
         if (/Europe\/London/i.test(tz)) return { flag: '🇬🇧', countryName: 'United Kingdom', currency: 'GBP', free: '£0', pro: '£4' };
         if (/^Europe\//i.test(tz)) return { flag: '🇪🇺', countryName: 'Europe', currency: 'EUR', free: '€0', pro: '€5' };
         if (/Dubai|Riyadh/i.test(tz)) return { flag: '🇦🇪', countryName: 'UAE', currency: 'AED', free: 'AED 0', pro: 'AED 19' };
@@ -240,7 +240,7 @@
 
     function setCurrency(mode) {
       const p = mode === 'inr'
-        ? { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹199' }
+        ? { flag: '🇮🇳', countryName: 'India', currency: 'INR', free: '₹0', pro: '₹99' }
         : (mode === 'usd'
           ? { flag: '🌍', countryName: 'Global', currency: 'USD', free: '$0', pro: '$5' }
           : detected);

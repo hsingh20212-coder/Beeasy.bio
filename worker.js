@@ -1272,34 +1272,34 @@ function buildFallbackBioReply(payload) {
 function pricingFromCountry(code) {
   const cc = String(code || '').toUpperCase();
   const TABLE = {
-    IN: { currency: 'INR', flag: '🇮🇳', free: '₹0', pro: '₹199' },
-    US: { currency: 'USD', flag: '🇺🇸', free: '$0', pro: '$5' },
-    GB: { currency: 'GBP', flag: '🇬🇧', free: '£0', pro: '£4' },
-    CA: { currency: 'CAD', flag: '🇨🇦', free: 'C$0', pro: 'C$7' },
-    AU: { currency: 'AUD', flag: '🇦🇺', free: 'A$0', pro: 'A$8' },
-    NZ: { currency: 'NZD', flag: '🇳🇿', free: 'NZ$0', pro: 'NZ$8' },
-    AE: { currency: 'AED', flag: '🇦🇪', free: 'AED 0', pro: 'AED 19' },
-    SA: { currency: 'SAR', flag: '🇸🇦', free: 'SAR 0', pro: 'SAR 19' },
-    SG: { currency: 'SGD', flag: '🇸🇬', free: 'S$0', pro: 'S$7' },
-    PK: { currency: 'PKR', flag: '🇵🇰', free: 'Rs 0', pro: 'Rs 599' },
-    BD: { currency: 'BDT', flag: '🇧🇩', free: '৳0', pro: '৳299' },
-    NP: { currency: 'NPR', flag: '🇳🇵', free: 'NPR 0', pro: 'NPR 299' },
-    BR: { currency: 'BRL', flag: '🇧🇷', free: 'R$0', pro: 'R$25' },
-    MX: { currency: 'MXN', flag: '🇲🇽', free: 'MX$0', pro: 'MX$99' },
-    ID: { currency: 'IDR', flag: '🇮🇩', free: 'Rp 0', pro: 'Rp 49,000' },
-    PH: { currency: 'PHP', flag: '🇵🇭', free: '₱0', pro: '₱199' },
-    MY: { currency: 'MYR', flag: '🇲🇾', free: 'RM 0', pro: 'RM 19' },
-    TH: { currency: 'THB', flag: '🇹🇭', free: '฿0', pro: '฿149' },
-    JP: { currency: 'JPY', flag: '🇯🇵', free: '¥0', pro: '¥750' },
-    RU: { currency: 'RUB', flag: '🇷🇺', free: '₽0', pro: '₽450' },
-    CN: { currency: 'CNY', flag: '🇨🇳', free: '¥0', pro: '¥35' },
-    ZA: { currency: 'ZAR', flag: '🇿🇦', free: 'R0', pro: 'R89' }
+    IN: { currency: 'INR', flag: '🇮🇳', free: '₹0', pro: '₹99', proYearly: '₹1,099' },
+    US: { currency: 'USD', flag: '🇺🇸', free: '$0', pro: '$3', proYearly: '$33' },
+    GB: { currency: 'GBP', flag: '🇬🇧', free: '£0', pro: '£2.50', proYearly: '£27' },
+    CA: { currency: 'CAD', flag: '🇨🇦', free: 'C$0', pro: 'C$4', proYearly: 'C$44' },
+    AU: { currency: 'AUD', flag: '🇦🇺', free: 'A$0', pro: 'A$4.50', proYearly: 'A$49' },
+    NZ: { currency: 'NZD', flag: '🇳🇿', free: 'NZ$0', pro: 'NZ$5', proYearly: 'NZ$54' },
+    AE: { currency: 'AED', flag: '🇦🇪', free: 'AED 0', pro: 'AED 10', proYearly: 'AED 109' },
+    SA: { currency: 'SAR', flag: '🇸🇦', free: 'SAR 0', pro: 'SAR 10', proYearly: 'SAR 109' },
+    SG: { currency: 'SGD', flag: '🇸🇬', free: 'S$0', pro: 'S$4', proYearly: 'S$44' },
+    PK: { currency: 'PKR', flag: '🇵🇰', free: 'Rs 0', pro: 'Rs 299', proYearly: 'Rs 3,299' },
+    BD: { currency: 'BDT', flag: '🇧🇩', free: '৳0', pro: '৳149', proYearly: '৳1,649' },
+    NP: { currency: 'NPR', flag: '🇳🇵', free: 'NPR 0', pro: 'NPR 149', proYearly: 'NPR 1,649' },
+    BR: { currency: 'BRL', flag: '🇧🇷', free: 'R$0', pro: 'R$15', proYearly: 'R$165' },
+    MX: { currency: 'MXN', flag: '🇲🇽', free: 'MX$0', pro: 'MX$59', proYearly: 'MX$649' },
+    ID: { currency: 'IDR', flag: '🇮🇩', free: 'Rp 0', pro: 'Rp 39,000', proYearly: 'Rp 429,000' },
+    PH: { currency: 'PHP', flag: '🇵🇭', free: '₱0', pro: '₱149', proYearly: '₱1,649' },
+    MY: { currency: 'MYR', flag: '🇲🇾', free: 'RM 0', pro: 'RM 12', proYearly: 'RM 129' },
+    TH: { currency: 'THB', flag: '🇹🇭', free: '฿0', pro: '฿99', proYearly: '฿1,090' },
+    JP: { currency: 'JPY', flag: '🇯🇵', free: '¥0', pro: '¥450', proYearly: '¥4,950' },
+    RU: { currency: 'RUB', flag: '🇷🇺', free: '₽0', pro: '₽249', proYearly: '₽2,690' },
+    CN: { currency: 'CNY', flag: '🇨🇳', free: '¥0', pro: '¥22', proYearly: '¥239' },
+    ZA: { currency: 'ZAR', flag: '🇿🇦', free: 'R0', pro: 'R49', proYearly: 'R539' }
   };
   if (TABLE[cc]) return TABLE[cc];
   if (['DE', 'FR', 'ES', 'IT', 'NL', 'PT', 'IE', 'BE', 'AT', 'FI', 'GR', 'SE', 'CH'].includes(cc)) {
-    return { currency: 'EUR', flag: '🇪🇺', free: '€0', pro: '€5' };
+    return { currency: 'EUR', flag: '🇪🇺', free: '€0', pro: '€3', proYearly: '€33' };
   }
-  return { currency: 'USD', flag: '🌍', free: '$0', pro: '$5' };
+  return { currency: 'USD', flag: '🌍', free: '$0', pro: '$3', proYearly: '$33' };
 }
 
 

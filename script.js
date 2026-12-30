@@ -2185,8 +2185,10 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
       ? '<div class="bio-shop-search-wrap"><i data-lucide="search" class="w-3.5 h-3.5 opacity-55"></i><input type="search" data-bio-shop-search="1" placeholder="Search ' + shopItems.length + ' products..." class="bio-shop-search-inp" /></div>'
       : '';
 
-    const affiliateProds = orderedProds.filter(function (e) { return !e.locked && e.productType === 'affiliate'; });
-    const digitalProds = orderedProds.filter(function (e) { return e.locked || e.productType !== 'affiliate'; });
+    const pubPlanStatus = (typeof getCreatorPlanStatus === 'function') ? getCreatorPlanStatus(profile) : { hasProAccess: true };
+    const affiliateProdsAll = orderedProds.filter(function (e) { return !e.locked && e.productType === 'affiliate'; });
+    const affiliateProds = pubPlanStatus.hasProAccess ? affiliateProdsAll : affiliateProdsAll.slice(0, 3);
+    const digitalProds = pubPlanStatus.hasProAccess ? orderedProds.filter(function (e) { return e.locked || e.productType !== 'affiliate'; }) : [];
 
     const renderGroupLayout = function (groupArr) {
       if (!groupArr.length) return '';
@@ -9675,24 +9677,24 @@ async function runLeftHelperAiCoach() {
 // v103 GLOBAL AUTO-CURRENCY, COUNTRY & EMAIL DETECTION ENGINE
 // ============================================================
 const GLOBAL_CURRENCIES = {
-  INR: { code: 'INR', sym: '₹', flag: '🇮🇳', countryName: 'India', ratePerUsd: 84, free: '₹0', pro: '₹199', zeroDec: true },
-  USD: { code: 'USD', sym: '$', flag: '🇺🇸', countryName: 'United States', ratePerUsd: 1, free: '$0', pro: '$5', zeroDec: false },
-  GBP: { code: 'GBP', sym: '£', flag: '🇬🇧', countryName: 'United Kingdom', ratePerUsd: 0.79, free: '£0', pro: '£4', zeroDec: false },
-  EUR: { code: 'EUR', sym: '€', flag: '🇪🇺', countryName: 'Europe', ratePerUsd: 0.92, free: '€0', pro: '€5', zeroDec: false },
-  CAD: { code: 'CAD', sym: 'C$', flag: '🇨🇦', countryName: 'Canada', ratePerUsd: 1.38, free: 'C$0', pro: 'C$7', zeroDec: false },
-  AUD: { code: 'AUD', sym: 'A$', flag: '🇦🇺', countryName: 'Australia', ratePerUsd: 1.53, free: 'A$0', pro: 'A$8', zeroDec: false },
-  AED: { code: 'AED', sym: 'AED ', flag: '🇦🇪', countryName: 'UAE', ratePerUsd: 3.67, free: 'AED 0', pro: 'AED 19', zeroDec: true },
-  SAR: { code: 'SAR', sym: 'SAR ', flag: '🇸🇦', countryName: 'Saudi Arabia', ratePerUsd: 3.75, free: 'SAR 0', pro: 'SAR 19', zeroDec: true },
-  SGD: { code: 'SGD', sym: 'S$', flag: '🇸🇬', countryName: 'Singapore', ratePerUsd: 1.34, free: 'S$0', pro: 'S$7', zeroDec: false },
-  PKR: { code: 'PKR', sym: 'Rs ', flag: '🇵🇰', countryName: 'Pakistan', ratePerUsd: 278, free: 'Rs 0', pro: 'Rs 599', zeroDec: true },
-  BDT: { code: 'BDT', sym: '৳', flag: '🇧🇩', countryName: 'Bangladesh', ratePerUsd: 119, free: '৳0', pro: '৳299', zeroDec: true },
-  NPR: { code: 'NPR', sym: 'NPR ', flag: '🇳🇵', countryName: 'Nepal', ratePerUsd: 134, free: 'NPR 0', pro: 'NPR 299', zeroDec: true },
-  BRL: { code: 'BRL', sym: 'R$', flag: '🇧🇷', countryName: 'Brazil', ratePerUsd: 5.7, free: 'R$0', pro: 'R$25', zeroDec: false },
-  MXN: { code: 'MXN', sym: 'MX$', flag: '🇲🇽', countryName: 'Mexico', ratePerUsd: 20, free: 'MX$0', pro: 'MX$99', zeroDec: true },
-  IDR: { code: 'IDR', sym: 'Rp ', flag: '🇮🇩', countryName: 'Indonesia', ratePerUsd: 15700, free: 'Rp 0', pro: 'Rp 49,000', zeroDec: true },
-  PHP: { code: 'PHP', sym: '₱', flag: '🇵🇭', countryName: 'Philippines', ratePerUsd: 58, free: '₱0', pro: '₱199', zeroDec: true },
-  MYR: { code: 'MYR', sym: 'RM ', flag: '🇲🇾', countryName: 'Malaysia', ratePerUsd: 4.4, free: 'RM 0', pro: 'RM 19', zeroDec: false },
-  JPY: { code: 'JPY', sym: '¥', flag: '🇯🇵', countryName: 'Japan', ratePerUsd: 153, free: '¥0', pro: '¥750', zeroDec: true }
+  INR: { code: 'INR', sym: '₹', flag: '🇮🇳', countryName: 'India', ratePerUsd: 84, free: '₹0', pro: '₹99', proYearly: '₹1,099', zeroDec: true },
+  USD: { code: 'USD', sym: '$', flag: '🇺🇸', countryName: 'United States', ratePerUsd: 1, free: '$0', pro: '$3', proYearly: '$33', zeroDec: false },
+  GBP: { code: 'GBP', sym: '£', flag: '🇬🇧', countryName: 'United Kingdom', ratePerUsd: 0.79, free: '£0', pro: '£2.50', proYearly: '£27', zeroDec: false },
+  EUR: { code: 'EUR', sym: '€', flag: '🇪🇺', countryName: 'Europe', ratePerUsd: 0.92, free: '€0', pro: '€3', proYearly: '€33', zeroDec: false },
+  CAD: { code: 'CAD', sym: 'C$', flag: '🇨🇦', countryName: 'Canada', ratePerUsd: 1.38, free: 'C$0', pro: 'C$4', proYearly: 'C$44', zeroDec: false },
+  AUD: { code: 'AUD', sym: 'A$', flag: '🇦🇺', countryName: 'Australia', ratePerUsd: 1.53, free: 'A$0', pro: 'A$4.50', proYearly: 'A$49', zeroDec: false },
+  AED: { code: 'AED', sym: 'AED ', flag: '🇦🇪', countryName: 'UAE', ratePerUsd: 3.67, free: 'AED 0', pro: 'AED 10', proYearly: 'AED 109', zeroDec: true },
+  SAR: { code: 'SAR', sym: 'SAR ', flag: '🇸🇦', countryName: 'Saudi Arabia', ratePerUsd: 3.75, free: 'SAR 0', pro: 'SAR 10', proYearly: 'SAR 109', zeroDec: true },
+  SGD: { code: 'SGD', sym: 'S$', flag: '🇸🇬', countryName: 'Singapore', ratePerUsd: 1.34, free: 'S$0', pro: 'S$4', proYearly: 'S$44', zeroDec: false },
+  PKR: { code: 'PKR', sym: 'Rs ', flag: '🇵🇰', countryName: 'Pakistan', ratePerUsd: 278, free: 'Rs 0', pro: 'Rs 299', proYearly: 'Rs 3,299', zeroDec: true },
+  BDT: { code: 'BDT', sym: '৳', flag: '🇧🇩', countryName: 'Bangladesh', ratePerUsd: 119, free: '৳0', pro: '৳149', proYearly: '৳1,649', zeroDec: true },
+  NPR: { code: 'NPR', sym: 'NPR ', flag: '🇳🇵', countryName: 'Nepal', ratePerUsd: 134, free: 'NPR 0', pro: 'NPR 149', proYearly: 'NPR 1,649', zeroDec: true },
+  BRL: { code: 'BRL', sym: 'R$', flag: '🇧🇷', countryName: 'Brazil', ratePerUsd: 5.7, free: 'R$0', pro: 'R$15', proYearly: 'R$165', zeroDec: false },
+  MXN: { code: 'MXN', sym: 'MX$', flag: '🇲🇽', countryName: 'Mexico', ratePerUsd: 20, free: 'MX$0', pro: 'MX$59', proYearly: 'MX$649', zeroDec: true },
+  IDR: { code: 'IDR', sym: 'Rp ', flag: '🇮🇩', countryName: 'Indonesia', ratePerUsd: 15700, free: 'Rp 0', pro: 'Rp 39,000', proYearly: 'Rp 429,000', zeroDec: true },
+  PHP: { code: 'PHP', sym: '₱', flag: '🇵🇭', countryName: 'Philippines', ratePerUsd: 58, free: '₱0', pro: '₱149', proYearly: '₱1,649', zeroDec: true },
+  MYR: { code: 'MYR', sym: 'RM ', flag: '🇲🇾', countryName: 'Malaysia', ratePerUsd: 4.4, free: 'RM 0', pro: 'RM 12', proYearly: 'RM 129', zeroDec: false },
+  JPY: { code: 'JPY', sym: '¥', flag: '🇯🇵', countryName: 'Japan', ratePerUsd: 153, free: '¥0', pro: '¥450', proYearly: '¥4,950', zeroDec: true }
 };
 
 function inferCurrencyFromEmailDomain(email) {
@@ -9860,6 +9862,157 @@ function syncAllDashboardCurrencyDisplays() {
       syncAllDashboardCurrencyDisplays();
     } else if (curTries >= 40) {
       clearInterval(curPoll);
+    }
+  }, 250);
+})();
+
+// ============================================================
+// v105 30-DAY FREE PRO TRIAL + SAFE PRO SOFT-LOCK + INSTANT UNLOCK
+// ============================================================
+const BEEASY_TRIAL_DAYS = 30;
+window._modalBillingCycle = 'mo';
+
+function getCreatorPlanStatus(profile) {
+  if (!profile) return { state: 'trial', hasProAccess: true, daysLeft: BEEASY_TRIAL_DAYS, isPaidPro: false };
+  const soc = getSocialsObj(profile);
+  const trial = (soc && soc._trial && typeof soc._trial === 'object') ? soc._trial : {};
+  const isPaidPro = String(profile.plan || '').toLowerCase() === 'pro' || Boolean(trial.paidPro);
+  if (isPaidPro) {
+    return { state: 'pro', hasProAccess: true, daysLeft: 999, isPaidPro: true };
+  }
+  const nowMs = Date.now();
+  let startMs = 0;
+  if (trial.startedAt) startMs = Date.parse(trial.startedAt) || 0;
+  else if (profile.created_at) startMs = Date.parse(profile.created_at) || 0;
+  if (!startMs) startMs = nowMs;
+  const trialDays = Number(trial.days) > 0 ? Math.min(Number(trial.days), 90) : BEEASY_TRIAL_DAYS;
+  const endMs = startMs + (trialDays * 86400000);
+  const daysLeft = Math.ceil((endMs - nowMs) / 86400000);
+  if (daysLeft > 0) {
+    return { state: 'trial', hasProAccess: true, daysLeft: daysLeft, isPaidPro: false };
+  }
+  return { state: 'locked_free', hasProAccess: false, daysLeft: 0, isPaidPro: false };
+}
+
+function renderDashboardTrialAndSoftLocks() {
+  if (typeof currentProfile === 'undefined' || !currentProfile) return;
+  const st = getCreatorPlanStatus(currentProfile);
+  const info = (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo() : { pro: '₹99', proYearly: '₹1,099' };
+
+  // Update sidebar plan badge cleanly
+  const badge = document.getElementById('sidebarPlanBadge');
+  if (badge) {
+    if (st.state === 'pro') badge.textContent = '👑 Creator Pro';
+    else if (st.state === 'trial') badge.textContent = '✨ Pro Trial (' + st.daysLeft + 'd left)';
+    else badge.textContent = '🌱 Free Plan (Pro Paused)';
+  }
+
+  // Top gentle reminder / soft-lock banner
+  const topBanner = document.getElementById('dashTrialStatusBanner');
+  if (topBanner) {
+    if (st.state === 'pro') {
+      topBanner.classList.add('hidden');
+      topBanner.innerHTML = '';
+    } else if (st.state === 'trial') {
+      topBanner.classList.remove('hidden');
+      topBanner.innerHTML =
+        '<div class="clay-trial-banner">' +
+          '<div class="text-xs sm:text-[13px] font-bold">' +
+            '🎁 <b>30-Day Free Pro Trial Active:</b> <span style="color:#8D3F27;">' + st.daysLeft + (st.daysLeft === 1 ? ' day' : ' days') + ' left</span> with ALL Pro tools unlocked! After trial, your data stays 100% safe.' +
+          '</div>' +
+          '<button type="button" data-open-plans-now="1" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold text-white cursor-pointer shrink-0" style="background:linear-gradient(180deg,#DC8467,#C2674A);box-shadow:0 6px 14px rgba(194,103,74,0.28);">View Plans (' + escapeHtml(info.pro) + '/mo) →</button>' +
+        '</div>';
+    } else {
+      topBanner.classList.remove('hidden');
+      topBanner.innerHTML =
+        '<div class="clay-trial-banner is-locked">' +
+          '<div class="text-xs sm:text-[13px] font-bold">' +
+            '🔒 <b>Your 30-Day Free Trial Ended — All Your Work Is 100% Saved!</b> Free features keep running; Pro features are paused from your audience until you upgrade.' +
+          '</div>' +
+          '<button type="button" data-open-plans-now="1" class="px-4 py-1.5 rounded-full text-xs font-extrabold text-white cursor-pointer shrink-0" style="background:linear-gradient(180deg,#DC8467,#C2674A);box-shadow:0 6px 14px rgba(194,103,74,0.32);">✨ Unlock Pro (' + escapeHtml(info.pro) + '/mo) →</button>' +
+        '</div>';
+    }
+  }
+
+  // Safe Soft-Lock banner inside Pro sections ONLY when state === 'locked_free' (zero data hidden from creator!)
+  const proSections = [
+    { id: 'sec-drops', label: 'Digital Drops Studio' },
+    { id: 'sec-bookings', label: '1:1 Bookings Studio' },
+    { id: 'sec-appearance', label: 'All 8 3D Clay Worlds' }
+  ];
+  proSections.forEach(function (ps) {
+    const sec = document.getElementById(ps.id);
+    if (!sec) return;
+    const existing = sec.querySelector('.clay-softlock-card');
+    if (st.hasProAccess) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (!existing) {
+      const box = document.createElement('div');
+      box.className = 'clay-softlock-card';
+      box.innerHTML =
+        '<div class="space-y-0.5 max-w-xl">' +
+          '<p class="text-xs sm:text-sm font-extrabold">🔒 ' + ps.label + ' is Paused from Your Audience (Data 100% Safe)</p>' +
+          '<p class="text-[11.5px] font-semibold" style="color:#6B4433;">Everything you created is safely saved right here in your account. Upgrade to Creator Pro (' + escapeHtml(info.pro) + '/mo or ' + escapeHtml(info.proYearly) + '/yr) to make it live again in 1 second!</p>' +
+        '</div>' +
+        '<button type="button" data-open-plans-now="1" class="px-4 py-2 rounded-full text-xs font-extrabold text-white cursor-pointer shrink-0" style="background:linear-gradient(180deg,#DC8467,#C2674A);box-shadow:0 8px 18px rgba(194,103,74,0.30);">Unlock Instantly →</button>';
+      sec.insertBefore(box, sec.firstChild);
+    }
+  });
+}
+
+function updateModalBillingDisplayV105() {
+  const info = (typeof getActiveCurrencyInfo === 'function') ? getActiveCurrencyInfo() : { pro: '₹99', proYearly: '₹1,099' };
+  const proEl = document.getElementById('modalProPrice');
+  const perEl = document.getElementById('modalProPeriod');
+  const moBtn = document.getElementById('modalBillMoBtn');
+  const yrBtn = document.getElementById('modalBillYrBtn');
+  const isYr = window._modalBillingCycle === 'yr';
+  if (proEl) proEl.textContent = isYr ? (info.proYearly || info.pro) : info.pro;
+  if (perEl) perEl.textContent = isYr ? '/ year' : '/ month';
+  if (moBtn && yrBtn) {
+    moBtn.style.background = !isYr ? 'linear-gradient(180deg,#DC8467,#C2674A)' : 'transparent';
+    moBtn.style.color = !isYr ? '#FFFDF8' : '#655446';
+    yrBtn.style.background = isYr ? 'linear-gradient(180deg,#DC8467,#C2674A)' : 'transparent';
+    yrBtn.style.color = isYr ? '#FFFDF8' : '#655446';
+  }
+}
+
+(function initTrialAndSoftLockV105() {
+  if (typeof document === 'undefined' || window._v105TrialBound) return;
+  window._v105TrialBound = true;
+
+  document.addEventListener('click', function (ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (t.id === 'modalBillMoBtn') { window._modalBillingCycle = 'mo'; updateModalBillingDisplayV105(); return; }
+    if (t.id === 'modalBillYrBtn') { window._modalBillingCycle = 'yr'; updateModalBillingDisplayV105(); return; }
+    const openBtn = t.closest ? t.closest('[data-open-plans-now]') : null;
+    if (openBtn && typeof openDashboardPlansModal === 'function') {
+      openDashboardPlansModal();
+      updateModalBillingDisplayV105();
+    }
+  });
+
+  // Auto-initialize 30-day free trial timestamp on first dashboard load if missing, then render banners
+  let tries = 0;
+  const poll = setInterval(async function () {
+    tries++;
+    if (typeof currentProfile !== 'undefined' && currentProfile) {
+      clearInterval(poll);
+      const soc = getSocialsObj(currentProfile);
+      if ((!soc._trial || !soc._trial.startedAt) && currentUser && typeof sb !== 'undefined') {
+        const nextSoc = Object.assign({}, soc, {
+          _trial: Object.assign({}, soc._trial || {}, { startedAt: currentProfile.created_at || new Date().toISOString(), days: BEEASY_TRIAL_DAYS })
+        });
+        currentProfile.socials = nextSoc;
+        try { await sb.from('profiles').update({ socials: nextSoc }).eq('id', currentUser.id); } catch (_) {}
+      }
+      renderDashboardTrialAndSoftLocks();
+      updateModalBillingDisplayV105();
+    } else if (tries >= 50) {
+      clearInterval(poll);
     }
   }, 250);
 })();
