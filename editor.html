@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=97" />
+  <link rel="stylesheet" href="style.css?v=98" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -31,7 +31,7 @@
       <div class="h-16 px-4 flex items-center justify-between border-b border-white/10">
         <a href="index.html" class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#6366F1] flex items-center justify-center shrink-0"><i data-lucide="link-2" class="w-4 h-4 text-white"></i></div>
-          <span class="brand-text font-heading font-extrabold text-[15px] tracking-tight whitespace-nowrap">Beeasy.bio</span>
+          <span class="brand-text flex flex-col leading-tight"><span class="font-heading font-extrabold text-[15px] tracking-tight whitespace-nowrap">Beeasy.bio</span><span class="deepnav-sub-tag">by DeepNav</span></span>
         </a>
         <button id="toggleSidebarBtn" type="button" title="Collapse sidebar" class="p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-white/5 transition">
           <i data-lucide="panel-left-close" class="w-4 h-4"></i>
@@ -1037,40 +1037,67 @@
             </button>
           </div>
 
-          <!-- KPI Strip for Digital Drops (100% Own Products) -->
+          <!-- Real Commerce KPI Strip for Digital Drops (100% Real store_orders Data) -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="drops-kpi-card">
               <span class="store-kpi-label">Live Drops</span>
               <span id="storeKpiTotal" class="store-kpi-val" style="color:#6E4FA3;">0</span>
+              <span class="text-[10.5px] font-semibold mt-0.5 block" style="color:#7C6A5B;">Published digital products</span>
             </div>
             <div class="drops-kpi-card">
-              <span class="store-kpi-label">E-Books &amp; Files</span>
-              <span id="storeKpiDigital" class="store-kpi-val" style="color:#C96F53;">0</span>
+              <span class="store-kpi-label">Verified Revenue</span>
+              <span id="storeKpiRevenue" class="store-kpi-val" style="color:#256A46;">₹0</span>
+              <span id="storeKpiDigital" class="hidden">0</span>
+              <span class="text-[10.5px] font-semibold mt-0.5 block" style="color:#7C6A5B;">From paid orders only</span>
             </div>
             <div class="drops-kpi-card">
-              <span class="store-kpi-label">Coaching &amp; Services</span>
+              <span class="store-kpi-label">Verified Sales</span>
+              <span id="storeKpiPaid" class="store-kpi-val" style="color:#C96F53;">0</span>
+              <span class="text-[10.5px] font-semibold mt-0.5 block" style="color:#7C6A5B;">Unlocked customer orders</span>
+            </div>
+            <div class="drops-kpi-card">
+              <span class="store-kpi-label">Pending / Refunds</span>
               <span id="storeKpiPending" class="store-kpi-val" style="color:#B45309;">0</span>
-            </div>
-            <div class="drops-kpi-card">
-              <span class="store-kpi-label">Verified Unlocks</span>
-              <span id="storeKpiPaid" class="store-kpi-val" style="color:#256A46;">0</span>
+              <span class="text-[10.5px] font-semibold mt-0.5 block" style="color:#7C6A5B;">Needs your review</span>
             </div>
           </div>
 
           <!-- Dynamic Form Mount for Digital Drops -->
           <div id="dropsFormMount"></div>
 
-          <!-- Clean Digital Drops Sub-Tabs -->
+          <!-- Clean Mini-Gumroad Digital Drops Sub-Tabs -->
           <div class="store-subtabs flex flex-wrap gap-2">
             <button type="button" data-drop-tab="items" class="drop-subtab-btn active">💎 My Drops <span id="storeDigCntBadge" class="store-tab-badge">0</span></button>
-            <button type="button" data-drop-tab="orders" class="drop-subtab-btn">🧾 Orders &amp; Unlocks <span id="storePendingTabBadge" class="store-tab-badge hidden">0</span></button>
-            <button type="button" data-drop-tab="payments" class="drop-subtab-btn">🔐 How Auto-Unlock Works</button>
+            <button type="button" data-drop-tab="orders" class="drop-subtab-btn">🧾 Orders <span id="storePendingTabBadge" class="store-tab-badge hidden">0</span></button>
+            <button type="button" data-drop-tab="customers" class="drop-subtab-btn">👥 Customers <span id="dropsCustCntBadge" class="store-tab-badge">0</span></button>
+            <button type="button" data-drop-tab="coupons" class="drop-subtab-btn">🎟️ Coupons &amp; Bundles</button>
+            <button type="button" data-drop-tab="payments" class="drop-subtab-btn">⚙️ Store Settings</button>
           </div>
 
-          <!-- SUB-PANEL 1: MY DIGITAL DROPS -->
-          <div data-drop-panel="items" class="space-y-2.5">
+          <!-- SUB-PANEL 1: MY DIGITAL DROPS + 1-CLICK AI COPY HELPER -->
+          <div data-drop-panel="items" class="space-y-3">
+            <div class="saas-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5" style="background:linear-gradient(145deg,#FAF6FF,#FFF7F2);border-color:#E5D4F3;">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0" style="background:#ECE0FA;">✨</span>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold" style="color:#2D1F3D;">AI Sales Copy &amp; Benefits Helper</p>
+                  <p class="text-[11px] font-semibold" style="color:#6B5A7A;">Type a drop idea or pick a title — Beeasy AI writes your pitch &amp; bullet highlights in 1 click.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <input id="dropsAiIdeaInp" type="text" placeholder="e.g. 30-Day Fitness E-Book" class="saas-input px-3 py-1.5 rounded-xl text-xs flex-1 sm:w-48" />
+                <button id="dropsAiWriteCopyBtn" type="button" class="drops-cta-btn px-3.5 py-1.5 text-xs shrink-0">✨ Write Copy</button>
+              </div>
+            </div>
+            <div id="dropsAiOutputBox" class="hidden saas-card rounded-2xl p-4 space-y-2" style="background:#FFFDF9;border-color:#D6C0F0;">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold" style="color:#5B3DC4;">✨ AI Draft (Edit before publishing)</span>
+                <button id="dropsAiUseInFormBtn" type="button" class="ai-wiz-chip active text-[11px]">Use in New Drop →</button>
+              </div>
+              <pre id="dropsAiOutputText" class="text-xs whitespace-pre-wrap font-sans leading-relaxed" style="color:#2D2118;"></pre>
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-1" style="color:#5B4B6B;">
-              <span class="font-bold">🔒 Your Locked Digital Products (Visible in Public "Digital" Tab)</span>
+              <span class="font-bold">🔒 Your Locked Digital Products (Visible in Public "Drops" Tab)</span>
               <div class="flex items-center gap-2.5">
                 <div class="dash-search-bar">
                   <span class="text-xs opacity-60">🔍</span>
@@ -1105,8 +1132,123 @@
             <div id="storeOrdersList" class="space-y-3"></div>
           </div>
 
-          <!-- SUB-PANEL 3: HOW AUTO-UNLOCK WORKS (Simple Creator-Friendly Info v69) -->
-          <div data-drop-panel="payments" class="hidden grid sm:grid-cols-3 gap-4">
+          <!-- SUB-PANEL 3: REAL CUSTOMERS MANAGER (Auto-grouped from real store_orders) -->
+          <div data-drop-panel="customers" class="hidden space-y-3.5">
+            <div class="saas-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2.5">
+              <div>
+                <h3 class="font-heading text-sm font-extrabold" style="color:#2D2118;">👥 Your Customers</h3>
+                <p class="text-[11px] font-semibold" style="color:#6B5D52;">Real buyers automatically grouped from your verified &amp; pending orders.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="dash-search-bar">
+                  <span class="text-xs opacity-60">🔍</span>
+                  <input id="dropsCustSearchInput" type="search" placeholder="Search buyer name or email..." />
+                </div>
+                <button id="exportCustomersCsvBtn" type="button" class="ai-clear-pill">📥 Export CSV</button>
+              </div>
+            </div>
+            <div id="dropsCustomersList" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- SUB-PANEL 4: DISCOUNT COUPONS & PRODUCT BUNDLES -->
+          <div data-drop-panel="coupons" class="hidden space-y-5">
+            <div class="grid lg:grid-cols-2 gap-4">
+              <!-- Coupon Builder Card -->
+              <div class="saas-card rounded-2xl p-5 space-y-3.5">
+                <div>
+                  <span class="store-kpi-label" style="color:#C96F53;">🎟️ Discount Campaigns</span>
+                  <h3 class="font-heading text-base font-extrabold mt-0.5" style="color:#2D2118;">Create Coupon Code</h3>
+                  <p class="text-[11px] font-semibold" style="color:#6B5D52;">Buyers can enter this code in your public Digital Drops checkout modal.</p>
+                </div>
+                <form id="dropsCouponForm" class="space-y-2.5">
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Coupon Code</label>
+                      <input id="dcCode" type="text" required maxlength="24" placeholder="SAVE20" class="saas-input w-full px-3 py-2 rounded-xl text-xs uppercase font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Discount Type</label>
+                      <select id="dcType" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold">
+                        <option value="percent">% Percentage Off</option>
+                        <option value="flat">₹ / $ Flat Off</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Value (e.g. 20 or 100)</label>
+                      <input id="dcValue" type="number" min="1" required placeholder="20" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Expiry Date (Optional)</label>
+                      <input id="dcExpiry" type="date" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+                    </div>
+                  </div>
+                  <button type="submit" class="drops-cta-btn w-full py-2.5 text-xs">🎟️ Save Coupon Code</button>
+                </form>
+                <div id="dropsCouponsList" class="space-y-2 pt-1"></div>
+              </div>
+
+              <!-- Product Bundle Builder Card -->
+              <div class="saas-card rounded-2xl p-5 space-y-3.5">
+                <div>
+                  <span class="store-kpi-label" style="color:#6E4FA3;">📦 Multi-Drop Offers</span>
+                  <h3 class="font-heading text-base font-extrabold mt-0.5" style="color:#2D2118;">Create Product Bundle</h3>
+                  <p class="text-[11px] font-semibold" style="color:#6B5D52;">Combine 2+ Digital Drops into one high-value combo pack on your public profile.</p>
+                </div>
+                <form id="dropsBundleForm" class="space-y-2.5">
+                  <div>
+                    <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Bundle Name</label>
+                    <input id="dbTitle" type="text" required maxlength="80" placeholder="Ultimate Creator Starter Pack" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Bundle Price (e.g. ₹499 or $9)</label>
+                      <input id="dbPrice" type="text" required maxlength="24" placeholder="₹499" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Savings Badge (Optional)</label>
+                      <input id="dbSave" type="text" maxlength="24" placeholder="Save 40%" class="saas-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Payment Link (Razorpay / UPI / Lemon Squeezy)</label>
+                    <input id="dbPayUrl" type="url" required placeholder="https://rzp.io/..." class="saas-input w-full px-3 py-2 rounded-xl text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Select Included Drops</label>
+                    <div id="dbDropCheckboxes" class="max-h-28 overflow-y-auto space-y-1.5 p-2.5 rounded-xl" style="background:#FFFBF5;border:1.5px solid #E5D4BD;"></div>
+                  </div>
+                  <button type="submit" class="drops-cta-btn w-full py-2.5 text-xs">📦 Publish Bundle</button>
+                </form>
+                <div id="dropsBundlesList" class="space-y-2 pt-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 5: STORE SETTINGS & HOW AUTO-UNLOCK WORKS -->
+          <div data-drop-panel="payments" class="hidden space-y-4">
+            <form id="dropsSettingsForm" class="saas-card rounded-2xl p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="store-kpi-label" style="color:#256A46;">⚙️ Digital Store Settings</span>
+                  <h3 class="font-heading text-base font-extrabold mt-0.5" style="color:#2D2118;">Support, Refund Policy &amp; Receipt Note</h3>
+                  <p class="text-[11px] font-semibold" style="color:#6B5D52;">Shown inside your public product checkout modal to build buyer trust.</p>
+                </div>
+                <button type="submit" class="drops-cta-btn px-4 py-2 text-xs">💾 Save Settings</button>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Buyer Support Email or WhatsApp</label>
+                  <input id="dsSupport" type="text" maxlength="100" placeholder="support@yourbrand.com" class="saas-input w-full px-3 py-2 rounded-xl text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-extrabold mb-1" style="color:#4E4035;">Refund Policy (Short &amp; Honest)</label>
+                  <input id="dsRefundPolicy" type="text" maxlength="180" placeholder="Digital downloads are non-refundable once unlocked. Email support for issues." class="saas-input w-full px-3 py-2 rounded-xl text-xs" />
+                </div>
+              </div>
+            </form>
+            <div class="grid sm:grid-cols-3 gap-4">
             <div class="saas-card rounded-2xl p-5 space-y-2">
               <span class="store-kpi-label" style="color:#6E4FA3;">🔒 Always Protected</span>
               <h3 class="font-heading text-base font-bold" style="color:#2D1F3D;">Locked Until Paid</h3>
@@ -1121,6 +1263,7 @@
               <span class="store-kpi-label" style="color:#B45309;">👤 Private Access</span>
               <h3 class="font-heading text-base font-bold" style="color:#2D1F3D;">1 Buyer = 1 Private Copy</h3>
               <p class="text-xs leading-relaxed" style="color:#5B4B6B;">Every buyer gets a unique order code tied to their email. One buyer paying <b>never</b> unlocks your product for anyone else.</p>
+            </div>
             </div>
           </div>
         </section>
@@ -2266,7 +2409,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=97"></script>
+  <script src="script.js?v=98"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">

@@ -8080,3 +8080,91 @@ body.cc-compact .cc-panel-card { padding: 15px; border-radius: 20px; }
   border-color: #EEA68E !important;
   box-shadow: 0 6px 14px rgba(194, 103, 74, 0.28);
 }
+
+
+/* =========================================================
+   v98 DEEPNAV BRANDING & DIGITAL DROPS PRO (MINI-GUMROAD)
+   ========================================================= */
+.deepnav-sub-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #C96F53;
+  margin-top: 1px;
+}
+.bio-drop-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #FAF6FF;
+  color: #5B3DC4 !important;
+  border: 1.5px solid #D6C0F0;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+  text-shadow: none !important;
+}
+.bio-drop-detail-btn:hover {
+  transform: translateY(-1px);
+  background: #ECE0FA;
+}
+.bio-v98-bundle-card {
+  display: block;
+  text-align: left;
+  border-radius: 22px;
+  padding: 15px;
+  background: linear-gradient(155deg, #FAF6FF 0%, #FFF7EE 100%);
+  border: 2px solid #D6C0F0;
+  box-shadow: 0 12px 24px rgba(110, 79, 163, 0.12), inset 0 2px 3px rgba(255, 255, 255, 0.96);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.bio-v98-bundle-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px rgba(110, 79, 163, 0.18);
+}
+.bio-v98-bundle-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ECE0FA;
+  color: #5B3DC4 !important;
+  text-shadow: none !important;
+}
+.bio-v98-save-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #DDF3E4;
+  color: #166534 !important;
+  text-shadow: none !important;
+}
+.bio-v98-bundle-title {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2D1F3D !important;
+  margin: 4px 0 0;
+  text-shadow: none !important;
+}
+.bio-v98-bundle-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.bio-v98-bundle-chips span {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #E5D4F3;
+  color: #4A3B5C !important;
+  text-shadow: none !important;
+}

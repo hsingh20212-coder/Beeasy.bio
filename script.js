@@ -2255,6 +2255,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
           highlightsHtml +
           '<div class="bio-drop-foot">' +
             '<span class="bio-drop-cta-pill">' + mrpHtml + escapeHtml(priceLabel) + ' <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>' +
+            (isPreview ? '' : '<button type="button" data-open-drop-detail="' + escapeHtml(item.id) + '" class="bio-drop-detail-btn">✨ Details &amp; Coupon</button>') +
             previewBtnHtml +
           '</div>' +
         '</div></a>';
@@ -2291,6 +2292,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
             '<span>⚡ Instant Private Unlock</span>' +
           '</div>' +
         '</div>' +
+        (typeof buildPublicDropsBundlesHtml === 'function' ? buildPublicDropsBundlesHtml(profile, digitalProds) : '') +
         dropSearchHtml +
         dropFilterHtml +
         '<div class="bio-drops-list">' + digitalProds.map(renderDigitalDropCard).join('') + '</div>' +
@@ -2321,7 +2323,7 @@ function buildPublicBioHTML(profile, links, isPreview, products) {
   const verifiedHtml = isVerified ? '<span class="inline-flex items-center justify-center w-[19px] h-[19px] rounded-full bg-[#2F5E4E] text-white ml-1.5 align-middle shadow-sm" title="Verified"><i data-lucide="check" class="w-3 h-3"></i></span>' : '';
   const footerHtml = '<div class="pt-5 pb-6 flex flex-col items-center gap-3">' +
     (socialsHtml ? '<div class="bio-bento-dock">' + socialsHtml + '</div>' : '') +
-        (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill is-v80-brand"><span class="bio-brand-bee">🐝</span><span class="bio-brand-text">Made with <strong>Beeasy.bio</strong></span><span class="bio-brand-cta">Create free →</span></a>') +
+        (isPro ? '' : '<a href="index.html?home=1" class="bio-cta-pill is-v80-brand"><span class="bio-brand-bee">🐝</span><span class="bio-brand-text">Made with <strong>Beeasy.bio</strong> <span class="opacity-70">· by DeepNav</span></span><span class="bio-brand-cta">Create free →</span></a>') +
     '</div>';
 
   const natureSceneHtml = buildNatureSceneHTML(style.theme, style);
@@ -4855,27 +4857,40 @@ function isLockedProductType(type) {
 let currentOrders = [];
 let activeOrderFilter = 'all';
 
+function parseOrderAmountNum(str) {
+  const s = String(str || '').replace(/,/g, '');
+  const m = s.match(/([0-9]+(?:\.[0-9]+)?)/);
+  const n = m ? Number(m[1]) : 0;
+  return { num: isFinite(n) ? n : 0, isUsd: s.indexOf('$') !== -1 && s.indexOf('₹') === -1 };
+}
+
 function updateStoreKpis() {
   const pMeta = getProductMetaMap(currentProfile);
   const drops = currentProducts.filter(function (p) {
     const m = pMeta[p.id] || {};
     return isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
   });
-  const fileCount = drops.filter(function (p) {
-    const t = (pMeta[p.id] && pMeta[p.id].productType) || 'ebook';
-    return t === 'ebook' || t === 'digital' || t === 'template';
-  }).length;
-  const coachCount = drops.filter(function (p) {
-    const t = (pMeta[p.id] && pMeta[p.id].productType) || '';
-    return t === 'coaching' || t === 'service';
-  }).length;
+  const liveDrops = drops.filter(function (p) { return !(pMeta[p.id] && pMeta[p.id].paused); });
   const pend = currentOrders.filter(function (o) { return o.status === 'pending'; }).length;
-  const paid = currentOrders.filter(function (o) { return o.status === 'paid'; }).length;
+  const paidOrders = currentOrders.filter(function (o) { return o.status === 'paid'; });
+  const refunded = currentOrders.filter(function (o) { return o.status === 'refunded'; }).length;
+  let revInr = 0, revUsd = 0;
+  paidOrders.forEach(function (o) {
+    const p = parseOrderAmountNum(o.amount_display);
+    if (p.isUsd) revUsd += p.num;
+    else revInr += p.num;
+  });
+  const revLabel = (revInr > 0 && revUsd > 0)
+    ? ('₹' + Math.round(revInr).toLocaleString() + ' + $' + Math.round(revUsd).toLocaleString())
+    : (revUsd > 0 ? ('$' + Math.round(revUsd).toLocaleString()) : ('₹' + Math.round(revInr).toLocaleString()));
+  const uniqueCusts = new Set(currentOrders.map(function (o) { return String(o.buyer_email || '').toLowerCase().trim(); }).filter(Boolean)).size;
   const setTxt = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = String(v); };
-  setTxt('storeKpiTotal', drops.length);
-  setTxt('storeKpiDigital', fileCount);
-  setTxt('storeKpiPending', coachCount);
-  setTxt('storeKpiPaid', paid);
+  setTxt('storeKpiTotal', liveDrops.length);
+  setTxt('storeKpiRevenue', revLabel);
+  setTxt('storeKpiDigital', drops.length);
+  setTxt('storeKpiPaid', paidOrders.length);
+  setTxt('storeKpiPending', pend + (refunded ? (' / ' + refunded) : ''));
+  setTxt('dropsCustCntBadge', uniqueCusts);
   const badge = document.getElementById('storePendingTabBadge');
   if (badge) {
     badge.textContent = String(pend);
@@ -6062,7 +6077,9 @@ function bindDashboardEvents() {
       document.querySelectorAll('[data-drop-panel]').forEach(function (p) {
         p.classList.toggle('hidden', p.getAttribute('data-drop-panel') !== target);
       });
-      if (target === 'orders') loadStoreOrders();
+      if (target === 'orders' || target === 'customers') loadStoreOrders().then(function () { if (typeof renderDropsCustomersList === 'function') renderDropsCustomersList(); });
+      if (target === 'coupons' && typeof renderDropsCouponsAndBundles === 'function') renderDropsCouponsAndBundles();
+      if (target === 'payments' && typeof loadDropsSettingsForm === 'function') loadDropsSettingsForm();
     });
   });
 
@@ -8606,4 +8623,390 @@ async function polishProdDescWithAI() {
     }
   };
   setInterval(function () { window.BeeasyLiveSync.syncNow(); }, 25000);
+})();
+
+
+// ============================================================
+// v98 DIGITAL DROPS PRO (MINI-GUMROAD ENGINE) — BY DEEPNAV
+// ============================================================
+function getDropsConfig(profile) {
+  const s = getSocialsObj(profile || currentProfile);
+  const cfg = (s && s._dropsConfig && typeof s._dropsConfig === 'object') ? s._dropsConfig : {};
+  return {
+    coupons: Array.isArray(cfg.coupons) ? cfg.coupons : [],
+    bundles: Array.isArray(cfg.bundles) ? cfg.bundles : [],
+    settings: (cfg.settings && typeof cfg.settings === 'object') ? cfg.settings : {}
+  };
+}
+
+async function saveDropsConfig(nextCfg) {
+  if (!currentProfile || !currentUser) return false;
+  const socials = Object.assign({}, getSocialsObj(currentProfile));
+  socials._dropsConfig = nextCfg;
+  const { error } = await sb.from('profiles').update({ socials: socials }).eq('id', currentUser.id);
+  if (error) {
+    showToast('Could not save settings: ' + error.message);
+    return false;
+  }
+  currentProfile.socials = socials;
+  renderLivePreview();
+  return true;
+}
+
+function buildPublicDropsBundlesHtml(profile, digitalProds) {
+  const cfg = getDropsConfig(profile);
+  const bundles = (cfg.bundles || []).filter(function (b) { return b && b.title && b.payUrl; });
+  if (!bundles.length) return '';
+  const titleById = {};
+  (digitalProds || []).forEach(function (e) { if (e && e.item) titleById[String(e.item.id)] = e.item.title; });
+  return '<div class="space-y-2.5 mb-3">' + bundles.map(function (b) {
+    const incNames = (Array.isArray(b.dropIds) ? b.dropIds : []).map(function (id) { return titleById[String(id)]; }).filter(Boolean);
+    return '<a href="' + escapeHtml(normalizeUrl(b.payUrl)) + '" target="_blank" rel="noopener noreferrer" class="bio-v98-bundle-card">' +
+      '<div class="flex items-center justify-between gap-2 mb-1">' +
+        '<span class="bio-v98-bundle-pill">📦 Value Bundle</span>' +
+        (b.save ? '<span class="bio-v98-save-pill">' + escapeHtml(b.save) + '</span>' : '') +
+      '</div>' +
+      '<h4 class="bio-v98-bundle-title">' + escapeHtml(b.title) + '</h4>' +
+      (incNames.length ? '<div class="bio-v98-bundle-chips">' + incNames.map(function (n) { return '<span>✓ ' + escapeHtml(n) + '</span>'; }).join('') + '</div>' : '') +
+      '<div class="mt-2.5 flex items-center justify-between">' +
+        '<span class="bio-drop-cta-pill">Unlock Bundle · ' + escapeHtml(b.price || 'Get Pack') + ' →</span>' +
+      '</div>' +
+    '</a>';
+  }).join('') + '</div>';
+}
+
+function renderDropsCustomersList() {
+  const el = document.getElementById('dropsCustomersList');
+  if (!el) return;
+  const q = (document.getElementById('dropsCustSearchInput')?.value || '').trim().toLowerCase();
+  const byEmail = {};
+  (currentOrders || []).forEach(function (o) {
+    const em = String(o.buyer_email || '').toLowerCase().trim();
+    if (!em) return;
+    if (!byEmail[em]) {
+      byEmail[em] = { name: o.buyer_name || 'Buyer', email: em, orders: 0, paidCount: 0, revInr: 0, revUsd: 0, products: [], lastAt: o.created_at };
+    }
+    const c = byEmail[em];
+    c.orders += 1;
+    if (o.status === 'paid') {
+      c.paidCount += 1;
+      const p = parseOrderAmountNum(o.amount_display);
+      if (p.isUsd) c.revUsd += p.num; else c.revInr += p.num;
+    }
+    if (o.product_title && c.products.indexOf(o.product_title) === -1) c.products.push(o.product_title);
+    if (o.created_at && (!c.lastAt || o.created_at > c.lastAt)) c.lastAt = o.created_at;
+  });
+  let list = Object.values(byEmail);
+  if (q) {
+    list = list.filter(function (c) {
+      return c.name.toLowerCase().includes(q) || c.email.includes(q) || c.products.join(' ').toLowerCase().includes(q);
+    });
+  }
+  if (!list.length) {
+    el.innerHTML = '<div class="sm:col-span-2 saas-card rounded-2xl p-7 text-center"><p class="text-sm font-bold" style="color:#2D2118;">No customers yet</p><p class="text-xs font-semibold mt-1" style="color:#6B5D52;">Real buyers will appear here automatically as soon as they order your Digital Drops.</p></div>';
+    return;
+  }
+  el.innerHTML = list.map(function (c) {
+    const spent = c.revUsd > 0 && c.revInr > 0 ? ('₹' + Math.round(c.revInr) + ' + $' + Math.round(c.revUsd)) : (c.revUsd > 0 ? ('$' + Math.round(c.revUsd)) : ('₹' + Math.round(c.revInr)));
+    return '<div class="saas-card rounded-2xl p-4 space-y-2">' +
+      '<div class="flex items-start justify-between gap-2">' +
+        '<div class="min-w-0">' +
+          '<p class="text-sm font-extrabold truncate" style="color:#2D2118;">' + escapeHtml(c.name) + '</p>' +
+          '<p class="text-[11px] font-semibold truncate" style="color:#6B5D52;">' + escapeHtml(c.email) + '</p>' +
+        '</div>' +
+        '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0" style="background:#DDF3E4;color:#166534;">' + escapeHtml(spent) + '</span>' +
+      '</div>' +
+      '<div class="flex flex-wrap gap-1.5 text-[10.5px] font-bold" style="color:#5B4B6B;">' +
+        '<span class="px-2 py-0.5 rounded-full" style="background:#F3EBF9;">' + c.orders + (c.orders === 1 ? ' order' : ' orders') + ' (' + c.paidCount + ' paid)</span>' +
+        c.products.slice(0, 3).map(function (pt) { return '<span class="px-2 py-0.5 rounded-full" style="background:#FFF5EB;color:#8D3F27;">💎 ' + escapeHtml(pt) + '</span>'; }).join('') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderDropsCouponsAndBundles() {
+  const cfg = getDropsConfig(currentProfile);
+  const cEl = document.getElementById('dropsCouponsList');
+  if (cEl) {
+    if (!cfg.coupons.length) {
+      cEl.innerHTML = '<p class="text-[11px] font-semibold text-center py-3" style="color:#7C6A5B;">No coupons yet. Create your first code above!</p>';
+    } else {
+      cEl.innerHTML = cfg.coupons.map(function (c, idx) {
+        const lbl = c.type === 'flat' ? ('Flat ' + c.value + ' OFF') : (c.value + '% OFF');
+        return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background:#FFFBF5;border:1.5px solid #E5D4BD;">' +
+          '<div class="min-w-0">' +
+            '<span class="text-xs font-extrabold px-2 py-0.5 rounded-lg mr-1.5" style="background:#FCE5D8;color:#8D3F27;">' + escapeHtml(c.code) + '</span>' +
+            '<span class="text-xs font-bold" style="color:#2D2118;">' + escapeHtml(lbl) + '</span>' +
+            (c.expiry ? '<span class="text-[10px] font-semibold ml-1.5" style="color:#7C6A5B;">Exp: ' + escapeHtml(c.expiry) + '</span>' : '') +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" data-toggle-coupon="' + idx + '" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer" style="background:' + (c.active !== false ? '#DDF3E4;color:#166534' : '#F1E8DC;color:#6B5D52') + ';">' + (c.active !== false ? 'Active' : 'Paused') + '</button>' +
+            '<button type="button" data-del-coupon="' + idx + '" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer" style="background:#FCE8E6;color:#991B1B;">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+  const chkEl = document.getElementById('dbDropCheckboxes');
+  if (chkEl) {
+    const pMeta = getProductMetaMap(currentProfile);
+    const drops = (currentProducts || []).filter(function (p) {
+      const m = pMeta[p.id] || {};
+      return isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
+    });
+    chkEl.innerHTML = drops.length
+      ? drops.map(function (p) {
+          return '<label class="flex items-center gap-2 text-xs font-semibold cursor-pointer" style="color:#2D2118;"><input type="checkbox" value="' + escapeHtml(p.id) + '" class="db-drop-chk accent-[#7C58B8]" /> <span class="truncate">' + escapeHtml(p.title) + '</span></label>';
+        }).join('')
+      : '<p class="text-[11px] font-semibold" style="color:#7C6A5B;">Add at least 1 Digital Drop first to include in a bundle.</p>';
+  }
+  const bEl = document.getElementById('dropsBundlesList');
+  if (bEl) {
+    if (!cfg.bundles.length) {
+      bEl.innerHTML = '<p class="text-[11px] font-semibold text-center py-3" style="color:#7C6A5B;">No bundles published yet.</p>';
+    } else {
+      bEl.innerHTML = cfg.bundles.map(function (b, idx) {
+        return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background:#FAF6FF;border:1.5px solid #DFCEF5;">' +
+          '<div class="min-w-0">' +
+            '<p class="text-xs font-extrabold truncate" style="color:#2D1F3D;">📦 ' + escapeHtml(b.title) + ' <span style="color:#6E4FA3;">(' + escapeHtml(b.price) + ')</span></p>' +
+            '<p class="text-[10.5px] font-semibold" style="color:#6B5A7A;">' + ((b.dropIds && b.dropIds.length) || 0) + ' drops included' + (b.save ? ' · ' + escapeHtml(b.save) : '') + '</p>' +
+          '</div>' +
+          '<button type="button" data-del-bundle="' + idx + '" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold cursor-pointer shrink-0" style="background:#FCE8E6;color:#991B1B;">✕</button>' +
+        '</div>';
+      }).join('');
+    }
+  }
+}
+
+function loadDropsSettingsForm() {
+  const cfg = getDropsConfig(currentProfile);
+  const s = cfg.settings || {};
+  const sup = document.getElementById('dsSupport');
+  const ref = document.getElementById('dsRefundPolicy');
+  if (sup) sup.value = s.support || '';
+  if (ref) ref.value = s.refundPolicy || '';
+}
+
+function openPublicDropDetailsModal(prodId) {
+  if (!currentPublicProfile) return;
+  const prod = (currentPublicProducts || []).find(function (p) { return String(p.id) === String(prodId); });
+  if (!prod) return;
+  const pMeta = getProductMetaMap(currentPublicProfile)[prod.id] || {};
+  const pImg = normalizeProductImageUrl(getProductImagesMap(currentPublicProfile)[prod.id] || '');
+  const cfg = getDropsConfig(currentPublicProfile);
+  const highlights = String(pMeta.highlights || '').split(/[,\n]+/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
+  const basePriceNum = prod.price_inr ? Number(prod.price_inr) : (prod.price_usd ? Number(prod.price_usd) : 0);
+  const currSym = prod.price_inr ? '₹' : (prod.price_usd ? '$' : '');
+  const payUrl = normalizeUrl(prod.payment_url || '#');
+
+  let modal = document.getElementById('publicDropDetailModal');
+  if (modal) modal.remove();
+  modal = document.createElement('div');
+  modal.id = 'publicDropDetailModal';
+  modal.className = 'fixed inset-0 z-[95] flex items-center justify-center p-4';
+  modal.style.cssText = 'background:rgba(36,24,16,0.62);backdrop-filter:blur(6px);';
+  modal.innerHTML =
+    '<div class="w-full max-w-md rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto" style="background:linear-gradient(180deg,#FFFDF9,#F6ECDE);border:2.5px solid #E5D3BC;box-shadow:0 24px 60px rgba(36,24,16,0.32);color:#2D2118;">' +
+      '<div class="flex items-start justify-between gap-2">' +
+        '<span class="px-3 py-1 rounded-full text-[11px] font-extrabold" style="background:#ECE0FA;color:#5B3DC4;">🔒 Auto-Locked Digital Drop</span>' +
+        '<button type="button" id="closeDropDetailModal" class="w-8 h-8 rounded-full font-extrabold text-sm cursor-pointer" style="background:#EFE2CE;color:#2D2118;">✕</button>' +
+      '</div>' +
+      (pImg ? '<div class="rounded-2xl overflow-hidden max-h-48 border border-white"><img src="' + escapeHtml(pImg) + '" alt="" class="w-full h-44 object-cover" /></div>' : '') +
+      '<div>' +
+        '<h3 class="font-clay-display text-xl font-bold leading-snug" style="color:#2D2118;">' + escapeHtml(prod.title) + '</h3>' +
+        (prod.description ? '<p class="text-xs font-semibold leading-relaxed mt-1" style="color:#5C4B3E;">' + escapeHtml(prod.description) + '</p>' : '') +
+      '</div>' +
+      (highlights.length ? '<div class="rounded-2xl p-3 space-y-1.5" style="background:rgba(255,255,255,0.82);border:1.5px solid #E9D9C5;"><p class="text-[11px] font-extrabold" style="color:#5B3DC4;">What&#39;s Included:</p>' + highlights.map(function (h) { return '<p class="text-xs font-bold" style="color:#2D2118;">✓ ' + escapeHtml(h) + '</p>'; }).join('') + '</div>' : '') +
+      (basePriceNum > 0 && cfg.coupons.length ? (
+        '<div class="flex gap-2">' +
+          '<input id="pubDropCouponInp" type="text" placeholder="Have a coupon code?" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold uppercase" style="background:#FFFBF5;border:1.5px solid #DFCBB0;color:#2D2118;" />' +
+          '<button type="button" id="pubDropApplyCoupon" class="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer" style="background:#2D2118;color:#FFFDF8;">Apply</button>' +
+        '</div>' +
+        '<p id="pubDropCouponMsg" class="text-[11px] font-bold hidden"></p>'
+      ) : '') +
+      '<div class="rounded-2xl p-3 flex items-center justify-between" style="background:#FFF7F0;border:1.5px solid #EFC6B1;">' +
+        '<span class="text-xs font-bold" style="color:#5C4B3E;">Total Price</span>' +
+        '<span id="pubDropFinalPrice" class="font-clay-display text-lg font-bold" style="color:#C96F53;">' + (basePriceNum > 0 ? (currSym + basePriceNum) : 'Free / Open') + '</span>' +
+      '</div>' +
+      '<div class="space-y-2">' +
+        '<a href="' + escapeHtml(payUrl) + '" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2" style="background:linear-gradient(180deg,#DC8467,#C2674A);color:#FFFDF8;box-shadow:0 8px 18px rgba(194,103,74,0.30);">⚡ Proceed to Secure Payment →</a>' +
+        '<button type="button" id="pubDropUnlockJump" class="w-full py-2.5 rounded-2xl text-xs font-extrabold cursor-pointer" style="background:#ECE0FA;color:#4C2F8A;">🔑 Already Paid? Submit Order / Unlock File</button>' +
+      '</div>' +
+      ((cfg.settings.refundPolicy || cfg.settings.support) ? (
+        '<div class="text-[10.5px] font-semibold pt-2 border-t space-y-0.5" style="border-color:#E5D3BC;color:#6B5D52;">' +
+          (cfg.settings.refundPolicy ? '<p>🛡️ ' + escapeHtml(cfg.settings.refundPolicy) + '</p>' : '') +
+          (cfg.settings.support ? '<p>📩 Support: ' + escapeHtml(cfg.settings.support) + '</p>' : '') +
+        '</div>'
+      ) : '') +
+    '</div>';
+  document.body.appendChild(modal);
+
+  modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.remove(); });
+  modal.querySelector('#closeDropDetailModal')?.addEventListener('click', function () { modal.remove(); });
+  modal.querySelector('#pubDropUnlockJump')?.addEventListener('click', function () {
+    modal.remove();
+    if (typeof openPublicOrderUnlockModal === 'function') openPublicOrderUnlockModal(currentPublicProfile);
+  });
+  const applyBtn = modal.querySelector('#pubDropApplyCoupon');
+  if (applyBtn) {
+    applyBtn.addEventListener('click', function () {
+      const code = (modal.querySelector('#pubDropCouponInp')?.value || '').trim().toUpperCase();
+      const msgEl = modal.querySelector('#pubDropCouponMsg');
+      const priceEl = modal.querySelector('#pubDropFinalPrice');
+      const found = (cfg.coupons || []).find(function (c) { return c && c.active !== false && String(c.code || '').toUpperCase() === code; });
+      if (!found) {
+        if (msgEl) { msgEl.textContent = '❌ Invalid or inactive coupon code.'; msgEl.style.color = '#991B1B'; msgEl.classList.remove('hidden'); }
+        return;
+      }
+      if (found.expiry && new Date(found.expiry + 'T23:59:59').getTime() < Date.now()) {
+        if (msgEl) { msgEl.textContent = '⏳ This coupon has expired.'; msgEl.style.color = '#B45309'; msgEl.classList.remove('hidden'); }
+        return;
+      }
+      const disc = found.type === 'flat' ? Number(found.value || 0) : Math.round(basePriceNum * Number(found.value || 0) / 100);
+      const finalAmt = Math.max(0, basePriceNum - disc);
+      if (priceEl) priceEl.textContent = currSym + finalAmt + ' (Saved ' + currSym + Math.min(basePriceNum, disc) + ')';
+      if (msgEl) { msgEl.textContent = '✅ Coupon ' + found.code + ' applied!'; msgEl.style.color = '#166534'; msgEl.classList.remove('hidden'); }
+    });
+  }
+}
+
+// Delegated listeners for v98 Digital Drops Pro (Dashboard + Public Profile)
+(function () {
+  if (typeof document === 'undefined' || window._v98DropsBound) return;
+  window._v98DropsBound = true;
+
+  document.addEventListener('click', async function (ev) {
+    const detBtn = ev.target && ev.target.closest ? ev.target.closest('[data-open-drop-detail]') : null;
+    if (detBtn) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openPublicDropDetailsModal(detBtn.getAttribute('data-open-drop-detail'));
+      return;
+    }
+    const togC = ev.target && ev.target.closest ? ev.target.closest('[data-toggle-coupon]') : null;
+    if (togC) {
+      const idx = Number(togC.getAttribute('data-toggle-coupon'));
+      const cfg = getDropsConfig(currentProfile);
+      if (cfg.coupons[idx]) {
+        cfg.coupons[idx].active = cfg.coupons[idx].active === false ? true : false;
+        await saveDropsConfig(cfg);
+        renderDropsCouponsAndBundles();
+      }
+      return;
+    }
+    const delC = ev.target && ev.target.closest ? ev.target.closest('[data-del-coupon]') : null;
+    if (delC) {
+      const idx = Number(delC.getAttribute('data-del-coupon'));
+      const cfg = getDropsConfig(currentProfile);
+      cfg.coupons.splice(idx, 1);
+      await saveDropsConfig(cfg);
+      renderDropsCouponsAndBundles();
+      showToast('Coupon removed');
+      return;
+    }
+    const delB = ev.target && ev.target.closest ? ev.target.closest('[data-del-bundle]') : null;
+    if (delB) {
+      const idx = Number(delB.getAttribute('data-del-bundle'));
+      const cfg = getDropsConfig(currentProfile);
+      cfg.bundles.splice(idx, 1);
+      await saveDropsConfig(cfg);
+      renderDropsCouponsAndBundles();
+      showToast('Bundle removed');
+      return;
+    }
+  });
+
+  document.addEventListener('submit', async function (ev) {
+    if (ev.target && ev.target.id === 'dropsCouponForm') {
+      ev.preventDefault();
+      const code = (document.getElementById('dcCode')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const type = document.getElementById('dcType')?.value || 'percent';
+      const val = Number(document.getElementById('dcValue')?.value || 0);
+      const expiry = document.getElementById('dcExpiry')?.value || '';
+      if (!code || val <= 0) return showToast('Enter a valid code and discount value');
+      if (type === 'percent' && val > 100) return showToast('Percentage cannot exceed 100%');
+      const cfg = getDropsConfig(currentProfile);
+      cfg.coupons = cfg.coupons.filter(function (c) { return String(c.code || '').toUpperCase() !== code; });
+      cfg.coupons.unshift({ code: code, type: type, value: val, expiry: expiry, active: true });
+      if (await saveDropsConfig(cfg)) {
+        ev.target.reset();
+        renderDropsCouponsAndBundles();
+        showToast('Coupon ' + code + ' saved!');
+      }
+    } else if (ev.target && ev.target.id === 'dropsBundleForm') {
+      ev.preventDefault();
+      const title = (document.getElementById('dbTitle')?.value || '').trim();
+      const price = (document.getElementById('dbPrice')?.value || '').trim();
+      const save = (document.getElementById('dbSave')?.value || '').trim();
+      const payUrl = (document.getElementById('dbPayUrl')?.value || '').trim();
+      const dropIds = Array.from(document.querySelectorAll('.db-drop-chk:checked')).map(function (c) { return c.value; });
+      if (!title || !price || !payUrl) return showToast('Fill bundle name, price & payment link');
+      const cfg = getDropsConfig(currentProfile);
+      cfg.bundles.unshift({ id: 'bnd_' + Date.now(), title: title, price: price, save: save, payUrl: payUrl, dropIds: dropIds });
+      if (await saveDropsConfig(cfg)) {
+        ev.target.reset();
+        renderDropsCouponsAndBundles();
+        showToast('Bundle published on your profile!');
+      }
+    } else if (ev.target && ev.target.id === 'dropsSettingsForm') {
+      ev.preventDefault();
+      const cfg = getDropsConfig(currentProfile);
+      cfg.settings = {
+        support: (document.getElementById('dsSupport')?.value || '').trim(),
+        refundPolicy: (document.getElementById('dsRefundPolicy')?.value || '').trim()
+      };
+      if (await saveDropsConfig(cfg)) showToast('Digital Store settings saved!');
+    }
+  });
+
+  document.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.id === 'dropsCustSearchInput') renderDropsCustomersList();
+  });
+
+  document.addEventListener('click', async function (ev) {
+    if (ev.target && ev.target.id === 'exportCustomersCsvBtn') {
+      if (!currentOrders || !currentOrders.length) return showToast('No customers to export yet');
+      const rows = [['Name', 'Email', 'Product', 'Amount', 'Status', 'Date']];
+      currentOrders.forEach(function (o) { rows.push([o.buyer_name, o.buyer_email, o.product_title, o.amount_display, o.status, o.created_at]); });
+      const csv = rows.map(function (r) { return r.map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'beeasy-customers.csv'; a.click();
+      showToast('Customers CSV downloaded!');
+    } else if (ev.target && ev.target.id === 'dropsAiWriteCopyBtn') {
+      const idea = (document.getElementById('dropsAiIdeaInp')?.value || '').trim();
+      if (!idea) return showToast('Enter a product name or idea first!');
+      const btn = ev.target;
+      const box = document.getElementById('dropsAiOutputBox');
+      const out = document.getElementById('dropsAiOutputText');
+      btn.disabled = true; btn.textContent = '✨ Writing...';
+      try {
+        const res = await fetch('/api/bio-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: 'Write a short, high-converting digital product sales pitch for "' + idea + '": 1) Catchy 1-line description (max 140 chars), 2) 3 short "What\'s Included" bullet items separated by commas. Keep it super simple and clear.'
+          })
+        });
+        const data = await res.json();
+        const txt = (data && (data.reply || data.response || data.answer)) || ('Get instant access to ' + idea + ' — practical, ready-to-use and beginner friendly.');
+        if (out) out.textContent = txt;
+        if (box) box.classList.remove('hidden');
+      } catch (_) {
+        showToast('AI helper is busy — try again in a moment');
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ Write Copy';
+      }
+    } else if (ev.target && ev.target.id === 'dropsAiUseInFormBtn') {
+      const idea = (document.getElementById('dropsAiIdeaInp')?.value || '').trim();
+      const txt = (document.getElementById('dropsAiOutputText')?.textContent || '').trim();
+      const launchBtn = document.querySelector('#sec-drops [data-quick-prod="ebook"]');
+      if (launchBtn) launchBtn.click();
+      setTimeout(function () {
+        const t = document.getElementById('prodTitle');
+        const d = document.getElementById('prodDesc');
+        if (t && idea) t.value = idea;
+        if (d && txt) d.value = txt.slice(0, 220);
+      }, 120);
+    }
+  });
 })();
