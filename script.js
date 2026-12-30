@@ -4291,7 +4291,7 @@ function renderAiAssistantSection() {
 }
 
 const SECTION_META = {
-  overview: { title: 'Command Center', sub: 'Your live creator business overview & daily briefing' },
+  overview: { title: 'Home', sub: 'Your simple 3D Clay creator hub at a glance' },
   analytics: { title: 'Creator Analytics', sub: 'Visitors, link & shop clicks, CTR, countries & devices' },
   ai: { title: 'Beeasy AI · Creator Studio', sub: 'Cute robot copilot — channel wizard, live stats, bio & growth' },
   links: { title: 'My Links', sub: 'Paste any URL to auto-detect platform, title & cover' },
@@ -4319,6 +4319,7 @@ function switchSection(sectionKey) {
   if (key === 'analytics') renderAnalyticsSection();
   if (key === 'ai') renderAiAssistantSection();
   if (key === 'bookings') renderBookingsStudio();
+  if (typeof showLeftSectionHelper === 'function') showLeftSectionHelper(key);
 }
 
 function renderOverview() {
@@ -9341,4 +9342,179 @@ function closeWelcomeTourModal() {
       clearInterval(tourPoll);
     }
   }, 200);
+})();
+
+// ============================================================
+// v102 30-SECOND LEFT-SIDE 3D CLAY HELPER CARD (ALL SECTIONS)
+// ============================================================
+const LEFT_HELPER_GUIDES = {
+  overview: {
+    ico: '🏠',
+    title: 'Your Home Hub',
+    how: 'Copy your live Beeasy.bio link at the top and follow the 3 simple steps on the left menu: Build Page → Earn Money → Grow.',
+    what: 'Shows your real visitors, clicks, and quick shortcuts in one calm view without clutter.',
+    love: 'Visitors see one clean, fast 3D Clay link in your bio instead of hunting across 5 different apps!'
+  },
+  profile: {
+    ico: '✨',
+    title: 'My Profile & Bio',
+    how: 'Add your photo, a short 1-line bio, and paste your Instagram, YouTube, Snapchat or WhatsApp handles.',
+    what: 'Updates your live /@username page instantly — zero page refresh needed.',
+    love: 'A warm photo + clear 1-line bio builds instant trust so new followers click your links right away!'
+  },
+  links: {
+    ico: '🔗',
+    title: 'My Smart Links',
+    how: 'Just paste any URL — title, icon & cover auto-fill. Add badges like NEW or HOT and Pin your #1 link to the top.',
+    what: 'Organizes all your videos, socials & offers into neat auto-grouped 3D Clay cards.',
+    love: 'People love clean, tappable cards with eye-catching thumbnails — they click 2x more than plain text links!'
+  },
+  appearance: {
+    ico: '🎨',
+    title: '8 3D Clay Worlds',
+    how: 'Tap any of the 8 handcrafted 3D Clay worlds (Peach, Sakura, Ocean, Lavender, Mint, Midnight, Strawberry or Castle).',
+    what: 'Transforms your entire public page look & colors in 1 click.',
+    love: 'Your page feels like a cute, handcrafted brand instead of a boring flat list — followers remember it!'
+  },
+  shop: {
+    ico: '🛍️',
+    title: 'Affiliate Mini-Shop',
+    how: 'Paste any Amazon, Flipkart, Meesho or Myntra link — photo & price fill automatically. Add coupon codes if you have them.',
+    what: 'Creates a zero-lock curated storefront that opens your affiliate link directly so you earn commission.',
+    love: 'Followers never have to ask "link please?" in comments — they grab your exact picks in 1 tap!'
+  },
+  drops: {
+    ico: '💎',
+    title: 'Digital Drops Studio',
+    how: 'Add your E-Book, PDF, Template, Preset or Guide, set a price, and paste your secret download link.',
+    what: 'Keeps your file 100% locked until the buyer pays, then unlocks their private copy automatically (0% platform cut).',
+    love: 'Fans get instant, safe delivery right after paying — and you can even offer Discount Coupons & Bundles!'
+  },
+  bookings: {
+    ico: '📅',
+    title: '1:1 Bookings Studio',
+    how: 'Create a free or paid 1:1 call, audit or coaching slot with your duration and price.',
+    what: 'Adds a Book tab to your public page; every request lands privately in your inbox for 1-tap WhatsApp/Email confirm.',
+    love: 'Fans & brands love booking a session with you in 10 seconds without endless back-and-forth DMs!'
+  },
+  ai: {
+    ico: '🤖',
+    title: 'Beeasy AI Brain',
+    how: 'Ask anything in English, Punjabi or Hindi — or tap any Studio card to write bios, Reel hooks, sales copy or brand emails.',
+    what: 'Uses your real links, shop, drops & saved Brand Voice so you save hours every week.',
+    love: 'Better bios, punchier titles & smarter hooks make your profile look pro and bring more clicks!'
+  },
+  analytics: {
+    ico: '📊',
+    title: 'Live Analytics',
+    how: 'Check your real visitors, link clicks, shop clicks, top countries and devices — everything updates automatically.',
+    what: 'Shows which links and products actually perform best so you know what to Pin or promote next.',
+    love: 'When you promote what your audience already clicks most, your followers get more of what they truly want!'
+  },
+  qr: {
+    ico: '📱',
+    title: 'Smart QR Studio',
+    how: 'Pick your style and download your crisp branded 3D Clay QR code PNG in 1 click.',
+    what: 'Lets anyone scan and open your Beeasy.bio page directly from Reels, YouTube banners, posters or cards.',
+    love: 'People love scanning a cute branded QR in 1 second instead of typing long usernames!'
+  },
+  growth: {
+    ico: '📣',
+    title: 'Growth Tools',
+    how: 'Turn on your top Announcement Banner, floating WhatsApp button, or email lead capture.',
+    what: 'Highlights your newest drop or offer right at the top of your page and collects real fan leads.',
+    love: 'Visitors immediately spot your latest offer or reach you on WhatsApp with zero friction!'
+  },
+  preview: {
+    ico: '👀',
+    title: 'Live Preview',
+    how: 'Preview how your public page looks on mobile & desktop before sharing it with your audience.',
+    what: 'Shows your real live themes, links, shop, drops & bookings exactly as fans see them.',
+    love: 'Double-checking your page guarantees every visitor gets a smooth, bug-free experience!'
+  },
+  settings: {
+    ico: '⚙️',
+    title: 'Settings & Auto-Repair',
+    how: 'Manage your account, handle, or tap 1-Click Auto-Repair if anything ever feels stuck.',
+    what: 'Keeps your Beeasy.bio workspace healthy, fast, and synced cleanly.',
+    love: 'A fast, reliable page means fans never hit broken links or slow loading!'
+  }
+};
+
+window._clayLhState = { timerId: null, secsLeft: 30, paused: false, currentKey: 'overview' };
+
+function hideLeftSectionHelper() {
+  const card = document.getElementById('clayLeftHelperCard');
+  if (card) card.classList.add('hidden');
+  if (window._clayLhState.timerId) {
+    clearInterval(window._clayLhState.timerId);
+    window._clayLhState.timerId = null;
+  }
+}
+
+function showLeftSectionHelper(sectionKey) {
+  const card = document.getElementById('clayLeftHelperCard');
+  if (!card) return;
+  const key = LEFT_HELPER_GUIDES[sectionKey] ? sectionKey : 'overview';
+  const g = LEFT_HELPER_GUIDES[key];
+  window._clayLhState.currentKey = key;
+  window._clayLhState.secsLeft = 30;
+  window._clayLhState.paused = false;
+
+  const setT = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setT('clayLhIcon', g.ico);
+  setT('clayLhTitle', g.title);
+  setT('clayLhHow', g.how);
+  setT('clayLhWhat', g.what);
+  setT('clayLhLove', g.love);
+  setT('clayLhTimer', '30s');
+
+  const bar = document.getElementById('clayLhProgressBar');
+  if (bar) {
+    bar.style.transition = 'none';
+    bar.style.width = '100%';
+    void bar.offsetWidth;
+    bar.style.transition = 'width 1s linear';
+  }
+
+  card.classList.remove('hidden');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = '';
+
+  if (window._clayLhState.timerId) clearInterval(window._clayLhState.timerId);
+  window._clayLhState.timerId = setInterval(function () {
+    if (window._clayLhState.paused) return;
+    window._clayLhState.secsLeft -= 1;
+    const left = Math.max(0, window._clayLhState.secsLeft);
+    setT('clayLhTimer', left + 's');
+    if (bar) bar.style.width = ((left / 30) * 100) + '%';
+    if (left <= 0) hideLeftSectionHelper();
+  }, 1000);
+}
+
+(function initLeftHelperV102() {
+  if (typeof document === 'undefined' || window._v102LeftHelperBound) return;
+  window._v102LeftHelperBound = true;
+
+  document.addEventListener('click', function (ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (t.id === 'closeClayLeftHelperBtn') {
+      hideLeftSectionHelper();
+      return;
+    }
+    const tipBtn = t.closest ? t.closest('#showLeftHelperTipBtn') : null;
+    if (tipBtn) {
+      const activeSec = document.querySelector('.dash-section:not(.hidden)');
+      const k = activeSec && activeSec.id ? activeSec.id.replace('sec-', '') : (window._clayLhState.currentKey || 'overview');
+      showLeftSectionHelper(k);
+    }
+  });
+
+  const card = document.getElementById('clayLeftHelperCard');
+  if (card) {
+    card.addEventListener('mouseenter', function () { window._clayLhState.paused = true; });
+    card.addEventListener('mouseleave', function () { window._clayLhState.paused = false; });
+  }
 })();

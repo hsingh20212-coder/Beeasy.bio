@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=101" />
+  <link rel="stylesheet" href="style.css?v=102" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -48,23 +48,11 @@
       </div>
 
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scroll">
-        <div class="cc-nav-group-lbl">OVERVIEW</div>
+        <div class="cc-nav-group-lbl">1 · BUILD MY PAGE</div>
         <button type="button" data-section="overview" class="sidebar-link active">
-          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Command Center</span>
+          <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Home</span>
         </button>
-
-        <div class="cc-nav-group-lbl">GROWTH</div>
-        <button type="button" data-section="analytics" class="sidebar-link">
-          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Analytics</span>
-        </button>
-        <button type="button" data-section="growth" class="sidebar-link">
-          <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Growth Tools</span>
-        </button>
-
-        <div class="cc-nav-group-lbl">CREATE</div>
         <button type="button" data-section="profile" class="sidebar-link">
           <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">My Profile</span>
@@ -75,22 +63,14 @@
         </button>
         <button type="button" data-section="appearance" class="sidebar-link">
           <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Appearance</span>
-        </button>
-        <button type="button" data-section="qr" class="sidebar-link">
-          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">QR Studio</span>
-        </button>
-        <button type="button" data-section="ai" class="sidebar-link">
-          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Beeasy AI</span>
+          <span class="nav-label">Themes &amp; Look</span>
         </button>
         <button type="button" data-section="preview" class="sidebar-link">
           <i data-lucide="eye" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Live Preview</span>
         </button>
 
-        <div class="cc-nav-group-lbl">MONETIZE</div>
+        <div class="cc-nav-group-lbl">2 · EARN MONEY</div>
         <button type="button" data-section="shop" class="sidebar-link">
           <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Affiliate Shop</span>
@@ -105,14 +85,32 @@
           <span class="bk-nav-pill">1:1</span>
         </button>
 
-        <div class="cc-nav-group-lbl">ACCOUNT</div>
-        <button type="button" data-section="settings" class="sidebar-link">
-          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
-          <span class="nav-label">Settings</span>
+        <div class="cc-nav-group-lbl">3 · GROW &amp; AI</div>
+        <button type="button" data-section="ai" class="sidebar-link">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Beeasy AI</span>
         </button>
+        <button type="button" data-section="analytics" class="sidebar-link">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Analytics</span>
+        </button>
+        <button type="button" data-section="qr" class="sidebar-link">
+          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">QR Studio</span>
+        </button>
+        <button type="button" data-section="growth" class="sidebar-link">
+          <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Growth Tools</span>
+        </button>
+
+        <div class="cc-nav-group-lbl">HELP &amp; ACCOUNT</div>
         <button id="openWelcomeTourBtn" type="button" class="dash-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>Feature Guide</span>
+        </button>
+        <button type="button" data-section="settings" class="sidebar-link">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span class="nav-label">Settings</span>
         </button>
         <button id="openPlansSidebarBtn" type="button" class="dash-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
           <i data-lucide="crown" class="w-4 h-4"></i>
@@ -161,8 +159,8 @@
             <kbd class="cc-kbd hidden sm:inline">⌘K</kbd>
           </button>
 
-          <button id="toggleDensityBtn" type="button" title="Switch Compact / Comfortable Layout" class="cc-icon-btn hidden sm:inline-flex">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <button id="showLeftHelperTipBtn" type="button" title="Show 30-second guide for this page" class="cc-tip-trigger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">
+            <span>💡</span><span class="hidden sm:inline">How it works</span>
           </button>
 
           <div class="relative">
@@ -2521,7 +2519,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=101"></script>
+  <script src="script.js?v=102"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
@@ -2733,5 +2731,38 @@
       </div>
     </div>
   </div>
+
+  <!-- v102: 30-Second Left-Side Floating 3D Clay Helper Card (Explains How It Works + Benefit + Why People Love It) -->
+  <aside id="clayLeftHelperCard" class="clay-left-helper hidden" role="status" aria-live="polite" aria-label="Section quick guide">
+    <div class="clay-lh-head">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="clayLhIcon" class="clay-lh-ico">🐝</span>
+        <div class="min-w-0">
+          <p class="clay-lh-kicker">Beeasy Guide · <span id="clayLhTimer">30s</span></p>
+          <h3 id="clayLhTitle" class="clay-lh-title truncate">Getting Started</h3>
+        </div>
+      </div>
+      <button type="button" id="closeClayLeftHelperBtn" class="clay-lh-close" title="Close tip" aria-label="Close guide">✕</button>
+    </div>
+
+    <div class="clay-lh-body">
+      <div class="clay-lh-row clay-lh-how">
+        <span class="clay-lh-lbl">🛠️ How it works</span>
+        <p id="clayLhHow" class="clay-lh-txt"></p>
+      </div>
+      <div class="clay-lh-row clay-lh-what">
+        <span class="clay-lh-lbl">✨ What happens</span>
+        <p id="clayLhWhat" class="clay-lh-txt"></p>
+      </div>
+      <div class="clay-lh-row clay-lh-love">
+        <span class="clay-lh-lbl">💛 Why people love it</span>
+        <p id="clayLhLove" class="clay-lh-txt"></p>
+      </div>
+    </div>
+
+    <div class="clay-lh-bar-track" aria-hidden="true">
+      <div id="clayLhProgressBar" class="clay-lh-bar-fill"></div>
+    </div>
+  </aside>
 </body>
 </html>
