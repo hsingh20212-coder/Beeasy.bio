@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="style.css?v=100" />
+  <link rel="stylesheet" href="style.css?v=101" />
   <style>
     :root {
       --bg-main: #F5EBDC !important;
@@ -333,6 +333,94 @@
         padding: 14px;
       }
     }
+
+    /* === v101 Cute 3D Clay Free vs Pro Plan Card & Warm Greeting === */
+    @keyframes clayNiceDayPop {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.92); }
+      65% { opacity: 1; transform: translateY(2px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes clayPlanFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .clay-plans-shell {
+      position: relative;
+      background: linear-gradient(155deg, #FFFDF8 0%, #F7E8D4 100%);
+      border: 2.5px solid #E4CEB0;
+      border-radius: 30px;
+      padding: 18px 18px 16px;
+      box-shadow:
+        0 18px 38px rgba(74, 53, 37, 0.12),
+        0 4px 10px rgba(74, 53, 37, 0.06),
+        inset 0 3px 5px rgba(255, 255, 255, 0.96),
+        inset 0 -4px 8px rgba(173, 145, 112, 0.16);
+      transition: all 0.3s cubic-bezier(.22,1,.36,1);
+    }
+    .clay-plans-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #FFFBF4 0%, #EBD9C1 100%);
+      border: 2px solid #DEC5A6;
+      color: #6B5240;
+      box-shadow: 0 4px 10px rgba(74, 53, 37, 0.12), inset 0 1.5px 1px #FFFFFF;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .clay-plans-close:hover {
+      transform: scale(1.1) rotate(90deg);
+      background: linear-gradient(180deg, #FDE2D8 0%, #F5C3B2 100%);
+      color: #8D3F27;
+    }
+    .clay-plan-free {
+      background: linear-gradient(155deg, #F4FCF7 0%, #DCF1E3 100%);
+      border: 2px solid #B5DAC0;
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 10px 20px rgba(78, 117, 89, 0.11), inset 0 2.5px 4px rgba(255, 255, 255, 0.95);
+      transition: transform 0.2s ease;
+    }
+    .clay-plan-free:hover { transform: translateY(-3px); }
+    .clay-plan-pro {
+      position: relative;
+      background: linear-gradient(155deg, #FFF9EE 0%, #FDE5C6 100%);
+      border: 2.5px solid #E39A74;
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 14px 26px rgba(194, 103, 74, 0.16), inset 0 2.5px 4px rgba(255, 255, 255, 0.96);
+      transition: transform 0.2s ease;
+    }
+    .clay-plan-pro:hover { transform: translateY(-3px); }
+    .clay-nice-day-banner {
+      background: linear-gradient(135deg, #FFF6E3 0%, #FDE4D3 55%, #E7F6EC 100%);
+      border: 2px solid #E9B996;
+      border-radius: 22px;
+      padding: 11px 14px;
+      box-shadow: 0 10px 22px rgba(201, 111, 83, 0.16), inset 0 2px 3px rgba(255, 255, 255, 0.95);
+      animation: clayNiceDayPop 0.48s cubic-bezier(.22,1,.36,1) both;
+    }
+    .clay-plan-reopen-pill {
+      background: linear-gradient(180deg, #FFFDF8 0%, #F4E4CE 100%);
+      border: 2px solid #E3C9A6;
+      color: #6B4423;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(74, 53, 37, 0.09), inset 0 2px 2px #FFFFFF;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .clay-plan-reopen-pill:hover { transform: translateY(-2px); }
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
@@ -371,6 +459,74 @@
           Why juggle 6 expensive apps? Inside Beeasy.bio you get Smart Links, Affiliate Mini-Shop, Digital Drops, 1:1 Bookings, Free AI, 3D Themes, QR Studio &amp; Real Analytics — <strong>free to start, zero coding.</strong>
         </p>
       </div>
+
+      <!-- v101: Cute 3D Clay Free vs Pro Plans Card (Closable with X -> triggers "Have a nice day, dear!") -->
+      <div id="loginPlansReopenWrap" class="hidden flex justify-center lg:justify-start">
+        <button type="button" id="reopenLoginPlansBtn" class="clay-plan-reopen-pill inline-flex items-center gap-1.5">
+          <span>💎</span><span>See Free vs Pro Plans</span><span>✨</span>
+        </button>
+      </div>
+
+      <section id="loginPlansCard" class="clay-plans-shell space-y-3" aria-label="Free and Pro plans overview">
+        <button type="button" id="closeLoginPlansBtn" class="clay-plans-close" title="Close plans &amp; sign in" aria-label="Close plans card">✕</button>
+        <div class="pr-9 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background:#DDF3E4;border:1px solid #B3DFC0;color:#1F5733;">
+              ✨ Simple Creator Plans
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold" style="background:#FCE5D8;border:1px solid #EBBAA1;color:#8D3F27;">
+              🎁 90 Days Pro Free Trial
+            </span>
+          </div>
+          <h2 class="font-clay-display text-lg sm:text-xl font-bold leading-snug" style="color:#2D2118;">
+            What's in Free Plan vs Pro Plan? 🐝
+          </h2>
+          <p class="text-[11.5px] font-semibold" style="color:#655446;">
+            Start ₹0 forever — upgrade only when you want all 8 Clay Worlds &amp; unlimited shop items.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <!-- Free Forever Card -->
+          <div class="clay-plan-free flex flex-col justify-between space-y-2.5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 font-clay-display text-[15px] font-bold" style="color:#1E4E2E;">🌱 Free Forever</span>
+                <span id="loginFreePrice" class="font-clay-display text-lg font-bold" style="color:#1E4E2E;">₹0<span class="text-[10.5px] font-bold">/mo</span></span>
+              </div>
+              <ul class="space-y-1.5 text-[11px] font-bold leading-snug" style="color:#2F543B;">
+                <li class="flex items-start gap-1.5"><span>✓</span><span>Unlimited Smart Links + 3D Clay Bio Page</span></li>
+                <li class="flex items-start gap-1.5"><span>✓</span><span>Affiliate Mini-Shop (up to 5 picks) &amp; Digital Drops</span></li>
+                <li class="flex items-start gap-1.5"><span>✓</span><span>1:1 Bookings + Public &amp; Creator <b>Beeasy AI 🐝</b></span></li>
+                <li class="flex items-start gap-1.5"><span>✓</span><span>Smart QR Studio &amp; Live Views/Clicks</span></li>
+              </ul>
+            </div>
+            <button type="button" data-plan-pick="free" class="w-full py-2 rounded-full text-[11.5px] font-extrabold cursor-pointer transition hover:opacity-95" style="background:linear-gradient(180deg,#FFFFFF 0%,#EAF7EE 100%);border:1.5px solid #A8D4B7;color:#1E4E2E;box-shadow:0 4px 10px rgba(30,78,46,0.10);">
+              Start Free Now →
+            </button>
+          </div>
+
+          <!-- Creator Pro Card -->
+          <div class="clay-plan-pro flex flex-col justify-between space-y-2.5">
+            <span class="absolute -top-2.5 right-3 px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider text-white" style="background:linear-gradient(180deg,#DC8467 0%,#C2674A 100%);box-shadow:0 4px 10px rgba(194,103,74,0.32);">Most Popular</span>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 font-clay-display text-[15px] font-bold" style="color:#7C381C;">👑 Creator Pro</span>
+                <span id="loginProPrice" class="font-clay-display text-lg font-bold" style="color:#7C381C;">₹199<span class="text-[10.5px] font-bold">/mo</span></span>
+              </div>
+              <ul class="space-y-1.5 text-[11px] font-bold leading-snug" style="color:#5D3822;">
+                <li class="flex items-start gap-1.5"><span style="color:#C96F53;">★</span><span>All <b>8 Pure 3D Clay Worlds</b> unlocked</span></li>
+                <li class="flex items-start gap-1.5"><span style="color:#C96F53;">★</span><span><b>Unlimited</b> Shop, Drops, Coupons &amp; Bundles (0% fee)</span></li>
+                <li class="flex items-start gap-1.5"><span style="color:#C96F53;">★</span><span>Full <b>Beeasy AI Brain</b> + Brand Voice Memory</span></li>
+                <li class="flex items-start gap-1.5"><span style="color:#C96F53;">★</span><span>Verified Gold Badge + 6-Month Country Analytics</span></li>
+              </ul>
+            </div>
+            <button type="button" data-plan-pick="pro" class="clay-terra-btn w-full py-2 rounded-full text-[11.5px] font-extrabold cursor-pointer">
+              Try 90 Days Pro Free ✨
+            </button>
+          </div>
+        </div>
+      </section>
 
       <!-- Interactive Category Filter Pills -->
       <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-0.5" role="tablist" aria-label="Filter Beeasy.bio features">
@@ -605,6 +761,12 @@
           </p>
         </div>
 
+        <!-- v101: Cute "Have a nice day, dear!" Greeting Banner (pops when closing plans card or signing in) -->
+        <div id="niceDayBanner" class="hidden clay-nice-day-banner text-center space-y-0.5" role="status" aria-live="polite">
+          <p class="font-clay-display text-base font-bold" style="color:#8D3F27;">☀️ Have a nice day, dear! ✨</p>
+          <p class="text-[11px] font-bold" style="color:#5B4C3F;">Sign in below — your cozy Beeasy.bio hub is ready for you 🐝</p>
+        </div>
+
         <!-- Status / Error Message -->
         <div id="authStatusMsg" class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-bold border"></div>
 
@@ -675,6 +837,61 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function () {
+      // v101: Cute Plans Card X Close -> "Have a nice day, dear!" + Auto Local Currency
+      const plansCard = document.getElementById('loginPlansCard');
+      const plansReopenWrap = document.getElementById('loginPlansReopenWrap');
+      const closePlansBtn = document.getElementById('closeLoginPlansBtn');
+      const reopenPlansBtn = document.getElementById('reopenLoginPlansBtn');
+      const niceDayBanner = document.getElementById('niceDayBanner');
+
+      function showNiceDayGreeting(scrollToBox) {
+        if (niceDayBanner) {
+          niceDayBanner.classList.remove('hidden');
+          niceDayBanner.style.animation = 'none';
+          void niceDayBanner.offsetWidth;
+          niceDayBanner.style.animation = '';
+        }
+        const box = document.getElementById('clayAuthCardBox');
+        if (box) {
+          box.classList.add('clay-pulse-focus');
+          setTimeout(function () { box.classList.remove('clay-pulse-focus'); }, 1400);
+        }
+        if (scrollToBox) {
+          const anchor = document.getElementById('loginCardAnchor');
+          if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const emailInput = document.getElementById('authEmail');
+          if (emailInput) setTimeout(function () { emailInput.focus(); }, 450);
+        }
+      }
+
+      if (closePlansBtn && plansCard) {
+        closePlansBtn.addEventListener('click', function () {
+          plansCard.classList.add('hidden');
+          if (plansReopenWrap) plansReopenWrap.classList.remove('hidden');
+          showNiceDayGreeting(true);
+        });
+      }
+      if (reopenPlansBtn && plansCard) {
+        reopenPlansBtn.addEventListener('click', function () {
+          plansCard.classList.remove('hidden');
+          if (plansReopenWrap) plansReopenWrap.classList.add('hidden');
+        });
+      }
+      document.querySelectorAll('[data-plan-pick]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showNiceDayGreeting(true);
+        });
+      });
+
+      // Auto-detect local country pricing for Free & Pro cards
+      fetch('/api/geo').then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+        if (!g || !g.pricing) return;
+        const fEl = document.getElementById('loginFreePrice');
+        const pEl = document.getElementById('loginProPrice');
+        if (fEl && g.pricing.free) fEl.innerHTML = g.pricing.free + '<span class="text-[10.5px] font-bold">/mo</span>';
+        if (pEl && g.pricing.pro) pEl.innerHTML = g.pricing.pro + '<span class="text-[10.5px] font-bold">/mo</span>';
+      }).catch(function () {});
+
       // Interactive Feature Filter Pills + Smooth Scroll to Login
       const filterBtns = document.querySelectorAll('[data-feat-filter]');
       const featCards = document.querySelectorAll('#loginFeatureGrid [data-feat-cat]');
@@ -731,7 +948,8 @@
           if (res && res.data && res.data.session && res.data.session.user) {
             const ov = document.getElementById('authCheckOverlay');
             if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
-            window.location.replace('editor.html');
+            try { sessionStorage.setItem('beeasy_just_logged_in', '1'); } catch (_) {}
+          window.location.replace('editor.html');
           }
         });
       }
@@ -768,6 +986,7 @@
           }
           const ov = document.getElementById('authCheckOverlay');
           if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
+          try { sessionStorage.setItem('beeasy_just_logged_in', '1'); } catch (_) {}
           window.location.replace('editor.html');
         } catch (err) {
           showStatus('Google login error: ' + (err && err.message ? err.message : 'Please try again.'), true);
@@ -818,6 +1037,7 @@
 
       // Fallback OAuth button (only shown if GIS script fails to load)
       googleBtn.addEventListener('click', async function () {
+        try { sessionStorage.setItem('beeasy_just_logged_in', '1'); } catch (_) {}
         googleBtn.disabled = true;
         googleBtn.style.opacity = '0.75';
         const redirectTo = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'editor.html';
@@ -875,6 +1095,7 @@
             showStatus(error.message, true);
             return;
           }
+          try { sessionStorage.setItem('beeasy_just_logged_in', '1'); } catch (_) {}
           window.location.replace('editor.html');
         } else {
           const { data, error } = await sb.auth.signUp({ email: email, password: password });
@@ -885,7 +1106,8 @@
             return;
           }
           if (data && data.session) {
-            window.location.replace('editor.html');
+            try { sessionStorage.setItem('beeasy_just_logged_in', '1'); } catch (_) {}
+          window.location.replace('editor.html');
           } else {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Create Account & Claim Username →';

@@ -9240,3 +9240,105 @@ function renderSavedAiDrafts() {
     }
   });
 })();
+
+// ============================================================
+// v101 POST-LOGIN ANIMATED 3D CLAY FEATURE GUIDE MODAL
+// ============================================================
+function openWelcomeTourModal() {
+  const modal = document.getElementById('welcomeTourModal');
+  if (!modal) return;
+  const nameEl = document.getElementById('tourCreatorName');
+  const handleEl = document.getElementById('tourHandlePill');
+  const chk = document.getElementById('tourDontShowAgainChk');
+  if (nameEl && currentProfile && currentProfile.name) {
+    nameEl.textContent = String(currentProfile.name).split(' ')[0] || 'Creator';
+  }
+  if (handleEl && currentProfile && currentProfile.handle) {
+    handleEl.textContent = 'beeasy.bio/@' + currentProfile.handle;
+  }
+  if (chk) {
+    try { chk.checked = localStorage.getItem('beeasy_hide_welcome_tour') === '1'; } catch (_) {}
+  }
+  modal.classList.remove('hidden');
+}
+
+function closeWelcomeTourModal() {
+  const modal = document.getElementById('welcomeTourModal');
+  if (!modal) return;
+  const chk = document.getElementById('tourDontShowAgainChk');
+  try {
+    if (chk && chk.checked) {
+      localStorage.setItem('beeasy_hide_welcome_tour', '1');
+    } else if (chk) {
+      localStorage.removeItem('beeasy_hide_welcome_tour');
+    }
+    sessionStorage.removeItem('beeasy_just_logged_in');
+  } catch (_) {}
+  modal.classList.add('hidden');
+}
+
+(function initWelcomeTourV101() {
+  if (typeof document === 'undefined' || window._v101WelcomeTourBound) return;
+  window._v101WelcomeTourBound = true;
+
+  document.addEventListener('click', function (ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (t.id === 'closeWelcomeTourX' || t.id === 'closeWelcomeTourBtn' || t.id === 'welcomeTourModal') {
+      closeWelcomeTourModal();
+      return;
+    }
+    const openBtn = t.closest ? t.closest('#openWelcomeTourBtn') : null;
+    if (openBtn) {
+      openWelcomeTourModal();
+      return;
+    }
+    const goBtn = t.closest ? t.closest('[data-tour-go]') : null;
+    if (goBtn) {
+      const dest = goBtn.getAttribute('data-tour-go');
+      closeWelcomeTourModal();
+      if (dest === 'copy-link') {
+        const url = currentProfile && currentProfile.handle ? getPublicProfileUrl(currentProfile.handle) : window.location.origin;
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+        showToast('🚀 Public link copied: ' + url.replace(/^https?:\/\//, ''));
+      } else if (dest && typeof switchSection === 'function') {
+        switchSection(dest);
+      }
+    }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      const modal = document.getElementById('welcomeTourModal');
+      if (modal && !modal.classList.contains('hidden')) closeWelcomeTourModal();
+    }
+  });
+
+  // Auto-pop smoothly right after login (when dashboard finishes loading profile)
+  let tourTries = 0;
+  const tourPoll = setInterval(function () {
+    tourTries++;
+    const loader = document.getElementById('dashboardLoader');
+    const modal = document.getElementById('welcomeTourModal');
+    if (!modal) { clearInterval(tourPoll); return; }
+    const isLoaded = currentProfile && (!loader || loader.classList.contains('hidden') || loader.style.display === 'none');
+    if (isLoaded) {
+      clearInterval(tourPoll);
+      let justLoggedIn = false;
+      let hideAuto = false;
+      try {
+        justLoggedIn = sessionStorage.getItem('beeasy_just_logged_in') === '1';
+        hideAuto = localStorage.getItem('beeasy_hide_welcome_tour') === '1';
+      } catch (_) {}
+      if ((justLoggedIn && !hideAuto) || (!hideAuto && !sessionStorage.getItem('beeasy_tour_shown_session'))) {
+        try {
+          sessionStorage.removeItem('beeasy_just_logged_in');
+          sessionStorage.setItem('beeasy_tour_shown_session', '1');
+        } catch (_) {}
+        setTimeout(openWelcomeTourModal, 420);
+      }
+    } else if (tourTries >= 50) {
+      clearInterval(tourPoll);
+    }
+  }, 200);
+})();

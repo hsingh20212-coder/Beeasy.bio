@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=100" />
+  <link rel="stylesheet" href="style.css?v=101" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://unpkg.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -109,6 +109,10 @@
         <button type="button" data-section="settings" class="sidebar-link">
           <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
           <span class="nav-label">Settings</span>
+        </button>
+        <button id="openWelcomeTourBtn" type="button" class="dash-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Feature Guide</span>
         </button>
         <button id="openPlansSidebarBtn" type="button" class="dash-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
           <i data-lucide="crown" class="w-4 h-4"></i>
@@ -2517,7 +2521,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=100"></script>
+  <script src="script.js?v=101"></script>
 
   <!-- ===================== DASHBOARD PLANS POPUP (Warm 3D Clay v54) ===================== -->
   <div id="dashPlansModal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-5 overflow-y-auto" style="background:rgba(45,33,24,0.52);backdrop-filter:blur(10px);">
@@ -2637,6 +2641,96 @@
         <button type="button" id="cmdPaletteCloseBtn" class="cc-kbd">ESC</button>
       </div>
       <div id="cmdPaletteResults" class="cc-cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- v101: Post-Login Animated 3D Clay Feature Guide Card (Explains Every Feature & How to Use It) -->
+  <div id="welcomeTourModal" class="clay-tour-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tourModalHeading">
+    <div class="clay-tour-card">
+      <button type="button" id="closeWelcomeTourX" class="clay-tour-close" aria-label="Close guide">✕</button>
+
+      <!-- Warm 3D Clay Header -->
+      <div class="text-center space-y-2 pr-6 pl-6">
+        <div class="clay-tour-bee">🐝</div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <span class="clay-tour-chip" style="background:#F7E7C8;color:#7C4E12;border-color:#E5C484;">Beeasy.bio · by DeepNav</span>
+          <span class="clay-tour-chip" style="background:#DDF3E4;color:#1E5733;border-color:#B1DFC0;">☀️ Have a nice day, dear!</span>
+        </div>
+        <h2 id="tourModalHeading" class="clay-tour-title">
+          Welcome, <span id="tourCreatorName">Creator</span>! ✨
+        </h2>
+        <p class="clay-tour-sub">
+          Here is every tool inside your cozy 3D Clay studio — and how to use each one in seconds:
+        </p>
+      </div>
+
+      <!-- 9 Animated Pastel 3D Clay Feature Cards -->
+      <div class="clay-tour-grid">
+        <div class="clay-tour-item clay-ti-peach" style="animation-delay:0.05s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">🔗</span><b>1. My Smart Links</b></div>
+          <p class="clay-ti-desc">Paste any URL — photo, title &amp; icon fill automatically. Add badges (NEW/HOT) &amp; Pin top links.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="links">Open Links →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-mint" style="animation-delay:0.10s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">🛍️</span><b>2. Affiliate Shop</b></div>
+          <p class="clay-ti-desc">Paste Amazon, Flipkart, Meesho or Myntra link — auto photo &amp; price, opens directly with 0 lock.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="shop">Open Shop →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-lavender" style="animation-delay:0.15s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">💎</span><b>3. Digital Drops</b></div>
+          <p class="clay-ti-desc">Sell E-Books, PDFs, Templates &amp; Presets — auto-locked until buyer pays, plus Coupons &amp; Bundles.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="drops">Open Drops →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-sky" style="animation-delay:0.20s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">📅</span><b>4. 1:1 Bookings</b></div>
+          <p class="clay-ti-desc">Add free or paid call/coaching slots — fans book from your public Book tab &amp; you confirm in 1 tap.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="bookings">Open Bookings →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-honey" style="animation-delay:0.25s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">🤖</span><b>5. Beeasy AI Brain</b></div>
+          <p class="clay-ti-desc">Chat in English, Punjabi or Hindi — writes bios, Reel hooks, sales copy &amp; checks your real stats.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="ai">Open AI →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-rose" style="animation-delay:0.30s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">🎨</span><b>6. 8 3D Clay Worlds</b></div>
+          <p class="clay-ti-desc">Switch between Peach, Sakura, Ocean, Lavender, Mint, Midnight, Strawberry or Castle in 1 click.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="appearance">Pick Theme →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-apricot" style="animation-delay:0.35s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">📱</span><b>7. Smart QR Studio</b></div>
+          <p class="clay-ti-desc">Download your branded 3D Clay QR card to share in Reels, YouTube banners, or visiting cards.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="qr">Open QR →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-sage" style="animation-delay:0.40s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">📊</span><b>8. Live Analytics</b></div>
+          <p class="clay-ti-desc">Track real visitors, link &amp; shop clicks, top countries &amp; devices automatically without refreshing.</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="analytics">View Stats →</button>
+        </div>
+
+        <div class="clay-tour-item clay-ti-indigo" style="animation-delay:0.45s">
+          <div class="clay-ti-top"><span class="clay-ti-ico">🚀</span><b>9. Share &amp; Go Live</b></div>
+          <p class="clay-ti-desc">Copy your <b id="tourHandlePill">beeasy.bio/@you</b> link and paste it in Instagram, YouTube &amp; WhatsApp!</p>
+          <button type="button" class="clay-ti-btn" data-tour-go="copy-link">Copy My Link →</button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="clay-tour-footer">
+        <label class="clay-tour-check">
+          <input type="checkbox" id="tourDontShowAgainChk" />
+          <span>Don't show automatically after login</span>
+        </label>
+        <button type="button" id="closeWelcomeTourBtn" class="clay-tour-cta">
+          Got it, Let's Build! ✨
+        </button>
+      </div>
     </div>
   </div>
 </body>
