@@ -579,7 +579,8 @@ function mergeByQuality(sources, initialUrl) {
 
 
 // ==================== ITS BEE GLOBAL AUTO-LANG AI HELPERS (v18) ====================
-const AI_MODEL_PRIMARY = '@cf/meta/llama-3.1-8b-instruct-fp8';
+const AI_MODEL_PRIMARY = '@cf/meta/llama-3.1-8b-instruct-fast';
+const AI_MODEL_SECONDARY = '@cf/meta/llama-3.1-8b-instruct';
 const AI_MODEL_BACKUP = '@cf/meta/llama-3-8b-instruct';
 
 function jsonRes(obj, status = 200) {
@@ -670,9 +671,12 @@ function detectLanguage(text, requestedLang, geoLang) {
   if (/\b(hola|gracias|productos|precio|enlaces|mostrar|todos|descuento|comprar|categoría)\b/.test(low)) return 'es';
   if (/\b(merhaba|teşekkür|ürün|fiyat|indirim|satın|kategori)\b/.test(low)) return 'tr';
   if (/\b(halo|terima|produk|harga|diskon|beli|tautan)\b/.test(low)) return 'id';
-  if (/\b(kive|tusi|kehre|kede|kinne|saare|dikha|baare|vich|haan|sasta|paise|yaar|das|dso|menu|mainu|sat sri akal)\b/.test(low)) return 'pa';
-  if (/\b(kaise|kya|kitna|kitne|dikhao|sabhi|batao|bataiye|chahiye|kaun|kaha|sasta|namaste)\b/.test(low)) return 'hi';
-  // Auto-Country priority: always reply in the creator/visitor's detected country language!
+  if (/\b(kive|tusi|kehre|kede|kinne|saare|dikha|baare|vich|haan|sasta|paise|yaar|das|dso|menu|mainu|sat sri akal|chahida|chahidi|banava|banao|karo|kivein|mera|meri|mere|tuhada|dinda|pya|hovega|faida)\b/.test(low)) return 'pa';
+  if (/\b(kaise|kya|kitna|kitne|dikhao|sabhi|batao|bataiye|chahiye|kaun|kaha|sasta|namaste|mera|meri|mere|kaise kare|banao|likho|madad)\b/.test(low)) return 'hi';
+  // If user wrote a clear English sentence (2+ common English words), ALWAYS answer in English instead of forcing geoLang!
+  const enHits = (low.match(/\b(the|my|me|your|write|give|create|make|help|how|what|why|when|where|can|for|with|about|improve|suggest|analyze|audit|plan|ideas|reel|reels|short|shorts|hook|hooks|script|bio|profile|link|links|shop|store|product|products|drop|drops|digital|booking|bookings|email|collab|brand|growth|stats|clicks|views|price|best|top|viral|caption|description|headline|bundle|coupon|audience|creator)\b/g) || []).length;
+  if (enHits >= 2) return 'en';
+  // Otherwise fall back to the creator/visitor's detected country language
   if (geoLang && LANG_NAMES[geoLang]) return geoLang;
   return 'en';
 }
@@ -1158,10 +1162,15 @@ function buildAboutFallbackReply(analysis, lang) {
 
 async function runCloudflareAi(env, messages, maxTokens, temp) {
   if (!env || !env.AI || typeof env.AI.run !== 'function') return '';
-  for (const model of [AI_MODEL_PRIMARY, AI_MODEL_BACKUP]) {
+  for (const model of [AI_MODEL_PRIMARY, AI_MODEL_SECONDARY, AI_MODEL_BACKUP]) {
     try {
-      const out = await env.AI.run(model, { messages, max_tokens: maxTokens || 320, temperature: temp != null ? temp : 0.3 });
-      const txt = out && (out.response || (out.result && out.result.response) || '');
+      const out = await env.AI.run(model, { messages, max_tokens: maxTokens || 420, temperature: temp != null ? temp : 0.3 });
+      const txt = out && (
+        out.response ||
+        (out.result && out.result.response) ||
+        (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) ||
+        ''
+      );
       if (txt && String(txt).trim().length > 4) return String(txt).trim();
     } catch (e) {}
   }
@@ -1783,11 +1792,23 @@ export default {
           return jsonRes({ ok: true, source: 'greeting', lang, reply: gMap[lang] || gMap.en, suggestions: [] });
         }
 
-        if (prompt && isClearlyOffTopic(prompt)) {
+        if (mode === 'copy') {
+          const copyPrompt = prompt || niche || 'Write a short, friendly creator tagline.';
+          const copySys = [
+            `You are Beeasy AI · by DeepNav, a sharp creator copywriter for "${name}" (@${handle}).`,
+            `Reply ONLY in ${langName}. Follow the user's exact format and character limit strictly.`,
+            `Output ONLY the requested copy — no intro, no "Here is...", no markdown fluff unless asked.`,
+            brandVoiceLine ? brandVoiceLine.trim() : ''
+          ].filter(Boolean).join('\n');
+          let copyReply = await runCloudflareAi(env, [
+            { role: 'system', content: copySys },
+            { role: 'user', content: copyPrompt }
+          ], 260, 0.45);
           return jsonRes({
-            ok: true, source: 'guard', lang,
-            reply: localizedText(lang, 'guard', { creator: name }),
-            suggestions: []
+            ok: true,
+            source: copyReply ? 'cloudflare-ai' : 'smart',
+            lang,
+            reply: copyReply || ''
           });
         }
 
@@ -1826,33 +1847,56 @@ export default {
           const zeroLinks = linksList.filter((l) => !(Number(l.clicks) > 0)).map((l) => l.title);
           const zeroProds = prodsList.filter((p) => !(Number(p.clicks) > 0)).map((p) => p.title);
 
+          const dropsList = Array.isArray(body.drops) ? body.drops : prodsList.filter((p) => p.isDrop);
+          const shopOnlyList = Array.isArray(body.shopItems) ? body.shopItems : prodsList.filter((p) => !p.isDrop);
+          const bookingsServices = Array.isArray(body.bookingsServices) ? body.bookingsServices : [];
+          const bookingReqsCount = Number(body.bookingRequestsCount) || 0;
+          const couponsCount = Number(body.couponsCount) || 0;
+          const bundlesCount = Number(body.bundlesCount) || 0;
+          const ordersCount = Number(body.ordersCount) || 0;
+
           const linksSummary = linksList.length
             ? linksList.map((l, i) => `${i + 1}. ${l.title} (${l.clicks || 0} clicks)`).join('\n')
             : 'No links added yet.';
-          const prodsSummary = prodsList.length
-            ? prodsList.map((p, i) => `${i + 1}. ${p.title} — ${p.price_inr ? '₹' + p.price_inr : (p.price_usd ? '$' + p.price_usd : 'Link')} [${p.category || 'General'}${p.discount ? ', ' + p.discount : ''}${p.featured ? ', FEATURED' : ''}] (${p.clicks || 0} clicks)`).join('\n')
-            : 'No shop products added yet.';
+          const prodsSummary = shopOnlyList.length
+            ? shopOnlyList.map((p, i) => `${i + 1}. ${p.title} — ${p.price_inr ? '₹' + p.price_inr : (p.price_usd ? '$' + p.price_usd : 'Link')} [${p.category || 'General'}${p.discount ? ', ' + p.discount : ''}${p.featured ? ', FEATURED' : ''}] (${p.clicks || 0} clicks)`).join('\n')
+            : 'No affiliate shop items added yet.';
+          const dropsSummary = dropsList.length
+            ? dropsList.map((d, i) => `${i + 1}. ${d.title} — ${d.price_inr ? '₹' + d.price_inr : (d.price_usd ? '$' + d.price_usd : 'Paid Drop')} [${d.productType || 'Digital Drop'}] (${d.clicks || 0} clicks)`).join('\n')
+            : 'No digital drops added yet.';
+          const bookingsSummary = bookingsServices.length
+            ? bookingsServices.map((b, i) => `${i + 1}. ${b.title} (${b.duration || 30}m · ${b.price || 'Free'})`).join(', ')
+            : 'No 1:1 booking services created yet.';
 
           const sysChat = [
-            `You are "its bee" 🐝, a warm, super-simple Creator Helper for "${name}" (@${handle}) inside Beeasy.bio.`,
-            `CRITICAL LANGUAGE RULE: Reply 100% in ${langName} (matching the creator's language). Use simple, friendly, everyday words — NEVER use confusing tech jargon (avoid words like API, JSON, Edge Cache, DOM, telemetry, or webhook payload).`,
-            `WELL-MANAGED & ZERO-CLUTTER RULE: Keep every answer neat, calm, and short so the creator understands in 5 seconds. Start with 1 short friendly line (with 1 emoji), then a blank line, then 2 to 4 crisp bullet points ("• **Short Title:** simple 1-sentence step") separated by blank lines. NEVER write long essays or dump unrelated stats.`,
-            `STRICT SCOPE RULE: Answer ONLY about Beeasy.bio features and this creator's real account data below. Politely decline unrelated topics.`,
-            `LATEST BEEASY.BIO FEATURES MEMORY (Use this to guide creators simply):
-1. My Smart Links Pro: Just paste any link — title, icon & photo fill automatically. Includes Live Preview, 1-click AI Title Polish, Launch & Auto-Expiry Scheduler, 8 Badges (NEW, HOT, SALE, FREE, LIMITED, POPULAR, WATCH, EXCLUSIVE), Categories, Pin to Top, Duplicate & UTM tracking.
-2. Affiliate Mini-Shop Pro: Paste any Amazon, Flipkart, Meesho or Myntra link to auto-fill photo & price (zero lock, direct open). Includes Collections, Brand & Custom Button text, 1-click AI Pitch Writer, Coupon Code copy pill, Store Settings (Grid/List/Editorial layout + Affiliate Disclosure), CSV Bulk Import & Zero-Refresh Live Auto-Sync.
-3. Digital Drops Studio: Sell your own E-Books, PDFs, Templates, Presets & Services. Payment lock stays ON automatically until the buyer pays, then unlocks their private copy.
-4. 1:1 Bookings Studio: Let followers book free or paid calls/coaching slots right from your public Book tab. Requests land in your private Booking Inbox with 1-tap WhatsApp or Email confirm.
-5. Clean Overview, 2-Tab Analytics, 8 3D Clay Themes, Branded QR Studio & Self-Healing Shield (Settings -> 1-Click Auto-Repair if anything ever feels stuck).`,
-            `PRIVACY & HONESTY RULE: Never reveal private emails or secret digital download URLs. Never invent clicks, views, or earnings.`,
-            `RELEVANCE RULE: Answer ONLY what the creator asked right now. If they ask how to use a tool (like Bookings, Smart Links, Shop, or Digital Drops), give simple 1-2-3 steps.`,
+            `You are "Beeasy AI" (its bee 🐝) by DeepNav — a smart, warm, accurate Personal Creator Business Assistant for "${name}" (@${handle}) inside Beeasy.bio.`,
+            `CRITICAL LANGUAGE RULE: Reply 100% in ${langName}. Match the exact language the creator used. Use simple, clear, everyday words — NEVER use tech jargon (avoid API, JSON, Edge Cache, DOM, telemetry, payload).`,
+            `ACCURACY & HONESTY RULE (HIGHEST PRIORITY):`,
+            `- Answer the EXACT question the creator asked right now. Read their prompt carefully before replying.`,
+            `- Use ONLY the real LIVE WORKSPACE DATA below when mentioning their links, shop items, digital drops, bookings, views, clicks, or orders. NEVER invent or guess numbers, products, links, prices, or earnings. If a count is 0, say 0 honestly.`,
+            `- NEVER reveal private email addresses or secret digital download URLs.`,
+            `CREATOR BUSINESS ASSISTANT SCOPE: Help with BOTH:`,
+            `(1) Beeasy.bio features & this creator's real workspace (Smart Links, Affiliate Mini-Shop, Digital Drops + Coupons/Bundles, 1:1 Bookings, Analytics, 3D Clay Themes, QR Studio, Brand Voice).`,
+            `(2) All creator business writing & strategy: Bios, Link Titles, Product Sales Copy, Reel/Shorts/YouTube Hooks & Scripts, Captions, Brand Collab Emails, 30-Day Growth Plans, Content Ideas, Pricing & Monetization.`,
+            `Only gently decline completely unrelated non-creator topics (like math homework, live weather, or politics).`,
+            `CLEAN FORMAT RULE: Keep replies neat, scannable, and directly useful. Start with 1 short warm line, then a blank line, then crisp bullet points or numbered steps/options (separated by blank lines). When writing ready-to-use copy (bio, script, caption, email, product description), give clean copy the creator can copy-paste immediately!`,
+            brandVoiceLine ? brandVoiceLine.trim() : `BRAND VOICE: Default warm, clear creator tone.`,
+            `BEEASY.BIO FEATURES KNOWLEDGE (by DeepNav):
+1. My Links Pro: Paste any link to auto-fill title, icon & cover; badges (NEW/HOT/SALE/FREE/etc.), categories, Pin to Top, scheduler, AI Title Polish.
+2. Affiliate Shop Pro: Paste Amazon/Flipkart/Meesho/Myntra link for auto photo & price (direct open, zero lock); collections, coupon pills, AI Pitch Writer, CSV import.
+3. Digital Drops Pro (Mini-Gumroad): Sell E-Books, PDFs, Templates, Presets, Services with Auto-Lock until paid + Orders, Customers CSV, Discount Coupons, Value Bundles & AI Sales Copy Helper.
+4. 1:1 Bookings Studio: Free or paid 1:1 calls/coaching on the public Book tab with private Booking Inbox & 1-tap WhatsApp/Email confirm.
+5. Appearance (8 3D Clay Worlds), Smart QR Studio, 2-Tab Analytics, Settings -> 1-Click Auto-Repair.`,
+            `=== LIVE WORKSPACE DATA FOR ${name} (@${handle}) ===`,
             `PAGE HEALTH SCORE: ${score}/100 | Missing items: ${auditGaps.length ? auditGaps.join('; ') : 'All key items complete!'}`,
-            `LIVE STATS: Visitors=${vTot}, TotalClicks=${totClk} (Links=${lClk}, Shop=${sClk}), CTR=${ctr}%, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}`,
+            `LIVE STATS: Visitors=${vTot}, TotalClicks=${totClk} (Links=${lClk}, Shop/Drops=${sClk}), CTR=${ctr}%, QRScans=${body.qrScans || 0}, Leads=${body.leadsCount || 0}, Orders=${ordersCount}, BookingRequests=${bookingReqsCount}`,
             `RECENT 7-DAY TREND: ${trendStr}`,
             `AUDIENCE: Countries=[${countriesStr}] | Devices=[${devicesStr}] | Sources=[${refsStr}]`,
             `PROFILE: Bio="${body.bio || 'Not set'}" | Socials=[${socialsStr}] | Banner="${body.announcement || 'Not set'}" | Theme="${body.theme || 'clay-peach'}"`,
             `ACTIVE LINKS (${linksList.length}) | Zero-click links: ${zeroLinks.length ? zeroLinks.slice(0, 4).join(', ') : 'None'}:\n${linksSummary}`,
-            `SHOP PRODUCTS (${prodsList.length}) | Zero-click items: ${zeroProds.length ? zeroProds.slice(0, 4).join(', ') : 'None'}:\n${prodsSummary}`
+            `AFFILIATE SHOP ITEMS (${shopOnlyList.length}):\n${prodsSummary}`,
+            `DIGITAL DROPS (${dropsList.length}) | Coupons=${couponsCount}, Bundles=${bundlesCount}:\n${dropsSummary}`,
+            `1:1 BOOKINGS (${bookingsServices.length} services, ${bookingReqsCount} requests): ${bookingsSummary}`
           ].join('\n');
 
           const msgs = [{ role: 'system', content: sysChat }];
@@ -1863,7 +1907,7 @@ export default {
           }
           msgs.push({ role: 'user', content: qText });
 
-          let chatReply = await runCloudflareAi(env, msgs, 500, 0.25);
+          let chatReply = await runCloudflareAi(env, msgs, 680, 0.35);
           if (chatReply) source = 'cloudflare-ai';
 
           if (!chatReply) {
@@ -1875,7 +1919,11 @@ export default {
             const isShop = /product|shop|store|item|price|discount|category|sale|affiliate|amazon|flipkart|coupon/.test(ql);
             const isLinks = /link|url|click|youtube|insta|snap|pin|badge/.test(ql);
             const isStats = /stat|view|visitor|traffic|audience|country|countries|device|ctr|report|summary|analytics|data|kitne|kinne/.test(ql);
-            const isTheme = /theme|color|colour|design|clay|banner|cover|bio|profile|photo|avatar|look|qr|whatsapp|lead/.test(ql);
+            const isTheme = /theme|color|colour|design|clay|banner|cover|photo|avatar|look|qr|whatsapp|lead/.test(ql);
+            const isBioWrite = /write.*bio|improve.*bio|bio.*idea|3.*bio|bio.*option|new bio/.test(ql);
+            const isReelScript = /reel|short|hook|script|caption|content idea|video idea/.test(ql);
+            const isBrandEmail = /brand|collab|sponsor|pitch email|outreach/.test(ql);
+            const isBookingQ = /book|booking|call|session|coaching|slot|1:1/.test(ql);
 
             const L = {
               pa: {
@@ -1980,6 +2028,17 @@ export default {
                 : (lang === 'hi')
                 ? `💎 Digital Drops Studio — अपने डिजिटल प्रोडक्ट कैसे बेचें:\n\n• **स्टेप 1 (प्रोडक्ट जोड़ें):** Digital Drops टैब में E-Book, PDF, Template या 1:1 Coaching जोड़ें।\n\n• **स्टेप 2 (ऑटो-लॉक हमेशा ON):** अपना सीक्रेट डाउनलोड लिंक पेस्ट करें — पेमेंट से पहले यह 100% छुपा रहता है।\n\n• **स्टेप 3 (1 बायर = 1 प्राइवेट अनलॉक):** पेमेंट के बाद सिर्फ उसी बायर के ईमेल और BEE कोड के लिए डाउनलोड खुलेगा।\n\n• **प्रो टिप:** Free Preview और What's Included बुलेट्स ज़रूर जोड़ें ताकि ज़्यादा सेल्स आएँ!`
                 : `💎 Digital Drops Studio — How to Sell Your Own Products:\n\n• **Step 1 (Add Your Drop):** Open Digital Drops and add your E-Book, PDF, Template, Preset, or 1:1 Coaching.\n\n• **Step 2 (Auto-Lock Always ON):** Paste your secret delivery link — it stays 100% hidden until payment succeeds.\n\n• **Step 3 (1 Buyer = 1 Private Unlock):** Each buyer gets a unique BEE unlock code tied strictly to their purchase.\n\n• **Pro Tip:** Add a Free Preview link and "What's Included" bullets inside Pro Options to double conversions!`;
+            } else if (isBioWrite) {
+              const bNiche = (bv && bv.niche) || niche || 'Creator';
+              chatReply = `✨ Here are 3 ready-to-use bios for ${name} (@${handle}):\n\n• **Short & Clean:** ${bNiche} creator ✨ Links, top picks & digital drops below ↓\n\n• **Warm & Friendly:** Hey, I'm ${name}! Sharing honest ${bNiche} tips, tools & favorites 👇\n\n• **Action-Focused:** Learn & grow with ${name} 🚀 Grab my guides, links & 1:1 sessions below`;
+            } else if (isReelScript) {
+              const bNiche = (bv && bv.niche) || niche || 'your niche';
+              chatReply = `🎬 3 Scroll-Stopping Reel / Shorts Hooks for ${bNiche}:\n\n• **Hook 1 (Curiosity):** "Stop scrolling — 90% of people get ${bNiche} completely wrong. Here is the 10-second fix..."\n\n• **Hook 2 (Value List):** "3 free ${bNiche} tools I actually use every single day (save this before you forget)!"\n\n• **Hook 3 (CTA):** "Comment 'LINK' or tap my Beeasy.bio link in bio to grab the full checklist!"`;
+            } else if (isBrandEmail) {
+              const bNiche = (bv && bv.niche) || niche || 'digital content';
+              chatReply = `🤝 Ready-to-Send Brand Collab Email for ${name}:\n\n• **Subject:** Collab idea for [Brand Name] x ${name} (@${handle})\n\n• **Pitch:** Hi [Name], I'm ${name}, a ${bNiche} creator. My audience loves practical picks in this space, and I'd love to feature [Product] in an upcoming Reel + my Beeasy.bio storefront.\n\n• **CTA:** Would you be open to a quick chat this week? Here is my live hub: beeasy.bio/@${handle}`;
+            } else if (isBookingQ) {
+              chatReply = `📅 1:1 Bookings Studio for ${name}:\n\n• **Active Services:** ${bookingsServices.length} (${bookingsSummary})\n\n• **Requests:** ${bookingReqsCount} in your private Booking Inbox\n\n• **How to Set Up:** Open 1:1 Bookings -> Add a free or paid session -> Visitors book straight from your public Book tab!`;
             } else {
               if (isTheme) {
               chatReply = (lang === 'pa')

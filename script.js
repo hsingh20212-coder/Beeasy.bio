@@ -3818,11 +3818,22 @@ function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
   const prodsArr = (currentProducts || []).map(function (p) {
     const m = prodMeta[p.id] || {};
     const pc = (ana.products && ana.products[p.id]) ? Number(ana.products[p.id].clicks || 0) : 0;
+    const isDrop = isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
     return {
       id: p.id, title: p.title || 'Product', price_inr: p.price_inr || '', price_usd: p.price_usd || '',
-      category: m.category || 'General', discount: m.discount || '', featured: Boolean(m.featured), clicks: pc
+      category: m.category || 'General', discount: m.discount || '', featured: Boolean(m.featured), clicks: pc,
+      isDrop: Boolean(isDrop), productType: m.productType || (isDrop ? 'digital' : 'affiliate')
     };
   });
+  const shopOnlyArr = prodsArr.filter(function (p) { return !p.isDrop; });
+  const dropsOnlyArr = prodsArr.filter(function (p) { return p.isDrop; });
+  const bkCfg = (soc && soc._bookingsConfig && typeof soc._bookingsConfig === 'object') ? soc._bookingsConfig : {};
+  const bkServices = Array.isArray(bkCfg.services) ? bkCfg.services.map(function (b) {
+    return { title: b.title || 'Session', duration: b.duration || 30, price: b.price || 'Free' };
+  }) : [];
+  const bkReqs = Array.isArray(soc && soc._bookingRequests) ? soc._bookingRequests : [];
+  const dropsCfg = (soc && soc._dropsConfig && typeof soc._dropsConfig === 'object') ? soc._dropsConfig : {};
+  const bvObj = (typeof getAiBrandVoice === 'function') ? getAiBrandVoice() : {};
 
   const topCountry = Object.entries(ana.countries || {}).sort(function (a, b) { return b[1] - a[1]; })[0];
   const topDevice = Object.entries(ana.devices || {}).sort(function (a, b) { return b[1] - a[1]; })[0];
@@ -3852,10 +3863,19 @@ function buildCreatorLiveAiPayload(mode, promptText, nicheText) {
     topReferrer: topRef ? topRef[0] : 'Direct',
     topLink: topLink ? topLink.title : 'No clicks yet',
     topProduct: topProd ? topProd.title : 'No clicks yet',
+    brandVoice: bvObj,
     linksCount: linksArr.length,
-    productsCount: prodsArr.length,
+    productsCount: shopOnlyArr.length,
+    dropsCount: dropsOnlyArr.length,
     links: linksArr,
     products: prodsArr,
+    shopItems: shopOnlyArr,
+    drops: dropsOnlyArr,
+    bookingsServices: bkServices,
+    bookingRequestsCount: bkReqs.length,
+    couponsCount: Array.isArray(dropsCfg.coupons) ? dropsCfg.coupons.length : 0,
+    bundlesCount: Array.isArray(dropsCfg.bundles) ? dropsCfg.bundles.length : 0,
+    ordersCount: Array.isArray(currentOrders) ? currentOrders.length : 0,
     hasAvatar: Boolean(currentProfile.avatar_url),
     announcement: (gr && gr.announcement) ? String(gr.announcement) : '',
     socialsSummary: ['instagram', 'snapchat', 'youtube', 'tiktok', 'whatsapp', 'email']
@@ -4230,7 +4250,7 @@ function renderAiAssistantSection() {
         const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
           ? LIVE_PUBLIC_ORIGIN : window.location.origin;
         const ctrl = new AbortController();
-        const timer = setTimeout(function () { ctrl.abort(); }, 6500);
+        const timer = setTimeout(function () { ctrl.abort(); }, 15000);
         const res = await fetch(apiBase + '/api/bio-ai', {
           method: 'POST',
           signal: ctrl.signal,
@@ -4489,8 +4509,8 @@ async function polishLinkTitleWithAI() {
       ? LIVE_PUBLIC_ORIGIN : window.location.origin;
     const prompt = 'Rewrite this creator bio link title into ONE short, high-CTR title (max 42 characters, no quotes, no markdown, no explanation). Title: "' + (curTitle || 'Link') + '", URL: "' + curUrl + '". Reply ONLY with the rewritten title.';
     const payload = typeof buildCreatorLiveAiPayload === 'function'
-      ? buildCreatorLiveAiPayload('chat', prompt, '')
-      : { mode: 'chat',
+      ? buildCreatorLiveAiPayload('copy', prompt, '')
+      : { mode: 'copy',
           brandVoice: (typeof getAiBrandVoice === 'function' ? getAiBrandVoice() : null), message: prompt, name: (currentProfile && currentProfile.name) || 'Creator' };
     const ctrl = new AbortController();
     const timer = setTimeout(function () { ctrl.abort(); }, 8000);
@@ -8364,8 +8384,8 @@ async function polishProdDescWithAI() {
       ? LIVE_PUBLIC_ORIGIN : window.location.origin;
     const prompt = 'Write ONE short, honest, friendly 1-sentence recommendation (max 95 chars, no quotes, no invented specs or fake discounts) for this creator pick: "' + title + '"' + (brand ? (' by ' + brand) : '') + '. Reply ONLY with the sentence.';
     const payload = typeof buildCreatorLiveAiPayload === 'function'
-      ? buildCreatorLiveAiPayload('chat', prompt, '')
-      : { mode: 'chat', message: prompt, name: (currentProfile && currentProfile.name) || 'Creator' };
+      ? buildCreatorLiveAiPayload('copy', prompt, '')
+      : { mode: 'copy', message: prompt, name: (currentProfile && currentProfile.name) || 'Creator' };
     const res = await fetchWithTimeout(apiBase + '/api/bio-ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -8981,11 +9001,17 @@ function openPublicDropDetailsModal(prodId) {
       const out = document.getElementById('dropsAiOutputText');
       btn.disabled = true; btn.textContent = '✨ Writing...';
       try {
-        const res = await fetch('/api/bio-ai', {
+        const apiBase = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.hostname === '')
+          ? LIVE_PUBLIC_ORIGIN : window.location.origin;
+        const res = await fetch(apiBase + '/api/bio-ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            message: 'Write a short, high-converting digital product sales pitch for "' + idea + '": 1) Catchy 1-line description (max 140 chars), 2) 3 short "What\'s Included" bullet items separated by commas. Keep it super simple and clear.'
+            mode: 'copy',
+            name: (currentProfile && currentProfile.name) || 'Creator',
+            handle: (currentProfile && currentProfile.handle) || 'creator',
+            brandVoice: (typeof getAiBrandVoice === 'function' ? getAiBrandVoice() : null),
+            prompt: 'Write a short, high-converting digital product sales pitch for "' + idea + '": 1) Catchy 1-line description (max 140 chars), 2) 3 short "What\'s Included" items separated by commas. Keep it super simple and clear.'
           })
         });
         const data = await res.json();
@@ -9052,7 +9078,8 @@ function updateAiWorkspaceContextBar() {
     return isMetaLocked(m) || (m.productType && m.productType !== 'affiliate');
   }).length;
   const shopCnt = Math.max(0, prods.length - dropsCnt);
-  const clicksTot = (Array.isArray(currentLinks) ? currentLinks : []).reduce(function (acc, l) { return acc + (Number(l.clicks) || 0); }, 0);
+  const socAna = (getSocialsObj(currentProfile)._analytics || {});
+  const clicksTot = (Number(socAna.totalLinkClicks) || 0) + (Number(socAna.totalShopClicks) || 0);
   const v = getAiBrandVoice();
   const setT = function (id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; };
   setT('aiBrainLinksPill', '🔗 ' + linksCnt + (linksCnt === 1 ? ' Link' : ' Links'));
