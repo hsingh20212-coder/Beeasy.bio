@@ -8839,3 +8839,153 @@ body.dash-nature-clay3d [data-section="ai"] svg {
   gap: 12px;
   box-shadow: 0 10px 22px rgba(194, 103, 74, 0.12), inset 0 2px 3px rgba(255, 255, 255, 0.95);
 }
+
+
+/* ==================== v106 MOBILE-FIRST EDGE-TO-EDGE & FAST PATCH ==================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 767px) {
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Edge-to-edge dashboard & page containers with clean breathing room */
+  .dashboard-main-pad {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px 10px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Compact, neat 3D Clay KPI & Studio grids */
+  .clay-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .clay-tour-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Clean edge-to-edge cards & lighter shadows/blur for fast mobile FPS */
+  .clay-landing-card,
+  .ai-clay-panel,
+  .clay-trial-banner,
+  .clay-softlock-card,
+  .dash-section > div,
+  .clay-tour-item {
+    border-radius: 18px !important;
+  }
+
+  .clay-landing-card,
+  .ai-clay-panel,
+  .clay-trial-banner,
+  .clay-softlock-card {
+    padding: 13px 14px !important;
+    box-shadow: 0 6px 16px rgba(45, 33, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .clay-trial-banner,
+  .clay-softlock-card {
+    gap: 8px !important;
+  }
+
+  /* Left-side 30s AI Coach Helper Card -> clean bottom sheet above mobile nav */
+  .clay-left-helper {
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    max-height: 62dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 22px !important;
+    padding: 13px 14px !important;
+    box-shadow: 0 12px 30px rgba(45, 33, 24, 0.22), inset 0 2px 3px rgba(255, 255, 255, 0.92) !important;
+  }
+
+  /* Modals, Welcome Tour & Order Sheets -> neat edge-to-edge sheets */
+  .clay-tour-card,
+  .bk-modal-card,
+  .bio-order-modal {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: 86dvh !important;
+    overflow-y: auto !important;
+    border-radius: 22px !important;
+    padding: 16px 14px !important;
+  }
+
+  .bio-ai-drawer {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 12px) !important;
+  }
+
+  /* Touch-friendly mobile bottom nav with safe-area padding */
+  .mobile-bottom-nav {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Prevent iOS auto-zoom on form focus & keep inputs comfortable */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* Keep media safely inside phone screen */
+  img, video, canvas, iframe {
+    max-width: 100%;
+  }
+
+  /* Disable heavy continuous animations on mobile for smoother battery & speed */
+  .clay-hero-mascot {
+    animation: none !important;
+  }
+
+  /* Readable compact headings & clean vertical rhythm */
+  .dash-section.space-y-6 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 14px !important;
+  }
+  .dash-section.space-y-5 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 12px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
